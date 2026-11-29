@@ -67,7 +67,9 @@ class CatalogController extends APIController
             ->setSearchEngine('database')
             ->getAll(array_merge(request()->query(), [
                 'category_id'          => $categoryId,
-                'limit'                => 200,
+                // Toolbar::getLimit 只认 12/24/36/48，写 200 会被打回 12，
+                // 导致 App 机型库只显示前 12 件商品（第 13 件起永远看不到）。
+                'limit'                => 48,
                 'page'                 => 1,
                 'channel_id'           => core()->getCurrentChannel()->id,
                 'status'               => 1,

@@ -2447,7 +2447,7 @@ export default {
     },
     async fetchProductsByCat(categoryId) {
       try {
-        const res = await productApi.getProducts({ limit: 200, page: 1, category_id: categoryId })
+        const res = await productApi.getProducts({ limit: 48, page: 1, category_id: categoryId })
         return (res && Array.isArray(res.data)) ? res.data : []
       } catch (e) {
         return []

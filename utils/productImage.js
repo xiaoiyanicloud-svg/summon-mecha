@@ -50,7 +50,7 @@ export async function getProductImageIndex() {
 
   let raw = []
   try {
-    const res = await productApi.getProducts({ limit: 200, perPage: 200, page: 1 })
+    const res = await productApi.getProducts({ limit: 48, perPage: 48, page: 1 })
     raw = (res && res.data) ? res.data : []
     // 兼容分页包装 { data: [...] }
     if (raw && raw.data && Array.isArray(raw.data)) raw = raw.data

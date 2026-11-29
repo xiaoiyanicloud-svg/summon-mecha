@@ -44,6 +44,16 @@ class ProductController extends APIController
             unset($resolvedQuery['sort']);
         }
 
+        /**
+         * 买家侧列表一次拉全：Toolbar::getLimit 只认 12/24/36/48，传 200 会被打回 12，
+         * 导致「召唤机甲」App 只显示前 12 件商品、第 13 件起永远看不到。
+         * 这里把超出的 limit 收敛到 48（大于当前在售 SKU 总数），保证列表一次给全。
+         */
+        $requestedLimit = (int) ($rawQuery['limit'] ?? 0);
+        if ($requestedLimit > 48) {
+            $resolvedQuery['limit'] = 48;
+        }
+
         if (! empty($resolvedQuery['__force_empty'])) {
             $perPage = max(1, min(200, (int) ($rawQuery['limit'] ?? 15)));
             $empty = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage, max(1, (int) ($rawQuery['page'] ?? 1)), [
