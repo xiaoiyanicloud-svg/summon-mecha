@@ -47,36 +47,46 @@ export const CATEGORY_OPTIONS = [
 	{ label: '其他', value: 'other' },
 ]
 
-/** 常见问题：提供直接可执行的自助排查说明，支持一键转人工带入分类。 */
+/** 常见问题：提供直接可执行的自助排查说明，支持直达对应业务页或一键转人工。 */
 export const FAQ_ITEMS = [
 	{
 		category: 'delivery',
 		question: '技能下发超时或安装失败怎么办？',
-		answer: '请确认设备处于开机联网状态，并前往「我的 - 下发记录」查看失败原因。若提示网络超时，建议切换稳定的 Wi-Fi 后重新下发。',
+		answer: '请确认设备处于开机联网状态，并前往「下发记录」查看失败原因。若提示网络超时，建议切换稳定的 Wi-Fi 后重新下发。',
+		actionLabel: '查看下发记录',
+		actionUrl: '/pages/mine/deploy',
 		prompt: '技能下发或安装失败，请协助排查原因。',
 	},
 	{
 		category: 'device',
 		question: '设备显示离线或无法连接平台怎么排查？',
 		answer: '请检查机体电源与网络连接是否正常，确认设备端服务已启动且序列号（SN）与「我的设备」中绑定的信息一致。',
+		actionLabel: '查看我的设备',
+		actionUrl: '/pages/mine/devices',
 		prompt: '设备显示离线或无法连接平台，请协助核查。',
 	},
 	{
 		category: 'skill',
 		question: '技能安装后无法启动或运行表现异常？',
 		answer: '请核对当前设备固件及机型是否在技能兼容范围内，尝试重启设备端应用后再试；若仍异常，可附上设备型号联系客服排查。',
+		actionLabel: '管理我的技能',
+		actionUrl: '/pages/mine/skills',
 		prompt: '技能已安装但无法正常启动或运行异常。',
 	},
 	{
 		category: 'payment',
 		question: '订单取消、退款规则与到账时间说明',
 		answer: '未履约订单可在「订单详情」直接取消；已发起的售后退款审核通过后将原路退回，通常在 1–3 个工作日内到账。',
+		actionLabel: '查看我的订单',
+		actionUrl: '/pages/order/index',
 		prompt: '我想咨询订单取消或退款到账进度。',
 	},
 	{
 		category: 'payment',
 		question: '如何申请开具发票？',
-		answer: '订单完成后，可前往「我的 - 发票」提交电子普通发票或增值税专用发票申请，开具完成后支持在线查看与下载。',
+		answer: '订单完成后，可前往「发票服务」提交电子普通发票或增值税专用发票申请，开具完成后支持在线查看与下载。',
+		actionLabel: '前往发票服务',
+		actionUrl: '/pages/mine/invoices',
 		prompt: '我想咨询订单开具发票相关问题。',
 	},
 ]

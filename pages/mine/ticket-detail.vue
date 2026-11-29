@@ -36,6 +36,14 @@
 			<view class="service-bar">
 				<view class="service-left">
 					<text class="status-tag" :class="'st-' + (ticket.held ? 'held' : ticket.status)">{{ ticketStatusText }}</text>
+					<text
+						v-if="displayTicketNo"
+						class="ticket-no"
+						role="button"
+						tabindex="0"
+						aria-label="复制单号"
+						@tap="copyTicketNo"
+					>{{ displayTicketNo }} 复制</text>
 				</view>
 				<text class="service-hours">人工服务 {{ serviceHours }}</text>
 			</view>
@@ -176,11 +184,34 @@
 			</view>
 
 			<view class="composer-panel">
-				<scroll-view v-if="canReply && !hasStaffReply" class="quick-scroll" scroll-x="true" :enhanced="true" :show-scrollbar="false">
+				<view v-if="canReply && pendingAttachment" class="pending-attach">
+					<SmIcon :name="attachmentIconName(pendingAttachment)" size="30rpx" />
+					<view class="pending-attach-info">
+						<text class="pending-attach-name">{{ pendingAttachment.name }}</text>
+						<text v-if="attachmentMetaText(pendingAttachment)" class="pending-attach-meta">{{ attachmentMetaText(pendingAttachment) }}</text>
+					</view>
+					<view class="pending-attach-remove" role="button" tabindex="0" aria-label="移除待发卡片" @tap="pendingAttachment = null">
+						<SmIcon name="close" size="20rpx" />
+					</view>
+				</view>
+
+				<scroll-view v-if="canReply && (myOrders.length || myDevices.length || !hasStaffReply)" class="quick-scroll" scroll-x="true" :enhanced="true" :show-scrollbar="false">
 					<view class="quick-list">
-						<view v-for="reply in quickReplies" :key="reply" class="quick-chip" @tap="useQuickReply(reply)">
-							<text>{{ reply }}</text>
-						</view>
+						<picker v-if="myOrders.length" :range="orderAttachLabels" @change="onPickOrderAttach">
+							<view class="quick-chip action-chip">
+								<text>发订单</text>
+							</view>
+						</picker>
+						<picker v-if="myDevices.length" :range="deviceAttachLabels" @change="onPickDeviceAttach">
+							<view class="quick-chip action-chip">
+								<text>发设备</text>
+							</view>
+						</picker>
+						<template v-if="!hasStaffReply">
+							<view v-for="reply in quickReplies" :key="reply" class="quick-chip" @tap="useQuickReply(reply)">
+								<text>{{ reply }}</text>
+							</view>
+						</template>
 					</view>
 				</scroll-view>
 
@@ -199,11 +230,11 @@
 							@input="onDraftInput"
 							@confirm="sendMessage"
 						/>
-						<text v-if="draft.length > 1600" class="input-count sm-mono">{{ draft.length }}/2000</text>
+						<text v-if="draft.length > 1600" class="input-count">{{ draft.length }}/2000</text>
 					</view>
 					<view
 						class="send-btn"
-						:class="{ disabled: sending || !draft.trim() }"
+						:class="{ disabled: sending || (!draft.trim() && !pendingAttachment) }"
 						role="button"
 						tabindex="0"
 						aria-label="发送消息"
@@ -229,7 +260,7 @@
 import NavBar from '@/components/NavBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
 import StateView from '@/components/StateView.vue'
-import { ticketApi } from '@/utils/api'
+import { ticketApi, orderApi, deviceApi } from '@/utils/api'
 import {
 	RATING_TAGS,
 	SERVICE_HOURS,
@@ -240,6 +271,7 @@ import {
 
 const ACTOR_TEXT = { customer: '我', admin: '平台客服', agent: '在线客服', staff: '在线客服', developer: '技术团队', system: '系统' }
 const SEEN_KEY = 'customer_service_seen_tickets_v1'
+const DRAFT_KEY = 'customer_service_drafts_v1'
 
 export default {
 	components: { NavBar, SmIcon, StateView },
@@ -251,6 +283,9 @@ export default {
 			ticket: null,
 			messages: [],
 			draft: '',
+			pendingAttachment: null,
+			myOrders: [],
+			myDevices: [],
 			sending: false,
 			refreshing: false,
 			syncError: '',
@@ -275,6 +310,18 @@ export default {
 			if (!this.ticket) return ''
 			if (this.ticket.held) return '待补充'
 			return this.ticket.status_label || statusLabel(this.ticket.status)
+		},
+		displayTicketNo() {
+			if (!this.ticket) return ''
+			if (this.ticket.ticket_no) return String(this.ticket.ticket_no)
+			if (this.ticket.id) return `#${this.ticket.id}`
+			return ''
+		},
+		orderAttachLabels() {
+			return this.myOrders.map((o) => `#${o.increment_id || o.id} · ${(o.items && o.items[0] && o.items[0].name) || o.product_name || '订单'}${o.grand_total ? ` · ¥${o.grand_total}` : ''}`)
+		},
+		deviceAttachLabels() {
+			return this.myDevices.map((d) => `${d.sn || d.serial_number || ''}${d.display_name || d.name ? `（${d.display_name || d.name}）` : ''}`)
 		},
 		serviceHours() {
 			return SERVICE_HOURS
@@ -322,8 +369,13 @@ export default {
 	},
 	onLoad(options) {
 		this.id = options && options.id ? Number(options.id) : null
-		if (this.id) this.fetchTicket(false)
-		else this.loading = false
+		if (this.id) {
+			this.restoreDraft()
+			this.fetchTicket(false)
+			this.loadContextLists()
+		} else {
+			this.loading = false
+		}
 	},
 	onShow() {
 		this.startPolling()
@@ -495,8 +547,70 @@ export default {
 				}).catch(() => {})
 			}
 		},
-		useQuickReply(text) { this.draft = text },
+		useQuickReply(text) {
+			this.draft = text
+			this.persistDraft()
+		},
+		restoreDraft() {
+			if (!this.id) return
+			try {
+				const raw = uni.getStorageSync(DRAFT_KEY)
+				if (raw && typeof raw === 'object' && raw[this.id]) {
+					this.draft = String(raw[this.id])
+				}
+			} catch (e) {}
+		},
+		persistDraft() {
+			if (!this.id) return
+			try {
+				const raw = uni.getStorageSync(DRAFT_KEY)
+				const next = raw && typeof raw === 'object' ? { ...raw } : {}
+				if (this.draft) next[this.id] = this.draft
+				else delete next[this.id]
+				uni.setStorageSync(DRAFT_KEY, next)
+			} catch (e) {}
+		},
+		loadContextLists() {
+			orderApi.getOrders({ limit: 20 }).then((r) => {
+				const raw = r && r.data
+				this.myOrders = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : [])
+			}).catch(() => {})
+			deviceApi.list().then((r) => {
+				const raw = r && r.data
+				this.myDevices = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : [])
+			}).catch(() => {})
+		},
+		copyTicketNo() {
+			if (!this.displayTicketNo) return
+			uni.setClipboardData({
+				data: this.displayTicketNo,
+				success: () => uni.showToast({ title: '单号已复制', icon: 'none' }),
+			})
+		},
+		onPickOrderAttach(e) {
+			const o = this.myOrders[Number(e.detail.value)]
+			if (!o) return
+			this.pendingAttachment = {
+				type: 'order',
+				order_id: o.id,
+				increment_id: String(o.increment_id || o.id),
+				name: (o.items && o.items[0] && o.items[0].name) || o.product_name || `订单 #${o.increment_id || o.id}`,
+				price: String(o.grand_total || ''),
+				status_label: o.status_label || o.status || '',
+			}
+		},
+		onPickDeviceAttach(e) {
+			const d = this.myDevices[Number(e.detail.value)]
+			if (!d) return
+			this.pendingAttachment = {
+				type: 'device',
+				device_id: d.id,
+				name: d.display_name || d.name || `设备 ${d.sn || d.serial_number || ''}`,
+				sn: d.sn || d.serial_number || '',
+			}
+		},
 		onDraftInput() {
+			this.persistDraft()
 			if (!this.id || !this.canReply) return
 			const now = Date.now()
 			if (now - this.lastTypingPingAt < 4000) return
@@ -538,13 +652,25 @@ export default {
 			}
 		},
 		async sendMessage() {
-			const text = (this.draft || '').trim()
-			if (!text) { uni.showToast({ title: '请输入消息', icon: 'none' }); return }
+			let text = (this.draft || '').trim()
+			if (!text && !this.pendingAttachment) {
+				uni.showToast({ title: '请输入消息', icon: 'none' })
+				return
+			}
+			if (!text && this.pendingAttachment) {
+				text = this.pendingAttachment.type === 'device' ? '请协助核查该设备' : '请协助查看该订单'
+			}
 			if (!this.canReply || this.sending) return
 			this.sending = true
 			try {
-				const res = await ticketApi.reply(this.id, { content: text })
+				const payload = { content: text }
+				if (this.pendingAttachment) {
+					payload.attachments = [this.pendingAttachment]
+				}
+				const res = await ticketApi.reply(this.id, payload)
 				this.draft = ''
+				this.pendingAttachment = null
+				this.persistDraft()
 				const redirectId = res && res.data && res.data.redirect_ticket_id
 				if (redirectId && Number(redirectId) !== Number(this.id)) {
 					uni.showToast({ title: '已发送到你进行中的会话', icon: 'none' })
@@ -632,6 +758,7 @@ export default {
 .st-resolved { background: #ECFDF5; color: #059669; }
 .st-held { background: #FFFBEB; color: #B45309; }
 .st-closed { background: #F3F4F6; color: #6B7280; }
+.ticket-no { font-size: 22rpx; color: #9CA3AF; font-variant-numeric: tabular-nums; }
 .service-hours { font-size: 22rpx; color: #9CA3AF; font-variant-numeric: tabular-nums; }
 
 .sync-banner {
@@ -833,6 +960,42 @@ export default {
 	padding: 14rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
 	padding: 14rpx 24rpx calc(20rpx + constant(safe-area-inset-bottom));
 }
+.pending-attach {
+	display: flex;
+	align-items: center;
+	gap: 14rpx;
+	padding: 14rpx 18rpx;
+	margin-bottom: 12rpx;
+	border-radius: 14rpx;
+	background: #F5F6F8;
+}
+.pending-attach-info {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2rpx;
+}
+.pending-attach-name {
+	font-size: 24rpx;
+	font-weight: 500;
+	color: #111827;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pending-attach-meta {
+	font-size: 21rpx;
+	color: #6B7280;
+	font-variant-numeric: tabular-nums;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pending-attach-remove {
+	padding: 6rpx;
+	flex-shrink: 0;
+}
 .quick-scroll {
 	width: 100%;
 	margin-bottom: 12rpx;
@@ -849,6 +1012,11 @@ export default {
 	background: #F5F6F8;
 	font-size: 23rpx;
 	color: #374151;
+}
+.quick-chip.action-chip {
+	background: #EEF4FF;
+	color: #165DFF;
+	font-weight: 500;
 }
 .input-area {
 	display: flex;

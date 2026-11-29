@@ -4,9 +4,26 @@
 
 		<scroll-view class="scroll-content" scroll-y="true" :enhanced="true" :show-scrollbar="false">
 			<view class="page-content">
-				<!-- 进行中的咨询置顶入口（仅存在活跃会话时显示） -->
+				<!-- 问题搜索：本地即时检索，未命中可一键带关键词转人工 -->
+				<view class="search-bar">
+					<SmIcon name="state-search" size="30rpx" />
+					<input
+						v-model="keyword"
+						class="search-input"
+						type="text"
+						confirm-type="search"
+						placeholder="搜索常见问题，如：下发、离线、发票"
+						placeholder-class="search-placeholder"
+						maxlength="40"
+					/>
+					<view v-if="keyword" class="search-clear" role="button" tabindex="0" aria-label="清空搜索" @tap="clearKeyword">
+						<SmIcon name="close" size="22rpx" />
+					</view>
+				</view>
+
+				<!-- 进行中的咨询置顶入口（仅存在活跃会话且未搜索时显示） -->
 				<view
-					v-if="loggedIn && activeTicket"
+					v-if="!hasKeyword && loggedIn && activeTicket"
 					class="surface active-session"
 					role="button"
 					tabindex="0"
@@ -29,8 +46,8 @@
 					</view>
 				</view>
 
-				<!-- 自助服务宫格 -->
-				<view class="surface quick-panel">
+				<!-- 自助服务五宫格 -->
+				<view v-if="!hasKeyword" class="surface quick-panel">
 					<view class="quick-grid">
 						<view
 							v-for="tool in quickTools"
@@ -42,52 +59,70 @@
 							@tap="openTool(tool)"
 						>
 							<view class="quick-icon">
-								<SmIcon :name="tool.icon" size="42rpx" />
+								<SmIcon :name="tool.icon" size="40rpx" />
 							</view>
 							<text class="quick-label">{{ tool.label }}</text>
 						</view>
 					</view>
 				</view>
 
-				<!-- 常见问题（极简分割线列表，无框套框） -->
+				<!-- 常见问题 / 搜索结果 -->
 				<view class="surface list-panel">
 					<view class="panel-header">
-						<text class="panel-title">常见问题</text>
+						<text class="panel-title">{{ hasKeyword ? '相关问题' : '常见问题' }}</text>
 					</view>
-					<view class="faq-list">
+					<view v-if="!filteredFaqs.length" class="search-empty">
+						<text class="search-empty-text">未找到与“{{ keyword.trim() }}”直接匹配的说明</text>
+						<view class="search-empty-link" role="button" tabindex="0" @tap="contactWithKeyword">
+							<text>带此问题咨询客服 ›</text>
+						</view>
+					</view>
+					<view v-else class="faq-list">
 						<view
-							v-for="(item, index) in faqItems"
+							v-for="(item, index) in filteredFaqs"
 							:key="item.question"
 							class="faq-row"
-							:class="{ open: openFaqIndex === index }"
+							:class="{ open: isFaqOpen(index) }"
 						>
 							<view
 								class="faq-trigger"
 								role="button"
 								tabindex="0"
-								:aria-expanded="openFaqIndex === index ? 'true' : 'false'"
+								:aria-expanded="isFaqOpen(index) ? 'true' : 'false'"
 								@tap="toggleFaq(index)"
 							>
 								<text class="faq-question">{{ item.question }}</text>
-								<text class="faq-arrow" :class="{ open: openFaqIndex === index }">›</text>
+								<text class="faq-arrow" :class="{ open: isFaqOpen(index) }">›</text>
 							</view>
-							<view v-if="openFaqIndex === index" class="faq-detail">
+							<view v-if="isFaqOpen(index)" class="faq-detail">
 								<text class="faq-answer">{{ item.answer }}</text>
-								<view
-									class="faq-contact"
-									role="button"
-									tabindex="0"
-									@tap="contactFromFaq(item)"
-								>
-									<text>仍需协助？联系客服 ›</text>
+								<view class="faq-actions">
+									<view
+										v-if="item.actionUrl"
+										class="faq-action-primary"
+										role="button"
+										tabindex="0"
+										@tap="openFaqAction(item)"
+									>
+										<text>{{ item.actionLabel }} ›</text>
+									</view>
+									<text v-if="item.actionUrl" class="faq-action-sep">·</text>
+									<view
+										class="faq-action-secondary"
+										role="button"
+										tabindex="0"
+										@tap="contactFromFaq(item)"
+									>
+										<text>联系客服 ›</text>
+									</view>
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
 
-				<!-- 服务记录 -->
-				<view v-if="loggedIn && (loading || loadError || list.length > 0 || showEmptyRecords)" class="surface list-panel">
+				<!-- 服务记录（排除已在顶部置顶的进行中会话，默认最多展示 3 条） -->
+				<view v-if="!hasKeyword && loggedIn && shouldShowRecordsPanel" class="surface list-panel">
 					<view class="panel-header">
 						<text class="panel-title">服务记录</text>
 						<view v-if="list.length > 1" class="filter-tabs">
@@ -98,7 +133,7 @@
 								:class="{ active: recordFilter === f.key }"
 								role="button"
 								tabindex="0"
-								@tap="recordFilter = f.key"
+								@tap="selectRecordFilter(f.key)"
 							>{{ f.label }}</text>
 						</view>
 					</view>
@@ -116,7 +151,7 @@
 						</view>
 						<view v-else class="record-list">
 							<view
-								v-for="item in filteredList"
+								v-for="item in visibleRecords"
 								:key="item.id"
 								class="record-row"
 								role="button"
@@ -138,11 +173,20 @@
 									</view>
 								</view>
 							</view>
+							<view
+								v-if="filteredList.length > 3 && !recordsExpanded"
+								class="records-more"
+								role="button"
+								tabindex="0"
+								@tap="recordsExpanded = true"
+							>
+								<text>查看全部 {{ filteredList.length }} 条记录 ›</text>
+							</view>
 						</view>
 					</state-view>
 				</view>
 
-				<view v-else-if="!loggedIn" class="login-hint-row" role="button" tabindex="0" @tap="goLogin">
+				<view v-else-if="!hasKeyword && !loggedIn" class="login-hint-row" role="button" tabindex="0" @tap="goLogin">
 					<text class="login-hint-text">登录后可查看历史服务记录</text>
 					<text class="login-hint-link">去登录 ›</text>
 				</view>
@@ -155,14 +199,14 @@
 				class="primary-btn"
 				role="button"
 				tabindex="0"
-				:aria-label="loggedIn ? '联系客服' : '登录后联系客服'"
+				:aria-label="primaryButtonLabel"
 				@tap="onTapPrimaryContact"
 			>
-				<text class="primary-btn-text">{{ loggedIn ? '联系客服' : '登录后联系客服' }}</text>
+				<text class="primary-btn-text">{{ primaryButtonLabel }}</text>
 			</view>
 			<view class="bottom-meta">
 				<view v-if="loggedIn && isOnline" class="online-dot"></view>
-				<text class="bottom-meta-text">人工服务时间 {{ serviceHours }}{{ loggedIn ? (isOnline ? ' · 当前在线' : ` · 非服务时段留言 ${replyPromise}`) : '' }}</text>
+				<text class="bottom-meta-text">{{ bottomStatusText }}</text>
 			</view>
 		</view>
 
@@ -172,7 +216,7 @@
 				<view class="sheet-header">
 					<view class="sheet-title-group">
 						<text class="sheet-title">联系客服</text>
-						<text class="sheet-sub">{{ isOnline ? '客服在线，发送后进入会话' : `留言提交后将在 ${replyPromise}` }}</text>
+						<text class="sheet-sub">{{ sheetSubtitle }}</text>
 					</view>
 					<view class="sheet-close" role="button" tabindex="0" aria-label="关闭" @tap="closeCompose">
 						<SmIcon name="close" size="26rpx" />
@@ -271,6 +315,7 @@ const QUICK_TOOLS = [
 	{ label: '下发记录', icon: 'bolt', url: '/pages/mine/deploy', auth: true },
 	{ label: '退换售后', icon: 'after-sales', url: '/pages/mine/after-sales', auth: true },
 	{ label: '我的设备', icon: 'devices', url: '/pages/mine/devices', auth: true },
+	{ label: '发票服务', icon: 'invoice', url: '/pages/mine/invoices', auth: true },
 ]
 
 export default {
@@ -284,12 +329,15 @@ export default {
 			showCompose: false,
 			pendingOpenCompose: false,
 			showEmptyRecords: false,
+			recordsExpanded: false,
 			recordFilter: 'all',
+			keyword: '',
 			openFaqIndex: -1,
 			content: '',
 			topicIndex: 0,
 			inputFocus: false,
 			online: false,
+			queueSize: 0,
 			statusTimer: null,
 			list: [],
 			replyPromise: REPLY_PROMISE,
@@ -306,8 +354,44 @@ export default {
 		isOnline() {
 			return !!this.online
 		},
+		hasKeyword() {
+			return !!String(this.keyword || '').trim()
+		},
+		filteredFaqs() {
+			const q = String(this.keyword || '').trim().toLowerCase()
+			if (!q) return this.faqItems
+			return this.faqItems.filter((item) => {
+				const cat = this.categoryLabel(item.category).toLowerCase()
+				return (
+					String(item.question || '').toLowerCase().includes(q)
+					|| String(item.answer || '').toLowerCase().includes(q)
+					|| cat.includes(q)
+				)
+			})
+		},
 		activeTicket() {
 			return this.list.find((item) => this.isTicketActive(item)) || null
+		},
+		primaryButtonLabel() {
+			if (!this.loggedIn) return '登录后联系客服'
+			if (this.activeTicket && !this.productContext && !this.content.trim()) return '继续当前咨询'
+			return '联系客服'
+		},
+		bottomStatusText() {
+			const base = `人工服务时间 ${this.serviceHours}`
+			if (!this.loggedIn) return base
+			if (this.isOnline) {
+				return this.queueSize > 0 ? `${base} · 当前排队 ${this.queueSize} 人` : `${base} · 当前在线`
+			}
+			return `${base} · 非服务时段留言 ${this.replyPromise}`
+		},
+		sheetSubtitle() {
+			if (this.isOnline) {
+				return this.queueSize > 0
+					? `客服在线 · 当前排队 ${this.queueSize} 人，发送后进入会话`
+					: '客服在线，发送后进入会话'
+			}
+			return `留言提交后将在 ${this.replyPromise}`
 		},
 		recordFilters() {
 			return [
@@ -323,7 +407,19 @@ export default {
 			if (this.recordFilter === 'closed') {
 				return this.list.filter((item) => !this.isTicketActive(item))
 			}
+			if (this.activeTicket) {
+				return this.list.filter((item) => item.id !== this.activeTicket.id)
+			}
 			return this.list
+		},
+		visibleRecords() {
+			if (this.recordsExpanded) return this.filteredList
+			return this.filteredList.slice(0, 3)
+		},
+		shouldShowRecordsPanel() {
+			if (this.loading || this.loadError || this.showEmptyRecords) return true
+			if (this.recordFilter !== 'all') return this.list.length > 0
+			return this.filteredList.length > 0 || this.list.length > 1
 		},
 		currentTopic() {
 			return this.topics[this.topicIndex] || this.topics[0]
@@ -359,8 +455,8 @@ export default {
 				uni.removeStorageSync('supportProductContext')
 			}
 		}
-		if (q.compose === '1' || q.category) {
-			if (q.compose === '1') this.pendingOpenCompose = true
+		if (q.compose === '1') {
+			this.pendingOpenCompose = true
 		}
 	},
 	onShow() {
@@ -388,6 +484,18 @@ export default {
 		isTicketActive(item) {
 			return !!(item && (item.status === 'open' || item.status === 'processing' || item.status === 'replied'))
 		},
+		clearKeyword() {
+			this.keyword = ''
+			this.openFaqIndex = -1
+		},
+		isFaqOpen(index) {
+			if (this.hasKeyword && this.filteredFaqs.length === 1 && this.openFaqIndex === -1) return true
+			return this.openFaqIndex === index
+		},
+		selectRecordFilter(key) {
+			this.recordFilter = key
+			this.recordsExpanded = false
+		},
 		goLogin() {
 			uni.switchTab({ url: '/pages/mine/index' })
 		},
@@ -399,6 +507,14 @@ export default {
 			}
 			uni.navigateTo({ url: tool.url })
 		},
+		openFaqAction(item) {
+			if (!item || !item.actionUrl) return
+			if (!this.loggedIn) {
+				this.goLogin()
+				return
+			}
+			uni.navigateTo({ url: item.actionUrl })
+		},
 		toggleFaq(index) {
 			this.openFaqIndex = this.openFaqIndex === index ? -1 : index
 		},
@@ -409,6 +525,18 @@ export default {
 			}
 			const idx = this.topics.findIndex((topic) => topic.value === item.category)
 			if (idx >= 0) this.topicIndex = idx
+			this.showCompose = true
+			this.inputFocus = true
+		},
+		contactWithKeyword() {
+			if (!this.loggedIn) {
+				this.goLogin()
+				return
+			}
+			const q = String(this.keyword || '').trim()
+			if (q && !this.content.trim()) {
+				this.content = q
+			}
 			this.showCompose = true
 			this.inputFocus = true
 		},
@@ -498,8 +626,10 @@ export default {
 				const res = await ticketApi.onlineStatus()
 				const data = (res && res.data) || {}
 				this.online = !!data.online
+				this.queueSize = Number(data.queue_size || 0)
 			} catch (e) {
 				this.online = false
+				this.queueSize = 0
 			}
 		},
 		goDetail(item) {
@@ -592,6 +722,7 @@ export default {
 					: await ticketApi.create(payload)
 				const id = res && res.data && res.data.id
 				this.content = ''
+				this.keyword = ''
 				this.productContext = null
 				this.showCompose = false
 				uni.removeStorageSync('supportProductContext')
@@ -632,6 +763,40 @@ export default {
 
 .page-content {
 	padding: 20rpx 24rpx 220rpx;
+}
+
+/* 顶部搜索栏 */
+.search-bar {
+	height: 76rpx;
+	padding: 0 24rpx;
+	margin-bottom: 20rpx;
+	border-radius: 18rpx;
+	background: #FFFFFF;
+	display: flex;
+	align-items: center;
+	gap: 14rpx;
+}
+.search-input {
+	flex: 1;
+	min-width: 0;
+	height: 76rpx;
+	padding: 0;
+	border: none;
+	outline: none;
+	background: transparent;
+	font-family: inherit;
+	font-size: 26rpx;
+	color: #111827;
+}
+.search-placeholder {
+	color: #9CA3AF;
+}
+.search-clear {
+	padding: 8rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
 }
 
 .surface {
@@ -711,34 +876,35 @@ export default {
 	color: #165DFF;
 }
 
-/* 自助服务宫格 */
+/* 自助服务五宫格 */
 .quick-panel {
-	padding: 28rpx 16rpx;
+	padding: 26rpx 12rpx;
 }
 .quick-grid {
 	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 8rpx;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 6rpx;
 }
 .quick-item {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 14rpx;
+	gap: 12rpx;
 }
 .quick-icon {
-	width: 80rpx;
-	height: 80rpx;
-	border-radius: 22rpx;
+	width: 74rpx;
+	height: 74rpx;
+	border-radius: 20rpx;
 	background: #F5F7FA;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 }
 .quick-label {
-	font-size: 24rpx;
+	font-size: 23rpx;
 	color: #1F2937;
 	font-weight: 400;
+	white-space: nowrap;
 }
 
 /* 列表通用容器 */
@@ -755,6 +921,25 @@ export default {
 	font-size: 30rpx;
 	font-weight: 600;
 	color: #111827;
+}
+
+/* 搜索无结果 */
+.search-empty {
+	padding: 32rpx 0 38rpx;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14rpx;
+}
+.search-empty-text {
+	font-size: 25rpx;
+	color: #6B7280;
+}
+.search-empty-link {
+	font-size: 25rpx;
+	font-weight: 500;
+	color: #165DFF;
 }
 
 /* 常见问题 */
@@ -795,13 +980,24 @@ export default {
 	line-height: 1.68;
 	color: #6B7280;
 }
-.faq-contact {
-	display: inline-flex;
+.faq-actions {
+	display: flex;
 	align-items: center;
-	margin-top: 14rpx;
+	gap: 14rpx;
+	margin-top: 16rpx;
+}
+.faq-action-primary {
 	font-size: 24rpx;
 	font-weight: 500;
 	color: #165DFF;
+}
+.faq-action-sep {
+	font-size: 22rpx;
+	color: #D1D5DB;
+}
+.faq-action-secondary {
+	font-size: 24rpx;
+	color: #6B7280;
 }
 
 /* 服务记录筛选与行 */
@@ -893,6 +1089,13 @@ export default {
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
+}
+.records-more {
+	padding: 22rpx 0 24rpx;
+	border-top: 1rpx solid #F2F4F7;
+	text-align: center;
+	font-size: 24rpx;
+	color: #6B7280;
 }
 
 .login-hint-row {
@@ -990,6 +1193,7 @@ export default {
 .sheet-sub {
 	font-size: 23rpx;
 	color: #6B7280;
+	font-variant-numeric: tabular-nums;
 }
 .sheet-close {
 	padding: 8rpx;
