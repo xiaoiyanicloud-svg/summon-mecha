@@ -745,3 +745,38 @@ it('后台工作台安全渲染订单与设备结构化附件卡并补全订单�
         ->assertSee('关联机器设备', false)
         ->assertSee('G1-0482', false);
 });
+
+it('客户名下登记设备按 bind_status 查询并在工作台右栏正常展示', function () {
+    $admin = $this->loginAsAdmin(onlineAdminUser());
+    $customer = onlineAdminCustomer();
+    $ticket = onlineAdminTicket(['customer' => $customer, 'assignee_id' => $admin->id]);
+
+    \Webkul\Shop\Models\Device::create([
+        'customer_id'   => $customer->id,
+        'sn'            => 'G1-BIND-009',
+        'display_name'  => '测试登记机体',
+        'bind_status'   => \Webkul\Shop\Models\Device::STATUS_BOUND,
+        'verify_status' => \Webkul\Shop\Models\Device::VERIFY_REGISTERED,
+        'bound_at'      => now(),
+    ]);
+
+    $this->get(route('admin.customers.tickets.show', $ticket->id))
+        ->assertOk()
+        ->assertSee('名下登记设备', false)
+        ->assertSee('G1-BIND-009', false)
+        ->assertSee('未核验', false);
+});
+
+it('无进行中会话时访问客服工作台渲染待命工作台而非跳回列表', function () {
+    $this->loginAsAdmin(onlineAdminUser());
+
+    SupportTicket::query()
+        ->whereIn('status', [SupportTicket::STATUS_OPEN, SupportTicket::STATUS_PROCESSING])
+        ->update(['status' => SupportTicket::STATUS_CLOSED]);
+
+    $this->get(route('admin.customers.support.workbench'))
+        ->assertOk()
+        ->assertSee('id="support-workspace"', false)
+        ->assertSee('当前暂无进行中的客服会话', false)
+        ->assertSee('id="presence-toggle"', false);
+});

@@ -122,22 +122,32 @@ class SupportTicketController extends Controller
         $quickReplyStats = $this->quickReplyStats(7);
         $categoryOptions = SupportTicket::CATEGORY_LABELS;
 
-        $recentOrders = ($ticket->customer_id && Schema::hasTable('orders'))
-            ? OrderProxy::modelClass()::query()
-                ->where('customer_id', $ticket->customer_id)
-                ->orderByDesc('id')
-                ->limit(3)
-                ->get(['id', 'increment_id', 'status', 'grand_total', 'created_at'])
-            : collect();
+        $recentOrders = collect();
+        if ($ticket->customer_id && Schema::hasTable('orders')) {
+            try {
+                $recentOrders = OrderProxy::modelClass()::query()
+                    ->where('customer_id', $ticket->customer_id)
+                    ->orderByDesc('id')
+                    ->limit(3)
+                    ->get(['id', 'increment_id', 'status', 'grand_total', 'created_at']);
+            } catch (\Throwable) {
+                $recentOrders = collect();
+            }
+        }
 
-        $registeredDevices = ($ticket->customer_id && Schema::hasTable('devices'))
-            ? Device::query()
-                ->where('customer_id', $ticket->customer_id)
-                ->where('status', Device::STATUS_BOUND)
-                ->orderByDesc('id')
-                ->limit(5)
-                ->get(['id', 'sn', 'display_name', 'verify_status'])
-            : collect();
+        $registeredDevices = collect();
+        if ($ticket->customer_id && Schema::hasTable('devices')) {
+            try {
+                $registeredDevices = Device::query()
+                    ->where('customer_id', $ticket->customer_id)
+                    ->where('bind_status', Device::STATUS_BOUND)
+                    ->orderByDesc('id')
+                    ->limit(5)
+                    ->get(['id', 'sn', 'display_name', 'verify_status']);
+            } catch (\Throwable) {
+                $registeredDevices = collect();
+            }
+        }
 
         $data = compact(
             'ticket',
@@ -172,14 +182,13 @@ class SupportTicketController extends Controller
     }
 
     /**
-     * 工作台入口：没有指定工单时，自动跳到最该处理的一张会话。
-     *
-     * 顺序：我的接待 → 在线排队 → 留言待处理。没有可处理会话时回工单列表，
-     * 不渲染一个空白的三栏工作台。
+     * 工作台入口：优先进入待处理会话；若当前暂无待处理会话，直接进入待命工作台，
+     * 保证客服随时可以进入工作台开启「上线接待」并等待实时进线。
      */
     public function workbench(Request $request)
     {
-        $adminId = auth()->guard('admin')->user()->id;
+        $currentAdmin = auth()->guard('admin')->user();
+        $adminId = $currentAdmin->id;
         $excludeId = (int) $request->query('exclude', 0);
 
         $ticket = SupportTicket::query()
@@ -215,9 +224,54 @@ class SupportTicketController extends Controller
             return redirect()->route('admin.customers.tickets.show', $ticket->id);
         }
 
-        session()->flash('success', '当前没有待处理的客服会话。');
+        // 在工作台内点「下一条待处理」但已无其他待处理会话时，留在当前工单，不踢回列表。
+        if ($excludeId > 0 && SupportTicket::whereKey($excludeId)->exists()) {
+            session()->flash('success', '当前没有其他待处理的客服会话。');
 
-        return redirect()->route('admin.customers.tickets.index');
+            return redirect()->route('admin.customers.tickets.show', $excludeId);
+        }
+
+        // 若有挂起中或其他客服接待中的活跃会话，进入最近一条活跃会话。
+        $anyActive = SupportTicket::query()
+            ->whereIn('status', [SupportTicket::STATUS_OPEN, SupportTicket::STATUS_PROCESSING])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($anyActive) {
+            return redirect()->route('admin.customers.tickets.show', $anyActive->id);
+        }
+
+        // 没有任何进行中会话时，直接渲染待命态三栏工作台（可正常上线接待、监听实时进线）。
+        $latestHistoryTicket = SupportTicket::query()
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->first();
+
+        $data = [
+            'ticket'              => null,
+            'customer'            => null,
+            'incident'            => null,
+            'agentState'          => SupportAgentState::where('admin_id', $adminId)->first(),
+            'onlineAgents'        => SupportAgentState::query()->fresh()->count(),
+            'currentAdminId'      => $adminId,
+            'currentAdminName'    => $currentAdmin->name ?: '平台客服',
+            'inbox'               => $this->customerInbox($adminId),
+            'stats'               => $this->dashboardStats(),
+            'assigneeName'        => null,
+            'customerName'        => '',
+            'historyTickets'      => collect(),
+            'agents'              => $this->assignableAgents($adminId),
+            'transferableAgents'  => [],
+            'quickReplies'        => [],
+            'quickReplyStats'     => $this->quickReplyStats(7),
+            'categoryOptions'     => SupportTicket::CATEGORY_LABELS,
+            'recentOrders'        => collect(),
+            'registeredDevices'   => collect(),
+            'latestHistoryTicket' => $latestHistoryTicket,
+        ];
+
+        return view('admin::customers.tickets.show', $data);
     }
 
     /**

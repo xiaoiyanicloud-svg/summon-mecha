@@ -44,6 +44,8 @@ class SupportTicketDataGrid extends DataGrid
         $this->addFilter('status', 'support_ticket.status');
         $this->addFilter('priority', 'support_ticket.priority');
         $this->addFilter('assignee_name', 'admins.name');
+        $this->addFilter('sla_due_at', 'support_ticket.sla_due_at');
+        $this->addFilter('updated_at', 'support_ticket.updated_at');
 
         return $queryBuilder;
     }

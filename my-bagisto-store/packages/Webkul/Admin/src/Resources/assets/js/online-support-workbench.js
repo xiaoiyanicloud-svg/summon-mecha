@@ -849,7 +849,7 @@ function bootSupportWorkspace() {
     }
 
     async function pollUpdates() {
-        if (polling || status === 'closed') return;
+        if (!config.updatesUrl || !config.ticketId || polling || status === 'closed' || status === 'standby') return;
         // 后台标签默认不轮询；但开启桌面通知后必须在后台继续轮询，
         // 否则“后台提醒”永远不会触发。关闭通知时保持原来的省流量行为。
         if (document.hidden && !notifyEnabled) return;
@@ -1372,10 +1372,9 @@ function bootSupportWorkspace() {
     window.addEventListener('popstate', onPopState);
     cleanups.push(function () { window.removeEventListener('popstate', onPopState); });
 
-    const pollTimer = window.setInterval(
-        pollUpdates,
-        config.serviceMode === 'online' ? 2000 : 5000
-    );
+    const pollTimer = (config.updatesUrl && config.ticketId)
+        ? window.setInterval(pollUpdates, config.serviceMode === 'online' ? 2000 : 5000)
+        : null;
     const conversationTimer = window.setInterval(pollConversations, 3000);
     const initialListTimer = window.setTimeout(pollConversations, 600);
 
@@ -1388,7 +1387,7 @@ function bootSupportWorkspace() {
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     cleanups.push(function () {
-        window.clearInterval(pollTimer);
+        if (pollTimer) window.clearInterval(pollTimer);
         window.clearInterval(conversationTimer);
         window.clearTimeout(initialListTimer);
         document.removeEventListener('visibilitychange', onVisibilityChange);

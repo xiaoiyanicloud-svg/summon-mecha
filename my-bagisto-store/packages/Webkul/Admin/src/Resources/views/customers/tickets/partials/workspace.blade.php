@@ -5,7 +5,7 @@
             'resolved'   => 'support-tone-resolved',
             'closed'     => 'support-tone-closed',
         ];
-        $statusTone = $statusTones[$ticket->status] ?? $statusTones['closed'];
+        $statusTone = $ticket ? ($statusTones[$ticket->status] ?? $statusTones['closed']) : $statusTones['closed'];
 
         $firstResponseLabel = $stats['first_response'] === null
             ? '—'
@@ -13,40 +13,42 @@
                 ? $stats['first_response'].' 秒'
                 : round($stats['first_response'] / 60).' 分钟');
 
-        $ratingTagsLabel = implode(' / ', array_map(
-            fn ($key) => \Webkul\Shop\Models\SupportTicket::RATING_TAG_LABELS[$key] ?? $key,
-            $ticket->rating_tags ?? []
-        ));
+        $ratingTagsLabel = $ticket
+            ? implode(' / ', array_map(
+                fn ($key) => \Webkul\Shop\Models\SupportTicket::RATING_TAG_LABELS[$key] ?? $key,
+                $ticket->rating_tags ?? []
+            ))
+            : '';
 
         $supportWorkspaceConfig = [
-            'updatesUrl'           => route('admin.customers.tickets.updates', $ticket->id),
-            'replyUrl'             => route('admin.customers.tickets.reply', $ticket->id),
-            'readUrl'              => route('admin.customers.tickets.read', $ticket->id),
+            'updatesUrl'           => $ticket ? route('admin.customers.tickets.updates', $ticket->id) : null,
+            'replyUrl'             => $ticket ? route('admin.customers.tickets.reply', $ticket->id) : null,
+            'readUrl'              => $ticket ? route('admin.customers.tickets.read', $ticket->id) : null,
             'presenceUrl'          => route('admin.customers.support.presence'),
             'conversationsUrl'     => route('admin.customers.support.conversations'),
-            'statusUrl'            => route('admin.customers.tickets.status', $ticket->id),
-            'claimUrl'             => route('admin.customers.tickets.claim', $ticket->id),
-            'releaseUrl'           => route('admin.customers.tickets.release', $ticket->id),
-            'transferUrl'          => route('admin.customers.tickets.transfer', $ticket->id),
-            'holdUrl'              => route('admin.customers.tickets.hold', $ticket->id),
-            'resumeUrl'            => route('admin.customers.tickets.resume', $ticket->id),
-            'noteUrl'              => route('admin.customers.tickets.notes.store', $ticket->id),
-            'typingUrl'            => route('admin.customers.tickets.typing', $ticket->id),
+            'statusUrl'            => $ticket ? route('admin.customers.tickets.status', $ticket->id) : null,
+            'claimUrl'             => $ticket ? route('admin.customers.tickets.claim', $ticket->id) : null,
+            'releaseUrl'           => $ticket ? route('admin.customers.tickets.release', $ticket->id) : null,
+            'transferUrl'          => $ticket ? route('admin.customers.tickets.transfer', $ticket->id) : null,
+            'holdUrl'              => $ticket ? route('admin.customers.tickets.hold', $ticket->id) : null,
+            'resumeUrl'            => $ticket ? route('admin.customers.tickets.resume', $ticket->id) : null,
+            'noteUrl'              => $ticket ? route('admin.customers.tickets.notes.store', $ticket->id) : null,
+            'typingUrl'            => $ticket ? route('admin.customers.tickets.typing', $ticket->id) : null,
             'quickReplyEventUrl'   => route('admin.customers.support.quick-replies.event'),
             'indexUrl'             => route('admin.customers.tickets.index'),
             'csrf'                 => csrf_token(),
-            'ticketId'             => $ticket->id,
-            'ticketNo'             => $ticket->ticket_no,
-            'serviceMode'          => $ticket->service_mode,
-            'status'               => $ticket->status,
-            'category'             => $ticket->category,
-            'priority'             => $ticket->priority,
-            'assigneeId'           => $ticket->assignee_id,
-            'held'                 => $ticket->isHeld(),
+            'ticketId'             => $ticket?->id ?? 0,
+            'ticketNo'             => $ticket?->ticket_no ?? '',
+            'serviceMode'          => $ticket?->service_mode ?? 'online',
+            'status'               => $ticket?->status ?? 'standby',
+            'category'             => $ticket?->category ?? 'other',
+            'priority'             => $ticket?->priority ?? 'normal',
+            'assigneeId'           => $ticket?->assignee_id,
+            'held'                 => (bool) ($ticket?->isHeld() ?? false),
             'currentAdminId'       => $currentAdminId,
             'currentAdminName'     => $currentAdminName,
             'initialOnline'        => (bool) ($agentState?->isFresh() ?? false),
-            'initialLastMessageId' => (int) ($ticket->messages->max('id') ?? 0),
+            'initialLastMessageId' => (int) ($ticket ? ($ticket->messages->max('id') ?? 0) : 0),
             'statusTones'          => $statusTones,
             'categoryTones'        => \Webkul\Shop\Models\SupportTicket::CATEGORY_TONES,
             'categoryLabels'       => \Webkul\Shop\Models\SupportTicket::CATEGORY_LABELS,
@@ -58,7 +60,7 @@
         <x-admin::flash />
 
         {{-- 今日口径：先看数，再看会话。没有这排数字，工作台只能说“我在忙”。 --}}
-        <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <div v-pre class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900">
             <span>今日新会话 <b id="stat-new" class="font-semibold text-gray-800 dark:text-gray-200">{{ $stats['new_today'] }}</b></span>
             <span>已结单 <b id="stat-closed" class="font-semibold text-gray-800 dark:text-gray-200">{{ $stats['closed_today'] }}</b></span>
             <span>待回复 <b id="stat-waiting" class="font-semibold {{ $stats['waiting_reply'] > 0 ? 'support-warn-text' : 'text-gray-800 dark:text-gray-200' }}">{{ $stats['waiting_reply'] }}</b></span>
@@ -69,7 +71,7 @@
             <span class="ml-auto text-gray-400">今日口径</span>
         </div>
 
-        <div class="support-console-grid">
+        <div v-pre class="support-console-grid">
             {{-- 左侧：在线状态 + 会话队列 --}}
             <aside class="support-console-left flex min-h-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <div class="border-b border-gray-100 px-4 py-3 dark:border-gray-800">
@@ -120,12 +122,13 @@
                 <div id="conversation-list" class="journal-scroll min-h-0 flex-1 overflow-y-auto">
                     @include('admin::customers.tickets.partials.conversation-list', [
                         'inbox'    => $inbox,
-                        'activeId' => $ticket->id,
+                        'activeId' => $ticket?->id ?? 0,
                     ])
                 </div>
                 <p id="inbox-filter-empty" class="hidden px-4 py-4 text-center text-xs text-gray-400">没有符合条件的客户</p>
             </aside>
 
+            @if ($ticket)
             {{-- 中间：当前会话 --}}
             <section class="support-console-center flex min-h-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3 dark:border-gray-800">
@@ -612,5 +615,48 @@
                     </div>
                 </section>
             </aside>
+            @else
+            {{-- 待命态中间栏：当前暂无进行中会话 --}}
+            <section class="support-console-center flex min-h-0 flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-12 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <div class="support-brand-mark flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-semibold shadow-sm">S</div>
+                <p class="mt-4 text-base font-semibold text-gray-900 dark:text-white">当前暂无进行中的客服会话</p>
+                <p class="mt-2 max-w-md text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+                    请先在左上角开启「上线接待」保持在线状态。当有客户发起新的咨询或留言时，左侧收件箱会自动刷新并提醒，点击客户即可直接接入沟通。
+                </p>
+                <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                    @if (! empty($latestHistoryTicket))
+                        <a href="{{ route('admin.customers.tickets.show', $latestHistoryTicket->id) }}" data-workspace-link class="support-btn support-btn-primary">
+                            查看最近历史工单（{{ $latestHistoryTicket->ticket_no }}）
+                        </a>
+                    @endif
+                    <a href="{{ route('admin.customers.tickets.index') }}" class="support-btn support-btn-ghost">返回工单列表</a>
+                </div>
+            </section>
+
+            {{-- 待命态右栏：班次与在线客服状态 --}}
+            <aside class="support-console-right journal-scroll min-h-0 space-y-3 overflow-y-auto">
+                <section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-semibold text-gray-900 dark:text-white">值班坐席状态</p>
+                        <span class="text-[10px] text-gray-400">{{ count($agents ?? []) }} 位坐席</span>
+                    </div>
+                    <p class="mt-2 text-xs leading-relaxed text-gray-500">
+                        只有开启「上线接待」且保持页面打开的客服，用户端才会显示为实时在线。
+                    </p>
+                    @if (! empty($agents))
+                        <div class="mt-3 space-y-1.5">
+                            @foreach ($agents as $agent)
+                                <div class="flex items-center justify-between gap-2 rounded-lg border border-gray-100 px-2.5 py-1.5 text-xs dark:border-gray-800">
+                                    <span class="truncate font-medium text-gray-700 dark:text-gray-200">{{ $agent['name'] }}</span>
+                                    <span class="shrink-0 text-[10px] {{ $agent['is_online'] ? 'text-emerald-600' : 'text-gray-400' }}">
+                                        {{ $agent['is_online'] ? '在线' : '离线' }} · {{ $agent['active_count'] }}/{{ $agent['max_concurrent'] }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+            </aside>
+            @endif
         </div>
     </div>

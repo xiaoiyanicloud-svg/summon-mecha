@@ -1,5 +1,5 @@
 <x-admin::layouts>
-    <x-slot:title>客服工作台 {{ $ticket->ticket_no }}</x-slot:title>
+    <x-slot:title>客服工作台{{ $ticket?->ticket_no ? ' '.$ticket->ticket_no : '' }}</x-slot:title>
 
     @include('admin::customers.tickets.partials.workspace')
 
@@ -175,6 +175,6 @@
     @endpush
 
     @push('scripts')
-        <script src="{{ route('admin.customers.support.workbench-script', ['v' => '20261128-classify-1']) }}"></script>
+        <script src="{{ route('admin.customers.support.workbench-script', ['v' => '20261129-workbench-fix-1']) }}"></script>
     @endpush
 </x-admin::layouts>
