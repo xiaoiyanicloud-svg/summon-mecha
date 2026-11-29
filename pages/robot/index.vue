@@ -298,13 +298,53 @@
               <text class="detail-original" v-if="selectedProduct.originalPrice">¥{{ selectedProduct.originalPrice }}</text>
             </view>
             <text class="detail-name">{{ selectedProduct.name }}</text>
-            <view class="sibling-switch-card" v-if="siblingTobProduct" @tap="switchToSiblingTobProduct">
-              <text class="sibling-switch-tag">{{ siblingTobProduct.catalogKind === 'buy' ? '支持购买' : '支持租赁' }}</text>
-              <text class="sibling-switch-text">该机型另有{{ siblingTobProduct.catalogKind === 'buy' ? '买断采购' : '日租方案' }}（¥{{ siblingTobProduct.bagistoPrice || siblingTobProduct.price }}{{ siblingTobProduct.catalogKind === 'rent' ? '/天' : '' }}）</text>
-              <text class="sibling-switch-arrow">切换 ›</text>
-            </view>
-            <!-- [LINK_TAG] 已隐藏"已对接官方商品"状态提示(原: ●已对接官方商品 / ●未对接官方商品) -->
           </view>
+
+          <!-- 租售专属：核心参数微格 + 方式/套餐/参数行式卡（标题与保障图之间精简高密度展示） -->
+          <view class="detail-meta-card" v-if="(actionType === 'rent' || actionType === 'buy') && showMetaCard">
+            <view class="highlight-strip" v-if="highlightSpecs.length >= 2">
+              <view class="highlight-cell" v-for="(hs, hIdx) in highlightSpecs" :key="hIdx">
+                <text class="highlight-val">{{ hs.value }}</text>
+                <text class="highlight-key">{{ hs.label }}</text>
+              </view>
+            </view>
+
+            <view class="meta-rows" v-if="siblingTobProduct || (actionType === 'rent' && rentalPlans.length) || rentRuleSummary || displaySpecsList.length">
+              <view class="meta-row" v-if="siblingTobProduct">
+                <text class="meta-label">方式</text>
+                <view class="meta-body mode-pills">
+                  <text class="mode-pill active">{{ actionType === 'rent' ? `租赁 ¥${detailPrice}/天起` : `购买 ¥${detailPrice}` }}</text>
+                  <text class="mode-pill" @tap="switchToSiblingTobProduct">
+                    {{ siblingTobProduct.catalogKind === 'buy' ? `购买 ¥${siblingTobProduct.bagistoPrice || siblingTobProduct.price}` : `租赁 ¥${siblingTobProduct.bagistoPrice || siblingTobProduct.price}/天起` }}
+                  </text>
+                </view>
+              </view>
+
+              <view class="meta-row" v-if="actionType === 'rent' && rentalPlans.length">
+                <text class="meta-label">套餐</text>
+                <view class="meta-body plan-pills">
+                  <text
+                    class="plan-pill"
+                    v-for="(plan, pIdx) in rentalPlans"
+                    :key="pIdx"
+                    @tap="openRentWithPlan(plan)"
+                  >{{ plan.name }}{{ plan.base_price_yuan ? ` · ¥${plan.base_price_yuan}/天` : '' }}</text>
+                </view>
+              </view>
+
+              <view class="meta-row" v-if="rentRuleSummary">
+                <text class="meta-label">{{ actionType === 'rent' ? '租期' : '交付' }}</text>
+                <text class="meta-body meta-value-text">{{ rentRuleSummary }}</text>
+              </view>
+
+              <view class="meta-row meta-row-click" v-if="displaySpecsList.length" role="button" tabindex="0" @tap="openSpecsModal">
+                <text class="meta-label">参数</text>
+                <text class="meta-body meta-value-ellipsis">{{ displaySpecsSummary }}</text>
+                <text class="meta-more">全部 {{ displaySpecsList.length }} 项 ›</text>
+              </view>
+            </view>
+          </view>
+
           <!-- 配件定制：只给报价入口，不显示固定总价 -->
           <view class="quote-note" v-if="actionType === 'accessory' && selectedProduct.quoteRequired">
             <text class="quote-title">定制款需先报价</text>
@@ -334,14 +374,18 @@
               <text class="adapt-name" v-for="r in relatedList" :key="r.id">{{ r.name }}</text>
             </view>
           </view>
-          <!-- 产品参数:有后端属性时展示(已过滤系统字段),无则隐藏 -->
-          <view class="spec-card" v-if="detailSpecs.length">
+          <!-- 配件参数：仅非租售保留平铺表，租售已收敛进上方行式卡 + 全量参数抽屉 -->
+          <view class="spec-card" v-if="actionType !== 'rent' && actionType !== 'buy' && detailSpecs.length">
             <view class="spec-row" v-for="(s, idx) in detailSpecs" :key="idx">
               <text class="spec-label">{{ s.name }}</text>
               <text class="spec-value">{{ s.value }}</text>
             </view>
           </view>
-          <view class="service-area" :class="{ 'service-area-cover': actionType === 'rent' || actionType === 'buy' }">
+          <view
+            class="service-area"
+            :class="{ 'service-area-cover': actionType === 'rent' || actionType === 'buy' }"
+            @tap="(actionType === 'rent' || actionType === 'buy') && openServiceModal()"
+          >
             <image
               v-if="actionType === 'rent' || actionType === 'buy'"
               class="service-cover-img"
@@ -358,23 +402,39 @@
               </view>
             </template>
           </view>
-          <view class="detail-tabs">
-            <text class="detail-tab" :class="{ active: detailTab === 'desc' }" @tap="detailTab = 'desc'">商品详情</text>
-            <text class="detail-tab" :class="{ active: detailTab === 'faq' }" @tap="detailTab = 'faq'">常见问题</text>
-          </view>
-          <view class="tab-content" v-show="detailTab === 'desc'">
-            <view class="rich-text">
-              <text class="rich-title">产品介绍</text>
-              <!-- 连接后台商品描述(富文本);无则显示占位,不再用硬代码 -->
-              <rich-text v-if="selectedProduct.bagistoDescription" class="rich-html" :nodes="selectedProduct.bagistoDescription"></rich-text>
-              <text v-else class="rich-text-empty">暂无商品详情</text>
+          <view class="detail-section-card">
+            <view class="detail-tabs">
+              <view class="detail-tab" :class="{ active: detailTab === 'desc' }" @tap="detailTab = 'desc'">
+                <text class="detail-tab-text">商品详情</text>
+              </view>
+              <view class="detail-tab" :class="{ active: detailTab === 'faq' }" @tap="detailTab = 'faq'">
+                <text class="detail-tab-text">常见问题</text>
+              </view>
             </view>
-          </view>
-          <view class="tab-content" v-show="detailTab === 'faq'">
-            <view class="faq-list">
-              <view class="faq-item" v-for="(faq, idx) in faqList" :key="idx">
-                <text class="faq-q">Q：{{ faq.q }}</text>
-                <text class="faq-a">A：{{ faq.a }}</text>
+            <view class="tab-content" v-show="detailTab === 'desc'">
+              <view class="rich-text">
+                <!-- 连接后台商品描述(富文本);无则显示轻量引导 -->
+                <rich-text v-if="selectedProduct.bagistoDescription" class="rich-html" :nodes="selectedProduct.bagistoDescription"></rich-text>
+                <view v-else class="rich-empty-wrap">
+                  <text class="rich-text-empty">暂无更多图文介绍，可点击上方查看详细参数或联系客服</text>
+                </view>
+              </view>
+            </view>
+            <view class="tab-content" v-show="detailTab === 'faq'">
+              <view class="faq-list">
+                <view class="faq-item" v-for="(faq, idx) in faqList" :key="idx">
+                  <view class="faq-q-row">
+                    <text class="faq-badge">问</text>
+                    <text class="faq-q">{{ faq.q }}</text>
+                  </view>
+                  <view class="faq-a-row">
+                    <text class="faq-badge answer">答</text>
+                    <text class="faq-a">{{ faq.a }}</text>
+                  </view>
+                </view>
+              </view>
+              <view class="faq-help-row" role="button" tabindex="0" @tap="callService">
+                <text class="faq-help-text">还有其他疑问？联系在线客服 ›</text>
               </view>
             </view>
           </view>
@@ -478,6 +538,49 @@
 
         <!-- 确认 -->
         <view class="sheet-confirm" @tap="confirmRent">确认 ¥{{ rentTotal() }}元</view>
+      </view>
+    </view>
+
+    <!-- ===== 产品参数抽屉（收起冗长参数表，保持首屏紧凑） ===== -->
+    <view class="rent-modal-mask" v-if="showDetail && showSpecsModal">
+      <view class="rent-modal-backdrop" @tap="showSpecsModal = false"></view>
+      <view class="rent-sheet specs-sheet">
+        <view class="sheet-head">
+          <text class="specs-sheet-title">产品参数</text>
+          <text class="sheet-close" @tap="showSpecsModal = false">✕</text>
+        </view>
+        <scroll-view class="specs-sheet-scroll" scroll-y="true" :enhanced="true" :show-scrollbar="false">
+          <view class="specs-sheet-row" v-for="(s, idx) in displaySpecsList" :key="idx">
+            <text class="specs-sheet-label">{{ s.name }}</text>
+            <text class="specs-sheet-value">{{ s.value }}</text>
+          </view>
+        </scroll-view>
+        <view class="specs-sheet-done" @tap="showSpecsModal = false">完成</view>
+      </view>
+    </view>
+
+    <!-- ===== 平台保障说明抽屉（点击保险保障横幅查看真实条款） ===== -->
+    <view class="rent-modal-mask" v-if="showDetail && showServiceModal">
+      <view class="rent-modal-backdrop" @tap="showServiceModal = false"></view>
+      <view class="rent-sheet specs-sheet">
+        <view class="sheet-head">
+          <text class="specs-sheet-title">{{ serviceInfo.title }}</text>
+          <text class="sheet-close" @tap="showServiceModal = false">✕</text>
+        </view>
+        <view class="service-sheet-list">
+          <view class="service-sheet-row" v-for="(svc, idx) in serviceInfo.items" :key="idx">
+            <text class="service-sheet-label" v-if="svc.label">{{ svc.label }}</text>
+            <text class="service-sheet-value">{{ svc.value }}</text>
+          </view>
+          <view class="service-sheet-row">
+            <text class="service-sheet-label">保障范围</text>
+            <text class="service-sheet-value">具体承保、运费及服务条款以订单结算确认与页面标注为准</text>
+          </view>
+        </view>
+        <view class="specs-sheet-actions">
+          <view class="specs-sheet-secondary" @tap="showServiceModal = false; callService()">咨询客服</view>
+          <view class="specs-sheet-done flex-1" @tap="showServiceModal = false">知道了</view>
+        </view>
       </view>
     </view>
 
@@ -824,6 +927,8 @@ export default {
       scenesLoading: true, scenesError: '', planSubmitting: false,
 
       showDetail: false,
+      showSpecsModal: false,
+      showServiceModal: false,
       detailImgHeight: DETAIL_IMG_DEFAULT_HEIGHT,
       selectedProduct: null,
       actionType: 'rent',
@@ -1087,6 +1192,105 @@ export default {
         }
       }
       return [...raasSpecs, ...baseSpecs]
+    },
+    rentalPlans() {
+      const rm = this.selectedProduct && this.selectedProduct.raasMeta
+      return (rm && Array.isArray(rm.rental_plans)) ? rm.rental_plans.filter(p => p && p.name) : []
+    },
+    rentRuleSummary() {
+      const p = this.selectedProduct
+      if (!p) return ''
+      const rm = p.raasMeta || null
+      if (this.actionType === 'rent') {
+        const parts = []
+        const minD = this.selectedProductMinDays
+        const maxD = this.selectedProductMaxDays
+        if (minD > 1 || (rm && rm.min_rent_days)) parts.push(`最低 ${minD} 天起租`)
+        if (maxD > 0) parts.push(`最长 ${maxD} 天`)
+        if (p.rentableStock !== null && p.rentableStock !== undefined) {
+          parts.push(p.rentableStock > 0 ? `可租 ${p.rentableStock} 台` : '当前暂无可租库存')
+        }
+        if (!parts.length) return '支持 1 天起灵活下单或批量预约'
+        return parts.join(' · ')
+      }
+      if (this.actionType === 'buy') {
+        const parts = []
+        if (rm && rm.sellable_stock != null) {
+          parts.push(Number(rm.sellable_stock) > 0 ? `现货 ${rm.sellable_stock} 台` : '需确认排期')
+        }
+        if (p.brandName) parts.push(`${p.brandName} 原厂/授权交付`)
+        else parts.push('支持原厂或授权商户质保')
+        return parts.join(' · ')
+      }
+      return ''
+    },
+    displaySpecsList() {
+      return this.detailSpecs.map(s => {
+        if (s.name === '支持指令通道') {
+          const translated = String(s.value || '')
+            .split('/')
+            .map(part => {
+              const token = part.trim().toLowerCase()
+              if (token === 'agent') return '云端下发'
+              if (token === 'manual') return '人工交付'
+              return part.trim()
+            })
+            .filter(Boolean)
+            .join(' / ')
+          return { name: '交付方式', value: translated || s.value }
+        }
+        if (s.name === '平台机型库兼容') {
+          return { name: '兼容机型', value: s.value }
+        }
+        return s
+      })
+    },
+    highlightSpecs() {
+      const p = this.selectedProduct
+      if (!p || (this.actionType !== 'rent' && this.actionType !== 'buy')) return []
+      const skipInStrip = new Set(['品牌', '机器人形态', '平台机型库兼容', '兼容机型', '支持指令通道', '交付方式', '最低起租天数', '最长租期上限', '参考押金', '适配机型', '租期方案'])
+      const hw = []
+      const seen = new Set()
+      for (const s of this.displaySpecsList) {
+        if (skipInStrip.has(s.name) || seen.has(s.name)) continue
+        seen.add(s.name)
+        hw.push({ label: s.name, value: s.value })
+        if (hw.length >= 4) break
+      }
+      const fallback = []
+      if (p.brandName) fallback.push({ label: '品牌', value: p.brandName })
+      if (p.typeLabel) fallback.push({ label: '形态', value: p.typeLabel })
+      if (this.actionType === 'rent') {
+        fallback.push({ label: '起租', value: `${this.selectedProductMinDays} 天起` })
+        if (p.rentableStock !== null && p.rentableStock !== undefined) {
+          fallback.push({ label: '库存', value: `${p.rentableStock} 台` })
+        }
+      } else if (p.raasMeta && p.raasMeta.sellable_stock != null) {
+        fallback.push({ label: '库存', value: `${p.raasMeta.sellable_stock} 台` })
+      }
+      for (const item of fallback) {
+        if (hw.length >= 4) break
+        if (!hw.some(x => x.label === item.label)) hw.push(item)
+      }
+      return hw.slice(0, 4)
+    },
+    displaySpecsSummary() {
+      const skipSummary = new Set(['最低起租天数', '最长租期上限', '租期方案', '平台机型库兼容', '兼容机型', '支持指令通道', '交付方式', '参考押金'])
+      const highlightLabels = new Set(this.highlightSpecs.map(h => h.label))
+      const distinct = this.displaySpecsList.filter(s => !skipSummary.has(s.name) && !highlightLabels.has(s.name))
+      const preferred = distinct.length >= 2 ? distinct : this.displaySpecsList.filter(s => !skipSummary.has(s.name))
+      const source = preferred.length ? preferred : this.displaySpecsList
+      return source.slice(0, 3).map(s => `${s.name} ${s.value}`).join(' · ')
+    },
+    showMetaCard() {
+      if (this.actionType !== 'rent' && this.actionType !== 'buy') return false
+      return !!(
+        this.highlightSpecs.length >= 2
+        || this.siblingTobProduct
+        || (this.actionType === 'rent' && this.rentalPlans.length)
+        || this.rentRuleSummary
+        || this.displaySpecsList.length
+      )
     },
     // 适配机型:只展示机型名。不用 mapCatalogProduct —— 那套是为了取图片/价格的,
     // 这里只需要 name,直接映射更简单
@@ -1483,8 +1687,21 @@ export default {
         ? item.catalogKind
         : (this.currentTab === 'tob' ? (this.tobSubTab === 'buy' ? 'buy' : 'rent') : this.currentTab)
       this.detailTab = 'desc'
+      this.showSpecsModal = false
+      this.showServiceModal = false
       this.showDetail = true
       this.loadRelatedProducts()
+    },
+    openSpecsModal() {
+      if (!this.displaySpecsList.length) return
+      this.showSpecsModal = true
+    },
+    openServiceModal() {
+      this.showServiceModal = true
+    },
+    openRentWithPlan(plan) {
+      const targetDays = plan ? Number(plan.min_days || 0) : 0
+      this.openRentModal(targetDays > 0 ? targetDays : undefined)
     },
 
     // 技能的「适配机型」:读后台关联商品关系(GET /api/products/{id}/related)。
@@ -1678,6 +1895,8 @@ export default {
 
     closeDetail() {
       this.showDetail = false
+      this.showSpecsModal = false
+      this.showServiceModal = false
       this.selectedProduct = null
       if (this.fromHome) {
         this.fromHome = false
@@ -1781,16 +2000,17 @@ export default {
     },
 
     // ===== 租用弹窗（价格/数量/类型/服务时间） =====
-    openRentModal() {
+    openRentModal(preselectDays) {
       if (!this.selectedProduct) return
       const code = this.selectedProduct.type || 'humanoid'
       const idx = this.rentTypeOptions.findIndex(o => o.code === code)
       this.rentForm.productTypeIndex = idx >= 0 ? idx : 0
       const minDays = this.selectedProductMinDays
       const maxDays = this.selectedProductMaxDays
+      const desiredDays = Number(preselectDays) > 0 ? Math.max(minDays, Number(preselectDays)) : minDays
       const matchedDayIdx = this.rentPeriodOptions.findIndex(op => {
         const d = parseInt(op)
-        return d >= minDays && (maxDays <= 0 || d <= maxDays)
+        return d >= desiredDays && (maxDays <= 0 || d <= maxDays)
       })
       this.rentForm.daysIndex = matchedDayIdx >= 0 ? matchedDayIdx : Math.max(0, this.rentPeriodOptions.findIndex(op => parseInt(op) >= minDays))
       this.rentForm.qty = 1
@@ -2973,6 +3193,7 @@ page {
 .detail-scroll {
   flex: 1;
   min-height: 0;
+  background: #F5F6F8;
   /* 顶部灰条(.detail-nav)高 safe+86rpx; 这里给 84rpx 让图片上移 2rpx 塞到灰条正下方,
      消除两者间因 rpx 取整露出的白线(灰条不透明且 z-index 更高, 压住接缝) */
   padding-top: calc(env(safe-area-inset-top) + 84rpx);
@@ -2980,6 +3201,7 @@ page {
 }
 .detail-swiper {
   width: 100%;
+  background: #FFFFFF;
 }
 .swiper-slide {
   width: 100%;
@@ -2999,42 +3221,46 @@ page {
   font-size: 160rpx;
 }
 .detail-info-area {
-  padding: 24rpx 30rpx;
+  background: #FFFFFF;
+  padding: 20rpx 30rpx 26rpx;
+  border-radius: 0 0 24rpx 24rpx;
+  margin-bottom: 18rpx;
 }
 .detail-name {
-  font-size: 40rpx;
+  font-size: 36rpx;
   font-weight: 700;
-  color: #4B5563;
-  margin-top: 14rpx;
+  color: #111827;
+  line-height: 1.42;
+  margin-top: 12rpx;
   display: block;
 }
 .detail-price-row {
-  margin-top: 16rpx;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 .detail-price {
-  font-size: 56rpx;
+  font-size: 52rpx;
   font-weight: 700;
   color: #FF7820;
+  font-variant-numeric: tabular-nums;
 }
 .detail-price .detail-badge {
-  font-size: 26rpx;
+  font-size: 24rpx;
   font-weight: 500;
   color: #FF7820;
   margin-right: 4rpx;
 }
 .detail-price .detail-cur {
   font-size: 26rpx;
-  font-weight: 500;
+  font-weight: 600;
   color: #FF7820;
 }
 .detail-day {
-  font-size: 22rpx;
+  font-size: 23rpx;
   font-weight: 500;
-  color: #1F2937;
+  color: #4B5563;
 }
 .detail-unit {
   font-size: 28rpx;
@@ -3042,9 +3268,131 @@ page {
   margin-left: 4rpx;
 }
 .detail-original {
-  font-size: 22rpx;
+  font-size: 23rpx;
   color: #9CA3AF;
   text-decoration: line-through;
+}
+
+/* 租售专属：标题与保障图之间的核心指标 + 行式选项卡片 */
+.detail-meta-card {
+  margin: 0 24rpx 18rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 6rpx 28rpx;
+}
+.highlight-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8rpx;
+  padding: 22rpx 0 18rpx;
+}
+.highlight-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6rpx;
+  min-width: 0;
+  position: relative;
+}
+.highlight-cell + .highlight-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10rpx;
+  bottom: 10rpx;
+  width: 1rpx;
+  background: #EEF1F6;
+}
+.highlight-val {
+  width: 100%;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.highlight-key {
+  width: 100%;
+  text-align: center;
+  font-size: 21rpx;
+  color: #9CA3AF;
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta-rows {
+  border-top: 1rpx solid #F2F4F7;
+}
+.highlight-strip:empty + .meta-rows,
+.detail-meta-card > .meta-rows:first-child {
+  border-top: none;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx 0;
+  border-top: 1rpx solid #F2F4F7;
+}
+.meta-row:first-child {
+  border-top: none;
+}
+.meta-label {
+  width: 64rpx;
+  font-size: 24rpx;
+  color: #9CA3AF;
+  flex-shrink: 0;
+}
+.meta-body {
+  flex: 1;
+  min-width: 0;
+}
+.mode-pills,
+.plan-pills {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: -10rpx;
+}
+.mode-pill,
+.plan-pill {
+  padding: 10rpx 20rpx;
+  border-radius: 12rpx;
+  background: #F5F6F8;
+  font-size: 23rpx;
+  color: #374151;
+  margin: 0 12rpx 10rpx 0;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.mode-pill.active {
+  background: #EEF4FF;
+  color: #165DFF;
+  font-weight: 600;
+}
+.meta-value-text {
+  font-size: 25rpx;
+  color: #1F2937;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.meta-value-ellipsis {
+  font-size: 25rpx;
+  color: #1F2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta-more {
+  flex-shrink: 0;
+  font-size: 23rpx;
+  color: #9CA3AF;
+  white-space: nowrap;
 }
 .link-tag {
   display: inline-block;
@@ -3062,18 +3410,18 @@ page {
   color: #d97706;
   background: rgba(217, 119, 6, 0.12);
 }
-/* 适配机型(技能/配件详情页):只列机型名。视觉与 .spec-card / .service-area 同一套语言 */
+/* 适配机型(技能/配件详情页):只列机型名。视觉统一白卡 */
 .adapt-card {
-  margin: 0 30rpx 20rpx;
-  background: #F8FAFC;
-  border-radius: 16rpx;
-  padding: 20rpx 24rpx;
+  margin: 0 24rpx 18rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
 }
 .adapt-title {
   display: block;
-  font-size: 26rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  color: #4A5568;
+  color: #111827;
   margin-bottom: 16rpx;
 }
 /* 名字标签自动换行。用 margin 而非 gap:小程序对 flex-wrap + gap 的支持不稳 */
@@ -3085,8 +3433,7 @@ page {
 .adapt-name {
   font-size: 24rpx;
   color: #1A2A3A;
-  background: #FFFFFF;
-  border: 1rpx solid #E5E7EB;
+  background: #F5F6F8;
   border-radius: 10rpx;
   padding: 8rpx 18rpx;
   margin: 0 12rpx 12rpx 0;
@@ -3117,87 +3464,53 @@ page {
 .adapt-detail { display: block; margin-top: 6rpx; font-size: 21rpx; line-height: 1.5; color: #8A9AA8; }
 /* 定制款报价提示 */
 .quote-note {
-  margin: 0 30rpx 20rpx;
+  margin: 0 24rpx 18rpx;
   background: #F8F5FF;
   border: 1rpx solid #E9DDFB;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 20rpx 24rpx;
 }
 .quote-title { display: block; font-size: 26rpx; font-weight: 700; color: #6D28D9; margin-bottom: 8rpx; }
 .quote-text { display: block; font-size: 22rpx; line-height: 1.6; color: #6B7280; }
 .quote-link { display: block; margin-top: 10rpx; font-size: 24rpx; font-weight: 600; color: #6D28D9; }
 .spec-card {
-  margin: 0 30rpx 20rpx;
-  background: #F8FAFC;
-  border-radius: 16rpx;
-  padding: 8rpx 24rpx;
+  margin: 0 24rpx 18rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 8rpx 28rpx;
 }
 .spec-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14rpx 0;
-  border-bottom: 1rpx solid #EFF3F8;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #F2F4F7;
 }
 .spec-row:last-child { border-bottom: none; }
 .spec-label {
   font-size: 24rpx;
-  color: #8A9AA8;
+  color: #9CA3AF;
   flex-shrink: 0;
   margin-right: 20rpx;
 }
 .spec-value {
   font-size: 24rpx;
-  color: #1A2A3A;
+  color: #111827;
   font-weight: 500;
   text-align: right;
   flex: 1;
   min-width: 0;
   word-break: break-all;
 }
-.coupon-area {
-  padding: 0 30rpx 20rpx;
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-}
-.coupon-label {
-  font-size: 28rpx;
-  color: #1F2937;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-.coupon-scroll {
-  white-space: nowrap;
-  flex: 1;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.coupon-scroll::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-.coupon-item {
-  display: inline-block;
-  background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
-  border: 1rpx solid #FFB74D;
-  border-radius: 8rpx;
-  padding: 6rpx 20rpx;
-  font-size: 22rpx;
-  color: #E65100;
-  margin-right: 16rpx;
-}
 .service-area {
-  padding: 0 30rpx 20rpx;
-  background: #F8FAFC;
-  border-radius: 16rpx;
-  margin: 0 30rpx 20rpx;
-  padding: 16rpx 20rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  margin: 0 24rpx 18rpx;
+  padding: 20rpx 28rpx;
 }
 .service-area-cover {
   padding: 0;
-  background: transparent;
+  background: #FFFFFF;
   overflow: hidden;
 }
 .service-cover-img {
@@ -3207,79 +3520,98 @@ page {
 }
 .service-title {
   display: block;
-  font-size: 26rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  color: #4A5568;
-  margin-bottom: 6rpx;
+  color: #111827;
+  margin-bottom: 8rpx;
 }
 .service-item {
   display: flex;
   justify-content: space-between;
-  padding: 12rpx 0;
-  border-bottom: 2rpx solid #EEF2F6;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #F2F4F7;
 }
 .service-item:last-child {
   border-bottom: none;
 }
 .service-label {
-  font-size: 26rpx;
-  color: #6B7280;
+  font-size: 25rpx;
+  color: #9CA3AF;
+  flex-shrink: 0;
+  margin-right: 20rpx;
 }
 .service-value {
-  font-size: 26rpx;
+  font-size: 25rpx;
   color: #1F2937;
-  font-weight: 500;
+  text-align: right;
+}
+
+/* 保障图下方详情/问答卡 */
+.detail-section-card {
+  margin: 0 24rpx 18rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  overflow: hidden;
 }
 .detail-tabs {
   display: flex;
-  background: #ffffff;
-  border-bottom: 2rpx solid #F1F5F9;
-  margin: 0 30rpx;
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #F2F4F7;
+  padding: 0 24rpx;
 }
 .detail-tab {
   flex: 1;
-  text-align: center;
-  padding: 20rpx 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 86rpx;
+}
+.detail-tab-text {
   font-size: 28rpx;
   color: #6B7280;
-  position: relative;
+  font-weight: 500;
 }
-.detail-tab.active {
-  color: #1F2937;
+.detail-tab.active .detail-tab-text {
+  color: #111827;
   font-weight: 600;
+}
+.detail-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 52rpx;
+  height: 5rpx;
+  border-radius: 5rpx 5rpx 0 0;
+  background: #165DFF;
 }
 .tab-content {
-  padding: 20rpx 30rpx;
+  padding: 24rpx 28rpx 28rpx;
 }
 .rich-text {
-  background: #F8FAFC;
-  border-radius: 16rpx;
-  padding: 24rpx;
-}
-.rich-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #1F2937;
-  display: block;
-  margin-bottom: 16rpx;
+  padding: 0;
 }
 .rich-text-content {
   font-size: 26rpx;
-  color: #4B5563;
+  color: #374151;
   line-height: 1.8;
   white-space: pre-line;
 }
 .rich-html {
   font-size: 26rpx;
-  color: #4B5563;
+  color: #374151;
   line-height: 1.8;
 }
-.rich-text-empty {
-  font-size: 26rpx;
-  color: #9CA3AF;
+.rich-empty-wrap {
+  padding: 36rpx 12rpx;
   text-align: center;
-  display: block;
-  padding: 30rpx 0;
+}
+.rich-text-empty {
+  font-size: 25rpx;
+  color: #9CA3AF;
+  line-height: 1.6;
 }
 .rich-image-placeholder {
   width: 100%;
@@ -3296,24 +3628,64 @@ page {
 .faq-list {
   display: flex;
   flex-direction: column;
-  gap: 24rpx;
 }
 .faq-item {
-  background: #F8FAFC;
-  border-radius: 16rpx;
-  padding: 20rpx 24rpx;
+  padding: 24rpx 0;
+  border-top: 1rpx solid #F2F4F7;
+}
+.faq-item:first-child {
+  padding-top: 6rpx;
+  border-top: none;
+}
+.faq-q-row,
+.faq-a-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+}
+.faq-a-row {
+  margin-top: 10rpx;
+}
+.faq-badge {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 8rpx;
+  background: #EEF4FF;
+  color: #165DFF;
+  font-size: 20rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 4rpx;
+}
+.faq-badge.answer {
+  background: #F3F4F6;
+  color: #6B7280;
 }
 .faq-q {
-  font-size: 28rpx;
+  flex: 1;
+  font-size: 27rpx;
   font-weight: 600;
-  color: #1F2937;
-  display: block;
-  margin-bottom: 8rpx;
+  color: #111827;
+  line-height: 1.5;
 }
 .faq-a {
-  font-size: 26rpx;
+  flex: 1;
+  font-size: 25rpx;
   color: #6B7280;
-  line-height: 1.6;
+  line-height: 1.65;
+}
+.faq-help-row {
+  padding: 24rpx 0 4rpx;
+  border-top: 1rpx solid #F2F4F7;
+  text-align: center;
+}
+.faq-help-text {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #165DFF;
 }
 .detail-bottom-bar {
   position: absolute;
@@ -4043,35 +4415,89 @@ page {
   margin-left: auto;
   padding: 4rpx 8rpx;
 }
-.sibling-switch-card {
-  margin-top: 14rpx;
-  padding: 14rpx 18rpx;
-  background: #F8FAFC;
-  border: 1rpx solid #E2E8F0;
-  border-radius: 14rpx;
+/* ===== 产品参数 & 平台保障抽屉 ===== */
+.specs-sheet {
+  padding-top: 28rpx;
+}
+.specs-sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+}
+.specs-sheet-scroll {
+  max-height: 54vh;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.specs-sheet-row,
+.service-sheet-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 22rpx 0;
+  border-top: 1rpx solid #F2F4F7;
+}
+.specs-sheet-row:first-child,
+.service-sheet-row:first-child {
+  border-top: none;
+}
+.specs-sheet-label,
+.service-sheet-label {
+  width: 180rpx;
+  flex-shrink: 0;
+  font-size: 25rpx;
+  color: #9CA3AF;
+  line-height: 1.5;
+}
+.specs-sheet-value,
+.service-sheet-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 25rpx;
+  color: #111827;
+  text-align: right;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.service-sheet-value {
+  text-align: left;
+}
+.specs-sheet-actions {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 16rpx;
+  margin-top: 24rpx;
 }
-.sibling-switch-tag {
-  font-size: 20rpx;
-  font-weight: 600;
-  color: #165DFF;
-  background: #E8F0FE;
-  padding: 4rpx 12rpx;
-  border-radius: 999rpx;
-  flex-shrink: 0;
-}
-.sibling-switch-text {
+.specs-sheet-secondary {
   flex: 1;
-  font-size: 23rpx;
-  color: #334155;
+  height: 84rpx;
+  border-radius: 42rpx;
+  background: #F5F6F8;
+  color: #374151;
+  font-size: 28rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.sibling-switch-arrow {
-  font-size: 24rpx;
+.specs-sheet-done {
+  margin-top: 24rpx;
+  height: 84rpx;
+  border-radius: 42rpx;
+  background: #165DFF;
+  color: #FFFFFF;
+  font-size: 28rpx;
   font-weight: 600;
-  color: #165DFF;
-  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.specs-sheet-actions .specs-sheet-done {
+  margin-top: 0;
+}
+.flex-1 {
+  flex: 1;
 }
 .sheet-min-tip {
   margin: 6rpx 0 8rpx;
