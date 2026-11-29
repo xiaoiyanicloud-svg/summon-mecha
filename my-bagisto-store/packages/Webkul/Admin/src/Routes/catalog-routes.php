@@ -5,6 +5,7 @@ use Webkul\Admin\Http\Controllers\Catalog\AttributeController;
 use Webkul\Admin\Http\Controllers\Catalog\AttributeFamilyController;
 use Webkul\Admin\Http\Controllers\Catalog\AccessoryController;
 use Webkul\Admin\Http\Controllers\Catalog\CatalogBrandController;
+use Webkul\Admin\Http\Controllers\Catalog\CatalogDetailConfigController;
 use Webkul\Admin\Http\Controllers\Catalog\CategoryController;
 use Webkul\Admin\Http\Controllers\Catalog\CompetitionAdminController;
 use Webkul\Admin\Http\Controllers\Catalog\CompetitionAppealAdminController;
@@ -26,6 +27,7 @@ use Webkul\Admin\Http\Controllers\Catalog\Product\GroupedController;
 use Webkul\Admin\Http\Controllers\Catalog\Product\SimpleController;
 use Webkul\Admin\Http\Controllers\Catalog\Product\VirtualController;
 use Webkul\Admin\Http\Controllers\Catalog\ProductController;
+use Webkul\Admin\Http\Controllers\Catalog\RaasProductController;
 use Webkul\Admin\Http\Controllers\Catalog\SceneController;
 use Webkul\Admin\Http\Controllers\Catalog\SkillCategoryController;
 use Webkul\Admin\Http\Controllers\Catalog\SkillController;
@@ -564,6 +566,15 @@ Route::prefix('catalog')->group(function () {
     });
 
     /**
+     * 机器详情页「服务保障横幅、保障条款与 FAQ」全局配置。
+     */
+    Route::controller(CatalogDetailConfigController::class)->prefix('detail-config')->group(function () {
+        Route::get('', 'edit')->name('admin.catalog.detail-config.edit');
+        Route::post('', 'update')->name('admin.catalog.detail-config.update');
+        Route::post('reset', 'reset')->name('admin.catalog.detail-config.reset');
+    });
+
+    /**
      * Sync route.
      */
     Route::get('/sync', [ProductController::class, 'sync']);
@@ -575,6 +586,16 @@ Route::prefix('catalog')->group(function () {
         Route::post('{productId}/profile', 'updateProfile')->whereNumber('productId')->name('admin.catalog.accessories.profile.update');
         Route::post('{productId}/fitments', 'storeFitment')->whereNumber('productId')->name('admin.catalog.accessories.fitments.store');
         Route::delete('{productId}/fitments/{fitmentId}', 'destroyFitment')->whereNumber('productId')->whereNumber('fitmentId')->name('admin.catalog.accessories.fitments.delete');
+    });
+
+    /**
+     * 商品 RaaS 租售扩展、技术参数、阶梯租期方案与单品详情覆盖维护。
+     */
+    Route::controller(RaasProductController::class)->prefix('products/{productId}')->whereNumber('productId')->group(function () {
+        Route::post('raas-profile', 'updateProfile')->name('admin.catalog.products.raas.profile.update');
+        Route::post('rental-plans', 'storeRentalPlan')->name('admin.catalog.products.raas.plans.store');
+        Route::post('rental-plans/{planId}/toggle', 'toggleRentalPlan')->whereNumber('planId')->name('admin.catalog.products.raas.plans.toggle');
+        Route::delete('rental-plans/{planId}', 'destroyRentalPlan')->whereNumber('planId')->name('admin.catalog.products.raas.plans.delete');
     });
 
     /**

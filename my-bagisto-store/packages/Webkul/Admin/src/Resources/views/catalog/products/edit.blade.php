@@ -239,6 +239,9 @@
                         <!-- 配件档案与适配(仅 accessory 分类的商品显示) -->
                         @include('admin::catalog.products.edit.accessory-profile')
 
+                        <!-- RaaS 租售扩展、技术参数、阶梯租期方案与单品详情覆盖(非 skill 商品显示) -->
+                        @include('admin::catalog.products.edit.raas-profile')
+
                         <!-- Include Product Type Additional Blade Files If Any -->
                         @foreach ($product->getTypeInstance()->getAdditionalViews() as $view)
                             @includeIf($view)
@@ -272,6 +275,9 @@
 
                             <!-- 配件档案与适配(仅 accessory 分类的商品显示) -->
                             @include('admin::catalog.products.edit.accessory-profile')
+
+                            <!-- RaaS 租售扩展、技术参数、阶梯租期方案与单品详情覆盖(非 skill 商品显示) -->
+                            @include('admin::catalog.products.edit.raas-profile')
 
                             <!-- Include Product Type Additional Blade Files If Any -->
                             @foreach ($product->getTypeInstance()->getAdditionalViews() as $view)

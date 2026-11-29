@@ -114,6 +114,12 @@ return [
         'sort'       => 3,
         'icon'       => '',
     ], [
+        'key'        => 'catalog.detail-config',
+        'name'       => '详情保障与FAQ',
+        'route'      => 'admin.catalog.detail-config.edit',
+        'sort'       => 3,
+        'icon'       => '',
+    ], [
         'key'        => 'catalog.scenes',
         'name'       => 'admin::app.components.layouts.sidebar.scenes',
         'route'      => 'admin.catalog.scenes.index',

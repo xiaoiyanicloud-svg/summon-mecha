@@ -225,6 +225,16 @@ return [
         'route' => 'admin.catalog.brands.delete',
         'sort'  => 3,
     ], [
+        'key'   => 'catalog.detail-config',
+        'name'  => '详情保障与FAQ',
+        'route' => 'admin.catalog.detail-config.edit',
+        'sort'  => 2,
+    ], [
+        'key'   => 'catalog.detail-config.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => 'admin.catalog.detail-config.update',
+        'sort'  => 1,
+    ], [
         'key'   => 'catalog.scenes',
         'name'  => 'admin::app.acl.scenes',
         'route' => 'admin.catalog.scenes.index',

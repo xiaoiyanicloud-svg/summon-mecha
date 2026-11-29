@@ -407,6 +407,7 @@ class CatalogBrandService
             : collect();
 
         $optionValues = $this->loadSelectOptionIds($ids, ['brand', 'robot_type']);
+        $detailOverrides = app(CatalogDetailConfigService::class)->loadProductOverrides($ids);
 
         foreach ($items as $product) {
             $pid = (int) $product->id;
@@ -420,10 +421,11 @@ class CatalogBrandService
             $ext = $merchantExts->get($pid);
             $models = ($brand && $brand->device_brand) ? $deviceModelsByBrand->get($brand->device_brand, collect()) : collect();
             $plans = $rentalPlansByProduct->get($pid, collect());
+            $detailOverride = $detailOverrides[$pid] ?? null;
 
             $product->setAttribute('resolved_brand', $brand ? $this->serializeBrand($brand, $models) : null);
             $product->setAttribute('resolved_robot_type', $robotType);
-            $product->setAttribute('resolved_raas_meta', $this->buildRaasMeta($ext, $models, $deviceModelsByCode, $plans));
+            $product->setAttribute('resolved_raas_meta', $this->buildRaasMeta($ext, $models, $deviceModelsByCode, $plans, $detailOverride));
         }
     }
 
@@ -619,7 +621,7 @@ class CatalogBrandService
         return $summary;
     }
 
-    /** 公开前台接口用：返回所有启用的品牌（按 sort_order 升序）及标准形态目录。 */
+    /** 公开前台接口用：返回所有启用的品牌（按 sort_order 升序）、标准形态目录及详情保障/FAQ配置。 */
     public function publicMetadata(): array
     {
         $brands = $this->loadBrandCollection(includeDisabled: false);
@@ -631,7 +633,8 @@ class CatalogBrandService
 
                 return $this->serializeBrand($b, $models);
             })->values()->all(),
-            'robot_types' => self::robotTypeOptions(),
+            'robot_types'   => self::robotTypeOptions(),
+            'detail_config' => app(CatalogDetailConfigService::class)->getPublicConfig(),
         ];
     }
 
@@ -830,7 +833,8 @@ class CatalogBrandService
         ?object $ext,
         Collection $models,
         ?Collection $deviceModelsByCode = null,
-        ?Collection $rentalPlans = null
+        ?Collection $rentalPlans = null,
+        ?array $detailOverride = null
     ): ?array {
         $explicitModels = collect();
         if ($ext && ! empty($ext->compatible_models) && $deviceModelsByCode) {
@@ -849,7 +853,7 @@ class CatalogBrandService
             : $models;
         $plans = $rentalPlans ?? collect();
 
-        if (! $ext && $mergedModels->isEmpty() && $plans->isEmpty()) {
+        if (! $ext && $mergedModels->isEmpty() && $plans->isEmpty() && $detailOverride === null) {
             return null;
         }
 
@@ -907,6 +911,7 @@ class CatalogBrandService
             'comm_channels'          => $channels,
             'param_specs'            => $paramSpecs,
             'rental_plans'           => $planSummaries,
+            'detail_override'        => $detailOverride,
         ];
     }
 }

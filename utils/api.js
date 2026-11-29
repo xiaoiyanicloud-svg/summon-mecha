@@ -85,6 +85,7 @@ export const tobOrderApi = {
 // 1 个请求返回 {rent:[],buy:[],accessory:[],skill:[],scenes:[]};后端未部署时前端自动回退旧多请求逻辑
 export const catalogApi = {
   getAggregate: () => http.get('/api/tob-catalog', { loading: false }),
+  getDetailConfig: () => http.get('/api/catalog/detail-config', { loading: false }),
 }
 
 // ==================== 订单 ====================

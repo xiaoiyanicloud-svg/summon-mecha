@@ -36,9 +36,18 @@ class CatalogController extends APIController
         $result['scenes'] = (new SceneController)->index()->getData(true)['data'] ?? [];
         $result['brands'] = $meta['brands'];
         $result['robot_types'] = $meta['robot_types'];
+        $result['detail_config'] = $meta['detail_config'];
         $result['categories_meta'] = $this->categoriesMeta();
 
         return response()->json(['data' => $result]);
+    }
+
+    /**
+     * 公开只读出口：详情页服务保障横幅、条款与常见问题 FAQ 配置。
+     */
+    public function detailConfig(\Webkul\Shop\Services\Catalog\CatalogDetailConfigService $service)
+    {
+        return response()->json(['data' => $service->getPublicConfig()]);
     }
 
     /**

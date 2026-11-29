@@ -294,6 +294,10 @@ Route::group(['prefix' => 'api'], function () {
         Route::get('', 'index')->name('shop.api.tob-catalog.index');
     });
 
+    // 机器详情页服务保障横幅、保障条款与 FAQ 只读配置出口
+    Route::get('catalog/detail-config', [CatalogController::class, 'detailConfig'])
+        ->name('shop.api.catalog.detail-config');
+
     Route::controller(CompareController::class)->prefix('compare-items')->group(function () {
         Route::get('', 'index')->name('shop.api.compare.index');
 

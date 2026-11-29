@@ -104,6 +104,7 @@ test('分类页模板已完成 4 主 Tab（租售 | 场景 | 技能 | 配件）�
 test('utils/api.js 已导出 brandApi.list 且指向 /api/brands', async () => {
   const api = await readFile(new URL('../../utils/api.js', import.meta.url), 'utf8')
   assert.match(api, /export const brandApi = \{\s*list: \(\) => http\.get\('\/api\/brands'/)
+  assert.match(api, /getDetailConfig: \(\) => http\.get\('\/api\/catalog\/detail-config'/)
 })
 
 test('租售 TOB 合并后禁止跨品牌/跨形态筛出（all 漏斗修复），且切子模式保留筛选条件', async () => {
@@ -440,4 +441,90 @@ test('租购同款切换、min_rent_days 前置拦截、+方案起租天数自�
   assert.equal(state.showTypePicker, false)
   state.onPanelScroll('product')
   assert.equal(state.showSortPanel, false)
+
+  // 6. 后端详情保障横幅/条款/FAQ 动态配置与单品 detail_override 覆盖验证
+  state.applyCatalog({
+    brands: [],
+    detail_config: {
+      guarantee_banner_enabled: true,
+      guarantee_banner_url: '/storage/catalog-detail-banners/global.webp',
+      guarantee_scope_note: '全局动态保障范围说明',
+      official_accessory_title: '召唤官方配件保障',
+      service_configs: {
+        rent: {
+          title: '后台配置・企业租赁保障',
+          items: [{ label: '驻场', value: '全国重点城市工程师进场' }],
+        },
+        buy: {
+          title: '后台配置・整机采购保障',
+          items: [{ label: '联保', value: '原厂直签质保协议' }],
+        },
+      },
+      faq_list: [
+        { q: '后台动态问题1？', a: '后台动态回答1' },
+      ],
+    },
+    rent: [
+      {
+        id: 501,
+        name: '普通跟全局租赁机',
+        prices: { final: { price: 1200 } },
+        raas_meta: { daily_rent_yuan: '1200', min_rent_days: 1, fulfillment_type: 'rental', rentable_stock: 3 },
+      },
+      {
+        id: 502,
+        name: '单品定制覆盖租赁机',
+        prices: { final: { price: 2600 } },
+        raas_meta: {
+          daily_rent_yuan: '2600',
+          min_rent_days: 2,
+          fulfillment_type: 'rental',
+          rentable_stock: 1,
+          detail_override: {
+            banner_mode: 'hidden',
+            guarantee_banner_enabled: false,
+            guarantee_scope_note: '单品专属免赔说明',
+            service_title: 'VIP机型・专属全保',
+            service_items: [{ label: '专属', value: '双工程师驻场' }],
+            faq_list: [{ q: '单品专属问题？', a: '单品专属回答' }],
+          },
+        },
+      },
+    ],
+    buy: [],
+    accessory: [],
+    skill: [],
+  })
+
+  // 普通商品读取后台全局配置，且 /storage/ 相对路径自动补齐 BASE_URL
+  state.goDetail(state.rentCatalog[0])
+  assert.equal(state.showGuaranteeBanner, true)
+  assert.match(state.guaranteeBannerSrc, /^https?:\/\/.*\/storage\/catalog-detail-banners\/global\.webp$/)
+  assert.equal(state.guaranteeScopeNote, '全局动态保障范围说明')
+  assert.equal(state.serviceInfo.title, '后台配置・企业租赁保障')
+  assert.equal(state.serviceInfo.items[0].value, '全国重点城市工程师进场')
+  assert.equal(state.effectiveFaqList.length, 1)
+  assert.equal(state.effectiveFaqList[0].q, '后台动态问题1？')
+
+  // 单品覆盖商品优先读取 raas_meta.detail_override，隐藏横幅并切换专属条款与 FAQ
+  state.goDetail(state.rentCatalog[1])
+  assert.equal(state.showGuaranteeBanner, false)
+  assert.equal(state.guaranteeBannerSrc, '')
+  assert.equal(state.guaranteeScopeNote, '单品专属免赔说明')
+  assert.equal(state.serviceInfo.title, 'VIP机型・专属全保')
+  assert.equal(state.serviceInfo.items[0].value, '双工程师驻场')
+  assert.equal(state.effectiveFaqList[0].q, '单品专属问题？')
+
+  // 默认 /static/baoxian.webp 保持前端本地静态路径，不误拼 BASE_URL；清空全局 FAQ 时返回空数组
+  state.backendDetailConfig = {
+    guarantee_banner_enabled: true,
+    guarantee_banner_url: '/static/baoxian.webp',
+    guarantee_scope_note: '',
+    service_configs: {},
+    faq_list: [],
+  }
+  state.goDetail(state.rentCatalog[0])
+  assert.equal(state.guaranteeBannerSrc, '/static/baoxian.webp')
+  assert.equal(state.guaranteeScopeNote, '')
+  assert.equal(state.effectiveFaqList.length, 0)
 })

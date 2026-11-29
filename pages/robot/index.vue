@@ -383,16 +383,17 @@
           </view>
           <view
             class="service-area"
-            :class="{ 'service-area-cover': actionType === 'rent' || actionType === 'buy' }"
+            :class="{ 'service-area-cover': showGuaranteeBanner }"
             @tap="(actionType === 'rent' || actionType === 'buy') && openServiceModal()"
           >
             <image
-              v-if="actionType === 'rent' || actionType === 'buy'"
+              v-if="showGuaranteeBanner"
               class="service-cover-img"
-              src="/static/baoxian.webp"
+              :src="guaranteeBannerSrc"
               mode="widthFix"
               webp
               aria-label="全程护航保障"
+              @error="onGuaranteeBannerError"
             ></image>
             <template v-else>
               <text class="service-title">{{ serviceInfo.title }}</text>
@@ -404,14 +405,14 @@
           </view>
           <view class="detail-section-card">
             <view class="detail-tabs">
-              <view class="detail-tab" :class="{ active: detailTab === 'desc' }" @tap="detailTab = 'desc'">
+              <view class="detail-tab" :class="{ active: detailTab === 'desc' || !effectiveFaqList.length }" @tap="detailTab = 'desc'">
                 <text class="detail-tab-text">商品详情</text>
               </view>
-              <view class="detail-tab" :class="{ active: detailTab === 'faq' }" @tap="detailTab = 'faq'">
+              <view v-if="effectiveFaqList.length" class="detail-tab" :class="{ active: detailTab === 'faq' }" @tap="detailTab = 'faq'">
                 <text class="detail-tab-text">常见问题</text>
               </view>
             </view>
-            <view class="tab-content" v-show="detailTab === 'desc'">
+            <view class="tab-content" v-show="detailTab === 'desc' || !effectiveFaqList.length">
               <view class="rich-text">
                 <!-- 连接后台商品描述(富文本);无则显示轻量引导 -->
                 <rich-text v-if="selectedProduct.bagistoDescription" class="rich-html" :nodes="selectedProduct.bagistoDescription"></rich-text>
@@ -420,9 +421,9 @@
                 </view>
               </view>
             </view>
-            <view class="tab-content" v-show="detailTab === 'faq'">
+            <view class="tab-content" v-if="effectiveFaqList.length" v-show="detailTab === 'faq'">
               <view class="faq-list">
-                <view class="faq-item" v-for="(faq, idx) in faqList" :key="idx">
+                <view class="faq-item" v-for="(faq, idx) in effectiveFaqList" :key="idx">
                   <view class="faq-q-row">
                     <text class="faq-badge">问</text>
                     <text class="faq-q">{{ faq.q }}</text>
@@ -572,9 +573,9 @@
             <text class="service-sheet-label" v-if="svc.label">{{ svc.label }}</text>
             <text class="service-sheet-value">{{ svc.value }}</text>
           </view>
-          <view class="service-sheet-row">
+          <view class="service-sheet-row" v-if="guaranteeScopeNote">
             <text class="service-sheet-label">保障范围</text>
-            <text class="service-sheet-value">具体承保、运费及服务条款以订单结算确认与页面标注为准</text>
+            <text class="service-sheet-value">{{ guaranteeScopeNote }}</text>
           </view>
         </view>
         <view class="specs-sheet-actions">
@@ -972,6 +973,8 @@ export default {
       _hintBrandTimer: null,
       detailImages: [1, 2, 3],
       brokenSceneImages: {},
+      brokenBannerUrls: {},
+      backendDetailConfig: null,
       faqList: [
         { q: '如何租用或批量下单？', a: '可在商品详情选择起租日期与租期提交租赁订单，也可点击「+方案」多选机型合并下单。' },
         { q: '下单后多久安排交付与档期？', a: '现货与服务排期以商品页标注及商户承接确认为准，大宗或定制项目以正式合同约定为准。' },
@@ -1297,12 +1300,87 @@ export default {
     relatedList() {
       return this.relatedProducts.map(p => ({ id: p.id, name: p.name || '商品' }))
     },
-    // 详情「服务/售后」区按板块取内容(租赁/购买/配件/技能);未知类型兜底用「购买」
+    productDetailOverride() {
+      const p = this.selectedProduct
+      const ov = p && p.raasMeta && p.raasMeta.detail_override
+      return (ov && typeof ov === 'object') ? ov : null
+    },
+    guaranteeBannerSrc() {
+      const ov = this.productDetailOverride
+      if (ov && ov.guarantee_banner_enabled === false) return ''
+      const cfg = this.backendDetailConfig
+      if (!ov || ov.guarantee_banner_enabled !== true) {
+        if (cfg && cfg.guarantee_banner_enabled === false) return ''
+      }
+      const rawUrl = (ov && ov.guarantee_banner_url)
+        ? String(ov.guarantee_banner_url).trim()
+        : ((cfg && cfg.guarantee_banner_url) ? String(cfg.guarantee_banner_url).trim() : '/static/baoxian.webp')
+      if (!rawUrl) return ''
+      if (rawUrl.startsWith('/static/')) return rawUrl
+      return this.normalizeImageUrl(rawUrl)
+    },
+    showGuaranteeBanner() {
+      if (this.actionType !== 'rent' && this.actionType !== 'buy') return false
+      const src = this.guaranteeBannerSrc
+      if (!src) return false
+      return !this.brokenBannerUrls[src]
+    },
+    guaranteeScopeNote() {
+      const ov = this.productDetailOverride
+      if (ov && typeof ov.guarantee_scope_note === 'string' && ov.guarantee_scope_note.trim() !== '') {
+        return ov.guarantee_scope_note.trim()
+      }
+      const cfg = this.backendDetailConfig
+      if (cfg && typeof cfg.guarantee_scope_note === 'string') {
+        return cfg.guarantee_scope_note.trim()
+      }
+      return '具体承保、运费及服务条款以订单结算确认与页面标注为准'
+    },
+    effectiveFaqList() {
+      const ov = this.productDetailOverride
+      if (ov && Array.isArray(ov.faq_list) && ov.faq_list.length) {
+        return ov.faq_list
+      }
+      const cfg = this.backendDetailConfig
+      if (cfg && Array.isArray(cfg.faq_list)) {
+        return cfg.faq_list
+      }
+      return this.faqList
+    },
+    // 详情「服务/售后」区按板块取内容(优先单品覆盖 → 后端全局配置 → 配件档案动态组装 → 前端兜底)
     serviceInfo() {
+      const ov = this.productDetailOverride
+      const cfg = this.backendDetailConfig
+      const remoteServices = (cfg && cfg.service_configs && typeof cfg.service_configs === 'object')
+        ? cfg.service_configs
+        : null
+      const pickModeDefault = (mode) => {
+        const remote = remoteServices && remoteServices[mode]
+        if (remote && typeof remote === 'object' && Array.isArray(remote.items) && remote.items.length) {
+          return {
+            title: String(remote.title || (serviceConfigs[mode] && serviceConfigs[mode].title) || '').trim(),
+            items: remote.items,
+          }
+        }
+        return serviceConfigs[mode] || serviceConfigs.buy
+      }
+
+      if (ov && (ov.service_title || (Array.isArray(ov.service_items) && ov.service_items.length))) {
+        const base = pickModeDefault(this.actionType)
+        return {
+          title: ov.service_title ? String(ov.service_title).trim() : base.title,
+          items: (Array.isArray(ov.service_items) && ov.service_items.length) ? ov.service_items : base.items,
+        }
+      }
+
       if (this.actionType === 'accessory') {
         const product = this.selectedProduct || {}
         const profile = product.accessoryProfile || null
         const official = !!product.official
+        const officialTitle = (cfg && cfg.official_accessory_title)
+          ? String(cfg.official_accessory_title).trim()
+          : '官方自营・平台保障'
+        const accBase = pickModeDefault('accessory')
         const items = []
 
         if (profile && profile.install_label) {
@@ -1315,18 +1393,18 @@ export default {
           items.push({ label: '交期', value: profile.lead_time_label })
         }
         if (!items.length) {
-          // 档案未补齐时不编造承诺，沿用“以商品页标注为准”的兜底
+          // 档案未补齐时不编造承诺，沿用后台配置的配件保障兜底
           return official
-            ? { ...serviceConfigs.accessory, title: '官方自营・平台保障' }
-            : serviceConfigs.accessory
+            ? { ...accBase, title: officialTitle }
+            : accBase
         }
 
         return {
-          title: official ? '官方自营・平台保障' : '平台严选・服务可追溯',
+          title: official ? officialTitle : (accBase.title || '平台严选・服务可追溯'),
           items,
         }
       }
-      return serviceConfigs[this.actionType] || serviceConfigs.buy
+      return pickModeDefault(this.actionType)
     },
     // 详情底部主按钮文案：定制件走咨询，不可售不伪装成可下单
     primaryActionLabel() {
@@ -1766,6 +1844,12 @@ export default {
       // 原图在 /storage/...，优先回退到原图，避免详情图裂。
       value = value.replace(/^https?:\/\/[^/]+\/cache\/(?:small|medium|large|original)\//, BASE_URL + '/storage/')
       return value.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?=\/)/, BASE_URL)
+    },
+    onGuaranteeBannerError() {
+      const src = this.guaranteeBannerSrc
+      if (src && !this.brokenBannerUrls[src]) {
+        this.brokenBannerUrls = { ...this.brokenBannerUrls, [src]: true }
+      }
     },
     imageFailed(item) {
       if (!item) return
@@ -2283,6 +2367,7 @@ export default {
             skill: d.skill,
             brands: Array.isArray(d.brands) ? d.brands : null,
             robot_types: Array.isArray(d.robot_types) ? d.robot_types : null,
+            detail_config: (d.detail_config && typeof d.detail_config === 'object') ? d.detail_config : null,
           }
           _catalogCachedAt = Date.now()
           this.applyCatalog(_catalogRawCache)
@@ -2311,10 +2396,16 @@ export default {
       const brandPromise = (typeof brandApi !== 'undefined' && brandApi.list)
         ? brandApi.list().catch(() => null)
         : Promise.resolve(null)
-      const [rentItems, buyItems, accItems, sklItems, brandRes] = await Promise.all([
-        f(catIds.rent), f(catIds.buy), f(catIds.accessory), f(catIds.skill), brandPromise,
+      const detailCfgPromise = (typeof catalogApi !== 'undefined' && catalogApi.getDetailConfig)
+        ? catalogApi.getDetailConfig().catch(() => null)
+        : Promise.resolve(null)
+      const [rentItems, buyItems, accItems, sklItems, brandRes, detailCfgRes] = await Promise.all([
+        f(catIds.rent), f(catIds.buy), f(catIds.accessory), f(catIds.skill), brandPromise, detailCfgPromise,
       ])
       const brandData = brandRes && brandRes.data ? brandRes.data : null
+      const fallbackDetailCfg = (detailCfgRes && detailCfgRes.data && typeof detailCfgRes.data === 'object')
+        ? detailCfgRes.data
+        : (brandData && brandData.detail_config && typeof brandData.detail_config === 'object' ? brandData.detail_config : null)
       _catalogRawCache = {
         rent: rentItems,
         buy: buyItems,
@@ -2322,6 +2413,7 @@ export default {
         skill: sklItems,
         brands: brandData && Array.isArray(brandData.brands) ? brandData.brands : null,
         robot_types: brandData && Array.isArray(brandData.robot_types) ? brandData.robot_types : null,
+        detail_config: fallbackDetailCfg,
       }
       _catalogCachedAt = Date.now()
       this.applyCatalog(_catalogRawCache)
@@ -2344,6 +2436,9 @@ export default {
       }
       if (Array.isArray(raw.robot_types) && raw.robot_types.length) {
         this.rentTypeOptions = raw.robot_types
+      }
+      if (raw.detail_config && typeof raw.detail_config === 'object') {
+        this.backendDetailConfig = raw.detail_config
       }
       this.rentCatalog = (raw.rent || []).map(p => this.mapCatalogProduct(p, 'rent'))
       this.buyCatalog = (raw.buy || []).map(p => this.mapCatalogProduct(p, 'buy'))
