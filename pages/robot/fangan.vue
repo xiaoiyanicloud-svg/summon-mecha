@@ -50,7 +50,7 @@
           <view class="product-grid">
             <view class="product-card" :class="{ selected: isMachineSelected(item) }" v-for="(item, idx) in filteredProducts" :key="item.id || idx" @tap="goProductDetail(item)">
               <view class="product-image" :style="{ backgroundColor: item.bg || '#F0F4FA' }">
-                <image v-if="item.image" class="product-image-img" :src="item.image" mode="aspectFill" @error="onMachineImageError(item)"></image>
+                <image v-if="item.image" class="product-image-img" :src="item.image" mode="aspectFit" @error="onMachineImageError(item)"></image>
                 <SmIcon v-else-if="!item.icon || item.icon === '🤖'" name="empty-robot" size="64rpx" />
                 <text v-else class="product-icon">{{ item.icon }}</text>
               </view>
@@ -227,7 +227,7 @@
       <view class="machine-sheet" @tap.stop>
         <view class="machine-sheet-head">
           <view class="machine-sheet-thumb" :style="{ backgroundColor: previewMachine.bg || '#F0F4FA' }">
-            <image v-if="previewMachine.image" class="machine-sheet-img" :src="previewMachine.image" mode="aspectFill" @error="previewMachine.image = ''" />
+            <image v-if="previewMachine.image" class="machine-sheet-img" :src="previewMachine.image" mode="aspectFit" @error="previewMachine.image = ''" />
             <SmIcon v-else name="empty-robot" size="64rpx" />
           </view>
           <view class="machine-sheet-meta">
