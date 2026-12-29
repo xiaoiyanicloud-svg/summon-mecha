@@ -1,0 +1,190 @@
+{
+  "host": {
+    "os": "win32",
+    "release": "10.0.26300",
+    "node": "v22.20.0",
+    "arch": "x64",
+    "coresVisible": 16,
+    "parallelism": 16,
+    "memoryMiB": 32607
+  },
+  "server": "php -S 127.0.0.1 single server",
+  "pacing": {
+    "cycles": 34,
+    "intervalMs": 3000,
+    "rounds": 3,
+    "concurrency": 2
+  },
+  "dataset": {
+    "orders": 1,
+    "customers": 1,
+    "products": 1,
+    "admins": 2,
+    "currency": "CNY"
+  },
+  "rounds": 3,
+  "failures": [],
+  "firstLoginMs": 665,
+  "first": [
+    {
+      "name": "catalog",
+      "ms": 474.876,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 566.751,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 500.145,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 407.443,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 634.724,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 430.361,
+      "status": 200,
+      "valid": true
+    }
+  ],
+  "replay": [
+    {
+      "name": "catalog",
+      "ms": 370.204,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 416.523,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 325.803,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 349.538,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 454.543,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 328.735,
+      "status": 200,
+      "valid": true
+    }
+  ],
+  "resumeMs": 2921,
+  "resumed": {
+    "Aborted_clients": 0,
+    "Aborted_connects": 0,
+    "Connections": 1299,
+    "Innodb_row_lock_time": 0,
+    "Innodb_row_lock_waits": 0,
+    "Max_used_connections": 1,
+    "Table_locks_waited": 0,
+    "Threads_connected": 1,
+    "Threads_running": 1,
+    "queued": 2,
+    "failed": 0,
+    "orders": 1,
+    "transactions": 0,
+    "reserved": 0
+  },
+  "summary": {
+    "catalog": {
+      "n": 102,
+      "p50": 355.08,
+      "p95": 416.171,
+      "p99": 424.578,
+      "max": 433.612,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "detail": {
+      "n": 102,
+      "p50": 772.483,
+      "p95": 867.353,
+      "p99": 910.725,
+      "max": 924.047,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "preview": {
+      "n": 102,
+      "p50": 721.01,
+      "p95": 843.798,
+      "p99": 861.711,
+      "max": 868.962,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "guestHistory": {
+      "n": 102,
+      "p50": 344.286,
+      "p95": 411.766,
+      "p99": 444.192,
+      "max": 452.874,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "dashboard": {
+      "n": 102,
+      "p50": 444.939,
+      "p95": 556.212,
+      "p99": 621.394,
+      "max": 639.63,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "adminOrders": {
+      "n": 102,
+      "p50": 783.402,
+      "p95": 948.503,
+      "p99": 998.121,
+      "max": 1013.797,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    }
+  },
+  "queue": {
+    "n": 36,
+    "p50": 709.198,
+    "p95": 781.289,
+    "p99": 791.07,
+    "max": 791.07
+  }
+}
