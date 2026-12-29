@@ -1,0 +1,1389 @@
+{
+  "target": 102000,
+  "durationMs": 102012.384,
+  "lag": [
+    0.002,
+    1.168,
+    2.211,
+    6.265,
+    5.188,
+    5.79,
+    4.542,
+    10.709,
+    11.757,
+    11.584,
+    0.113,
+    13.209,
+    12.92,
+    14.767,
+    1.842,
+    5.165,
+    0.509,
+    10.806,
+    9.995,
+    2.117,
+    5.736,
+    4.331,
+    3.618,
+    11.199,
+    13.159,
+    4.957,
+    5.883,
+    11.635,
+    12.294,
+    1.093,
+    1.916,
+    5.727,
+    8.287,
+    10.921
+  ],
+  "overrunMs": 0,
+  "samples": [
+    {
+      "name": "catalog",
+      "ms": 308.588,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 719.12,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 678.934,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 358.88,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 560.478,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 858.165,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 337.383,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 674.45,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 587.469,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 283.119,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 373.163,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 659.099,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 313.584,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 657.507,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 628.204,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 313.18,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 406.237,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 695.393,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 335.3,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 690.807,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 630.11,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 308.616,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 418.455,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 705.991,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 302.766,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 668.144,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 628.482,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 330.262,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 370.309,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 672.138,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 296.757,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 644.281,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 636.345,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 308.802,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 422.044,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 692.92,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 303.105,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 685.201,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 618.91,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 315.066,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 438.556,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 735.214,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 345.516,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 677.562,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 593.57,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 277.016,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 392.542,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 705.923,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 322.224,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 669.993,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 602.604,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 303.369,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 375.025,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 698.116,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 364.904,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 770.93,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 643.478,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 319.229,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 389.739,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 758.45,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 330.727,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 789.239,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 637.799,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 286.803,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 431.566,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 723.338,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 307.291,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 680.968,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 613.409,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 310.269,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 406.931,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 721.645,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 322.153,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 699.919,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 591.56,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 299.887,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 368.559,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 645.22,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 327.128,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 678.978,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 634.396,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 319.967,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 396.686,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 678.441,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 328.478,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 691.679,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 779.627,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 361.032,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 415.764,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 737.851,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 358.498,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 730.211,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 601.215,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 288.2,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 378.494,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 694.051,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 314.634,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 706.751,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 690.381,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 365.919,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 386.031,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 696.874,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 340.961,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 695.034,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 647.285,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 293.903,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 399.744,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 693.497,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 335.613,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 701.325,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 671.513,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 311.48,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 394.341,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 690.162,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 344.849,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 689.811,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 646.371,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 334.394,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 371.226,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 711.871,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 339.861,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 683.483,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 692.211,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 352.312,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 491.343,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 789.854,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 328.114,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 678.886,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 623.927,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 298.49,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 387.024,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 673.224,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 321.964,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 640.685,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 630.474,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 310.067,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 406.862,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 677.899,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 318.504,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 688.596,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 603.147,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 281.817,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 382.948,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 662.383,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 308.032,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 691.859,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 624.724,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 301.147,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 402.011,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 701.859,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 320.1,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 676.851,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 593.388,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 274.626,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 408.7,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 685.015,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 289.853,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 650.086,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 618.848,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 288.556,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 398.024,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 730.786,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 332.292,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 660.01,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 664.839,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 319.092,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 389.194,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 676.448,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 347.29,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 704.232,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 672.357,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 303.351,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 414.446,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 728.647,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 336.33,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 685.806,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 588.741,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 295.481,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 424.193,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 724.608,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 307.175,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 657.344,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 661.358,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 361.252,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 406.421,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 687.398,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 300.684,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 658.976,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 644.626,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 321.345,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 501.044,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 787.758,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 334.877,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 688.266,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 601.742,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 299.107,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 385.789,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 702.476,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "catalog",
+      "ms": 342.771,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "detail",
+      "ms": 671.921,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "preview",
+      "ms": 648.1,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "guestHistory",
+      "ms": 344.735,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "dashboard",
+      "ms": 418.986,
+      "status": 200,
+      "valid": true
+    },
+    {
+      "name": "adminOrders",
+      "ms": 693.952,
+      "status": 200,
+      "valid": true
+    }
+  ],
+  "summary": {
+    "catalog": {
+      "n": 34,
+      "p50": 327.128,
+      "p95": 358.498,
+      "p99": 364.904,
+      "max": 364.904,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "detail": {
+      "n": 34,
+      "p50": 683.483,
+      "p95": 770.93,
+      "p99": 789.239,
+      "max": 789.239,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "preview": {
+      "n": 34,
+      "p50": 630.11,
+      "p95": 692.211,
+      "p99": 779.627,
+      "max": 779.627,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "guestHistory": {
+      "n": 34,
+      "p50": 308.802,
+      "p95": 361.252,
+      "p99": 365.919,
+      "max": 365.919,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "dashboard": {
+      "n": 34,
+      "p50": 399.744,
+      "p95": 501.044,
+      "p99": 560.478,
+      "max": 560.478,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    },
+    "adminOrders": {
+      "n": 34,
+      "p50": 696.874,
+      "p95": 789.854,
+      "p99": 858.165,
+      "max": 858.165,
+      "failed": 0,
+      "errorRate": 0,
+      "perSecond": 0.333
+    }
+  },
+  "worker": {
+    "depth": 12,
+    "exit": 0,
+    "workMs": 246.875,
+    "ms": [
+      681.424,
+      682.481,
+      692.859,
+      699.931,
+      709.001,
+      718.467,
+      726.448,
+      734.623,
+      742.7,
+      749.22,
+      756.693,
+      764.406
+    ],
+    "summary": {
+      "n": 12,
+      "p50": 718.467,
+      "p95": 764.406,
+      "p99": 764.406,
+      "max": 764.406
+    }
+  },
+  "db": {
+    "before": {
+      "Aborted_clients": 0,
+      "Aborted_connects": 0,
+      "Connections": 955,
+      "Innodb_row_lock_time": 0,
+      "Innodb_row_lock_waits": 0,
+      "Max_used_connections": 1,
+      "Table_locks_waited": 0,
+      "Threads_connected": 1,
+      "Threads_running": 1,
+      "queued": 2,
+      "failed": 0,
+      "orders": 1,
+      "transactions": 0,
+      "reserved": 0
+    },
+    "after": {
+      "Aborted_clients": 0,
+      "Aborted_connects": 0,
+      "Connections": 1365,
+      "Innodb_row_lock_time": 0,
+      "Innodb_row_lock_waits": 0,
+      "Max_used_connections": 1,
+      "Table_locks_waited": 0,
+      "Threads_connected": 1,
+      "Threads_running": 1,
+      "queued": 2,
+      "failed": 0,
+      "orders": 1,
+      "transactions": 0,
+      "reserved": 0
+    }
+  }
+}

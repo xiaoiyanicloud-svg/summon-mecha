@@ -89,6 +89,7 @@ function bootstrap(t) {
   ]
   for (const [role, privileges] of [
     ['region', 'SELECT'],
+    ['stock', 'SELECT'],
     ['deploy', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, TRIGGER'],
     ['app', 'SELECT, INSERT, UPDATE, DELETE'],
     ['schema', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES'],
@@ -99,6 +100,12 @@ function bootstrap(t) {
     t.accounts[role] = { name, password }
     const account = "'" + name + "'@'127.0.0.1'"
     sql.push('CREATE USER ' + account + " IDENTIFIED BY '" + password + "';")
+    if (role === 'stock') {
+      // 业务表尚未创建。只在本批离线启动阶段登记，接流前撤销临时建表权并复核最终授权。
+      const table = tick + database + tick + '.' + tick + 'product_inventories' + tick
+      sql.push('GRANT CREATE, UPDATE ON ' + table + ' TO ' + account + ';')
+      sql.push('REVOKE CREATE ON ' + table + ' FROM ' + account + ';')
+    }
     sql.push('GRANT ' + privileges + ' ON ' + (role === 'stop' ? '*.*' : grantScope) + ' TO ' + account + ';')
   }
   const file = join(t.dir, 'bootstrap.sql')
@@ -107,7 +114,7 @@ function bootstrap(t) {
 }
 
 export function phpEnv(t, role = 'app') {
-  requireFact(['app', 'schema', 'region', 'deploy'].includes(role), 'ROLE')
+  requireFact(['app', 'schema', 'region', 'deploy', 'stock'].includes(role), 'ROLE')
   const { name, password } = t.accounts[role]
   const { region, port, uuid, pid, root, batch, serverId } = t
   return {
@@ -200,6 +207,10 @@ export async function withLab(work) {
     for (const t of pair) requireFact(probe(t, phpEnv(t, 'schema')).ok, 'SCHEMA_ID')
     for (const t of pair) requireFact(probe(t, phpEnv(t, 'region')).ok, 'REGION_ID')
     for (const t of pair) requireFact(probe(t, phpEnv(t, 'deploy')).ok, 'DEPLOY_ID')
+    for (const t of pair) {
+      const verified = probe(t, phpEnv(t, 'stock'))
+      requireFact(verified.ok, 'STOCK_ID_' + verified.code)
+    }
     return await work(pair)
   } finally {
     const status = await Promise.allSettled(pair.map(stop))

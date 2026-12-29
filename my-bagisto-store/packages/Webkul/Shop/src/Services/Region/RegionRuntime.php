@@ -35,6 +35,7 @@ final class RegionRuntime
         });
         $app->afterBootstrapping(LoadConfiguration::class, static function () use ($deployment, $app) {
             $settings = $deployment->connection($app);
+            RegionalResources::configure($app, $deployment);
             $app['config']->set('database.connections', ['mysql' => $settings]);
             $app->extend('db', static fn () => new RegionalDatabase($app, $settings, $deployment));
         });
@@ -42,6 +43,7 @@ final class RegionRuntime
             Deployment::require($app['db'] instanceof RegionalDatabase);
             $app['db']->connection()->getPdo();
         });
+        $app->instance(Deployment::class, $deployment);
         $app->instance(self::class, $runtime);
 
         return $runtime;

@@ -10,7 +10,7 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Session\FileSessionHandler;
-use Illuminate\Session\Store;
+use Illuminate\Session\EncryptedStore;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -52,10 +52,11 @@ final class PcSession
             }
             $id = substr($payload, strlen($scope));
         }
-        $folder = storage_path('framework/sessions/pc/'.$this->runtime->region.'/'.$market);
+        $folder = config('session.files').DIRECTORY_SEPARATOR.$market;
         $this->files->ensureDirectoryExists($folder, 0700);
+        Deployment::require(realpath($folder) === $folder && ! is_link($folder));
         $handler = new FileSessionHandler($this->files, $folder, self::MINUTES);
-        $session = new Store($name, $handler, $id, 'json');
+        $session = new EncryptedStore($name, $handler, app('encrypter'), $id, 'json');
         try {
             return Cache::lock($scope.hash('sha256', $session->getId()), 60)->block(3,
                 function () use ($request, $session, $scope, $id, $name, $path, $writing, $next) {

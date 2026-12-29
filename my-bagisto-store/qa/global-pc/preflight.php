@@ -39,7 +39,7 @@ function target(): array
     demand(is_array($expect) && in_array($expect['region'] ?? null, ['cn', 'intl'], true), 'REGION');
     $r = $expect['region'];
     demand(getenv('PC_QA_REGION') === $r, 'REGION');
-    demand(in_array($expect['role'] ?? '', ['app', 'schema', 'region', 'deploy'], true), 'ROLE');
+    demand(in_array($expect['role'] ?? '', ['app', 'schema', 'region', 'deploy', 'stock'], true), 'ROLE');
     demand((bool) preg_match('/^[a-f0-9]{32}$/D', $expect['batch'] ?? ''), 'BATCH');
     $account = 'qa_'.$r.'_'.$expect['role'].'_'.substr($expect['batch'], 0, 8);
     demand(getenv('DB_USERNAME') === $account && strlen((string) getenv('DB_PASSWORD')) >= 32, 'ACCOUNT');
@@ -85,7 +85,7 @@ function prove(PDO $pdo, array $e): array
         && canonical($row['pid_file']) === canonical($e['dir'].'/service.pid'), 'STORAGE');
 
     $grants = $pdo->query('SHOW GRANTS')->fetchAll(PDO::FETCH_COLUMN);
-    $wanted = $e['role'] === 'region' ? ['SELECT'] : ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+    $wanted = in_array($e['role'], ['region', 'stock'], true) ? ['SELECT'] : ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
     if ($e['role'] === 'schema') {
         $wanted = array_merge($wanted, ['CREATE', 'ALTER', 'DROP', 'INDEX', 'REFERENCES']);
     }
@@ -94,10 +94,15 @@ function prove(PDO $pdo, array $e): array
     }
     sort($wanted);
     $usage = $local = 0;
+    $stock = $e['role'] === 'stock' ? 1 : 0;
     foreach ($grants as $line) {
         demand(! str_contains($line, 'WITH GRANT OPTION'), 'PRIVILEGE');
         if (str_starts_with($line, 'GRANT USAGE ON *.* TO ')) {
             $usage++;
+            continue;
+        }
+        if ($stock && str_starts_with($line, 'GRANT UPDATE ON '.chr(96).DATABASE.chr(96).'.'.chr(96).'product_inventories'.chr(96).' TO ')) {
+            $stock--;
             continue;
         }
         $scope = ' ON '.chr(96).str_replace('_', '\\_', DATABASE).chr(96).'.* TO ';
@@ -107,7 +112,7 @@ function prove(PDO $pdo, array $e): array
         demand($granted === $wanted, 'PRIVILEGE');
         $local++;
     }
-    demand($local === 1 && $usage === 1, 'GRANT_COUNT');
+    demand($local === 1 && $usage === 1 && $stock === 0, 'GRANT_COUNT');
 
     $markers = $pdo->query('SELECT batch_id, region_code, instance_uuid FROM qa_pc_identity')->fetchAll(PDO::FETCH_NUM);
     demand($markers === [[$e['batch'], $e['region'], $e['uuid']]], 'MARKER');

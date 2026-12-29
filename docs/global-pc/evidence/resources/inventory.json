@@ -1,0 +1,35 @@
+{
+  "waiters": 1,
+  "oldApi": 200,
+  "ms": 617,
+  "orders": 1,
+  "reserved": 1,
+  "paymentDelta": 0,
+  "pcExit": 0,
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

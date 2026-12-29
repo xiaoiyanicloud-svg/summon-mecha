@@ -1,0 +1,158 @@
+{
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "cases": {
+    "cn": {
+      "ok": true,
+      "denied": {
+        "foreign": 404,
+        "host": 404,
+        "revoked": 404,
+        "version": 404,
+        "tampered": 404,
+        "market": 404,
+        "principal": 404
+      },
+      "sameKey": true,
+      "localDownload": true,
+      "redacted": true,
+      "isolated": [
+        "search",
+        "knowledge",
+        "exports",
+        "monitor",
+        "backup",
+        "schedule"
+      ],
+      "queue": "pc.testing.cn.events",
+      "variants": 7,
+      "faults": [
+        "missing",
+        "host",
+        "directory",
+        "alias",
+        "cache",
+        "locks",
+        "sessions",
+        "files",
+        "search",
+        "knowledge",
+        "logs",
+        "monitor",
+        "schedule",
+        "backup",
+        "views",
+        "exports"
+      ],
+      "otherWrites": 0
+    },
+    "intl": {
+      "ok": true,
+      "denied": {
+        "foreign": 404,
+        "host": 404,
+        "revoked": 404,
+        "version": 404,
+        "tampered": 404,
+        "market": 404,
+        "principal": 404
+      },
+      "sameKey": true,
+      "localDownload": true,
+      "redacted": true,
+      "isolated": [
+        "search",
+        "knowledge",
+        "exports",
+        "monitor",
+        "backup",
+        "schedule"
+      ],
+      "queue": "pc.testing.intl.events",
+      "variants": 8,
+      "faults": [
+        "missing",
+        "host",
+        "directory",
+        "alias",
+        "cache",
+        "locks",
+        "sessions",
+        "files",
+        "search",
+        "knowledge",
+        "logs",
+        "monitor",
+        "schedule",
+        "backup",
+        "views",
+        "exports"
+      ],
+      "otherWrites": 0
+    }
+  },
+  "cookies": {
+    "cn": {
+      "local": 200,
+      "foreign": 401,
+      "encrypted": true
+    },
+    "intl": {
+      "local": 200,
+      "foreign": 401,
+      "encrypted": true
+    }
+  },
+  "replay": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "legacyQueries": 193,
+  "newOrForeign": 0
+}

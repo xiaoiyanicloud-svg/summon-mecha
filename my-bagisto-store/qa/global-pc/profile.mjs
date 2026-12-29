@@ -63,8 +63,7 @@ export function callsFor(origin, fixture, cookie) {
   ]
 }
 
-export async function testLegacy(cn, save) {
-  const input = prepareLegacy(cn)
+export async function testLegacy(cn, save, input = prepareLegacy(cn)) {
   const sample = () => php(cn, 'app', 'profile.php', ['sample']).values
   const profile = { host: environment(), server: 'php -S 127.0.0.1 single server',
     pacing: { cycles: 34, intervalMs: 3000, rounds: 3, concurrency: 2 },

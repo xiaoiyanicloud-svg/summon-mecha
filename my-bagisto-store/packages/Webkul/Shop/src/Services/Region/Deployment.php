@@ -112,6 +112,18 @@ final readonly class Deployment
         return is_array($items) && array_is_list($items) && in_array($feature, $items, true);
     }
 
+    /** 只读取本进程外部登记。目录和公开下载主机还需与独立运行配置逐项核对。 */
+    public function resources(): array
+    {
+        $resources = $this->pin['resources'] ?? null;
+        self::require(is_array($resources) && is_string($resources['root'] ?? null)
+            && is_array($resources['bindings'] ?? null) && is_string($resources['download_host'] ?? null)
+            && filter_var($resources['download_host'], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+            && ! in_array($resources['download_host'], [$this->pin['ops_host'], $this->pin['pc_host'] ?? ''], true));
+
+        return $resources;
+    }
+
     public function validateSource(Application $app, string $role): void
     {
         $path = $app->getCachedConfigPath();

@@ -33,6 +33,29 @@ export function overlay(t, manifest = process.argv.slice(4)) {
   }
 }
 
+// 由隔离启动器模拟本区独立挂载清单。应用不能根据已有目录推断归属。
+export function resourcePin(t) {
+  if (!t.resources) {
+    assert.ok(probe(t).ok)
+    assert.equal(fs.realpathSync(t.dir), path.join(t.root, t.region))
+    const scope = 'pc.testing.' + t.region
+    const root = path.join(t.dir, scope)
+    fs.mkdirSync(root, { mode: 0o700 })
+    const bindings = {}
+    for (const name of ['cache', 'locks', 'sessions', 'files', 'search', 'knowledge', 'logs', 'monitor',
+      'schedule', 'backup', 'views', 'exports']) {
+      const folder = path.join(root, name)
+      fs.mkdirSync(folder, { mode: 0o700 })
+      const marker = [scope, t.uuid, name, randomBytes(16).toString('hex')].join('\n')
+      fs.writeFileSync(path.join(folder, '.region-pin'), marker, { flag: 'wx', mode: 0o400 })
+      bindings[name] = sha(marker)
+    }
+    // Windows 的 TEMP 常为 8.3 短路径。登记与 PHP realpath 相同的绝对长路径。
+    t.resources = { root: fs.realpathSync.native(root), bindings, download_host: 'files-' + t.region + '.example.invalid' }
+  }
+  return structuredClone(t.resources)
+}
+
 export function registration(t) {
   const token = randomBytes(32).toString('hex')
   const host = 'ops-' + t.region + '.example.invalid'
@@ -42,6 +65,7 @@ export function registration(t) {
     region, environment: 'testing', release: 'qa-release', schema_rev: 'pc-1', role: 'http',
     host: '127.0.0.1', database, port: t.port, uuid: t.uuid, user: t.accounts.region.name,
     account_host: '127.0.0.1', key_sha256: sha(t.appKey), ops_host: host, config_digest: 'uncached',
+    resources: resourcePin(t),
     currency_exponents: t.region === 'cn' ? { CNY: 2 } : { USD: 2, JPY: 0 },
     feature_caps: { rent: ['display'] },
     probe_sha256: sha('ops:readiness:' + region + ':' + host + ':' + token)
@@ -51,6 +75,7 @@ export function registration(t) {
 export function regionalRuntime(t, pin, role = 'http', account = 'region', enabled = true) {
   const run = runtime(t, account)
   Object.assign(run.options.env, {
+    PC_RESOURCE_ROOT: resourcePin(t).root, PC_DOWNLOAD_HOST: resourcePin(t).download_host,
     PC_REGION_ENABLED: String(enabled), PC_PROCESS_ROLE: role,
     PC_REGION: t.region.toUpperCase(), PC_RELEASE: 'qa-release', PC_DEPLOYMENT: JSON.stringify(pin)
   })

@@ -1,0 +1,38 @@
+{
+  "catalog": {
+    "old": 416.171,
+    "current": 358.621,
+    "deltaPct": -13.83,
+    "withinTarget": true
+  },
+  "detail": {
+    "old": 867.353,
+    "current": 757.863,
+    "deltaPct": -12.62,
+    "withinTarget": true
+  },
+  "preview": {
+    "old": 843.798,
+    "current": 690.381,
+    "deltaPct": -18.18,
+    "withinTarget": true
+  },
+  "guestHistory": {
+    "old": 411.766,
+    "current": 358.88,
+    "deltaPct": -12.84,
+    "withinTarget": true
+  },
+  "dashboard": {
+    "old": 556.212,
+    "current": 491.343,
+    "deltaPct": -11.66,
+    "withinTarget": true
+  },
+  "adminOrders": {
+    "old": 948.503,
+    "current": 787.758,
+    "deltaPct": -16.95,
+    "withinTarget": true
+  }
+}
