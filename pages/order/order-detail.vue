@@ -19,12 +19,14 @@
 			<view class="card header-card">
 				<view class="robot-row">
 					<view class="robot-avatar" :style="{ backgroundColor: order.bg }">
-						<SmIcon v-if="!order.icon || order.icon === '🤖'" name="empty-robot" size="50rpx" />
+						<image v-if="order.image" class="robot-avatar-img" :src="order.image" mode="aspectFill" />
+						<SmIcon v-else-if="!order.icon || order.icon === '🤖'" name="empty-robot" size="50rpx" />
 						<SmIcon v-else-if="order.icon === '🧩'" name="empty-accessory" size="50rpx" />
 						<text v-else class="robot-icon">{{ order.icon }}</text>
 					</view>
 					<view class="robot-info">
 						<text class="robot-name">{{ order.name }}</text>
+						<text class="order-spec-line" v-if="order.skuName || order.planName">{{ [order.skuName, order.planName].filter(Boolean).join(' · ') }}</text>
 						<text class="order-id">订单号：{{ order.orderNo }}</text>
 					</view>
 				</view>
@@ -55,6 +57,39 @@
 					<text class="label">下单时间</text>
 					<text class="value">{{ order.createdAt }}</text>
 				</view>
+				<view class="info-row" v-if="order.buyerRemark">
+					<text class="label">订单备注</text>
+					<text class="value addr-val">{{ order.buyerRemark }}</text>
+				</view>
+				<view class="info-row" v-if="order.invoicePreference && order.invoicePreference.title">
+					<text class="label">发票抬头</text>
+					<text class="value addr-val">{{ order.invoicePreference.title }}{{ order.invoicePreference.tax_no ? '（' + order.invoicePreference.tax_no + '）' : '' }}</text>
+				</view>
+				<view class="info-row" v-if="order.couponCode">
+					<text class="label">使用优惠码</text>
+					<text class="value">{{ order.couponCode }}</text>
+				</view>
+			</view>
+
+			<!-- 对公转账凭证状态卡 -->
+			<view class="card corp-notice-card" v-if="order.corporatePaymentNotice">
+				<text class="section-subtitle">对公转账凭证</text>
+				<view class="info-row">
+					<text class="label">核销状态</text>
+					<text class="value corp-status-text">{{ order.corporatePaymentNotice.status === 'verified' ? '已核销' : (order.corporatePaymentNotice.status === 'rejected' ? '已驳回' : '待财务核销') }}</text>
+				</view>
+				<view class="info-row">
+					<text class="label">付款户名</text>
+					<text class="value">{{ order.corporatePaymentNotice.payer_name }}</text>
+				</view>
+				<view class="info-row">
+					<text class="label">银行流水号</text>
+					<text class="value sn-code">{{ order.corporatePaymentNotice.bank_reference }}</text>
+				</view>
+				<view class="info-row">
+					<text class="label">转账金额</text>
+					<text class="value">¥{{ order.corporatePaymentNotice.amount_yuan }}</text>
+				</view>
 			</view>
 
 			<!-- 多商品明细（多机合单展示每款台数与单价） -->
@@ -63,6 +98,7 @@
 				<view class="detail-item-row" v-for="(line, idx) in order.itemsList" :key="line.id || idx">
 					<view class="detail-item-left">
 						<text class="detail-item-name">{{ line.name }}</text>
+						<text class="detail-item-sub" v-if="line.skuName || line.planName">{{ [line.skuName, line.planName].filter(Boolean).join(' · ') }}</text>
 						<text class="detail-item-sub" v-if="line.dailyPrice > 0">¥{{ line.dailyPrice }}/天/台 × {{ line.rentDays || 1 }}天</text>
 					</view>
 					<view class="detail-item-right">
@@ -170,7 +206,7 @@
 					<text class="label">技能状态</text>
 					<text class="value">{{ skillStatusText }}</text>
 				</view>
-				<view v-if="features.enableDeviceCockpit && order.skillUsable" class="go-skills" @click="goSkills">去使用这个技能 ›</view>
+				<view v-if="(features.enableDeviceCockpit || features.enableSkillPurchase) && order.skillUsable" class="go-skills" @click="goSkills">去使用这个技能 ›</view>
 				<view v-else class="go-skills" @click="contactService">联系客服协助技能交付 ›</view>
 			</view>
 
@@ -188,13 +224,14 @@
 		<view class="bottom-actions" v-if="order">
 			<template v-if="order.status === 'pending'">
 				<view v-if="!order.paymentReviewing" class="btn-outline" @click="cancelOrder">取消订单</view>
-				<view class="btn-primary" @click="payOrder">{{ order.paymentReviewing ? '到账待复核' : order.paymentMode === 'offline' ? '对公付款' : '立即付款' }}</view>
+				<view v-if="order.wechatPayEnabled && order.corporatePayEnabled && !order.paymentReviewing" class="btn-outline" @click="openCorporateModal">对公付款</view>
+				<view class="btn-primary" @click="payOrder">{{ order.paymentReviewing ? '到账待复核' : order.wechatPayEnabled ? '微信支付' : (order.paymentMode === 'offline' ? '对公付款' : '立即付款') }}</view>
 			</template>
 			<template v-else-if="order.status === 'confirm'">
 				<view v-if="order.fulfillment && ['shipped', 'in_use'].includes(order.fulfillment.status)" class="btn-outline" @click="extendRent">续租</view>
 				<view v-if="order.fulfillment && ['shipped', 'in_use'].includes(order.fulfillment.status)" class="btn-outline" @click="applyReturn">申请归还</view>
 				<view v-if="order.type !== 'skill'" class="btn-outline" @click="goOrderAfterSale">申请售后</view>
-				<view v-if="order.type === 'skill' && order.skillUsable && features.enableDeviceCockpit" class="btn-primary" @click="goSkills">去使用</view>
+				<view v-if="order.type === 'skill' && order.skillUsable && (features.enableDeviceCockpit || features.enableSkillPurchase)" class="btn-primary" @click="goSkills">去使用</view>
 				<view v-else class="btn-primary" @click="contactService">联系客服</view>
 			</template>
 			<template v-else-if="order.status === 'active'">
@@ -209,13 +246,51 @@
 				<view class="btn-outline" @click="evaluate">评价</view>
 				<view class="btn-primary" @click="reorder">再次下单</view>
 			</template>
+			<template v-else-if="order.status === 'cancelled'">
+				<view class="btn-outline" @click="contactService">联系客服</view>
+				<view class="btn-primary" @click="reorder">再次下单</view>
+			</template>
+		</view>
+
+		<!-- 对公付款与转账凭证登记弹窗 -->
+		<view class="corp-modal-mask" v-if="showCorporateModal && order" @tap="showCorporateModal = false">
+			<view class="corp-modal" @tap.stop>
+				<view class="corp-modal-head">
+					<text class="corp-modal-title">对公转账付款</text>
+					<text class="corp-modal-close" @tap="showCorporateModal = false">✕</text>
+				</view>
+				<scroll-view class="corp-modal-body" scroll-y="true">
+					<view v-if="corpAccountReady" class="corp-info-card">
+						<view class="info-row"><text class="label">收款户名</text><text class="value">{{ order.corporateAccount.account_name }}</text></view>
+						<view class="info-row"><text class="label">开户银行</text><text class="value">{{ order.corporateAccount.bank_name || '—' }}</text></view>
+						<view class="info-row"><text class="label">对公账号</text><text class="value sn-code">{{ order.corporateAccount.account_no }}</text></view>
+						<view class="info-row" v-if="order.corporateAccount.tax_id"><text class="label">企业税号</text><text class="value sn-code">{{ order.corporateAccount.tax_id }}</text></view>
+						<view class="corp-copy-btn" @tap="copyCorporateInfo">一键复制全部对公信息（含订单号）</view>
+					</view>
+					<view v-else class="corp-empty-tip">请联系交付客服核对最新对公收款账户，转账请备注订单号 {{ order.orderNo }}。</view>
+
+					<view class="corp-form" v-if="!order.corporatePaymentNotice">
+						<text class="section-subtitle">登记转账回单凭证</text>
+						<input class="corp-input" v-model.trim="corpForm.payer_name" placeholder="付款户名（必填）" maxlength="120" />
+						<input class="corp-input" v-model.trim="corpForm.bank_reference" placeholder="银行流水号/回单号（必填）" maxlength="120" />
+						<input class="corp-input" type="digit" v-model="corpForm.amount_yuan" placeholder="转账金额（需与应付一致）" />
+						<input class="corp-input" v-model.trim="corpForm.remark" placeholder="补充说明（选填）" maxlength="500" />
+						<view class="corp-submit-btn" :class="{ disabled: corpSubmitting }" @tap="submitCorporateNotice">
+							{{ corpSubmitting ? '提交中...' : '提交凭证（待财务核销）' }}
+						</view>
+					</view>
+					<view v-else class="corp-empty-tip">已登记流水号 {{ order.corporatePaymentNotice.bank_reference }}，请等待财务核销。</view>
+				</scroll-view>
+			</view>
 		</view>
 	</view>
 </template>
 
 <script>
 import { orderApi, ticketApi, invoiceApi, reviewApi, paymentApi } from '@/utils/api'
-import { TOKEN_KEY } from '@/utils/config'
+import { initiateOrderPayment, hasConfiguredCorporateAccount } from '@/utils/payment'
+import { normalizeCatalogImageUrl, isRealProductImage } from '@/utils/product-catalog'
+import { BASE_URL, TOKEN_KEY, CUSTOMER_KEY } from '@/utils/config'
 import FEATURES from '@/utils/features'
 import StateView from '@/components/StateView.vue'
 import NavBar from '@/components/NavBar.vue'
@@ -231,6 +306,14 @@ import SmIcon from '@/components/SmIcon.vue'
 				loadError: '',
 				_autoPayOnLoad: false,
 				_autoPayTriggered: false,
+				showCorporateModal: false,
+				corpSubmitting: false,
+				corpForm: {
+					payer_name: '',
+					bank_reference: '',
+					amount_yuan: '',
+					remark: '',
+				},
 			}
 		},
 		onLoad(options) {
@@ -247,6 +330,11 @@ import SmIcon from '@/components/SmIcon.vue'
 			}
 		},
 		computed: {
+			corpAccountReady() {
+				return typeof hasConfiguredCorporateAccount === 'function'
+					&& this.order
+					&& hasConfiguredCorporateAccount(this.order.corporateAccount)
+			},
 			// 技能单的状态文案。后端 formatOrder 在 items[].skill_status 上给了授权状态,
 			// 这里转成人话 —— 「已开通」是「已授权」,不等于「已能使用」(还要绑设备)。
 			skillStatusText() {
@@ -337,6 +425,12 @@ import SmIcon from '@/components/SmIcon.vue'
 			// 后台订单详情 → 展示字段(只映射接口真实存在的数据,mock 专属字段不伪造)
 			mapApiDetail(d) {
 				const item = (d.items && d.items[0]) || {}
+				const rawImgObj = item.base_image
+				const rawImgStr = typeof rawImgObj === 'string'
+					? rawImgObj
+					: (rawImgObj && (rawImgObj.medium_image_url || rawImgObj.large_image_url || rawImgObj.original_image_url || rawImgObj.url)) || ''
+				const normalizedImg = normalizeCatalogImageUrl(rawImgStr, BASE_URL)
+				const image = isRealProductImage(normalizedImg) ? normalizedImg : ''
 				const sr = (d.scene_rental && typeof d.scene_rental === 'object')
 					? d.scene_rental
 					: ((d.rental_info && typeof d.rental_info === 'object') ? d.rental_info : null)
@@ -359,6 +453,10 @@ import SmIcon from '@/components/SmIcon.vue'
 					return {
 						id: it.id || it.product_id,
 						name: cleanName || n || '机器',
+						skuId: it.sku_id || null,
+						skuName: it.sku_name || '',
+						planId: it.plan_id || null,
+						planName: it.plan_name || '',
 						qty: Math.max(1, Number(it.qty_ordered) || 1),
 						dailyPrice: Number(meta.unit_daily_rent_yuan || meta.daily_price || 0),
 						rentDays: Number(meta.rent_days || rentDays || 1),
@@ -434,12 +532,22 @@ import SmIcon from '@/components/SmIcon.vue'
 					id: d.id,
 					isGuest: !!d.is_guest,
 					paymentMode: d.payment_mode,
+					wechatPayEnabled: !!d.wechat_pay_enabled,
+					corporatePayEnabled: d.corporate_pay_enabled !== false,
+					corporateAccount: d.corporate_account || null,
+					corporatePaymentNotice: d.corporate_payment_notice || null,
+					buyerRemark: d.buyer_remark || '',
+					invoicePreference: d.invoice_preference || null,
+					couponCode: d.coupon_code || '',
 					paymentConfirmed: !!d.payment_confirmed,
 					lines: d.fulfillment_lines || [],
 					paymentReviewing: !!d.payment_reviewing,
 					createdAt: d.created_at || '',
 					orderNo: d.increment_id || `SO${d.id}`,
 					name: cleanTitle,
+					image,
+					skuName: item.sku_name || '',
+					planName: item.plan_name || '',
 					icon: '🤖',
 					bg: '#F0F4FA',
 					type: d.order_type || 'buy',
@@ -456,7 +564,7 @@ import SmIcon from '@/components/SmIcon.vue'
 					goodsAmount: !['rent', 'plan'].includes(d.order_type)
 						? (d.sub_total != null ? String(d.sub_total) : (d.grand_total != null ? String(d.grand_total) : ''))
 						: '',
-					deposit: (sr && Number(sr.deposit_yuan) > 0) ? String(sr.deposit_yuan) : '',
+					deposit: d.deposit_yuan || ((sr && Number(sr.deposit_yuan) > 0) ? String(sr.deposit_yuan) : ''),
 					freight: (Number(d.shipping_amount) > 0) ? String(d.shipping_amount) : '',
 					discount: (Number(d.discount_amount) > 0) ? String(d.discount_amount) : '',
 					sceneRental: sr,
@@ -501,7 +609,7 @@ import SmIcon from '@/components/SmIcon.vue'
 
 			// 技能单的「开通」落点在「我的技能」页(绑设备 + 下技能包)
 			goSkills() {
-				if (!this.features.enableDeviceCockpit) {
+				if (!this.features.enableDeviceCockpit && !this.features.enableSkillPurchase) {
 					this.contactService()
 					return
 				}
@@ -509,9 +617,59 @@ import SmIcon from '@/components/SmIcon.vue'
 			},
 
 			// ===== 按钮交互 =====
+			openCorporateModal() {
+				if (!this.order) return
+				this.corpForm.amount_yuan = String(Number(String(this.order.actualAmount || 0).replace(/,/g, '')).toFixed(2))
+				this.showCorporateModal = true
+			},
+			copyCorporateInfo() {
+				const a = (this.order && this.order.corporateAccount) || {}
+				const lines = [
+					`订单编号：${this.order.orderNo}`,
+					`应付金额：¥${this.order.actualAmount}`,
+					`收款户名：${a.account_name || ''}`,
+					`开户银行：${a.bank_name || ''}`,
+					`对公账号：${a.account_no || ''}`,
+				]
+				if (a.tax_id) lines.push(`企业税号：${a.tax_id}`)
+				lines.push(`转账备注：请注明订单号 ${this.order.orderNo}`)
+				uni.setClipboardData({
+					data: lines.join('\n'),
+					success: () => uni.showToast({ title: '对公信息已复制', icon: 'none' }),
+				})
+			},
+			async submitCorporateNotice() {
+				if (this.corpSubmitting || !this.order || !this.order.id) return
+				const f = this.corpForm
+				if (!f.payer_name) { uni.showToast({ title: '请填写付款户名', icon: 'none' }); return }
+				if (!f.bank_reference) { uni.showToast({ title: '请填写银行流水号', icon: 'none' }); return }
+				const amount = Number(f.amount_yuan)
+				if (!Number.isFinite(amount) || amount <= 0) { uni.showToast({ title: '请填写正确的转账金额', icon: 'none' }); return }
+				this.corpSubmitting = true
+				try {
+					const res = await paymentApi.submitCorporateNotice(this.order.id, {
+						payer_name: f.payer_name,
+						bank_reference: f.bank_reference,
+						amount_yuan: amount,
+						remark: f.remark || null,
+					})
+					this.showCorporateModal = false
+					uni.setStorageSync('orderNeedRefresh', Date.now())
+					uni.showToast({ title: (res && res.message) || '凭证已登记', icon: 'success' })
+					await this.loadOrder(this.order.id)
+				} catch (e) {
+					uni.showToast({ title: (e && e.message) || '登记凭证失败', icon: 'none' })
+				} finally {
+					this.corpSubmitting = false
+				}
+			},
 			async payOrder() {
 				if (this.order && (this.order.paymentReviewing || this.order.paymentMode === 'scene' ||
-					(this.order.paymentMode === 'offline' && !this.features.enableMockPay))) {
+					(this.order.paymentMode === 'offline' && !this.order.wechatPayEnabled && !this.features.enableMockPay))) {
+					if (!this.order.paymentReviewing && this.order.paymentMode === 'offline' && this.corpAccountReady) {
+						this.openCorporateModal()
+						return
+					}
 					const content = this.order.paymentReviewing ? '已登记收款凭证，请等待复核，切勿重复付款。'
 						: this.order.paymentMode === 'scene' ? '请在交付项目中核对商务约定和款项记录。'
 						: '订单 ' + this.order.orderNo + ' 应付 ¥' + this.order.actualAmount + '。请联系客服核对对公账户和押金，转账备注订单号。财务核销后安排发货。'
@@ -531,31 +689,48 @@ import SmIcon from '@/components/SmIcon.vue'
 					return
 				}
 				try {
-					const res = await paymentApi.create(id)
-					const data = (res && res.data) || {}
-					const params = data.params || {}
-					if (params.mock && data.out_trade_no) {
-						if (!this.features.enableMockPay) {
-							uni.showModal({
-								title: '对公转账 / 客服确认付款',
-								content: `当前订单（${data.out_trade_no}，金额 ¥${params.amount || this.order.actualAmount}）已锁单。因在线微信商户号资质仍在核验中，请联系交付客服获取对公账号或收款码完成支付核销。`,
-								confirmText: '联系客服',
-								cancelText: '稍后再付',
-								success: (m) => { if (m.confirm) this.contactService() },
-							})
+					const customer = uni.getStorageSync(CUSTOMER_KEY) || null
+					const result = await initiateOrderPayment(id, { features: this.features, customer })
+					if (result.status === 'paid') {
+						uni.setStorageSync('orderNeedRefresh', Date.now())
+						uni.showToast({ title: '支付成功', icon: 'success' })
+						await this.loadOrder(id)
+						return
+					}
+					if (result.status === 'cancelled') {
+						uni.showToast({ title: '已取消支付', icon: 'none' })
+						return
+					}
+					if (result.status === 'failed') {
+						uni.showToast({ title: result.errMsg || '支付未完成，请重试', icon: 'none' })
+						return
+					}
+					if (result.status === 'offline') {
+						if (this.corpAccountReady) {
+							this.openCorporateModal()
 							return
 						}
 						uni.showModal({
+							title: '对公转账 / 客服确认付款',
+							content: `当前订单（${result.outTradeNo}，金额 ¥${result.amount || this.order.actualAmount}）已锁单。因在线微信商户号资质仍在核验中，请联系交付客服获取对公账号完成支付核销。`,
+							confirmText: '联系客服',
+							cancelText: '稍后再付',
+							success: (m) => { if (m.confirm) this.contactService() },
+						})
+						return
+					}
+					if (result.status === 'mock_ready' && result.outTradeNo) {
+						uni.showModal({
 							title: '沙箱模拟支付确认',
-							content: `当前为联调模拟支付环境（真实微信商户号待配置），单号 ${data.out_trade_no}，应付 ¥${params.amount || this.order.actualAmount}。是否模拟支付回调？`,
+							content: `当前为联调模拟支付环境（真实微信商户号待配置），单号 ${result.outTradeNo}，应付 ¥${result.amount || this.order.actualAmount}。是否模拟支付回调？`,
 							confirmText: '确认模拟付款',
 							success: async (m) => {
 								if (!m.confirm) return
 								try {
 									await paymentApi.mockCallback({
-										out_trade_no: data.out_trade_no,
+										out_trade_no: result.outTradeNo,
 										mock_paid: 1,
-										amount: params.amount,
+										amount: result.amount,
 									})
 									uni.setStorageSync('orderNeedRefresh', Date.now())
 									uni.showToast({ title: '支付已完成', icon: 'success' })
@@ -866,8 +1041,13 @@ import SmIcon from '@/components/SmIcon.vue'
 						return
 					}
 				}
+				const firstRaw = (Array.isArray(this.order.rawItems) && this.order.rawItems[0]) || {}
 				const params = {
 					productId: this.order.productId || '',
+					skuId: firstRaw.sku_id || null,
+					skuName: firstRaw.sku_name || this.order.skuName || '',
+					planId: firstRaw.plan_id || null,
+					planName: firstRaw.plan_name || this.order.planName || '',
 					robotName: this.order.name,
 					scene: this.order.scene,
 					quantity: this.order.quantity,
@@ -1233,4 +1413,34 @@ import SmIcon from '@/components/SmIcon.vue'
 		text-align: right;
 		max-width: 460rpx;
 	}
+	.robot-avatar {
+		overflow: hidden;
+	}
+	.robot-avatar-img {
+		width: 100%;
+		height: 100%;
+		display: block;
+		border-radius: 20rpx;
+	}
+	.order-spec-line {
+		font-size: 22rpx;
+		color: #165DFF;
+	}
+	.corp-status-text {
+		color: #B45309;
+		font-weight: 600;
+	}
+	.corp-modal-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 300; display: flex; align-items: flex-end; }
+	.corp-modal { width: 100%; max-height: 80vh; background: #FFFFFF; border-radius: 28rpx 28rpx 0 0; padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; }
+	.corp-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18rpx; }
+	.corp-modal-title { font-size: 32rpx; font-weight: 700; color: #0F172A; }
+	.corp-modal-close { font-size: 34rpx; color: #94A3B8; padding: 6rpx; }
+	.corp-modal-body { max-height: 62vh; }
+	.corp-info-card { background: #F8FAFC; border: 1rpx solid #E2E8F0; border-radius: 16rpx; padding: 18rpx; margin-bottom: 20rpx; }
+	.corp-copy-btn { margin-top: 14rpx; height: 70rpx; border-radius: 14rpx; background: #EEF4FF; color: #165DFF; font-size: 24rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+	.corp-empty-tip { font-size: 25rpx; color: #64748B; background: #F8FAFC; border-radius: 14rpx; padding: 18rpx; margin-bottom: 18rpx; line-height: 1.5; }
+	.corp-form { display: flex; flex-direction: column; gap: 14rpx; }
+	.corp-input { height: 76rpx; padding: 0 20rpx; border-radius: 12rpx; background: #F8FAFC; border: 1rpx solid #CBD5E1; font-size: 26rpx; color: #0F172A; }
+	.corp-submit-btn { height: 80rpx; border-radius: 14rpx; background: #165DFF; color: #FFFFFF; font-size: 28rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 6rpx; }
+	.corp-submit-btn.disabled { opacity: 0.6; }
 </style>

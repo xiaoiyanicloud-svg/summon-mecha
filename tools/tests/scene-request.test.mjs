@@ -132,7 +132,7 @@ test('上传或下载回包前切号不把旧回执写入新主体、不打开�
   await assert.rejects(download,/登录状态已变化/);assert.equal(opened,false);assert.equal(storage.has('scene_request_v1:customer:8'),false)
 })
 test('专业字段未知不变零，choice 使用公开标签，非法小数不能进入提交',async()=>{
-  const fields=await readFile(new URL('../../utils/scene-fields.js',import.meta.url),'utf8'),c=vm.createContext({})
+  const fields=await readFile(new URL('../../pages/scene/utils/scene-fields.js',import.meta.url),'utf8'),c=vm.createContext({})
   vm.runInContext(fields.replace(/^export /gm,''),c)
   const schema={fields:[{key:'payload',type:'decimal',label:'载荷',unit:'kg'},{key:'count',type:'integer',label:'数量'},{key:'kind',type:'choice',options:[{value:'ordinary',label:'普通环境'}]}]}
   const result=c.normalizeSceneFacts(schema,{payload:'',count:0,kind:'ordinary'})
@@ -148,7 +148,7 @@ test('H5 PDF 使用鉴权下载后的 Blob，不能直接打开受保护 API 或
   assert.equal(result.state,'download_started');assert.equal(clicked,true);assert.equal(opened,false);assert.equal(anchor.href,'blob:isolated-private-document');assert.equal(anchor.download,'scene-document-1-7.pdf')
 })
 test('文件选择组件遵守 H5 和微信不同 API/type/后缀协议',async()=>{
-  const text=await readFile(new URL('../../components/SceneAttachments.vue',import.meta.url),'utf8')
+  const text=await readFile(new URL('../../pages/scene/components/SceneAttachments.vue',import.meta.url),'utf8')
   const script=text.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'').replace('export default','globalThis.component =')
   for(const platform of ['h5','wechat']){
     let options
@@ -173,7 +173,7 @@ test('P1 小召连续修改带入表单，拒绝预算后编辑、保存、恢�
   const { context: c, storage } = harness({ aiDraft: async () => ({ data: { suggested_fields: [
     { key: 'city', value: '上海' }, { key: 'budget_yuan', value: 8000 }, { key: 'daily_quantities', value: '第2天2台' }
   ] } }) })
-  const fields = await readFile(new URL('../../utils/scene-fields.js', import.meta.url), 'utf8')
+  const fields = await readFile(new URL('../../pages/scene/utils/scene-fields.js', import.meta.url), 'utf8')
   vm.runInContext(fields.replace(/^export /gm, ''), c)
   const ai = await pageMethods(c, 'ai/index', '    requestText(prompt,', '    openCustomPlan(')
   ai.messages = ['无关问题', '上海展会两天，预算八千', '第二天改成两台'].map(text => ({ role: 'user', text }))

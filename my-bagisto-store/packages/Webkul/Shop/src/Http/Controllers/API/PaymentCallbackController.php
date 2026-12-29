@@ -13,6 +13,7 @@ use Webkul\Shop\Services\Ops\AdminAlertService;
 use Webkul\Shop\Services\Ops\OperationLogger;
 use Webkul\Shop\Services\Payment\MockGateway;
 use Webkul\Shop\Services\Payment\PaymentManager;
+use Webkul\Shop\Services\Payment\WechatGateway;
 
 /**
  * 支付回调(v3.4 步骤 4)。
@@ -47,12 +48,15 @@ class PaymentCallbackController extends APIController
         //   价值转移。生产环境因 `production_safe` 守卫会走到这里(PaymentManager 抛错),
         //   这正是期望行为:宁可不处理,也不能凭一个自报参数发东西出去。
         try {
-            $gateway = $this->payments->gateway();
+            $gatewayKey = $request->hasHeader('Wechatpay-Signature') ? 'wechat' : null;
+            $gateway = $this->payments->gateway($gatewayKey);
         } catch (\Throwable $e) {
             return $this->fail(ApiErrorCode::PAYMENT_GATEWAY_UNAVAILABLE, $e->getMessage(), 503);
         }
 
-        $result = $gateway->handleCallback($request->all());
+        $result = $gateway instanceof WechatGateway
+            ? $gateway->handleCallback($request->all(), $request->headers->all(), $request->getContent())
+            : $gateway->handleCallback($request->all());
 
         if (! $result->paid) {
             return $this->fail(ApiErrorCode::PAYMENT_FAILED, '支付未成功:'.$result->message, 422);
@@ -104,6 +108,15 @@ class PaymentCallbackController extends APIController
                     throw $e;
                 }
             }
+        } elseif ($transaction->status === PaymentTransaction::STATUS_PENDING) {
+            $transaction->forceFill([
+                'transaction_id' => $result->transactionId ?: $transaction->transaction_id,
+                'gateway'        => $gateway->key(),
+                'amount'         => $result->amount,
+                'status'         => PaymentTransaction::STATUS_PAID,
+                'paid_at'        => now(),
+                'raw'            => $result->raw,
+            ])->save();
         }
 
         // M7 · 幂等判定移进事务 + 订单行锁(真幂等,不是 check-then-act)。
@@ -180,7 +193,7 @@ class PaymentCallbackController extends APIController
         }
 
         if (! $outcome['processed']) {
-            return response()->json(['message' => '已处理(幂等)。', 'order_id' => $order->id]);
+            return response()->json(['code' => 'SUCCESS', 'message' => '已处理(幂等)。', 'order_id' => $order->id]);
         }
 
         // M8 · 资金动作留痕:此前 Shop 侧(含支付回调翻状态)一处都不写 operation_log,
@@ -207,7 +220,8 @@ class PaymentCallbackController extends APIController
         );
 
         return response()->json([
-            'message' => '支付成功，订单已受理。技能交付状态请查看我的技能。',
+            'code'     => 'SUCCESS',
+            'message'  => '支付成功，订单已受理。技能交付状态请查看我的技能。',
             'order_id' => $order->id,
         ]);
     }
@@ -271,6 +285,13 @@ class PaymentCallbackController extends APIController
      */
     protected function resolveOrder(string $outTradeNo)
     {
+        $txnOrderId = PaymentTransaction::query()
+            ->where('out_trade_no', $outTradeNo)
+            ->value('order_id');
+        if ($txnOrderId) {
+            return OrderProxy::modelClass()::find($txnOrderId);
+        }
+
         if ($orderId = MockGateway::orderIdFrom($outTradeNo)) {
             return OrderProxy::modelClass()::find($orderId);
         }

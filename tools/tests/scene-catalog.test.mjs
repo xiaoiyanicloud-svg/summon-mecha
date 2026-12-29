@@ -1,5 +1,6 @@
 const pageImports = {
-  NavBar: {}, FEATURES: {}, sceneAccountScope: () => 'guest', sceneCommandKey: () => 'test-checkout-001',
+  NavBar: {}, AuthModal: {}, FEATURES: {}, sceneAccountScope: () => 'guest', sceneCommandKey: () => 'test-checkout-001',
+  isLoggedIn: () => true,
   setTimeout: (cb) => cb(),
 }
 import { readFile } from 'node:fs/promises'
@@ -175,7 +176,7 @@ test('确认订单页对场景机器选型放行不跳转需求页，且空参�
   const mkCtx = () => {
     const ctx = vm.createContext({ ...pageImports, TOKEN_KEY: 'token', SmIcon: {},
       tobOrderApi: { create: async p => { createPayloads.push(p); return { success: true, order_id: 88 } } },
-      uni: { showLoading() {}, hideLoading() {}, showToast() {}, getStorageSync: () => '', removeStorageSync() {}, setStorageSync() {}, switchTab() {}, redirectTo: r => redirects.push(r) } })
+      uni: { showLoading() {}, hideLoading() {}, showToast() {}, getStorageSync: k => (k === 'token' ? 'tok-test' : ''), removeStorageSync() {}, setStorageSync() {}, switchTab() {}, redirectTo: r => redirects.push(r) } })
     vm.runInContext(checkoutSource.replace(/^import .*$/gm, '').replace('export default', 'globalThis.component ='), ctx)
     const s = ctx.component.data()
     for (const [n, fn] of Object.entries(ctx.component.methods)) s[n] = fn.bind(s)
@@ -385,7 +386,7 @@ test('AI 页交给方案专家直接进入统一需求页，不再无 sceneId �
 
 test('订单列表与详情页联调：rental_info 租期不误回退 created_at，详情页刷新完整收货/履约信息与登录后游客单取消', async () => {
   const orderListSrc = (await readFile(new URL('../../pages/order/index.vue', import.meta.url), 'utf8')).match(/<script>([\s\S]*?)<\/script>/)[1]
-  const orderCtx = vm.createContext({ ...pageImports, CustomTabBar: {}, StateView: {}, SmIcon: {}, orderApi: {}, sceneStatusLabel: s => s, uni: { navigateTo() {} } })
+  const orderCtx = vm.createContext({ ...pageImports, CustomTabBar: {}, StateView: {}, SmIcon: {}, orderApi: {}, sceneStatusLabel: s => s, BASE_URL: 'https://qa.invalid', normalizeCatalogImageUrl: u => u || '', isRealProductImage: u => !!u, uni: { navigateTo() {} } })
   vm.runInContext(orderListSrc.replace(/^[ \t]*import\b[\s\S]*?from\s+['"][^'"]+['"];?/gm, '').replace('export default', 'globalThis.component ='), orderCtx)
   const listState = orderCtx.component.data()
   const mappedStandardRent = orderCtx.component.methods.mapApiOrder.call(listState, {

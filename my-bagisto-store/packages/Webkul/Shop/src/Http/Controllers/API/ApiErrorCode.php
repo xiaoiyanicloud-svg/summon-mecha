@@ -60,6 +60,10 @@ final class ApiErrorCode
     public const ACCOUNT_LOCKED = 'ACCOUNT_LOCKED';
     public const ACCOUNT_NOT_ACTIVATED = 'ACCOUNT_NOT_ACTIVATED';
     public const ACCOUNT_NOT_VERIFIED = 'ACCOUNT_NOT_VERIFIED';
+    public const WECHAT_LOGIN_UNAVAILABLE = 'WECHAT_LOGIN_UNAVAILABLE';
+    public const WECHAT_LOGIN_FAILED = 'WECHAT_LOGIN_FAILED';
+    public const WECHAT_OPENID_REQUIRED = 'WECHAT_OPENID_REQUIRED';
+    public const CORPORATE_PAYMENT_INVALID = 'CORPORATE_PAYMENT_INVALID';
 
     // ── 设备 ─────────────────────────────────────────────────────────────
 

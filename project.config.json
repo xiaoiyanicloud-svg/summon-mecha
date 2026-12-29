@@ -17,16 +17,10 @@
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [
-      { "type": "file", "value": "static/hero.png" },
-      { "type": "file", "value": "static/hero1.jpg" },
-      { "type": "file", "value": "static/dianlixj.jpg" },
-      { "type": "file", "value": "static/zhanguanjd.jpg" },
-      { "type": "file", "value": "static/jiudianfw.jpg" },
-      { "type": "file", "value": "static/微信图片_20260918172229_79_57.jpg" }
-    ],
+    "ignore": [],
     "include": []
   },
-  "appid": "wx79da365df814e044",
-  "editorSetting": {}
+  "appid": "wx820288e432318469",
+  "editorSetting": {},
+  "isGameTourist": false
 }

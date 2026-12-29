@@ -98,8 +98,8 @@
 <script>
 import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
-import SceneFactsForm from '@/components/SceneFactsForm.vue'
-import { normalizeSceneFacts } from '@/utils/scene-fields'
+import SceneFactsForm from './components/SceneFactsForm.vue'
+import { normalizeSceneFacts } from './utils/scene-fields'
 import { sceneApi, sceneWorkflowApi } from '@/utils/api'
 import { CUSTOMER_KEY } from '@/utils/config'
 import { sceneAccountScope, sceneLocalState, saveSceneDraft, sceneDraftPayload, submitSceneRequest } from '@/utils/scene-request'

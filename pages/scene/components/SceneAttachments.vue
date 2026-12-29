@@ -28,4 +28,4 @@ export default {
   }
 }
 </script>
-<style scoped>@import '../pages/scene/scene.css';</style>
+<style scoped>@import '../scene.css';</style>

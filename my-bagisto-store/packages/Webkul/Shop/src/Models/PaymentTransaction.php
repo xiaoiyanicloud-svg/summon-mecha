@@ -14,6 +14,8 @@ class PaymentTransaction extends Model
 {
     protected $table = 'payment_transaction';
 
+    public const STATUS_PENDING = 'pending';
+
     public const STATUS_PAID = 'paid';
 
     protected $fillable = [

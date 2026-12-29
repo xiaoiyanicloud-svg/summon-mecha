@@ -53,9 +53,9 @@
 <script>
 import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
-import SceneFactsForm from '@/components/SceneFactsForm.vue'
-import SceneAttachments from '@/components/SceneAttachments.vue'
-import { normalizeSceneFacts, sceneFactLabel } from '@/utils/scene-fields'
+import SceneFactsForm from './components/SceneFactsForm.vue'
+import SceneAttachments from './components/SceneAttachments.vue'
+import { normalizeSceneFacts, sceneFactLabel } from './utils/scene-fields'
 import { sceneWorkflowApi } from '@/utils/api'
 import { sceneAccountScope, sceneLocalState, sceneGuestAccess, submitSceneCommand, scenePendingCommands, sceneStatusLabel } from '@/utils/scene-request'
 export default {

@@ -33,6 +33,16 @@
 
 ## 后端启动（`my-bagisto-store/`）
 
+Windows 本机已有 PHPStudy 数据库时，可从仓库根目录使用以下本地启动入口。首次安装后，Windows 每次登录都会启动守护进程。
+
+~~~powershell
+.\tools\local-dev.ps1 -Mode Install
+.\tools\local-dev.ps1 -Mode Status
+~~~
+
+守护进程按 .env.development.local 的地址启动 Laravel 固定端口，并核对现有 MySQL 实例及首页场景接口。临时手动启动用 -Mode Start。遇到异常可查看 my-bagisto-store/storage/logs/local-dev/watch.log。
+
+
 ```bash
 cd my-bagisto-store
 
@@ -73,7 +83,7 @@ php artisan agent:keys:generate
 1. 用 **HBuilderX** 导入仓库根目录（`manifest.json` 已就位）。
 2. 运行 → 运行到小程序模拟器 / 浏览器 / 真机。
 3. 微信小程序端也可用**微信开发者工具**直接导入根目录（`project.config.json` 已就位）。
-4. 前端接口地址在 `utils/` 与各页面配置中，按需指向本地后端 `http://127.0.0.1:8000`。
+4. 本机接口地址通过 `.env.development.local` 的 `VITE_API_BASE_URL` 配置。Windows 启动入口使用同一个端口。未配置时默认请求 `http://127.0.0.1:8000`。
 
 ## 不在版本库里的内容
 

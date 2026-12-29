@@ -34,6 +34,7 @@ use Webkul\Shop\Models\OperationLog;
 use Webkul\Shop\Models\SkillEntitlement;
 use Webkul\Shop\Models\SupportTicket;
 use Webkul\Shop\Models\TicketMessage;
+use Webkul\Shop\Services\Auth\WechatMiniProgramClient;
 use Webkul\Shop\Services\Ops\OperationLogger;
 
 class CustomerController extends APIController
@@ -183,6 +184,182 @@ class CustomerController extends APIController
                 'customer' => $this->formatCustomer($customer),
             ],
         ], Response::HTTP_CREATED);
+    }
+
+    /**
+     * POST /api/customer/wechat-login —— 微信小程序一键登录 / 手机号快速验证。
+     */
+    public function wechatLogin(Request $request, WechatMiniProgramClient $wechat): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'code'       => ['required', 'string', 'max:128'],
+            'phone_code' => ['nullable', 'string', 'max:128'],
+            'nickname'   => ['nullable', 'string', 'max:64'],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->fail(ApiErrorCode::VALIDATION_ERROR, $validator->errors()->first(), 422, ['errors' => $validator->errors()]);
+        }
+
+        if (! $wechat->isConfigured()) {
+            return $this->fail(ApiErrorCode::WECHAT_LOGIN_UNAVAILABLE, '微信小程序登录尚未配置，请先使用邮箱密码登录。', 503);
+        }
+
+        try {
+            $session = $wechat->code2Session((string) $request->input('code'));
+        } catch (\Throwable $e) {
+            return $this->fail(ApiErrorCode::WECHAT_LOGIN_FAILED, $e->getMessage(), 422);
+        }
+
+        $phone = null;
+        if ($request->filled('phone_code')) {
+            try {
+                $phone = $wechat->getPhoneNumber((string) $request->input('phone_code'));
+            } catch (\Throwable $e) {
+                return $this->fail(ApiErrorCode::WECHAT_LOGIN_FAILED, $e->getMessage(), 422);
+            }
+        }
+
+        $openid = $session['openid'];
+        $unionid = $session['unionid'];
+        $nickname = trim((string) $request->input('nickname', ''));
+        $isNewUser = false;
+
+        $customer = DB::transaction(function () use ($openid, $unionid, $phone, $nickname, &$isNewUser) {
+            $row = DB::table('customers')->where('wechat_openid', $openid)->lockForUpdate()->first();
+            $existing = $row ? Customer::query()->find($row->id) : null;
+
+            if (! $existing && $phone) {
+                $byPhone = Customer::query()->where('phone', $phone)->lockForUpdate()->first();
+                if ($byPhone) {
+                    $existing = $byPhone;
+                    $patch = ['wechat_openid' => $openid, 'updated_at' => now()];
+                    if ($unionid && Schema::hasColumn('customers', 'wechat_unionid')) {
+                        $patch['wechat_unionid'] = $unionid;
+                    }
+                    DB::table('customers')->where('id', $existing->id)->update($patch);
+                    $existing->refresh();
+                }
+            }
+
+            if ($existing) {
+                if ($unionid && Schema::hasColumn('customers', 'wechat_unionid') && empty($existing->wechat_unionid)) {
+                    DB::table('customers')->where('id', $existing->id)->update(['wechat_unionid' => $unionid, 'updated_at' => now()]);
+                }
+                if ($phone && empty($existing->phone) && ! Customer::query()->where('phone', $phone)->where('id', '!=', $existing->id)->exists()) {
+                    DB::table('customers')->where('id', $existing->id)->update(['phone' => $phone, 'updated_at' => now()]);
+                }
+                $existing->refresh();
+
+                return $existing;
+            }
+
+            $isNewUser = true;
+            $customerGroupCode = core()->getConfigData('customer.settings.create_new_account_options.default_group');
+            $groupId = $this->customerGroupRepository->findOneWhere(['code' => $customerGroupCode])?->id
+                ?? (int) DB::table('customer_groups')->orderBy('id')->value('id');
+            [$firstName, $lastName] = $nickname !== ''
+                ? $this->splitDisplayName($nickname)
+                : ['微信用户', strtoupper(substr(sha1($openid), 0, 4))];
+
+            if ($phone && Customer::query()->where('phone', $phone)->exists()) {
+                $phone = null;
+            }
+
+            $created = $this->customerRepository->create([
+                'first_name'                => $firstName,
+                'last_name'                 => $lastName,
+                'email'                     => 'wx_'.substr(sha1($openid), 0, 16).'@wechat.summonmecha.local',
+                'password'                  => bcrypt(Str::random(32)),
+                'phone'                     => $phone,
+                'api_token'                 => Str::random(80),
+                'status'                    => 1,
+                'is_verified'               => true,
+                'customer_group_id'         => $groupId,
+                'channel_id'                => core()->getCurrentChannel()->id,
+                'token'                     => md5(uniqid((string) rand(), true)),
+                'subscribed_to_news_letter' => false,
+            ]);
+
+            $patch = ['wechat_openid' => $openid, 'updated_at' => now()];
+            if ($unionid && Schema::hasColumn('customers', 'wechat_unionid')) {
+                $patch['wechat_unionid'] = $unionid;
+            }
+            DB::table('customers')->where('id', $created->id)->update($patch);
+            $created->refresh();
+
+            Event::dispatch('customer.create.after', $created);
+            Event::dispatch('customer.registration.after', $created);
+
+            return $created;
+        });
+
+        if (! $customer->status) {
+            return $this->fail(ApiErrorCode::ACCOUNT_NOT_ACTIVATED, '该账号已被停用，请联系客服处理。', Response::HTTP_FORBIDDEN);
+        }
+
+        Event::dispatch('customer.after.login', $customer);
+        $token = $customer->createToken('uniapp-wechat');
+
+        return response()->json([
+            'data' => [
+                'token'        => $token->plainTextToken,
+                'customer'     => $this->formatCustomer($customer),
+                'wechat_bound' => true,
+                'is_new_user'  => $isNewUser,
+            ],
+        ]);
+    }
+
+    /**
+     * POST /api/customer/wechat-bind —— 已登录账号绑定当前微信 openid（便于邮箱账号发起微信支付）。
+     */
+    public function wechatBind(Request $request, WechatMiniProgramClient $wechat): JsonResponse
+    {
+        /** @var Customer $customer */
+        $customer = auth()->guard('customer')->user();
+
+        $validator = Validator::make($request->all(), [
+            'code' => ['required', 'string', 'max:128'],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->fail(ApiErrorCode::VALIDATION_ERROR, $validator->errors()->first(), 422, ['errors' => $validator->errors()]);
+        }
+
+        if (! $wechat->isConfigured()) {
+            return $this->fail(ApiErrorCode::WECHAT_LOGIN_UNAVAILABLE, '微信小程序授权尚未配置。', 503);
+        }
+
+        try {
+            $session = $wechat->code2Session((string) $request->input('code'));
+        } catch (\Throwable $e) {
+            return $this->fail(ApiErrorCode::WECHAT_LOGIN_FAILED, $e->getMessage(), 422);
+        }
+
+        $conflict = DB::table('customers')
+            ->where('wechat_openid', $session['openid'])
+            ->where('id', '!=', $customer->id)
+            ->exists();
+
+        if ($conflict) {
+            return $this->fail(ApiErrorCode::CONFLICT, '该微信号已绑定其他账号。', 409);
+        }
+
+        $patch = ['wechat_openid' => $session['openid'], 'updated_at' => now()];
+        if (! empty($session['unionid']) && Schema::hasColumn('customers', 'wechat_unionid')) {
+            $patch['wechat_unionid'] = $session['unionid'];
+        }
+        DB::table('customers')->where('id', $customer->id)->update($patch);
+        $customer->refresh();
+
+        return response()->json([
+            'message' => '已绑定当前微信账号。',
+            'data'    => [
+                'wechat_bound' => true,
+                'customer'     => $this->formatCustomer($customer),
+            ],
+        ]);
     }
 
     /**
@@ -875,6 +1052,7 @@ class CustomerController extends APIController
             'gender'                => $customer->gender ?: null,
             'company_name'          => $companyName,
             'job_title'             => $jobTitle,
+            'wechat_bound'          => $raw && property_exists($raw, 'wechat_openid') ? ! empty($raw->wechat_openid) : false,
             'deletion_requested_at' => $deletionRequestedAt,
             'identities'            => [
                 'is_enterprise'      => $isEnterprise,

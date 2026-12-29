@@ -1,10 +1,20 @@
 <template>
 	<view class="address-page">
-		<nav-bar :title="showForm ? (editingId ? '编辑收货地址' : '新增收货地址') : '收货地址'" @back="onNavBack">
+		<nav-bar :title="showForm ? (editingId ? '编辑收货地址' : '新增收货地址') : (selectMode ? '选择收货地址' : '收货地址')" @back="onNavBack">
 			<template #right>
 				<text v-if="!showForm" class="nav-action" @tap="openCreate">新增</text>
 			</template>
 		</nav-bar>
+
+		<view v-if="selectMode && !showForm" class="select-tip-bar">
+			<text class="select-tip-text">点击任意地址即可选用并返回订单确认页</text>
+		</view>
+
+		<!-- #ifdef MP-WEIXIN -->
+		<view class="wx-addr-import-bar" @tap="importWechatAddress">
+			<text class="wx-addr-import-text">一键导入微信收货地址 ›</text>
+		</view>
+		<!-- #endif -->
 
 		<view v-if="!isLoggedIn" class="sync-notice">
 			<SmIcon name="info" :size="28" />
@@ -94,24 +104,25 @@
 		/>
 
 		<scroll-view v-else class="page-scroll" scroll-y>
-			<view v-for="item in list" :key="item.id" class="addr-card">
+			<view v-for="item in list" :key="item.id" class="addr-card" :class="{ selectable: selectMode }" @tap="selectMode && pickAddress(item)">
 				<view class="addr-head">
 					<view class="addr-person">
 						<text class="addr-name">{{ item.name }}</text>
 						<text class="addr-phone sm-mono">{{ item.phone }}</text>
 						<text v-if="item.isDefault" class="default-tag">默认</text>
 					</view>
+					<text v-if="selectMode" class="pick-pill">点击选用</text>
 				</view>
 				<text class="addr-full">{{ formatFullAddress(item) }}</text>
-				<view class="addr-foot">
-					<view class="foot-left" @tap="setAsDefault(item)">
+				<view class="addr-foot" @tap.stop>
+					<view class="foot-left" @tap.stop="setAsDefault(item)">
 						<text class="foot-link" :class="{ muted: item.isDefault }">
 							{{ item.isDefault ? '当前默认地址' : '设为默认' }}
 						</text>
 					</view>
 					<view class="foot-actions">
-						<text class="foot-btn" @tap="openEdit(item)">编辑</text>
-						<text class="foot-btn danger" @tap="confirmDelete(item)">删除</text>
+						<text class="foot-btn" @tap.stop="openEdit(item)">编辑</text>
+						<text class="foot-btn danger" @tap.stop="confirmDelete(item)">删除</text>
 					</view>
 				</view>
 			</view>
@@ -138,6 +149,7 @@ export default {
 	components: { NavBar, StateView, SmIcon },
 	data() {
 		return {
+			selectMode: false,
 			isLoggedIn: false,
 			loading: false,
 			saving: false,
@@ -163,6 +175,9 @@ export default {
 			],
 		}
 	},
+	onLoad(options) {
+		this.selectMode = String((options && options.select) || '') === '1'
+	},
 	onShow() {
 		this.isLoggedIn = !!uni.getStorageSync(TOKEN_KEY)
 		this.loadAddresses()
@@ -182,6 +197,37 @@ export default {
 		},
 		formatFullAddress(item) {
 			return [item.province, item.city, item.district, item.detail].filter(Boolean).join(' ')
+		},
+		pickAddress(item) {
+			if (!item) return
+			uni.setStorageSync('checkoutSelectedAddress', item)
+			uni.navigateBack({ delta: 1 })
+		},
+		importWechatAddress() {
+			if (typeof uni.chooseAddress !== 'function') {
+				uni.showToast({ title: '当前环境不支持微信地址导入', icon: 'none' })
+				return
+			}
+			uni.chooseAddress({
+				success: (res) => {
+					this.editingId = null
+					this.form = {
+						name: res.userName || '',
+						phone: res.telNumber || '',
+						province: res.provinceName || '',
+						city: res.cityName || '',
+						district: res.countyName || '',
+						detail: res.detailInfo || '',
+						isDefault: this.list.length === 0,
+					}
+					this.showForm = true
+				},
+				fail: (err) => {
+					if (!/cancel/i.test(String((err && err.errMsg) || ''))) {
+						uni.showToast({ title: '导入微信地址失败，请手动填写', icon: 'none' })
+					}
+				},
+			})
 		},
 		loadAddresses() {
 			this.errorMsg = ''
@@ -400,4 +446,10 @@ export default {
 .btn-save.full { width: 100%; }
 .btn-save.disabled { opacity: 0.6; }
 .bottom-add-wrap { margin-top: 12rpx; }
+.select-tip-bar { padding: 14rpx 28rpx; background: #EEF4FF; border-bottom: 1rpx solid #D6E4FF; }
+.select-tip-text { font-size: 24rpx; color: #1E40AF; }
+.wx-addr-import-bar { margin: 16rpx 28rpx 0; padding: 20rpx 26rpx; border-radius: 18rpx; background: #ECFDF5; border: 1rpx solid #A7F3D0; display: flex; align-items: center; justify-content: center; }
+.wx-addr-import-text { font-size: 26rpx; font-weight: 600; color: #047857; }
+.addr-card.selectable { border-color: #BFDBFE; }
+.pick-pill { font-size: 22rpx; font-weight: 600; color: #165DFF; background: #EEF4FF; padding: 4rpx 16rpx; border-radius: 999rpx; flex-shrink: 0; }
 </style>

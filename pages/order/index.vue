@@ -59,7 +59,8 @@
 				<view class="card-header">
 					<view class="robot-info">
 						<view class="robot-avatar" :style="{ backgroundColor: item.bg }">
-							<SmIcon v-if="!item.icon || item.icon === '🤖'" name="empty-robot" size="46rpx" />
+							<image v-if="item.image" class="robot-avatar-img" :src="item.image" mode="aspectFill" />
+							<SmIcon v-else-if="!item.icon || item.icon === '🤖'" name="empty-robot" size="46rpx" />
 							<SmIcon v-else-if="item.icon === '🧩'" name="empty-accessory" size="46rpx" />
 							<text v-else class="robot-icon">{{ item.icon }}</text>
 						</view>
@@ -127,6 +128,8 @@
 	import StateView from '@/components/StateView.vue';
 	import SmIcon from '@/components/SmIcon.vue';
 	import { orderApi } from '@/utils/api';
+	import { BASE_URL } from '@/utils/config';
+	import { normalizeCatalogImageUrl, isRealProductImage } from '@/utils/product-catalog';
 	import FEATURES from '@/utils/features';
 	import { sceneStatusLabel } from '@/utils/scene-request';
 
@@ -373,6 +376,12 @@
 					}
 				}
 				const firstItem = (o.items && o.items[0]) || {}
+				const rawImgObj = firstItem.base_image
+				const rawImgStr = typeof rawImgObj === 'string'
+					? rawImgObj
+					: (rawImgObj && (rawImgObj.medium_image_url || rawImgObj.large_image_url || rawImgObj.original_image_url || rawImgObj.url)) || ''
+				const normalizedImg = normalizeCatalogImageUrl(rawImgStr, BASE_URL)
+				const image = isRealProductImage(normalizedImg) ? normalizedImg : ''
 				const sr = (o.scene_rental && typeof o.scene_rental === 'object')
 					? o.scene_rental
 					: ((o.rental_info && typeof o.rental_info === 'object') ? o.rental_info : null)
@@ -402,6 +411,9 @@
 					productId: firstItem.product_id || '',
 					orderNo: o.increment_id || `SO${o.id}`,
 					name: name || '机器人订单',
+					image,
+					skuName: firstItem.sku_name || '',
+					planName: firstItem.plan_name || '',
 					icon: o.order_type === 'accessory' ? '🧩' : '🤖',
 					bg: '#F0F4FA',
 					// 真实类型(后端 order_type):页签/详情分类显示的数据源
@@ -459,6 +471,9 @@
 					if (item.trackingNo) {
 						rows.push({ label: '物流单号', value: [item.carrier, item.trackingNo].filter(Boolean).join(' · ') })
 					}
+				}
+				if (item.skuName || item.planName) {
+					rows.push({ label: '规格方案', value: [item.skuName, item.planName].filter(Boolean).join(' · ') })
 				}
 				rows.push({ label: '订单金额', value: `¥${item.amount}`, highlight: true, className: 'price' })
 				return rows
@@ -966,6 +981,15 @@
 	/* 隐藏原生的 bottom-safe，由自定义导航栏替代 */
 	.bottom-safe {
 		display: none;
+	}
+	.robot-avatar {
+		overflow: hidden;
+	}
+	.robot-avatar-img {
+		width: 100%;
+		height: 100%;
+		display: block;
+		border-radius: 16rpx;
 	}
 </style>
 

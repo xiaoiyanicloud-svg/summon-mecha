@@ -345,6 +345,8 @@ Route::group(['prefix' => 'api'], function () {
     // TOB 统一下单:租/买/配件/技能等直接创建真实后台订单(不依赖购物车/配送/支付配置)
     // api.customer 中间件:带 token 则绑定登录用户(customer_id 正确→前端订单页能按用户拉到);游客也放行
     Route::controller(TobOrderController::class)->prefix('tob-order')->middleware(['api.customer', \Webkul\Shop\Http\Middleware\SceneWorkflowSafety::class])->group(function () {
+        // 只读核价试算（不落库、不锁库存），与 store() 共用同一计价内核
+        Route::post('preview', 'preview')->middleware('throttle:60,1')->name('shop.api.tob-order.preview');
         // X3:公开写入口,挂 write 档(带 token 按 customer 计,游客按 IP 计,30/分)
         Route::post('', 'store')->middleware('throttle:write')->name('shop.api.tob-order.store');
     });
@@ -465,10 +467,16 @@ Route::group(['prefix' => 'api'], function () {
     });
 
     /**
-     * v3.4 步骤 4 · 支付下单(资质未就绪时走 mock 网关,见 config/payment_gateways.php)。
+     * 公开只读支付配置（不含任何密钥）。
+     */
+    Route::get('payment/config', [PaymentController::class, 'config'])->name('shop.api.payment.config');
+
+    /**
+     * v3.4 步骤 4 · 支付下单 + 对公转账凭证登记。
      */
     Route::controller(PaymentController::class)->prefix('payment')->middleware(['customer'])->group(function () {
         Route::post('orders/{orderId}', 'create')->name('shop.api.payment.create');
+        Route::post('orders/{orderId}/corporate-notice', 'submitCorporateNotice')->middleware('throttle:write')->name('shop.api.payment.corporate-notice');
     });
 
     /**
@@ -793,12 +801,16 @@ Route::group(['prefix' => 'api'], function () {
         Route::post('forgot-password', 'forgotPassword')->middleware('throttle:login')->name('shop.api.customers.forgot-password');
 
         Route::post('reset-password', 'resetPassword')->middleware('throttle:login')->name('shop.api.customers.reset-password');
+
+        Route::post('wechat-login', 'wechatLogin')->middleware('throttle:login')->name('shop.api.customers.wechat-login');
     });
 
     Route::get('robot-support-matrix', [RobotSupportMatrixController::class, 'index'])->name('shop.api.robot-support-matrix');
 
     Route::group(['middleware' => ['customer'], 'prefix' => 'customer'], function () {
         Route::post('logout', [CustomerController::class, 'logout'])->name('shop.api.customers.logout');
+
+        Route::post('wechat-bind', [CustomerController::class, 'wechatBind'])->middleware('throttle:write')->name('shop.api.customers.wechat-bind');
 
         Route::get('overview', [CustomerController::class, 'overview'])->name('shop.api.customers.overview');
 

@@ -8,14 +8,22 @@
 
 /** 后台地址行 → 前端展示行 */
 export function serverToLocal(a) {
+  const joined = Array.isArray(a.address) ? a.address.filter(Boolean).join(' ').trim() : String(a.address || '').trim()
+  let district = ''
+  let detail = joined
+  const match = joined.match(/^([^\s]{2,12}[区县旗市])\s+(.+)$/)
+  if (match) {
+    district = match[1]
+    detail = match[2]
+  }
   return {
     id: a.id,
     name: [a.first_name, a.last_name].filter(Boolean).join(' '),
     phone: a.phone || '',
     province: a.state || '',
     city: a.city || '',
-    district: '',
-    detail: Array.isArray(a.address) ? a.address.join(' ') : (a.address || ''),
+    district,
+    detail,
     isDefault: !!a.default_address,
     server: true,
   }

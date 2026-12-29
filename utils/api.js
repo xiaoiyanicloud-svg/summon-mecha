@@ -13,6 +13,8 @@ import { BASE_URL, TOKEN_KEY } from './config'
 export const authApi = {
   login: (email, password) => http.post('/api/customer/login', { email, password }, { loading: true, loadingText: '登录中...' }),
   register: (payload) => http.post('/api/customer/register', payload, { loading: true, loadingText: '注册中...' }),
+  wechatLogin: (payload) => http.post('/api/customer/wechat-login', payload, { loading: true, loadingText: '微信登录中...' }),
+  wechatBind: (code) => http.post('/api/customer/wechat-bind', { code }, { loading: true, loadingText: '绑定微信中...' }),
   // 登出：通知后端撤销当前 Sanctum token（即使请求失败，前端也会清本地登录态）
   logout: () => http.post('/api/customer/logout', {}, { loading: false }),
   overview: () => http.get('/api/customer/overview', { loading: false }),
@@ -77,6 +79,8 @@ export const wishlistApi = {
 
 // ==================== TOB 统一下单（租/买/配件/技能，真实后台订单） ====================
 export const tobOrderApi = {
+  // 只读权威核价试算（不落库、不锁库存、不强制登录）
+  preview: (data) => http.post('/api/tob-order/preview', data, { loading: false }),
   // loading 统一开启:下单/留资在慢环节时给"提交中"反馈(mask 挡重复点击),避免用户误以为无响应
   create: (data) => http.post('/api/tob-order', data, { loading: true, loadingText: '提交中...' }),
 }
@@ -243,7 +247,9 @@ export const reviewApi = {
 // ==================== 支付下单(v3.4 步骤 4/7) ====================
 // ⚠ 资质未就绪时后端走 mock 网关,返回 { out_trade_no, params:{ mock:true, callback_hint } }
 export const paymentApi = {
-  create: (orderId) => http.post(`/api/payment/orders/${orderId}`, {}, { loading: true, loadingText: '创建支付中...' }),
+  config: () => http.get('/api/payment/config', { loading: false }),
+  create: (orderId, data = {}) => http.post(`/api/payment/orders/${orderId}`, data, { loading: true, loadingText: '创建支付中...' }),
+  submitCorporateNotice: (orderId, data) => http.post(`/api/payment/orders/${orderId}/corporate-notice`, data, { loading: true, loadingText: '登记凭证中...' }),
   mockCallback: (data) => http.post('/api/callback/payment', data, { loading: false }),
 }
 

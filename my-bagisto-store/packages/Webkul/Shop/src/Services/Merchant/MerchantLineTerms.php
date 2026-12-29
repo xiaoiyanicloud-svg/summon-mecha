@@ -50,7 +50,7 @@ final class MerchantLineTerms
             $invalid('请核对该规格价格、押金和起租天数。');
         }
 
-        return ['sku' => $sku, 'plan_id' => $plan?->id, 'unit' => (int) $cents, 'deposit' => (int) $deposit];
+        return ['sku' => $sku, 'plan' => $plan, 'plan_id' => $plan?->id, 'unit' => (int) $cents, 'deposit' => (int) $deposit];
     }
 
     public static function reserve(?MerchantProductSku $sku, bool $rental, int $qty): void

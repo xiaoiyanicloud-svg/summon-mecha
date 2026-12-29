@@ -510,28 +510,34 @@
       </view>
     </view>
 
-    <!-- ===== 租用底部弹层（价格/商品/数量/产品类型/服务时间/确认） ===== -->
+    <!-- ===== 租用/规格底部弹层（价格/商品/数量/SKU/租期方案/服务时间/确认） ===== -->
     <view class="rent-modal-mask" v-if="showRentModal">
       <view class="rent-modal-backdrop" @tap="cancelRentModal"></view>
       <view class="rent-sheet">
-        <!-- 顶部：到手价 + 原价 -->
+        <!-- 顶部：当前规格单价 + 原价 -->
         <view class="sheet-head">
           <view class="sheet-price-wrap">
-            <text class="sheet-price">¥{{ selectedProduct.price }}</text>
-            <text class="sheet-unit">/天起</text>
+            <text class="sheet-price">¥{{ activeSheetUnitPrice }}</text>
+            <text class="sheet-unit" v-if="specSheetMode === 'rent'">/天起</text>
             <text class="sheet-origin" v-if="selectedProduct.originalPrice">¥{{ selectedProduct.originalPrice }}</text>
           </view>
           <text class="sheet-close" @tap="cancelRentModal">✕</text>
         </view>
 
-        <!-- 商品：缩略图 + 名称 + 数量 -->
+        <!-- 商品：真实缩略图 + 名称 + 数量 -->
         <view class="sheet-product">
           <view class="sheet-thumb" :style="{ backgroundColor: selectedProduct.bg }">
-            <SmIcon v-if="!selectedProduct.icon || selectedProduct.icon === '🤖'" name="empty-robot" size="64rpx" />
+            <image v-if="selectedProduct.image" class="sheet-thumb-img" :src="selectedProduct.image" mode="aspectFill" />
+            <SmIcon v-else-if="!selectedProduct.icon || selectedProduct.icon === '🤖'" name="empty-robot" size="64rpx" />
             <SmIcon v-else-if="selectedProduct.icon === '🧩'" name="empty-accessory" size="64rpx" />
             <text v-else class="sheet-thumb-icon">{{ selectedProduct.icon }}</text>
           </view>
-          <text class="sheet-product-name">{{ selectedProduct.name }}</text>
+          <view class="sheet-product-meta">
+            <text class="sheet-product-name">{{ selectedProduct.name }}</text>
+            <text class="sheet-stock-hint" v-if="activeSheetStock !== null">
+              {{ activeSheetStock > 0 ? (specSheetMode === 'rent' ? '可租库存 ' + activeSheetStock + ' 台' : '现货库存 ' + activeSheetStock + ' 台') : '当前暂无库存' }}
+            </text>
+          </view>
           <view class="sheet-qty">
             <text class="qty-btn" @tap="onRentQtyChange(-1)">-</text>
             <text class="qty-num">{{ rentForm.qty }}</text>
@@ -539,23 +545,64 @@
           </view>
         </view>
 
-        <!-- 产品类型名称（只读展示） -->
-        <view class="sheet-field">
-          <text class="sheet-label">产品类型名称</text>
+        <!-- 动态规则摘要 -->
+        <view class="sheet-field compact-field">
           <view class="sheet-value static">
-            <text class="sheet-value-text">{{ selectedProduct.name }}（1天起单台每日价格）{{ selectedProduct.typeLabel ? '【' + selectedProduct.typeLabel + '·租赁】' : '【标准租赁】' }}</text>
+            <text class="sheet-value-text">{{ activeSheetRuleText }}</text>
           </view>
         </view>
 
-        <!-- 服务时间（日期 picker-view + 租期点选） -->
-        <view class="sheet-field">
-          <text class="sheet-label">服务时间</text>
+        <!-- 规格 / 配置（SKU 选择） -->
+        <view class="sheet-field" v-if="selectedProductSkus.length">
+          <text class="sheet-label">规格配置</text>
+          <view class="days-chips">
+            <view
+              class="days-chip sku-chip"
+              v-for="sku in selectedProductSkus"
+              :key="sku.id"
+              :class="{ active: selectedSkuId === sku.id, disabled: isSkuOutOfStock(sku) }"
+              @tap="selectSku(sku)"
+            >
+              <text class="sku-chip-name">{{ sku.name }}</text>
+              <text class="sku-chip-price" v-if="skuDisplayPrice(sku)">¥{{ skuDisplayPrice(sku) }}{{ specSheetMode === 'rent' ? '/天' : '' }}</text>
+              <text class="sku-chip-stock" v-if="isSkuOutOfStock(sku)">缺货</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 租期方案选择（仅租赁模式且后台配置了方案时展示） -->
+        <view class="sheet-field" v-if="specSheetMode === 'rent' && rentalPlans.length">
+          <text class="sheet-label">租期方案</text>
+          <view class="days-chips">
+            <view
+              class="days-chip sku-chip"
+              v-for="plan in rentalPlans"
+              :key="plan.id || plan.name"
+              :class="{ active: selectedPlanId === plan.id }"
+              @tap="selectRentalPlan(plan)"
+            >
+              <text class="sku-chip-name">{{ plan.name }}</text>
+              <text class="sku-chip-price" v-if="plan.min_days > 1">{{ plan.min_days }}天起</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 服务时间（日期 picker-view + 租期步进与点选，仅租赁模式展示） -->
+        <view class="sheet-field" v-if="specSheetMode === 'rent'">
+          <view class="sheet-label-row">
+            <text class="sheet-label inline">服务时间</text>
+            <view class="sheet-qty mini-qty">
+              <text class="qty-btn" @tap="adjustCustomRentDays(-1)">-</text>
+              <text class="qty-num">{{ customRentDays }}天</text>
+              <text class="qty-btn" @tap="adjustCustomRentDays(1)">+</text>
+            </view>
+          </view>
           <view class="sheet-date-row">
             <view class="date-pill" @tap="showDatePicker = !showDatePicker">
               {{ rentForm.startDate || '选择日期' }}<text class="pv-arrow">⌄</text>
             </view>
-            <view class="date-pill days">{{ rentPeriodOptions[rentForm.daysIndex] }}</view>
-            <view class="date-pill">{{ addDays(rentForm.startDate, rentDays()) }}</view>
+            <view class="date-pill days">{{ customRentDays }}天</view>
+            <view class="date-pill">{{ addDays(rentForm.startDate, customRentDays) }}</view>
           </view>
 
           <!-- 日期三列滚动选择 -->
@@ -572,18 +619,20 @@
           </picker-view>
 
           <!-- 租期点选 -->
-          <view class="sheet-min-tip" v-if="selectedProductMinDays > 1">
-            <text class="sheet-min-tip-text">该设备最低起租 {{ selectedProductMinDays }} 天</text>
+          <view class="sheet-min-tip" v-if="activeMinDays > 1 || activeMaxDays > 0">
+            <text class="sheet-min-tip-text">
+              {{ activeMinDays > 1 ? '最低起租 ' + activeMinDays + ' 天' : '1 天起租' }}{{ activeMaxDays > 0 ? ' · 最长可租 ' + activeMaxDays + ' 天' : '' }}
+            </text>
           </view>
           <view class="days-chips">
-            <view class="days-chip" v-for="(op, i) in rentPeriodOptions" :key="op"
-                  :class="{ active: rentForm.daysIndex === i, disabled: parseInt(op) < selectedProductMinDays }"
-                  @tap="selectRentPeriod(i, op)">{{ op }}</view>
+            <view class="days-chip" v-for="d in quickRentDayOptions" :key="d"
+                  :class="{ active: customRentDays === d, disabled: d < activeMinDays || (activeMaxDays > 0 && d > activeMaxDays) }"
+                  @tap="selectQuickRentDays(d)">{{ d }}天</view>
           </view>
         </view>
 
         <!-- 确认 -->
-        <view class="sheet-confirm" @tap="confirmRent">确认 ¥{{ rentTotal() }}元</view>
+        <view class="sheet-confirm" @tap="confirmSpecSheet">确认 ¥{{ rentTotal() }}元</view>
       </view>
     </view>
 
@@ -787,6 +836,15 @@
         </view>
       </view>
     </view>
+
+    <!-- ===== 当前页原地登录弹窗（z-index: 850，高于详情层 500 和规格弹窗 600，低于 toast/modal 999） ===== -->
+    <AuthModal
+      :visible="showAuthModal"
+      :title="authModalTitle"
+      :subtitle="authModalSubtitle"
+      @close="closeAuthModal"
+      @success="onAuthSuccess"
+    />
   </view>
 </template>
 
@@ -801,8 +859,10 @@ import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request'
 import { sceneProducts, categoryMap, loadBackendScenes } from '@/components/jiqi/changjing-data.js'
 import { sceneId } from '@/utils/scene-catalog'
 import { normalizeProductPricing, pickBaseImage, pickGalleryImages, catalogFallbackImage } from '@/utils/product-catalog'
+import { isLoggedIn } from '@/utils/auth'
 import { BASE_URL, TOKEN_KEY } from '@/utils/config'
 import SmIcon from '@/components/SmIcon.vue'
+import AuthModal from '@/components/AuthModal.vue'
 
 // 场景数据统一在 components/jiqi/changjing.vue（见上方 import sceneProducts）
 
@@ -947,7 +1007,7 @@ let _accessoryDetailSeq = 0
 const DETAIL_IMG_DEFAULT_HEIGHT = 777.6
 
 export default {
-  components: { Jineng, Peijian, SearchInput, StateView, SmIcon },
+  components: { Jineng, Peijian, SearchInput, StateView, SmIcon, AuthModal },
   data() {
     return {
       currentTab: 'tob',
@@ -979,6 +1039,11 @@ export default {
       showDetail: false,
       showSpecsModal: false,
       showServiceModal: false,
+      showAuthModal: false,
+      authModalTitle: '登录后继续下单',
+      authModalSubtitle: '支持微信一键登录，完成后自动进入确认订单页',
+      pendingAuthCheckoutUrl: '',
+      pendingAuthAction: '',
       detailImgHeight: DETAIL_IMG_DEFAULT_HEIGHT,
       selectedProduct: null,
       actionType: 'rent',
@@ -990,8 +1055,14 @@ export default {
       productReviews: [],
       reviewsLoading: false,
       _reviewSeq: 0,
-      // ===== 租用弹窗（价格/商品/数量/产品类型/服务时间/确认） =====
+      _detailFetchSeq: 0,
+      // ===== 租用/规格弹窗（价格/商品/数量/SKU/方案/服务时间/确认） =====
       showRentModal: false,
+      specSheetMode: 'rent',
+      selectedSkuId: null,
+      selectedPlanId: null,
+      customRentDays: 1,
+      quickRentDayOptions: [1, 3, 7, 15, 30, 60, 90],
       rentForm: { productTypeIndex: 0, daysIndex: 0, qty: 1, startDate: '' },
       showDatePicker: false,
       dateYearList: [],
@@ -1270,6 +1341,92 @@ export default {
       const rm = this.selectedProduct && this.selectedProduct.raasMeta
       return (rm && Array.isArray(rm.rental_plans)) ? rm.rental_plans.filter(p => p && p.name) : []
     },
+    selectedProductSkus() {
+      const rm = this.selectedProduct && this.selectedProduct.raasMeta
+      return (rm && Array.isArray(rm.skus)) ? rm.skus.filter(s => s && s.id) : []
+    },
+    activeSkuObj() {
+      if (!this.selectedSkuId) return null
+      return this.selectedProductSkus.find(s => Number(s.id) === Number(this.selectedSkuId)) || null
+    },
+    activePlanObj() {
+      if (!this.selectedPlanId) return null
+      return this.rentalPlans.find(p => Number(p.id) === Number(this.selectedPlanId)) || null
+    },
+    activeMinDays() {
+      if (this.specSheetMode !== 'rent') return 1
+      const planMin = this.activePlanObj ? Number(this.activePlanObj.min_days || 0) : 0
+      return Math.max(1, planMin > 0 ? planMin : this.selectedProductMinDays)
+    },
+    activeMaxDays() {
+      if (this.specSheetMode !== 'rent') return 0
+      const planMax = this.activePlanObj ? Number(this.activePlanObj.max_days || 0) : 0
+      if (planMax > 0) return Math.max(this.activeMinDays, planMax)
+      return this.selectedProductMaxDays
+    },
+    activeSheetStock() {
+      const sku = this.activeSkuObj
+      if (sku) {
+        return this.specSheetMode === 'rent'
+          ? (sku.rentable_stock != null ? Math.max(0, Number(sku.rentable_stock) || 0) : null)
+          : (sku.sellable_stock != null ? Math.max(0, Number(sku.sellable_stock) || 0) : null)
+      }
+      const sp = this.selectedProduct
+      if (!sp) return null
+      if (this.specSheetMode === 'rent') {
+        return sp.rentableStock !== null && sp.rentableStock !== undefined ? sp.rentableStock : null
+      }
+      return sp.sellableStock !== null && sp.sellableStock !== undefined ? sp.sellableStock : null
+    },
+    activeSheetDepositYuan() {
+      const sku = this.activeSkuObj
+      if (sku && Number(sku.deposit_yuan) > 0) return String(sku.deposit_yuan)
+      const rm = this.selectedProduct && this.selectedProduct.raasMeta
+      return (rm && Number(rm.deposit_yuan) > 0) ? String(rm.deposit_yuan) : ''
+    },
+    activeSheetUnitPrice() {
+      const sp = this.selectedProduct
+      if (!sp) return '0'
+      const sku = this.activeSkuObj
+      if (this.specSheetMode === 'rent') {
+        if (sku && Number(sku.daily_rent_yuan) > 0) {
+          return String(sku.daily_rent_yuan)
+        }
+        const plan = this.activePlanObj
+        if (plan) {
+          const tiers = Array.isArray(plan.price_tiers) ? plan.price_tiers : []
+          let matchedTier = null
+          for (const t of tiers) {
+            if (this.customRentDays >= Number(t.min_days || 1)) {
+              if (!matchedTier || Number(t.min_days || 1) >= Number(matchedTier.min_days || 1)) {
+                matchedTier = t
+              }
+            }
+          }
+          if (matchedTier && Number(matchedTier.daily_yuan) > 0) return String(matchedTier.daily_yuan)
+          if (Number(plan.base_price_yuan) > 0) return String(plan.base_price_yuan)
+        }
+      } else if (sku && Number(sku.price_yuan) > 0) {
+        return String(sku.price_yuan)
+      }
+      const base = sp.bagistoPrice != null ? sp.bagistoPrice : (sp.price || '0')
+      return String(base).replace(/[^\d.]/g, '') || '0'
+    },
+    activeSheetRuleText() {
+      const sp = this.selectedProduct
+      if (!sp) return ''
+      const parts = []
+      if (this.activeSkuObj) parts.push(this.activeSkuObj.name)
+      if (this.specSheetMode === 'rent') {
+        if (this.activePlanObj) parts.push(this.activePlanObj.name)
+        parts.push(`${this.activeMinDays}天起租`)
+        if (this.activeMaxDays > 0) parts.push(`最长${this.activeMaxDays}天`)
+        if (this.activeSheetDepositYuan) parts.push(`参考押金¥${this.activeSheetDepositYuan}`)
+      } else {
+        parts.push(sp.typeLabel ? `${sp.typeLabel} · 整机购买` : '标准配置购买')
+      }
+      return parts.join(' · ')
+    },
     rentRuleSummary() {
       const p = this.selectedProduct
       if (!p) return ''
@@ -1279,7 +1436,7 @@ export default {
         const parts = []
         const minD = this.selectedProductMinDays
         const maxD = this.selectedProductMaxDays
-        if (!hasStartInStrip && (minD > 1 || (rm && rm.min_rent_days))) parts.push(`最低 ${minD} 天起租`)
+        if (!hasStartInStrip && (minD > 1 || (rm && rm.min_rent_days))) parts.push(minD > 1 ? `最低 ${minD} 天起租` : '1 天起租')
         if (maxD > 0) parts.push(`最长可租 ${maxD} 天`)
         if (!parts.length && !hasStartInStrip) return '支持 1 天起灵活下单或批量预约'
         return parts.join(' · ')
@@ -1480,21 +1637,31 @@ export default {
       }
       return pickModeDefault(this.actionType)
     },
-    // 详情底部主按钮文案：定制件走咨询，不可售不伪装成可下单
+    // 详情底部主按钮文案：定制件走咨询，不可售/无库存不伪装成可下单
     primaryActionLabel() {
+      const sp = this.selectedProduct
       if (this.actionType === 'accessory') {
-        if (this.selectedProduct && this.selectedProduct.quoteRequired) return '咨询定制'
-        if (this.selectedProduct && this.selectedProduct.orderable === false) return '暂不可在线购买'
+        if (sp && sp.quoteRequired) return '咨询定制'
+        if (sp && sp.orderable === false) return '暂不可在线购买'
         return '立即购买'
       }
-      if (this.actionType === 'rent') return '立即租用'
+      if (this.actionType === 'rent') {
+        if (sp && sp.rentableStock === 0) return '暂无可租库存'
+        return '立即租用'
+      }
       if (this.actionType === 'skill') return '立即开通'
+      if (sp && sp.sellableStock === 0) return '暂时缺货'
       return '立即购买'
     },
     primaryActionDisabled() {
-      if (!this.selectedProduct) return true
-      if (this.actionType !== 'accessory') return false
-      return this.selectedProduct.orderable === false && !this.selectedProduct.quoteRequired
+      const sp = this.selectedProduct
+      if (!sp) return true
+      if (this.actionType === 'accessory') {
+        return sp.orderable === false && !sp.quoteRequired
+      }
+      if (this.actionType === 'rent') return sp.rentableStock === 0
+      if (this.actionType === 'buy') return sp.sellableStock === 0
+      return false
     },
     isFavorited() {
       const product = this.selectedProduct
@@ -1790,6 +1957,14 @@ export default {
           `&name=${encodeURIComponent('自定义方案（' + items.length + '台）')}` +
           `&price=${encodeURIComponent(String(this.planPerDay()))}`
         if (this.planStartDate) url += `&startDate=${encodeURIComponent(this.planStartDate)}`
+        if (!isLoggedIn()) {
+          this.pendingAuthCheckoutUrl = url
+          this.pendingAuthAction = 'checkout'
+          this.authModalTitle = '登录后继续下单'
+          this.authModalSubtitle = '支持微信一键登录，登录后将自动进入确认订单页'
+          this.showAuthModal = true
+          return
+        }
         uni.navigateTo({ url })
       } catch (e) {
         uni.showToast({ title: e.message || '目录刷新失败，请重试', icon: 'none' })
@@ -1849,6 +2024,34 @@ export default {
       this.showDetail = true
       this.loadRelatedProducts()
       this.loadProductReviews(item && (item.bagistoId || item.id))
+      this.refreshDetailProduct(item)
+    },
+    async refreshDetailProduct(item) {
+      const pid = Number(item && (item.bagistoId || item.id))
+      if (!pid || pid <= 0 || !productApi || typeof productApi.getProductDetail !== 'function') return
+      const seq = ++this._detailFetchSeq
+      try {
+        const res = await productApi.getProductDetail(pid)
+        const d = res && (res.data || res)
+        if (seq !== this._detailFetchSeq || !d || !d.id) return
+        const current = this.selectedProduct
+        if (!current || Number(current.bagistoId || current.id) !== pid) return
+        const kind = current.catalogKind || this.actionType || 'rent'
+        const refreshed = this.mapCatalogProduct(d, kind)
+        this.selectedProduct = {
+          ...current,
+          price: refreshed.price || current.price,
+          bagistoPrice: refreshed.bagistoPrice || current.bagistoPrice,
+          originalPrice: refreshed.originalPrice || current.originalPrice,
+          raasMeta: refreshed.raasMeta || current.raasMeta,
+          rentableStock: refreshed.rentableStock !== null ? refreshed.rentableStock : current.rentableStock,
+          sellableStock: refreshed.sellableStock !== null ? refreshed.sellableStock : current.sellableStock,
+          bagistoDescription: refreshed.bagistoDescription || current.bagistoDescription,
+          bagistoAttributes: refreshed.bagistoAttributes || current.bagistoAttributes,
+        }
+      } catch (_) {
+        // 静默保留目录卡片快照，不打断用户浏览
+      }
     },
     async loadProductReviews(productId) {
       const pid = Number(productId)
@@ -1875,7 +2078,8 @@ export default {
     },
     openRentWithPlan(plan) {
       const targetDays = plan ? Number(plan.min_days || 0) : 0
-      this.openRentModal(targetDays > 0 ? targetDays : undefined)
+      const planId = plan && plan.id ? Number(plan.id) : null
+      this.openSpecSheet('rent', targetDays > 0 ? targetDays : undefined, planId)
     },
 
     // 技能的「适配机型」:读后台关联商品关系(GET /api/products/{id}/related)。
@@ -2103,12 +2307,23 @@ export default {
       if (!this.selectedProduct) return
       const product = this.selectedProduct
       if (type === 'buy') {
-        this.closeDetail()
+        if (product.sellableStock === 0) {
+          uni.showToast({ title: '该商品暂时缺货', icon: 'none' })
+          return
+        }
+        if (this.selectedProductSkus.length > 0) {
+          this.openSpecSheet('buy')
+          return
+        }
         this.buyNow(product)
         return
       }
       if (type === 'rent') {
-        this.openRentModal()
+        if (product.rentableStock === 0) {
+          uni.showToast({ title: '该设备当前暂无可租库存', icon: 'none' })
+          return
+        }
+        this.openSpecSheet('rent')
         return
       }
       if (type === 'accessory') {
@@ -2121,9 +2336,7 @@ export default {
           uni.showToast({ title: '该配件暂不可在线购买', icon: 'none' })
           return
         }
-        // 配件购买：进入确认订单（复用商品购买逻辑），不触发「来自首页」的自动返回
-        this.showDetail = false
-        this.selectedProduct = null
+        // 配件购买：保留详情浮层状态，便于结算页返回时回到原商品
         this.fromHome = false
         this.goCheckout(product, 'accessory')
         return
@@ -2136,8 +2349,8 @@ export default {
     },
 
     // 立即购买 → 进入结算页（完整购买下单路径）
-    buyNow(product) {
-      this.goCheckout(product, 'buy')
+    buyNow(product, opts) {
+      this.goCheckout(product, 'buy', opts)
     },
 
     // 立即租用 → 先弹窗选择产品类型 + 租期，再进结算页
@@ -2145,7 +2358,7 @@ export default {
       this.goCheckout(product, 'rent', opts)
     },
 
-    // 组装结算页参数并跳转
+    // 组装结算页参数并跳转（强制登录守卫：未登录保存目标 URL 并跳「我的」登录）
     goCheckout(product, type, opts) {
       opts = opts || {}
       // 配件必须有真实后台商品 id 才能结算：否则 mock/旧缓存的 id 会撞到真实商品，
@@ -2156,11 +2369,8 @@ export default {
       }
       const scene = product.scene || ''
       const qty = opts.qty || product.qty || 1
-      // 有真实 Bagisto id(已对齐商品)则用真 id 走真下单;否则回退 mock id(意向单)
       const productId = product.bagistoId || product.id
-      // 有真实价则用真价显示;否则回退 mock 价
-      const priceStr = product.bagistoPrice != null ? product.bagistoPrice : (product.price || '0')
-      // 真实图片(卡片图/详情轮播第一张)传给确认页
+      const priceStr = opts.price != null ? String(opts.price) : (product.bagistoPrice != null ? product.bagistoPrice : (product.price || '0'))
       const img = product.image || (Array.isArray(product.images) && product.images[0]) || ''
       let url =
         `/pages/order/checkout?productId=${productId}` +
@@ -2173,31 +2383,82 @@ export default {
       if (img) url += `&image=${encodeURIComponent(img)}`
       if (opts.productType) url += `&productType=${encodeURIComponent(opts.productType)}`
       if (opts.rentPeriod) url += `&rentPeriod=${encodeURIComponent(opts.rentPeriod)}`
+      if (opts.rentDays) url += `&rent_days=${encodeURIComponent(String(opts.rentDays))}`
       if (opts.startDate) url += `&startDate=${encodeURIComponent(opts.startDate)}`
+      if (opts.skuId) url += `&sku_id=${encodeURIComponent(String(opts.skuId))}`
+      if (opts.skuName) url += `&sku_name=${encodeURIComponent(String(opts.skuName))}`
+      if (opts.planId) url += `&rental_plan_id=${encodeURIComponent(String(opts.planId))}`
+      if (opts.planName) url += `&plan_name=${encodeURIComponent(String(opts.planName))}`
       const rm = product && product.raasMeta
-      if (rm && rm.min_rent_days > 1) url += `&minRentDays=${encodeURIComponent(String(rm.min_rent_days))}`
-      if (rm && Number(rm.max_rent_days) > 0) url += `&maxRentDays=${encodeURIComponent(String(rm.max_rent_days))}`
-      if (rm && rm.deposit_yuan) url += `&depositYuan=${encodeURIComponent(String(rm.deposit_yuan))}`
-      if (product && product.rentableStock !== null && product.rentableStock !== undefined && type === 'rent') {
+      const minDays = opts.minRentDays || (rm && rm.min_rent_days)
+      const maxDays = opts.maxRentDays != null ? opts.maxRentDays : (rm && rm.max_rent_days)
+      const depositYuan = opts.depositYuan || (rm && rm.deposit_yuan)
+      if (minDays > 1) url += `&minRentDays=${encodeURIComponent(String(minDays))}`
+      if (Number(maxDays) > 0) url += `&maxRentDays=${encodeURIComponent(String(maxDays))}`
+      if (depositYuan) url += `&depositYuan=${encodeURIComponent(String(depositYuan))}`
+      if (type === 'rent' && opts.stock !== undefined && opts.stock !== null) {
+        url += `&rentableStock=${encodeURIComponent(String(opts.stock))}`
+      } else if (product && product.rentableStock !== null && product.rentableStock !== undefined && type === 'rent') {
         url += `&rentableStock=${encodeURIComponent(String(product.rentableStock))}`
+      }
+      if (type === 'buy' && opts.stock !== undefined && opts.stock !== null) {
+        url += `&sellableStock=${encodeURIComponent(String(opts.stock))}`
+      } else if (product && product.sellableStock !== null && product.sellableStock !== undefined && type === 'buy') {
+        url += `&sellableStock=${encodeURIComponent(String(product.sellableStock))}`
+      }
+      if (!isLoggedIn()) {
+        this.pendingAuthCheckoutUrl = url
+        this.pendingAuthAction = 'checkout'
+        this.authModalTitle = '登录后继续下单'
+        this.authModalSubtitle = '支持微信一键登录，登录后将自动进入确认订单页'
+        this.showAuthModal = true
+        return
       }
       uni.navigateTo({ url })
     },
 
-    // ===== 租用弹窗（价格/数量/类型/服务时间） =====
-    openRentModal(preselectDays) {
+    // ===== 租用/规格弹窗（价格/数量/SKU/租期方案/服务时间） =====
+    openRentModal(preselectDays, preselectPlanId) {
+      this.openSpecSheet('rent', preselectDays, preselectPlanId)
+    },
+    openSpecSheet(mode = 'rent', preselectDays, preselectPlanId) {
       if (!this.selectedProduct) return
+      this.specSheetMode = mode
       const code = this.selectedProduct.type || 'humanoid'
       const idx = this.rentTypeOptions.findIndex(o => o.code === code)
       this.rentForm.productTypeIndex = idx >= 0 ? idx : 0
-      const minDays = this.selectedProductMinDays
-      const maxDays = this.selectedProductMaxDays
-      const desiredDays = Number(preselectDays) > 0 ? Math.max(minDays, Number(preselectDays)) : minDays
-      const matchedDayIdx = this.rentPeriodOptions.findIndex(op => {
-        const d = parseInt(op)
-        return d >= desiredDays && (maxDays <= 0 || d <= maxDays)
-      })
-      this.rentForm.daysIndex = matchedDayIdx >= 0 ? matchedDayIdx : Math.max(0, this.rentPeriodOptions.findIndex(op => parseInt(op) >= minDays))
+
+      // 默认选中首个有库存 SKU
+      const skus = this.selectedProductSkus
+      if (skus.length) {
+        const firstAvailable = skus.find(s => !this.isSkuOutOfStock(s)) || skus[0]
+        this.selectedSkuId = firstAvailable ? Number(firstAvailable.id) : null
+      } else {
+        this.selectedSkuId = null
+      }
+
+      // 默认选中指定方案或首个方案
+      if (mode === 'rent' && this.rentalPlans.length) {
+        const matchedPlan = preselectPlanId
+          ? this.rentalPlans.find(p => Number(p.id) === Number(preselectPlanId))
+          : this.rentalPlans[0]
+        this.selectedPlanId = matchedPlan && matchedPlan.id ? Number(matchedPlan.id) : null
+      } else {
+        this.selectedPlanId = null
+      }
+
+      if (mode === 'rent') {
+        const minDays = this.activeMinDays
+        const maxDays = this.activeMaxDays
+        let desired = Number(preselectDays) > 0 ? Math.max(minDays, Number(preselectDays)) : minDays
+        if (maxDays > 0 && desired > maxDays) desired = maxDays
+        this.customRentDays = Math.max(1, desired)
+        const matchedIdx = this.rentPeriodOptions.findIndex(op => parseInt(op) >= this.customRentDays)
+        this.rentForm.daysIndex = matchedIdx >= 0 ? matchedIdx : 0
+      } else {
+        this.customRentDays = 1
+      }
+
       this.rentForm.qty = 1
       const now = new Date()
       const y = now.getFullYear()
@@ -2206,6 +2467,33 @@ export default {
       this.rentForm.startDate = this.todayStr()
       this.showDatePicker = false
       this.showRentModal = true
+    },
+    isSkuOutOfStock(sku) {
+      if (!sku) return false
+      const stock = this.specSheetMode === 'rent' ? sku.rentable_stock : sku.sellable_stock
+      return stock !== null && stock !== undefined && Number(stock) <= 0
+    },
+    skuDisplayPrice(sku) {
+      if (!sku) return ''
+      return this.specSheetMode === 'rent' ? (sku.daily_rent_yuan || '') : (sku.price_yuan || '')
+    },
+    selectSku(sku) {
+      if (!sku) return
+      if (this.isSkuOutOfStock(sku)) {
+        uni.showToast({ title: '该规格当前缺货', icon: 'none' })
+        return
+      }
+      this.selectedSkuId = Number(sku.id)
+      const cap = this.activeSheetStock
+      if (cap !== null && cap > 0 && this.rentForm.qty > cap) {
+        this.rentForm.qty = cap
+      }
+    },
+    selectRentalPlan(plan) {
+      if (!plan) return
+      this.selectedPlanId = plan.id ? Number(plan.id) : null
+      if (this.customRentDays < this.activeMinDays) this.customRentDays = this.activeMinDays
+      if (this.activeMaxDays > 0 && this.customRentDays > this.activeMaxDays) this.customRentDays = this.activeMaxDays
     },
     todayStr() {
       const d = new Date()
@@ -2219,22 +2507,46 @@ export default {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     },
     rentDays() {
-      return parseInt(this.rentPeriodOptions[this.rentForm.daysIndex]) || 1
+      return Math.max(1, Number(this.customRentDays) || parseInt(this.rentPeriodOptions[this.rentForm.daysIndex]) || 1)
     },
     rentTotal() {
-      const p = Number(String(this.selectedProduct && this.selectedProduct.price || '0').replace(/,/g, '')) || 0
-      return (p * this.rentForm.qty * this.rentDays()).toLocaleString('en-US')
+      const p = Number(String(this.activeSheetUnitPrice || '0').replace(/,/g, '')) || 0
+      const days = this.specSheetMode === 'rent' ? this.rentDays() : 1
+      return (p * this.rentForm.qty * days).toLocaleString('en-US')
     },
     onRentQtyChange(delta) {
-      const sp = this.selectedProduct
-      const cap = (sp && sp.rentableStock !== null && sp.rentableStock !== undefined) ? Math.min(99, sp.rentableStock) : 99
+      const cap = (this.activeSheetStock !== null && this.activeSheetStock !== undefined) ? Math.min(99, this.activeSheetStock) : 99
       const v = this.rentForm.qty + delta
       if (v < 1) return
       if (v > cap) {
-        uni.showToast({ title: cap <= 0 ? '当前暂无可租库存' : `当前最多可租 ${cap} 台`, icon: 'none' })
+        uni.showToast({ title: cap <= 0 ? '当前暂无库存' : `当前最多可选 ${cap} 台`, icon: 'none' })
         return
       }
       this.rentForm.qty = v
+    },
+    adjustCustomRentDays(delta) {
+      const next = (Number(this.customRentDays) || 1) + delta
+      if (next < this.activeMinDays) {
+        uni.showToast({ title: '最低起租 ' + this.activeMinDays + ' 天', icon: 'none' })
+        return
+      }
+      if (this.activeMaxDays > 0 && next > this.activeMaxDays) {
+        uni.showToast({ title: '最长可租 ' + this.activeMaxDays + ' 天', icon: 'none' })
+        return
+      }
+      if (next <= 3650) this.customRentDays = next
+    },
+    selectQuickRentDays(days) {
+      const d = Math.max(1, Number(days) || 1)
+      if (d < this.activeMinDays) {
+        uni.showToast({ title: '该设备最低起租 ' + this.activeMinDays + ' 天', icon: 'none' })
+        return
+      }
+      if (this.activeMaxDays > 0 && d > this.activeMaxDays) {
+        uni.showToast({ title: '该设备最长可租 ' + this.activeMaxDays + ' 天', icon: 'none' })
+        return
+      }
+      this.customRentDays = d
     },
     // ===== 日期三列选择（picker-view） =====
     monthColumn() { return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
@@ -2252,46 +2564,81 @@ export default {
       const m = mi + 1
       const maxDay = new Date(y, m, 0).getDate()
       const d = Math.min(di + 1, maxDay)
+      const picked = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+      const today = this.todayStr()
+      if (picked < today) {
+        const now = new Date()
+        this.dateVal = [0, now.getMonth(), now.getDate() - 1]
+        this.rentForm.startDate = today
+        uni.showToast({ title: '起租日期不能早于今日', icon: 'none' })
+        return
+      }
       this.dateVal = [yi, mi, d - 1]
-      this.rentForm.startDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+      this.rentForm.startDate = picked
     },
     selectRentPeriod(i, op) {
       const days = parseInt(op) || 1
-      if (days < this.selectedProductMinDays) {
-        uni.showToast({ title: '该设备最低起租 ' + this.selectedProductMinDays + ' 天', icon: 'none' })
+      if (days < this.activeMinDays) {
+        uni.showToast({ title: '该设备最低起租 ' + this.activeMinDays + ' 天', icon: 'none' })
         return
       }
-      if (this.selectedProductMaxDays > 0 && days > this.selectedProductMaxDays) {
-        uni.showToast({ title: '该设备最长可租 ' + this.selectedProductMaxDays + ' 天', icon: 'none' })
+      if (this.activeMaxDays > 0 && days > this.activeMaxDays) {
+        uni.showToast({ title: '该设备最长可租 ' + this.activeMaxDays + ' 天', icon: 'none' })
         return
       }
       this.rentForm.daysIndex = i
+      this.customRentDays = days
     },
     cancelRentModal() { this.showRentModal = false },
-    confirmRent() {
-      const sp = this.selectedProduct
-      if (sp && sp.rentableStock !== null && sp.rentableStock !== undefined && sp.rentableStock <= 0) {
-        uni.showToast({ title: '该设备当前暂无可租库存', icon: 'none' })
-        return
-      }
-      if (this.rentDays() < this.selectedProductMinDays) {
-        uni.showToast({ title: '该设备最低起租 ' + this.selectedProductMinDays + ' 天', icon: 'none' })
-        return
-      }
-      if (this.selectedProductMaxDays > 0 && this.rentDays() > this.selectedProductMaxDays) {
-        uni.showToast({ title: '该设备最长可租 ' + this.selectedProductMaxDays + ' 天', icon: 'none' })
+    confirmSpecSheet() {
+      if (this.activeSheetStock !== null && this.activeSheetStock <= 0) {
+        uni.showToast({ title: '当前规格暂无库存', icon: 'none' })
         return
       }
       const product = this.selectedProduct
+      const sku = this.activeSkuObj
+      if (this.specSheetMode !== 'rent') {
+        const opts = {
+          qty: this.rentForm.qty,
+          price: this.activeSheetUnitPrice,
+          skuId: sku ? sku.id : null,
+          skuName: sku ? sku.name : '',
+          stock: this.activeSheetStock,
+        }
+        this.showRentModal = false
+        this.buyNow(product, opts)
+        return
+      }
+      if (this.rentDays() < this.activeMinDays) {
+        uni.showToast({ title: '该设备最低起租 ' + this.activeMinDays + ' 天', icon: 'none' })
+        return
+      }
+      if (this.activeMaxDays > 0 && this.rentDays() > this.activeMaxDays) {
+        uni.showToast({ title: '该设备最长可租 ' + this.activeMaxDays + ' 天', icon: 'none' })
+        return
+      }
+      const plan = this.activePlanObj
       const opts = {
         productType: (product && product.type) ? product.type : '',
-        rentPeriod: this.rentPeriodOptions[this.rentForm.daysIndex],
+        rentPeriod: `${this.rentDays()}天`,
+        rentDays: this.rentDays(),
         qty: this.rentForm.qty,
         startDate: this.rentForm.startDate,
+        price: this.activeSheetUnitPrice,
+        skuId: sku ? sku.id : null,
+        skuName: sku ? sku.name : '',
+        planId: plan && plan.id ? plan.id : null,
+        planName: plan ? plan.name : '',
+        minRentDays: this.activeMinDays,
+        maxRentDays: this.activeMaxDays,
+        depositYuan: this.activeSheetDepositYuan,
+        stock: this.activeSheetStock,
       }
       this.showRentModal = false
-      this.closeDetail()
       this.rentNow(product, opts)
+    },
+    confirmRent() {
+      return this.confirmSpecSheet()
     },
 
     refreshWishlist() {
@@ -2311,16 +2658,36 @@ export default {
         })
     },
 
+    closeAuthModal() {
+      this.showAuthModal = false
+      this.pendingAuthCheckoutUrl = ''
+      this.pendingAuthAction = ''
+    },
+    onAuthSuccess() {
+      const nextUrl = this.pendingAuthCheckoutUrl
+      const nextAction = this.pendingAuthAction
+      this.showAuthModal = false
+      this.pendingAuthCheckoutUrl = ''
+      this.pendingAuthAction = ''
+      this.refreshWishlist()
+      if (nextAction === 'checkout' && nextUrl) {
+        uni.navigateTo({ url: nextUrl })
+        return
+      }
+      if (nextAction === 'favorite') {
+        this.toggleFavorite()
+      }
+    },
+
     async toggleFavorite() {
       const product = this.selectedProduct
       if (!product || this.wishlistLoading) return
       if (!uni.getStorageSync(TOKEN_KEY)) {
-        uni.showModal({
-          title: '登录后收藏',
-          content: '收藏会与账号绑定，登录后可查看已收藏的商品。',
-          confirmText: '去登录',
-          success: (res) => { if (res.confirm) uni.switchTab({ url: '/pages/mine/index' }) },
-        })
+        this.pendingAuthCheckoutUrl = ''
+        this.pendingAuthAction = 'favorite'
+        this.authModalTitle = '登录后收藏商品'
+        this.authModalSubtitle = '收藏将与账号绑定，支持微信一键登录'
+        this.showAuthModal = true
         return
       }
       const productId = Number(product.bagistoId || product.id)
@@ -2566,6 +2933,8 @@ export default {
         && ['rent', 'rental', 'both'].includes(String(raasMeta.fulfillment_type || ''))
         && raasMeta.rentable_stock != null
       const rentableStock = hasMerchantRentStock ? Math.max(0, parseInt(raasMeta.rentable_stock, 10) || 0) : null
+      const hasMerchantSellStock = raasMeta && raasMeta.sellable_stock != null
+      const sellableStock = hasMerchantSellStock ? Math.max(0, parseInt(raasMeta.sellable_stock, 10) || 0) : null
       let raasBadge = ''
       if (raasMeta) {
         if (raasMeta.models_count > 0) {
@@ -2607,6 +2976,7 @@ export default {
         raasMeta,
         raasBadge,
         rentableStock,
+        sellableStock,
         rating: Number((p.ratings && p.ratings.average) || 0),
         reviewCount: Number((p.reviews && p.reviews.total) || 0),
         salesCount: Number((p.sales && p.sales.total) || 0),
@@ -3312,7 +3682,7 @@ page {
   right: 0;
   bottom: 0;
   background: rgba(0,0,0,0.5);
-  z-index: 1100;
+  z-index: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4114,7 +4484,7 @@ page {
   justify-content: space-around;
   align-items: center;
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
-  z-index: 1000;
+  z-index: 200;
   padding: 0 10rpx;
 }
 .custom-tabbar .tab-item {
@@ -4189,7 +4559,7 @@ page {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0,0,0,0.5);
-  z-index: 1200;
+  z-index: 600;
 }
 .rent-modal-backdrop {
   position: absolute;
@@ -4233,13 +4603,23 @@ page {
   border-radius: 16rpx;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
 }
+.sheet-thumb-img { width: 100%; height: 100%; display: block; border-radius: 16rpx; }
 .sheet-thumb-icon { font-size: 52rpx; }
+.sheet-product-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6rpx; }
 .sheet-product-name {
-  flex: 1;
-  min-width: 0;
   font-size: 26rpx; font-weight: 600; color: #1a2a3a;
 }
+.sheet-stock-hint { font-size: 22rpx; color: #64748B; }
+.sheet-field.compact-field { padding: 14rpx 0; }
+.sheet-label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.sheet-label.inline { margin-bottom: 0; }
+.mini-qty { padding: 2rpx 8rpx; gap: 10rpx; }
+.sku-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2rpx; padding: 12rpx 20rpx; }
+.sku-chip-name { font-size: 24rpx; font-weight: 600; }
+.sku-chip-price { font-size: 20rpx; opacity: 0.85; }
+.sku-chip-stock { font-size: 20rpx; color: #DC2626; }
 .sheet-qty {
   flex-shrink: 0;
   display: flex; align-items: center; gap: 16rpx;
@@ -4327,7 +4707,7 @@ page {
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 1200;
+  z-index: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4488,7 +4868,7 @@ page {
   padding: 6rpx 10rpx;
   flex-shrink: 0;
 }
-.type-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.55); z-index: 1200; display: flex; align-items: center; justify-content: center; }
+.type-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.55); z-index: 600; display: flex; align-items: center; justify-content: center; }
 .type-modal { width: 640rpx; max-height: 70vh; background: #fff; border-radius: 24rpx; padding: 30rpx 28rpx; box-sizing: border-box; }
 .type-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
 .type-modal-title { font-size: 32rpx; font-weight: 700; color: #1F2937; }
@@ -4522,7 +4902,7 @@ page {
 /* 加号按钮:未选为淡灰底(不再用整片蓝抢视觉);选中才亮蓝,留状态反馈 */
 .product-select-btn { position: absolute; top: 12rpx; right: 12rpx; width: 52rpx; height: 52rpx; border-radius: 50%; background: #E9EDF3; color: #6B7280; box-shadow: 0 2rpx 8rpx rgba(17, 24, 39, 0.08); display: flex; align-items: center; justify-content: center; font-size: 34rpx; line-height: 1; z-index: 2; }
 .product-select-btn.on { background: #165DFF; color: #fff; box-shadow: none; }
-.scene-cart-bar { position: fixed; left: 20rpx; right: 20rpx; bottom: calc(env(safe-area-inset-bottom) + 20rpx); background: #fff; border-radius: 20rpx; box-shadow: 0 8rpx 32rpx rgba(15, 23, 42, 0.18); padding: 18rpx 24rpx; z-index: 1100; }
+.scene-cart-bar { position: fixed; left: 20rpx; right: 20rpx; bottom: calc(env(safe-area-inset-bottom) + 20rpx); background: #fff; border-radius: 20rpx; box-shadow: 0 8rpx 32rpx rgba(15, 23, 42, 0.18); padding: 18rpx 24rpx; z-index: 500; }
 /* #ifdef MP-WEIXIN */
 .scene-cart-bar { bottom: calc(env(safe-area-inset-bottom) + 2rpx); }
 /* #endif */
@@ -4550,7 +4930,7 @@ page {
 .scene-cart-actions { display: flex; gap: 16rpx; margin-top: 14rpx; }
 .scene-cart-save { flex: 1; height: 80rpx; line-height: 80rpx; text-align: center; border-radius: 40rpx; border: 1px solid #CBD5E1; color: #475569; font-size: 28rpx; }
 .scene-cart-submit { flex: 1; height: 80rpx; line-height: 80rpx; text-align: center; color: #fff; font-size: 30rpx; font-weight: 600; background: #165DFF; border-radius: 40rpx; }
-.plan-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.55); z-index: 1200; display: flex; align-items: center; justify-content: center; }
+.plan-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.55); z-index: 600; display: flex; align-items: center; justify-content: center; }
 .plan-modal { width: 640rpx; max-height: 68vh; background: #fff; border-radius: 24rpx; padding: 30rpx 28rpx; box-sizing: border-box; display: flex; flex-direction: column; }
 .plan-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20rpx; }
 .plan-modal-title { font-size: 32rpx; font-weight: 700; color: #1F2937; }
@@ -4563,7 +4943,7 @@ page {
 .plan-item-del { font-size: 24rpx; color: #EF4444; padding: 6rpx 16rpx; }
 .plan-empty { text-align: center; color: #94A3B8; font-size: 26rpx; padding: 40rpx 0; }
 .cart-date-label { font-size: 24rpx; color: #64748B; flex-shrink: 0; }
-.plan-date-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.55); z-index: 1250; display: flex; align-items: center; justify-content: center; }
+.plan-date-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.55); z-index: 650; display: flex; align-items: center; justify-content: center; }
 .plan-date-modal { width: 640rpx; background: #fff; border-radius: 24rpx; padding: 30rpx 28rpx; box-sizing: border-box; }
 .plan-date-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20rpx; }
 .plan-date-title { font-size: 30rpx; font-weight: 700; color: #1F2937; }

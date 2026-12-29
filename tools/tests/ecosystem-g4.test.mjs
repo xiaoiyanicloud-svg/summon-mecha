@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { normalizeEvent, normalizeContent, normalizePage, normalizeEventPage, errorState } from '../../utils/ecosystem-public.js'
-import { buildSeo, applySeoToDocument } from '../../utils/ecosystem-seo.js'
+import { buildSeo, applySeoToDocument } from '../../pages/ecosystem/utils/ecosystem-seo.js'
 
 const BASE = 'https://example.test'
 

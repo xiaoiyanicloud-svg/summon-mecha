@@ -408,6 +408,14 @@ class CatalogBrandService
                 ->get()
                 ->groupBy('product_id')
             : collect();
+        $skusByProduct = ($ids !== [] && Schema::hasTable('merchant_product_skus'))
+            ? DB::table('merchant_product_skus')
+                ->whereIn('product_id', $ids)
+                ->where('status', 'active')
+                ->orderBy('id')
+                ->get()
+                ->groupBy('product_id')
+            : collect();
 
         $optionValues = $this->loadSelectOptionIds($ids, ['brand', 'robot_type']);
         $detailOverrides = app(CatalogDetailConfigService::class)->loadProductOverrides($ids);
@@ -424,11 +432,12 @@ class CatalogBrandService
             $ext = $merchantExts->get($pid);
             $models = ($brand && $brand->device_brand) ? $deviceModelsByBrand->get($brand->device_brand, collect()) : collect();
             $plans = $rentalPlansByProduct->get($pid, collect());
+            $skus = $skusByProduct->get($pid, collect());
             $detailOverride = $detailOverrides[$pid] ?? null;
 
             $product->setAttribute('resolved_brand', $brand ? $this->serializeBrand($brand, $models) : null);
             $product->setAttribute('resolved_robot_type', $robotType);
-            $product->setAttribute('resolved_raas_meta', $this->buildRaasMeta($ext, $models, $deviceModelsByCode, $plans, $detailOverride));
+            $product->setAttribute('resolved_raas_meta', $this->buildRaasMeta($ext, $models, $deviceModelsByCode, $plans, $detailOverride, $skus));
         }
     }
 
@@ -837,7 +846,8 @@ class CatalogBrandService
         Collection $models,
         ?Collection $deviceModelsByCode = null,
         ?Collection $rentalPlans = null,
-        ?array $detailOverride = null
+        ?array $detailOverride = null,
+        ?Collection $skus = null
     ): ?array {
         $explicitModels = collect();
         if ($ext && ! empty($ext->compatible_models) && $deviceModelsByCode) {
@@ -855,8 +865,9 @@ class CatalogBrandService
             ? $explicitModels
             : $models;
         $plans = $rentalPlans ?? collect();
+        $skuRows = $skus ?? collect();
 
-        if (! $ext && $mergedModels->isEmpty() && $plans->isEmpty() && $detailOverride === null) {
+        if (! $ext && $mergedModels->isEmpty() && $plans->isEmpty() && $skuRows->isEmpty() && $detailOverride === null) {
             return null;
         }
 
@@ -879,13 +890,48 @@ class CatalogBrandService
             }
         }
 
-        $planSummaries = $plans->map(fn ($rp) => [
-            'name'            => (string) $rp->name,
-            'period_unit'     => (string) $rp->period_unit,
-            'min_days'        => (int) $rp->min_days,
-            'max_days'        => (int) $rp->max_days,
-            'base_price_yuan' => number_format(((int) $rp->base_price_cents) / 100, 2, '.', ''),
-        ])->values()->all();
+        $planSummaries = $plans->map(function ($rp) {
+            $tiers = is_array($rp->price_tiers ?? null)
+                ? $rp->price_tiers
+                : (json_decode((string) ($rp->price_tiers ?? '[]'), true) ?: []);
+            $depositRule = is_array($rp->deposit_rule ?? null)
+                ? $rp->deposit_rule
+                : (json_decode((string) ($rp->deposit_rule ?? '[]'), true) ?: []);
+
+            return [
+                'id'              => isset($rp->id) ? (int) $rp->id : null,
+                'plan_code'       => isset($rp->plan_code) ? (string) $rp->plan_code : null,
+                'name'            => (string) $rp->name,
+                'period_unit'     => (string) $rp->period_unit,
+                'min_days'        => (int) $rp->min_days,
+                'max_days'        => (int) $rp->max_days,
+                'base_price_yuan' => number_format(((int) $rp->base_price_cents) / 100, 2, '.', ''),
+                'price_tiers'     => array_values(array_map(fn ($t) => [
+                    'min_days'    => (int) ($t['min_days'] ?? 1),
+                    'daily_cents' => (int) ($t['daily_cents'] ?? 0),
+                    'daily_yuan'  => number_format(((int) ($t['daily_cents'] ?? 0)) / 100, 2, '.', ''),
+                ], array_filter($tiers, 'is_array'))),
+                'deposit_rule'    => $depositRule ?: null,
+            ];
+        })->values()->all();
+
+        $skuSummaries = $skuRows->map(function ($s) {
+            $specJson = is_array($s->spec_json ?? null)
+                ? $s->spec_json
+                : (json_decode((string) ($s->spec_json ?? '{}'), true) ?: []);
+
+            return [
+                'id'              => (int) $s->id,
+                'sku_code'        => (string) $s->sku_code,
+                'name'            => (string) $s->name,
+                'spec_json'       => $specJson,
+                'price_yuan'      => ((int) ($s->price_cents ?? 0) > 0) ? number_format(((int) $s->price_cents) / 100, 2, '.', '') : null,
+                'daily_rent_yuan' => ((int) ($s->daily_rent_cents ?? 0) > 0) ? number_format(((int) $s->daily_rent_cents) / 100, 2, '.', '') : null,
+                'deposit_yuan'    => ((int) ($s->deposit_cents ?? 0) > 0) ? number_format(((int) $s->deposit_cents) / 100, 2, '.', '') : null,
+                'sellable_stock'  => (int) ($s->sellable_stock ?? 0),
+                'rentable_stock'  => (int) ($s->rentable_stock ?? 0),
+            ];
+        })->values()->all();
 
         $effectiveMinDays = $ext ? (int) ($ext->min_rent_days ?? 1) : 1;
         $effectiveMaxDays = null;
@@ -914,6 +960,7 @@ class CatalogBrandService
             'comm_channels'          => $channels,
             'param_specs'            => $paramSpecs,
             'rental_plans'           => $planSummaries,
+            'skus'                   => $skuSummaries,
             'detail_override'        => $detailOverride,
         ];
     }

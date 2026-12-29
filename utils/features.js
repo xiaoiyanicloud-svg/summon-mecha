@@ -5,6 +5,9 @@
  * - 不删除任何页面、组件或业务代码，仅控制入口显隐与转化流向；
  * - 任一模块需要恢复上线时，只需将对应开关改为 true（并同步打开后端 .env 对应开关）即可一键还原。
  */
+const localSkillPurchase = import.meta.env?.VITE_LOCAL_SKILL_CHECKOUT === 'true'
+	&& /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/?$/.test(import.meta.env?.VITE_API_BASE_URL || '')
+
 export const FEATURES = {
 	// ======================== 当前保持开启（主营变现闭环） ========================
 	// 供给端合作机主「商家后台 /merchant」入口（带 strict_membership 权限锁，普通买家不可进入）
@@ -23,6 +26,7 @@ export const FEATURES = {
 	enableIncidents: false,
 	// 3. 技能市场「兼容自检 / 20分钟试用 / 直接买断」（false 时改为引导提交技能定制/部署需求）
 	enableSkillBuyAndTrial: false,
+	get enableSkillPurchase() { return this.enableSkillBuyAndTrial || localSkillPurchase },
 	// 4. 售后页「买断技能售后」页签
 	enableSkillAfterSales: false,
 	// 5. 生态中心「配件皮肤」页签（保持开启）

@@ -9,11 +9,6 @@
         "navigationBarTextStyle": "black"
       }
     },
-    { "path": "pages/scene/request", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } },
-    { "path": "pages/scene/requests", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } },
-    { "path": "pages/scene/detail", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } },
-    { "path": "pages/scene/confirm", "style": { "navigationStyle": "custom", "navigationBarTitleText": "服务订单确认" } },
-    { "path": "pages/scene/project", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } },
     {
       "path": "pages/home/rmfangan",
       "style": {
@@ -75,6 +70,13 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "确认订单"
+      }
+    },
+    {
+      "path": "pages/order/result",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "下单成功"
       }
     },
     {
@@ -225,103 +227,120 @@
         "navigationBarTitleText": "账户与安全设置",
         "backgroundColor": "#F4F7FB"
       }
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "pages/scene",
+      "pages": [
+        { "path": "request", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } },
+        { "path": "requests", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } },
+        { "path": "detail", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } },
+        { "path": "confirm", "style": { "navigationStyle": "custom", "navigationBarTitleText": "服务订单确认" } },
+        { "path": "project", "style": { "navigationStyle": "custom", "navigationBarTitleText": "场景服务" } }
+      ]
     },
     {
-      "path": "pages/ecosystem/events",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "赛事活动",
-        "enablePullDownRefresh": true,
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/event-detail",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "赛事详情",
-        "enablePullDownRefresh": true,
-        "enableShareAppMessage": true,
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/content",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "动态资讯",
-        "enablePullDownRefresh": true,
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/content-detail",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "资讯详情",
-        "enablePullDownRefresh": true,
-        "enableShareAppMessage": true,
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/event-register",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "活动报名",
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/my-registrations",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "我的报名",
-        "enablePullDownRefresh": true,
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/my-favorites",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "我的收藏",
-        "enablePullDownRefresh": true,
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/competition-team",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "组队参赛",
-        "enablePullDownRefresh": true,
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/competition-submission",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "作品提交",
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/competition-results",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "成绩与展示",
-        "backgroundColor": "#F5F7FB"
-      }
-    },
-    {
-      "path": "pages/ecosystem/competition-showcase",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "作品展示授权",
-        "backgroundColor": "#F5F7FB"
-      }
+      "root": "pages/ecosystem",
+      "pages": [
+        {
+          "path": "events",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "赛事活动",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "event-detail",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "赛事详情",
+            "enablePullDownRefresh": true,
+            "enableShareAppMessage": true,
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "content",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "动态资讯",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "content-detail",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "资讯详情",
+            "enablePullDownRefresh": true,
+            "enableShareAppMessage": true,
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "event-register",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "活动报名",
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "my-registrations",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "我的报名",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "my-favorites",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "我的收藏",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "competition-team",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "组队参赛",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "competition-submission",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "作品提交",
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "competition-results",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "成绩与展示",
+            "backgroundColor": "#F5F7FB"
+          }
+        },
+        {
+          "path": "competition-showcase",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "作品展示授权",
+            "backgroundColor": "#F5F7FB"
+          }
+        }
+      ]
     }
   ],
   "globalStyle": {

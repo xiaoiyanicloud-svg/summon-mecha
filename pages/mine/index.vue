@@ -27,6 +27,11 @@
 					<view v-if="isLoggedIn && identities.length" class="identity-badges">
 						<text v-for="idItem in identities" :key="idItem.key" class="id-chip">{{ idItem.label }}</text>
 					</view>
+					<!-- #ifdef MP-WEIXIN -->
+					<view v-if="isLoggedIn && !customer.wechat_bound" class="wx-bind-row">
+						<text class="wx-bind-pill" @tap.stop="bindCurrentWechat">{{ wxBinding ? '绑定中...' : '绑定微信 · 支持微信支付 ›' }}</text>
+					</view>
+					<!-- #endif -->
 				</view>
 			</view>
 		</view>
@@ -200,116 +205,23 @@
 		<!-- 底部主导航 -->
 		<CustomTabBar currentPage="/pages/mine/index" />
 
-		<!-- 登录 / 注册 / 找回密码弹窗 -->
-		<view v-if="showAuthModal" class="auth-mask" @tap="showAuthModal = false">
-			<view class="auth-sheet" @tap.stop>
-				<view class="auth-head">
-					<view>
-						<text class="auth-title">
-							{{ authMode === 'login' ? '登录召唤机甲账户' : (authMode === 'register' ? '注册新账户' : '找回登录密码') }}
-						</text>
-					</view>
-					<view class="auth-close" @tap="showAuthModal = false"><SmIcon name="close" :size="26" /></view>
-				</view>
-
-				<view v-if="authMode !== 'forgot'" class="mode-switch">
-					<view class="mode-btn" :class="{ active: authMode === 'login' }" @tap="switchMode('login')">邮箱密码登录</view>
-					<view class="mode-btn" :class="{ active: authMode === 'register' }" @tap="switchMode('register')">新用户注册</view>
-				</view>
-
-				<!-- 登录表单 -->
-				<view v-if="authMode === 'login'" class="auth-body">
-					<view class="input-box">
-						<SmIcon name="mail" :size="32" />
-						<input class="auth-input" type="text" v-model="loginForm.email" placeholder="请输入注册邮箱" />
-					</view>
-					<view class="input-box">
-						<SmIcon name="lock" :size="32" />
-						<input class="auth-input" type="password" v-model="loginForm.password" placeholder="请输入登录密码" />
-					</view>
-					<view class="forgot-row">
-						<text class="forgot-link" @tap="switchMode('forgot')">忘记密码？</text>
-					</view>
-				</view>
-
-				<!-- 注册表单 -->
-				<view v-else-if="authMode === 'register'" class="auth-body">
-					<view class="input-box">
-						<SmIcon name="user" :size="32" />
-						<input class="auth-input" type="text" v-model="regForm.name" placeholder="真实姓名或企业联系人" maxlength="50" />
-					</view>
-					<view class="input-box">
-						<SmIcon name="mail" :size="32" />
-						<input class="auth-input" type="text" v-model="regForm.email" placeholder="常用邮箱（作为登录账号）" />
-					</view>
-					<view class="input-box">
-						<SmIcon name="building" :size="32" />
-						<input class="auth-input" type="text" v-model="regForm.company_name" placeholder="所属企业/机构（选填）" maxlength="120" />
-					</view>
-					<view class="input-box">
-						<SmIcon name="lock" :size="32" />
-						<input class="auth-input" type="password" v-model="regForm.password" placeholder="设置登录密码（至少 6 位）" />
-					</view>
-					<view class="input-box">
-						<SmIcon name="lock" :size="32" />
-						<input class="auth-input" type="password" v-model="regForm.confirmPassword" placeholder="再次确认密码" />
-					</view>
-				</view>
-
-				<!-- 找回密码表单 -->
-				<view v-else class="auth-body">
-					<view class="code-row">
-						<view class="input-box flex-1">
-							<SmIcon name="mail" :size="32" />
-							<input class="auth-input" type="text" v-model="forgotForm.email" placeholder="请输入注册邮箱" />
-						</view>
-						<view class="send-code-btn" :class="{ disabled: codeCooldown > 0 }" @tap="sendResetCode">
-							{{ codeCooldown > 0 ? `${codeCooldown}s` : '获取验证码' }}
-						</view>
-					</view>
-					<view class="input-box">
-						<SmIcon name="key" :size="32" />
-						<input class="auth-input sm-mono" type="number" v-model="forgotForm.code" placeholder="6 位邮箱重置验证码" maxlength="6" />
-					</view>
-					<view class="input-box">
-						<SmIcon name="lock" :size="32" />
-						<input class="auth-input" type="password" v-model="forgotForm.password" placeholder="设置新密码（至少 6 位）" />
-					</view>
-					<view class="input-box">
-						<SmIcon name="lock" :size="32" />
-						<input class="auth-input" type="password" v-model="forgotForm.password_confirmation" placeholder="再次确认新密码" />
-					</view>
-					<view class="forgot-row">
-						<text class="forgot-link" @tap="switchMode('login')">‹ 返回密码登录</text>
-					</view>
-				</view>
-
-				<!-- 协议勾选 -->
-				<view v-if="authMode !== 'forgot'" class="agree-row" @tap="agreedPolicy = !agreedPolicy">
-					<view class="agree-box" :class="{ checked: agreedPolicy }">{{ agreedPolicy ? '✓' : '' }}</view>
-					<text class="agree-text">
-						我已阅读并同意
-						<text class="policy-link" @tap.stop="goPage('/pages/mine/legal?slug=terms-of-use', false)">《用户服务协议》</text>
-						与
-						<text class="policy-link" @tap.stop="goPage('/pages/mine/legal?slug=privacy-policy', false)">《隐私政策》</text>
-					</text>
-				</view>
-
-				<view class="auth-submit-btn" @tap="handleAuthSubmit">
-					{{ authMode === 'login' ? '立即登录' : (authMode === 'register' ? '同意协议并注册' : '确认重置密码') }}
-				</view>
-			</view>
-		</view>
+		<!-- 登录 / 注册 / 找回密码弹窗（统一复用 AuthModal 组件） -->
+		<AuthModal
+			:visible="showAuthModal"
+			@close="showAuthModal = false"
+			@success="onAuthModalSuccess"
+		/>
 	</view>
 </template>
 
 <script>
 import CustomTabBar from '@/components/CustomTabBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
+import AuthModal from '@/components/AuthModal.vue'
 import { authApi } from '@/utils/api'
 import { claimGuestSceneRequests } from '@/utils/scene-request'
+import { wxLoginCode, POST_LOGIN_REDIRECT_KEY, OPEN_AUTH_MODAL_KEY } from '@/utils/auth'
 import { TOKEN_KEY, CUSTOMER_KEY } from '@/utils/config'
-import { splitName } from '@/utils/address'
 import FEATURES from '@/utils/features'
 
 const EMPTY_COUNTS = () => ({
@@ -326,7 +238,7 @@ const EMPTY_COUNTS = () => ({
 })
 
 export default {
-	components: { CustomTabBar, SmIcon },
+	components: { CustomTabBar, SmIcon, AuthModal },
 	data() {
 		let statusBarPx = 0
 		let capsuleBottomPx = 0
@@ -350,13 +262,7 @@ export default {
 			counts: EMPTY_COUNTS(),
 			pendingJumpUrl: '',
 			showAuthModal: false,
-			authMode: 'login',
-			agreedPolicy: false,
-			codeCooldown: 0,
-			cooldownTimer: null,
-			loginForm: { email: '', password: '' },
-			regForm: { name: '', email: '', company_name: '', password: '', confirmPassword: '' },
-			forgotForm: { email: '', code: '', password: '', password_confirmation: '' },
+			wxBinding: false,
 		}
 	},
 	computed: {
@@ -399,9 +305,18 @@ export default {
 	},
 	onShow() {
 		this.syncSessionState()
-	},
-	onUnload() {
-		if (this.cooldownTimer) clearInterval(this.cooldownTimer)
+		const redirect = uni.getStorageSync(POST_LOGIN_REDIRECT_KEY)
+		if (redirect) {
+			uni.removeStorageSync(POST_LOGIN_REDIRECT_KEY)
+			this.pendingJumpUrl = String(redirect)
+		}
+		const openModal = uni.getStorageSync(OPEN_AUTH_MODAL_KEY)
+		if (openModal) {
+			uni.removeStorageSync(OPEN_AUTH_MODAL_KEY)
+			if (!this.isLoggedIn) {
+				this.showAuthModal = true
+			}
+		}
 	},
 	methods: {
 		syncSessionState() {
@@ -448,14 +363,12 @@ export default {
 				uni.navigateTo({ url: '/pages/mine/profile' })
 			} else {
 				this.pendingJumpUrl = ''
-				this.authMode = 'login'
 				this.showAuthModal = true
 			}
 		},
 		goPage(url, requireAuth = false) {
 			if (requireAuth && !this.isLoggedIn) {
 				this.pendingJumpUrl = url
-				this.authMode = 'login'
 				this.showAuthModal = true
 				return
 			}
@@ -465,83 +378,33 @@ export default {
 			uni.setStorageSync('orderStatus', status)
 			uni.switchTab({ url: '/pages/order/index' })
 		},
-		switchMode(mode) {
-			this.authMode = mode
+		onAuthModalSuccess({ token, customer }) {
+			this.applyAuthSuccess(token, customer)
 		},
-		handleAuthSubmit() {
-			if (this.authMode === 'forgot') {
-				this.submitForgotReset()
-				return
-			}
-			if (!this.agreedPolicy) {
-				uni.showToast({ title: '请先阅读并勾选同意用户服务协议与隐私政策', icon: 'none' })
-				return
-			}
-			if (this.authMode === 'login') this.submitLogin()
-			else this.submitRegister()
-		},
-		submitLogin() {
-			const email = String(this.loginForm.email || '').trim()
-			const password = this.loginForm.password
-			if (!email) { uni.showToast({ title: '请输入登录邮箱', icon: 'none' }); return }
-			if (!password) { uni.showToast({ title: '请输入登录密码', icon: 'none' }); return }
-
-			authApi.login(email, password)
+		bindCurrentWechat() {
+			if (this.wxBinding) return
+			this.wxBinding = true
+			wxLoginCode()
+				.then((code) => authApi.wechatBind(code))
 				.then((res) => {
-					const d = (res && res.data) || {}
-					if (!d.token) {
-						uni.showToast({ title: '登录失败：未获取到会话凭证', icon: 'none' })
-						return
-					}
-					this.applyAuthSuccess(d.token, d.customer || { email })
+					const updated = (res && res.data && res.data.customer) || { ...this.customer, wechat_bound: true }
+					this.customer = { ...this.customer, ...updated, wechat_bound: true }
+					uni.setStorageSync(CUSTOMER_KEY, this.customer)
+					uni.showToast({ title: '微信绑定成功', icon: 'success' })
 				})
 				.catch((err) => {
-					uni.showToast({ title: (err && err.message) || '登录失败', icon: 'none' })
+					uni.showToast({ title: (err && err.message) || '绑定微信失败', icon: 'none' })
 				})
-		},
-		submitRegister() {
-			const f = this.regForm
-			const name = String(f.name || '').trim()
-			const email = String(f.email || '').trim()
-			if (!name) { uni.showToast({ title: '请填写姓名或联系人', icon: 'none' }); return }
-			if (!/^[\w.-]+@[\w-]+(\.[\w-]+)+$/.test(email)) { uni.showToast({ title: '请输入有效的邮箱地址', icon: 'none' }); return }
-			if (!f.password || f.password.length < 6) { uni.showToast({ title: '登录密码至少 6 位', icon: 'none' }); return }
-			if (f.password !== f.confirmPassword) { uni.showToast({ title: '两次输入的密码不一致', icon: 'none' }); return }
-
-			const [first_name, last_name] = splitName(name)
-			const payload = {
-				first_name,
-				last_name,
-				email,
-				password: f.password,
-			}
-			if (String(f.company_name || '').trim()) {
-				payload.company_name = String(f.company_name).trim()
-			}
-			authApi.register(payload)
-				.then((res) => {
-					const d = (res && res.data) || {}
-					if (!d.token) {
-						uni.showToast({ title: '注册成功，请使用邮箱登录', icon: 'none' })
-						this.authMode = 'login'
-						this.loginForm.email = email
-						return
-					}
-					this.applyAuthSuccess(d.token, d.customer || { name, email })
-				})
-				.catch((err) => {
-					uni.showToast({ title: (err && err.message) || '注册失败', icon: 'none' })
+				.finally(() => {
+					this.wxBinding = false
 				})
 		},
 		applyAuthSuccess(token, customer) {
 			uni.setStorageSync(TOKEN_KEY, token)
 			uni.setStorageSync(CUSTOMER_KEY, customer)
 			this.showAuthModal = false
-			this.loginForm = { email: '', password: '' }
-			this.regForm = { name: '', email: '', company_name: '', password: '', confirmPassword: '' }
 			this.syncSessionState()
 			claimGuestSceneRequests().catch(() => {})
-			uni.showToast({ title: '欢迎回来', icon: 'success' })
 			if (this.pendingJumpUrl) {
 				const target = this.pendingJumpUrl
 				this.pendingJumpUrl = ''
@@ -552,60 +415,6 @@ export default {
 					else uni.navigateTo({ url: target })
 				}, 250)
 			}
-		},
-		sendResetCode() {
-			if (this.codeCooldown > 0) return
-			const email = String(this.forgotForm.email || '').trim()
-			if (!/^[\w.-]+@[\w-]+(\.[\w-]+)+$/.test(email)) {
-				uni.showToast({ title: '请先输入正确的注册邮箱', icon: 'none' })
-				return
-			}
-			authApi.forgotPassword(email)
-				.then((res) => {
-					uni.showToast({ title: (res && res.message) || '若邮箱已注册，验证码已发出', icon: 'none' })
-					this.codeCooldown = 60
-					if (this.cooldownTimer) clearInterval(this.cooldownTimer)
-					this.cooldownTimer = setInterval(() => {
-						this.codeCooldown -= 1
-						if (this.codeCooldown <= 0) {
-							clearInterval(this.cooldownTimer)
-							this.cooldownTimer = null
-						}
-					}, 1000)
-				})
-				.catch((err) => {
-					uni.showToast({ title: (err && err.message) || '发送失败', icon: 'none' })
-				})
-		},
-		submitForgotReset() {
-			const f = this.forgotForm
-			if (!f.email.trim() || !f.code.trim()) {
-				uni.showToast({ title: '请填写邮箱与 6 位验证码', icon: 'none' })
-				return
-			}
-			if (!f.password || f.password.length < 6) {
-				uni.showToast({ title: '新密码至少 6 位', icon: 'none' })
-				return
-			}
-			if (f.password !== f.password_confirmation) {
-				uni.showToast({ title: '两次输入的新密码不一致', icon: 'none' })
-				return
-			}
-			authApi.resetPassword({
-				email: f.email.trim(),
-				code: f.code.trim(),
-				password: f.password,
-				password_confirmation: f.password_confirmation,
-			})
-				.then(() => {
-					uni.showToast({ title: '密码已重置，请登录', icon: 'success' })
-					this.loginForm.email = f.email.trim()
-					this.forgotForm = { email: '', code: '', password: '', password_confirmation: '' }
-					this.authMode = 'login'
-				})
-				.catch((err) => {
-					uni.showToast({ title: (err && err.message) || '重置密码失败', icon: 'none' })
-				})
 		},
 	},
 }
@@ -754,27 +563,6 @@ export default {
 .tool-icon { width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center; position: relative; }
 .tool-label { font-size: 24rpx; color: #334155; font-weight: 500; }
 
-.auth-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); z-index: 200; display: flex; align-items: flex-end; }
-.auth-sheet { width: 100%; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; padding: 32rpx 32rpx calc(36rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
-.auth-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24rpx; }
-.auth-title { display: block; font-size: 34rpx; font-weight: 700; color: #0F172A; }
-.auth-close { padding: 8rpx; }
-.mode-switch { display: flex; background: #F1F5F9; border-radius: 16rpx; padding: 6rpx; margin-bottom: 24rpx; }
-.mode-btn { flex: 1; height: 68rpx; border-radius: 12rpx; display: flex; align-items: center; justify-content: center; font-size: 27rpx; font-weight: 600; color: #475569; }
-.mode-btn.active { background: #FFFFFF; color: #165DFF; box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06); }
-.auth-body { display: flex; flex-direction: column; gap: 18rpx; }
-.code-row { display: flex; gap: 14rpx; align-items: center; }
-.flex-1 { flex: 1; }
-.input-box { height: 86rpx; padding: 0 24rpx; border-radius: 16rpx; background: #F8FAFC; border: 1rpx solid #E2E8F0; display: flex; align-items: center; gap: 16rpx; }
-.auth-input { flex: 1; font-size: 28rpx; color: #0F172A; }
-.send-code-btn { height: 86rpx; padding: 0 26rpx; border-radius: 16rpx; background: #EEF4FF; color: #165DFF; font-size: 25rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.send-code-btn.disabled { opacity: 0.55; }
-.forgot-row { display: flex; justify-content: flex-end; padding: 4rpx 0; }
-.forgot-link { font-size: 25rpx; color: #165DFF; font-weight: 500; }
-.agree-row { display: flex; align-items: flex-start; gap: 14rpx; margin: 22rpx 0 8rpx; }
-.agree-box { width: 34rpx; height: 34rpx; border-radius: 8rpx; border: 2rpx solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 22rpx; color: #FFFFFF; flex-shrink: 0; margin-top: 2rpx; }
-.agree-box.checked { background: #165DFF; border-color: #165DFF; }
-.agree-text { flex: 1; font-size: 24rpx; color: #64748B; line-height: 1.5; }
-.policy-link { color: #165DFF; font-weight: 500; }
-.auth-submit-btn { height: 92rpx; border-radius: 20rpx; background: #165DFF; color: #FFFFFF; font-size: 30rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 24rpx; }
+.wx-bind-row { margin-top: 6rpx; }
+.wx-bind-pill { display: inline-flex; align-items: center; font-size: 22rpx; font-weight: 600; color: #059669; background: rgba(236, 253, 245, 0.94); border: 1rpx solid rgba(5, 150, 105, 0.25); padding: 4rpx 16rpx; border-radius: 999rpx; }
 </style>

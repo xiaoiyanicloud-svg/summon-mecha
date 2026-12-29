@@ -311,9 +311,17 @@ class OrderController extends APIController
         $firstSceneRental = null;
         $firstRental = null;
         $totalDepositCents = 0;
+        $buyerRemark = null;
+        $invoicePreference = null;
 
         foreach ($order->items as $orderItem) {
             $add = is_array($orderItem->additional ?? null) ? $orderItem->additional : [];
+            if ($buyerRemark === null && isset($add['buyer_remark']) && trim((string) $add['buyer_remark']) !== '') {
+                $buyerRemark = trim((string) $add['buyer_remark']);
+            }
+            if ($invoicePreference === null && ! empty($add['invoice_preference']) && is_array($add['invoice_preference'])) {
+                $invoicePreference = $add['invoice_preference'];
+            }
             if (! empty($add['scene_rental']) && is_array($add['scene_rental'])) {
                 if ($firstSceneRental === null) {
                     $firstSceneRental = $add['scene_rental'];
@@ -363,6 +371,10 @@ class OrderController extends APIController
             'shipping_amount' => $order->shipping_amount,
             'shipping_amount_formatted' => core()->formatPrice($order->shipping_amount),
             'discount_amount' => $order->discount_amount ?? 0,
+            'coupon_code' => $order->coupon_code ?: null,
+            'buyer_remark' => $buyerRemark,
+            'invoice_preference' => $invoicePreference,
+            'deposit_yuan' => $totalDepositCents > 0 ? number_format($totalDepositCents / 100, 2, '.', '') : null,
             'customer_name' => trim($order->customer_first_name.' '.$order->customer_last_name),
             'customer_email' => $order->customer_email,
             'scene_workflow' => app(SceneLinkedOrderService::class)->context((int) $order->id),
@@ -386,7 +398,10 @@ class OrderController extends APIController
             'cancelled'           => '已取消',
         ];
         $data['payment_mode'] = $data['scene_workflow'] ? 'scene'
-            : (! config('payment_gateways.gateways.'.config('payment_gateways.default', 'mock').'.production_safe', false) ? 'offline' : 'online');
+            : (config('payment_gateways.gateways.wechat.production_safe') === true ? 'online'
+                : (! config('payment_gateways.gateways.'.config('payment_gateways.default', 'mock').'.production_safe', false) ? 'offline' : 'online'));
+        $data['wechat_pay_enabled'] = config('payment_gateways.gateways.wechat.production_safe') === true;
+        $data['corporate_pay_enabled'] = (bool) config('payment_gateways.corporate.enabled', true);
         $data['payment_confirmed'] = $withDetails && Schema::hasTable('merchant_cash_records')
             && \Webkul\Shop\Services\Merchant\OrderFunds::paid($order);
         $data['payment_reviewing'] = $withDetails && \Illuminate\Support\Facades\Schema::hasTable('merchant_cash_records')
@@ -428,6 +443,10 @@ class OrderController extends APIController
                 'total' => $item->total,
                 'total_formatted' => core()->formatPrice($item->total),
                 'base_image' => $item->product?->base_image,
+                'sku_id' => $item->additional['merchant_terms']['sku_id'] ?? null,
+                'sku_name' => $item->additional['merchant_terms']['sku_name'] ?? null,
+                'plan_id' => $item->additional['merchant_terms']['plan_id'] ?? null,
+                'plan_name' => $item->additional['merchant_terms']['plan_name'] ?? null,
                 // 下单瞬间的快照(技能单才有,其余类型为 null)
                 'additional' => $item->additional,
                 // 授权侧的真实状态
@@ -451,6 +470,24 @@ class OrderController extends APIController
             $data['billing_address'] = $order->billing_address ? $order->billing_address->toArray() : null;
             $data['shipping_address'] = $order->shipping_address ? $order->shipping_address->toArray() : null;
             $data['payment'] = $order->payment ? $order->payment->toArray() : null;
+            $corpCfg = (array) config('payment_gateways.corporate', []);
+            $data['corporate_account'] = [
+                'account_name' => (string) ($corpCfg['account_name'] ?? ''),
+                'bank_name'    => (string) ($corpCfg['bank_name'] ?? ''),
+                'account_no'   => (string) ($corpCfg['account_no'] ?? ''),
+                'tax_id'       => (string) ($corpCfg['tax_id'] ?? ''),
+                'notice'       => (string) ($corpCfg['notice'] ?? ''),
+            ];
+            $data['corporate_payment_notice'] = Schema::hasTable('order_corporate_payments')
+                ? \Webkul\Shop\Models\OrderCorporatePayment::query()
+                    ->where('order_id', $order->id)
+                    ->orderByDesc('id')
+                    ->first(['id', 'payer_name', 'bank_reference', 'amount_cents', 'transferred_at', 'remark', 'status', 'created_at'])
+                    ?->toArray()
+                : null;
+            if (is_array($data['corporate_payment_notice'])) {
+                $data['corporate_payment_notice']['amount_yuan'] = number_format(((int) $data['corporate_payment_notice']['amount_cents']) / 100, 2, '.', '');
+            }
 
             if (\Illuminate\Support\Facades\Schema::hasTable('merchant_orders')) {
                 $mOrders = DB::table('merchant_orders')

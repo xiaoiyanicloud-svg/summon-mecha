@@ -12,6 +12,7 @@ class P1ClosureFixesTest extends TestCase
 {
     public function test_p1_3_logged_in_customer_can_attach_guest_order_to_support_ticket(): void
     {
+        config(['payment_gateways.require_login_for_order' => false]);
         $seller = Customer::factory()->create(['status' => 1]);
         $buyer = Customer::factory()->create(['status' => 1]);
 

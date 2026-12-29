@@ -300,10 +300,13 @@ it('B-18 · 无效券码 → 422,且不建单', function () {
 });
 
 it('B-18 · 非技能单带券 → 422(券只对技能单开放,不静默吞掉)', function () {
+    $customer = b18Customer(b18GroupId());
     $productId = b18Product(200.0, b18GroupId());
     // Exercise a real non-skill order; skill type impersonation is rejected earlier.
     DB::table('product_categories')->where('product_id', $productId)->delete();
     DB::table('skill_versions')->where('product_id', $productId)->delete();
+
+    actingAs($customer, 'customer');
 
     postJson('/api/tob-order', [
         'type' => 'buy', 'product_id' => $productId, 'qty' => 1,

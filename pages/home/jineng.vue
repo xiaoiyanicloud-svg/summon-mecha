@@ -159,7 +159,7 @@
 				<SmIcon name="service" size="40rpx" />
 				<text class="service-label">客服</text>
 			</view>
-			<view class="footer-actions" v-if="features.enableSkillBuyAndTrial">
+			<view class="footer-actions" v-if="features.enableSkillPurchase">
 				<button class="btn-price" @click="handlePrice">￥{{ skillInfo.price }}</button>
 				<!-- 试用(B-3 · D4):仅当所选设备命中 agent 在线通道时出现。人工通道 20 分钟后收不回来,不给试用 -->
 				<button v-if="trialAvailable" class="btn-trial" @click="startTrial">试用20分钟</button>
@@ -190,6 +190,13 @@
 			</view>
 		</view>
 		</template>
+		<AuthModal
+			:visible="showAuthModal"
+			title="登录后购买技能"
+			subtitle="支持微信一键登录，完成后自动进入确认订单页"
+			@close="closeAuthModal"
+			@success="onAuthSuccess"
+		/>
 	</view>
 </template>
 
@@ -202,12 +209,14 @@
 	import { BASE_URL, TOKEN_KEY } from '@/utils/config'
 	import FEATURES from '@/utils/features'
 	import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request'
+	import { isLoggedIn } from '@/utils/auth'
 	import { normalizeCatalogImageUrl, catalogFallbackImage } from '@/utils/product-catalog'
 	import NavBar from '@/components/NavBar.vue'
 	import SmLoading from '@/components/SmLoading.vue'
 	import SmIcon from '@/components/SmIcon.vue'
+	import AuthModal from '@/components/AuthModal.vue'
 	export default {
-		components: { NavBar, SmLoading, SmIcon },
+		components: { NavBar, SmLoading, SmIcon, AuthModal },
 		data() {
 			return {
 				features: FEATURES,
@@ -236,6 +245,8 @@
 				showRiskModal: false,
 				riskChecked: {},
 				riskSubmitting: false,
+				showAuthModal: false,
+				pendingAuthCheckoutUrl: '',
 				// 写评价(v3.4)
 				reviewRating: 5,
 				reviewText: '',
@@ -549,7 +560,22 @@
 					`&bg=${encodeURIComponent('#E8F0FE')}` +
 					`&scene=${encodeURIComponent('技能服务')}&type=skill&qty=1` +
 					deviceParam
+				if (!isLoggedIn()) {
+					this.pendingAuthCheckoutUrl = url
+					this.showAuthModal = true
+					return
+				}
 				uni.navigateTo({ url })
+			},
+			closeAuthModal() {
+				this.showAuthModal = false
+				this.pendingAuthCheckoutUrl = ''
+			},
+			onAuthSuccess() {
+				const nextUrl = this.pendingAuthCheckoutUrl
+				this.showAuthModal = false
+				this.pendingAuthCheckoutUrl = ''
+				if (nextUrl) uni.navigateTo({ url: nextUrl })
 			}
 		}
 	}
@@ -722,7 +748,7 @@
 	.risk-items { margin-top: 10rpx; }
 	.risk-item { display: block; margin-top: 4rpx; font-size: 22rpx; color: $text-3; line-height: 1.6; }
 
-	.risk-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(17, 24, 39, 0.5); }
+	.risk-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 600; display: flex; align-items: center; justify-content: center; background: rgba(17, 24, 39, 0.5); }
 	.risk-modal { box-sizing: border-box; width: 660rpx; padding: 40rpx 32rpx 24rpx; background: #fff; border-radius: 24rpx; }
 	.risk-modal-title { display: block; text-align: center; font-size: 32rpx; font-weight: 600; color: $text-1; }
 	.risk-modal-summary { display: block; margin-top: 16rpx; font-size: 26rpx; color: $text-2; line-height: 1.6; }

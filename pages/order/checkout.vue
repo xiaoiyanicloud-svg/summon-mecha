@@ -4,6 +4,15 @@
     <NavBar title="确认订单" variant="clean" />
 
     <scroll-view class="checkout-scroll" scroll-y="true" show-scrollbar="false">
+      <!-- ===== 未登录强制提示条 ===== -->
+      <view class="login-guard-banner" v-if="!loggedIn">
+        <view class="login-guard-info">
+          <text class="login-guard-title">下单前请先登录账户</text>
+          <text class="login-guard-desc">支持微信一键登录，登录后将自动回到本页确认订单</text>
+        </view>
+        <view class="login-guard-btn" @tap="promptLogin">立即登录</view>
+      </view>
+
       <!-- ===== 场景租用上下文提示 ===== -->
       <view class="scene-banner" v-if="isSceneOrder">
         <view class="scene-banner-head">
@@ -52,9 +61,13 @@
         </view>
         <view class="product-info">
           <text class="product-name">{{ product.name }}</text>
-          <text class="product-sub">{{ product.scene || '商品购买' }}</text>
+          <text class="product-sub">{{ product.scene || (isSkillOrder ? '虚拟技能服务' : '商品购买') }}</text>
+          <view class="product-spec-tags" v-if="product.skuName || product.planName">
+            <text class="spec-pill" v-if="product.skuName">{{ product.skuName }}</text>
+            <text class="spec-pill" v-if="product.planName">{{ product.planName }}</text>
+          </view>
           <view class="product-price-row">
-            <text class="product-price">¥{{ product.price }}</text>
+            <text class="product-price">¥{{ activeDisplayUnitPrice }}</text>
             <text class="product-unit" v-if="product.type === 'rent'">/天</text>
           </view>
         </view>
@@ -96,14 +109,14 @@
           <text class="rent-info-label">服务时间</text>
           <text class="rent-info-value">{{ product.startDate }} ~ {{ product.endDate || '—' }}</text>
         </view>
-        <view class="rent-info-row" v-if="referenceDepositYuan > 0">
+        <view class="rent-info-row" v-if="displayDepositYuan > 0">
           <text class="rent-info-label">参考押金</text>
-          <text class="rent-info-value deposit-note">¥{{ formatMoney(referenceDepositYuan) }}（另行协议核验，不计入本单应付）</text>
+          <text class="rent-info-value deposit-note">¥{{ formatMoney(displayDepositYuan) }}（另行协议核验，不计入本单应付）</text>
         </view>
       </view>
 
       <!-- ===== 数量选择（多机合单时每台各 1 件，不显示数量步进器） ===== -->
-      <view class="qty-section" v-if="!multiItems.length">
+      <view class="qty-section" v-if="!multiItems.length && !isSkillOrder">
         <text class="qty-label">购买数量</text>
         <view class="stepper">
           <view class="step-btn" @tap="decreaseQty">−</view>
@@ -112,12 +125,43 @@
         </view>
       </view>
 
-      <view class="info-card" v-if="!multiItems.length && ['rent', 'buy'].includes(product.type) && !product.sceneId">
-        <input v-model.trim="approvalRef" maxlength="80" placeholder="已有议价审批编号可在此填写（选填）" />
+      <!-- ===== 虚拟技能交付确认（技能单免收货地址） ===== -->
+      <view class="info-card" v-if="isSkillOrder">
+        <view class="card-title-row">
+          <text class="card-title">虚拟技能交付确认</text>
+          <text class="skill-delivery-badge">无需收货地址</text>
+        </view>
+        <view class="rent-info-row">
+          <text class="rent-info-label">交付方式</text>
+          <text class="rent-info-value">在线授权交付</text>
+        </view>
+        <view class="rent-info-row">
+          <text class="rent-info-label">目标设备</text>
+          <text class="rent-info-value">{{ product.deviceId ? ('已选设备 #' + product.deviceId) : '下单后可在「我的技能」指派设备' }}</text>
+        </view>
+        <view class="form-item">
+          <text class="form-label">联系人 <text class="required">*</text></text>
+          <input class="form-input" type="text" v-model="form.name" placeholder="请输入联系人姓名" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">联系电话 <text class="required">*</text></text>
+          <input class="form-input" type="number" v-model="form.phone" placeholder="用于接收交付通知" maxlength="11" />
+        </view>
       </view>
 
-      <!-- ===== 收货信息（与「我的-地址管理」互通 addressList 存储） ===== -->
-      <view class="info-card">
+      <!-- ===== 商务议价审批码（折叠收纳，避免干扰普通买家） ===== -->
+      <view class="info-card compact-card" v-if="!multiItems.length && ['rent', 'buy'].includes(product.type) && !product.sceneId">
+        <view class="collapsible-row" @tap="showApprovalInput = !showApprovalInput">
+          <text class="collapsible-label">商务议价审批码（选填）</text>
+          <text class="collapsible-val">{{ approvalRef ? approvalRef : (showApprovalInput ? '收起 ▴' : '填写 ▾') }}</text>
+        </view>
+        <view class="collapsible-body" v-if="showApprovalInput || approvalRef">
+          <input class="coupon-input" v-model.trim="approvalRef" maxlength="80" placeholder="已有议价审批编号可在此填写" @blur="schedulePreview(0)" />
+        </view>
+      </view>
+
+      <!-- ===== 收货信息（仅实物订单显示；与「我的-地址管理」互通） ===== -->
+      <view class="info-card" v-if="!isSkillOrder">
         <view class="card-title-row">
           <text class="card-title">收货信息</text>
           <text class="card-manage" @tap="manageAddress">管理我的地址</text>
@@ -151,7 +195,12 @@
           <text class="addr-empty-text">还没有收货地址，请先新增</text>
         </view>
 
-        <view class="btn-add-address" @tap="openAddForm">+ 新增收货地址</view>
+        <view class="addr-action-row">
+          <view class="btn-add-address flex-1" @tap="openAddForm">+ 新增收货地址</view>
+          <!-- #ifdef MP-WEIXIN -->
+          <view class="btn-wx-address" @tap="importWechatAddress">导入微信地址</view>
+          <!-- #endif -->
+        </view>
 
         <!-- 新增 / 编辑地址弹窗 -->
         <view class="addr-form-mask" v-if="showAddrForm" @tap="closeAddrForm">
@@ -161,6 +210,17 @@
               <text class="addr-form-close" @tap="closeAddrForm">✕</text>
             </view>
             <scroll-view class="addr-form-body" scroll-y="true" show-scrollbar="false">
+              <!-- #ifdef MP-WEIXIN -->
+              <picker mode="region" :value="[addrForm.province, addrForm.city, addrForm.district]" @change="onAddrRegionPick">
+                <view class="region-picker-bar">
+                  <text class="region-picker-text">{{ (addrForm.province || addrForm.city) ? [addrForm.province, addrForm.city, addrForm.district].filter(Boolean).join(' ') : '点击快速选择省市区' }}</text>
+                  <text class="region-picker-arrow">选择 ›</text>
+                </view>
+              </picker>
+              <!-- #endif -->
+              <view class="preset-city-row">
+                <text class="preset-city-chip" v-for="preset in quickCities" :key="preset.label" @tap="applyQuickCity(preset)">{{ preset.label }}</text>
+              </view>
               <view class="addr-form-item">
                 <text class="addr-form-label">收货人</text>
                 <input class="addr-form-input" type="text" v-model="addrForm.name" placeholder="请输入姓名" />
@@ -199,26 +259,30 @@
         </view>
       </view>
 
-      <!-- ===== 订单摘要 ===== -->
-      <view class="summary-card">
-        <view class="card-title">订单摘要</view>
-        <view class="summary-row">
-          <text class="summary-label">商品金额</text>
-          <text class="summary-value">¥{{ formatMoney(productTotal) }}</text>
+      <!-- ===== B 端补充信息：发票抬头 & 订单备注 ===== -->
+      <view class="info-card">
+        <view class="b2b-row" v-if="features.enableInvoices && loggedIn" @tap="openInvoicePicker">
+          <text class="b2b-label">发票抬头</text>
+          <view class="b2b-value-wrap">
+            <text class="b2b-value">{{ selectedInvoiceLabel }}</text>
+            <text class="pv-arrow">›</text>
+          </view>
         </view>
-        <view class="summary-row">
-          <text class="summary-label">运费</text>
-          <text class="summary-value">以实际配送为准</text>
-        </view>
-        <view class="summary-row total">
-          <text class="summary-label">合计</text>
-          <text class="summary-price">¥{{ formatMoney(productTotal) }}</text>
+        <view class="remark-block">
+          <text class="b2b-label">订单备注（选填）</text>
+          <textarea
+            class="remark-textarea"
+            v-model="buyerRemark"
+            maxlength="500"
+            placeholder="如：需开专票、需货梯协助、期望到货时间或现场调试要求"
+          />
+          <view class="remark-tags">
+            <text class="remark-tag" v-for="tag in remarkQuickTags" :key="tag" @tap="appendRemarkTag(tag)">+ {{ tag }}</text>
+          </view>
         </view>
       </view>
 
       <!-- ===== 优惠码(仅技能单 · B-18) ===== -->
-      <!-- 技能单直接走 tob-order，因此在这里提供优惠码入口。 -->
-      <!-- 无预览接口:券在**提交时**由后端校验并折抵;无效会在提交处弹出原因,不会静默吞掉 -->
       <view class="summary-card" v-if="isSkillOrder">
         <view class="card-title">优惠码</view>
         <view class="coupon-row">
@@ -230,8 +294,41 @@
             placeholder="输入优惠码（可选）"
             placeholder-class="coupon-placeholder"
           />
+          <view class="coupon-apply-btn" @tap="verifyCoupon">验证使用</view>
         </view>
-        <view class="coupon-hint">优惠码将于提交订单时校验，并直接折抵实付金额。</view>
+        <view v-if="couponAppliedMsg" class="coupon-status" :class="couponAppliedValid ? 'valid' : 'invalid'">
+          {{ couponAppliedMsg }}
+        </view>
+        <view v-else class="coupon-hint">点击「验证使用」可即时核验优惠折抵金额。</view>
+      </view>
+
+      <!-- ===== 订单摘要 ===== -->
+      <view class="summary-card">
+        <view class="card-title-row">
+          <text class="card-title">订单摘要</text>
+          <text class="preview-tag" v-if="previewLoading">核价中...</text>
+          <text class="preview-tag ok" v-else-if="previewData">已同步实时核价</text>
+        </view>
+        <view class="summary-row">
+          <text class="summary-label">商品金额</text>
+          <text class="summary-value">¥{{ formatMoney(displaySubTotal) }}</text>
+        </view>
+        <view class="summary-row" v-if="displayDiscountAmount > 0">
+          <text class="summary-label">优惠折抵</text>
+          <text class="summary-value discount-val">-¥{{ formatMoney(displayDiscountAmount) }}</text>
+        </view>
+        <view class="summary-row">
+          <text class="summary-label">运费</text>
+          <text class="summary-value">以实际配送为准</text>
+        </view>
+        <view class="summary-row" v-if="paymentCapabilityText">
+          <text class="summary-label">支持付款</text>
+          <text class="summary-value pay-cap">{{ paymentCapabilityText }}</text>
+        </view>
+        <view class="summary-row total">
+          <text class="summary-label">实付合计</text>
+          <text class="summary-price">¥{{ formatMoney(payableTotal) }}</text>
+        </view>
       </view>
 
       <view style="height: 40rpx;"></view>
@@ -241,10 +338,40 @@
     <view class="submit-bar">
       <view class="submit-left">
         <text class="submit-total-label">应付</text>
-        <text class="submit-total">¥{{ formatMoney(productTotal) }}</text>
+        <text class="submit-total">¥{{ formatMoney(payableTotal) }}</text>
       </view>
       <view class="submit-btn" @tap="submitOrder" :class="{ disabled: submitting }">
         {{ submitLabel }}
+      </view>
+    </view>
+
+    <!-- ===== 发票抬头选择弹窗 ===== -->
+    <view class="addr-form-mask" v-if="showInvoicePicker" @tap="showInvoicePicker = false">
+      <view class="checkout-date-modal invoice-modal" @tap.stop>
+        <view class="addr-form-header">
+          <text class="addr-form-title">选择发票抬头</text>
+          <text class="addr-form-close" @tap="showInvoicePicker = false">✕</text>
+        </view>
+        <scroll-view class="invoice-list-scroll" scroll-y="true">
+          <view class="invoice-pick-item" :class="{ active: selectedInvoiceHeaderId === null }" @tap="selectInvoiceHeader(null)">
+            <text class="invoice-pick-title">暂不开票</text>
+            <text class="invoice-pick-sub">后续可在订单详情补登开票抬头</text>
+          </view>
+          <view
+            class="invoice-pick-item"
+            v-for="hd in invoiceHeaders"
+            :key="hd.id"
+            :class="{ active: selectedInvoiceHeaderId === hd.id }"
+            @tap="selectInvoiceHeader(hd)"
+          >
+            <text class="invoice-pick-title">{{ hd.title }}</text>
+            <text class="invoice-pick-sub">{{ hd.type === 'company' ? ('企业' + (hd.tax_no ? ' · ' + hd.tax_no : '')) : '个人' }}</text>
+          </view>
+        </scroll-view>
+        <view class="addr-form-actions">
+          <view class="addr-form-btn cancel" @tap="goManageInvoices">管理抬头簿</view>
+          <view class="addr-form-btn save" @tap="showInvoicePicker = false">确定</view>
+        </view>
       </view>
     </view>
 
@@ -265,23 +392,37 @@
         </view>
       </view>
     </view>
+
+    <!-- ===== 当前页原地登录弹窗 ===== -->
+    <AuthModal
+      :visible="showAuthModal"
+      title="登录后确认订单"
+      subtitle="支持微信一键登录，登录后可直接继续提交订单"
+      @close="showAuthModal = false"
+      @success="onAuthSuccess"
+    />
   </view>
 </template>
 
 <script>
 import { sceneAccountScope, sceneCommandKey } from '@/utils/scene-request'
-import { tobOrderApi, addressApi, paymentApi } from '@/utils/api'
+import { tobOrderApi, addressApi, invoiceApi, paymentApi } from '@/utils/api'
+import { isLoggedIn } from '@/utils/auth'
 import { serverToLocal, localToServerPayload } from '@/utils/address'
 import { TOKEN_KEY } from '@/utils/config'
 import FEATURES from '@/utils/features'
 import NavBar from '@/components/NavBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
+import AuthModal from '@/components/AuthModal.vue'
 
 export default {
-  components: { NavBar, SmIcon },
+  components: { NavBar, SmIcon, AuthModal },
   data() {
     return {
       features: FEATURES,
+      loggedIn: false,
+      showAuthModal: false,
+      checkoutUrlForReturn: '',
       product: {
         id: 0,
         name: '',
@@ -290,12 +431,36 @@ export default {
         bg: '#F0F4FA',
         scene: '',
         type: 'buy',
+        skuName: '',
+        planName: '',
+        sellableStock: null,
       },
       qty: 1,
       submitting: false,
       approvalRef: '',
-      // B-18:技能单优惠码(提交时由后端校验折抵;仅在技能单展示该输入)
+      showApprovalInput: false,
+      // B-18:技能单优惠码
       couponCode: '',
+      couponAppliedMsg: '',
+      couponAppliedValid: null,
+      // 实时核价预览
+      previewLoading: false,
+      previewData: null,
+      previewError: '',
+      _previewTimer: null,
+      _previewSeq: 0,
+      // B 端备注与发票抬头
+      buyerRemark: '',
+      remarkQuickTags: ['需开专票', '需货梯协助', '需现场调试', '急单加急'],
+      invoiceHeaders: [],
+      selectedInvoiceHeaderId: null,
+      showInvoicePicker: false,
+      quickCities: [
+        { label: '深圳', province: '广东省', city: '深圳市', district: '南山区' },
+        { label: '杭州', province: '浙江省', city: '杭州市', district: '滨江区' },
+        { label: '上海', province: '上海市', city: '上海市', district: '浦东新区' },
+        { label: '北京', province: '北京市', city: '北京市', district: '海淀区' },
+      ],
       // 多机合单(标准多机租用):items 非空时走多商品模式,全场共用租期
       multiItems: [],
       rentDays: 1,
@@ -361,6 +526,48 @@ export default {
       const days = this.product.type === 'rent' ? this.activeRentDays : 1
       return price * this.qty * days
     },
+    activeDisplayUnitPrice() {
+      if (this.previewData && Array.isArray(this.previewData.lines) && this.previewData.lines[0] && this.previewData.lines[0].unit_price != null) {
+        return String(this.previewData.lines[0].unit_price)
+      }
+      return this.product.price
+    },
+    displaySubTotal() {
+      if (this.previewData && this.previewData.sub_total != null) {
+        return Number(this.previewData.sub_total)
+      }
+      return this.productTotal
+    },
+    displayDiscountAmount() {
+      if (this.previewData && Number(this.previewData.discount_amount) > 0) {
+        return Number(this.previewData.discount_amount)
+      }
+      return 0
+    },
+    payableTotal() {
+      if (this.previewData && this.previewData.grand_total != null) {
+        return Number(this.previewData.grand_total)
+      }
+      return this.productTotal
+    },
+    displayDepositYuan() {
+      if (this.previewData && this.previewData.deposit_yuan != null) {
+        return Number(this.previewData.deposit_yuan) || 0
+      }
+      return this.referenceDepositYuan
+    },
+    paymentCapabilityText() {
+      if (!this.previewData) return ''
+      const parts = []
+      if (this.previewData.wechat_pay_enabled) parts.push('微信支付')
+      if (this.previewData.corporate_pay_enabled !== false) parts.push('对公转账核销')
+      return parts.join(' / ')
+    },
+    selectedInvoiceLabel() {
+      if (!this.selectedInvoiceHeaderId) return '暂不开票'
+      const hit = (this.invoiceHeaders || []).find(h => Number(h.id) === Number(this.selectedInvoiceHeaderId))
+      return hit ? hit.title : '已选抬头'
+    },
     multiTotalQty() {
       return this.multiItems.reduce((sum, it) => sum + Math.max(1, Number(it.qty) || 1), 0)
     },
@@ -394,6 +601,8 @@ export default {
 
   onLoad(options) {
     const q = options || {}
+    const qs = Object.keys(q).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(String(q[k] == null ? '' : q[k]))}`).join('&')
+    this.checkoutUrlForReturn = qs ? `/pages/order/checkout?${qs}` : '/pages/order/checkout'
     if (q.scene_quote_id || q.quoteId) {
       uni.redirectTo({ url: '/pages/scene/confirm?quoteId=' + encodeURIComponent(q.scene_quote_id || q.quoteId) })
       return
@@ -412,6 +621,8 @@ export default {
       scene: q.scene ? decodeURIComponent(q.scene) : '',
       type: q.type || 'buy',
       skuId: Number(q.sku_id) || null, planId: Number(q.rental_plan_id) || null,
+      skuName: q.sku_name ? decodeURIComponent(q.sku_name) : '',
+      planName: q.plan_name ? decodeURIComponent(q.plan_name) : '',
       sku: q.sku ? decodeURIComponent(q.sku) : '',
       image: q.image ? decodeURIComponent(q.image) : '',
       from: q.from || '',
@@ -420,11 +631,13 @@ export default {
       minRentDays: Math.max(1, Number(q.minRentDays || q.min_rent_days) || 1),
       maxRentDays: Math.max(0, Number(q.maxRentDays || q.max_rent_days) || 0),
       rentableStock: (q.rentableStock !== undefined && q.rentableStock !== '') ? Math.max(0, parseInt(q.rentableStock, 10) || 0) : null,
+      sellableStock: (q.sellableStock !== undefined && q.sellableStock !== '') ? Math.max(0, parseInt(q.sellableStock, 10) || 0) : null,
       depositYuan: Math.max(0, Number(q.depositYuan || q.deposit_yuan) || 0),
       deviceId: q.deviceId ? Number(q.deviceId) || null : null,
     }
     if (q.qty) {
-      const cap = this.product.rentableStock !== null ? Math.min(99, Math.max(1, this.product.rentableStock)) : 99
+      const stockCap = this.product.type === 'rent' ? this.product.rentableStock : this.product.sellableStock
+      const cap = stockCap !== null ? Math.min(99, Math.max(1, stockCap)) : 99
       this.qty = Math.max(1, Math.min(cap, Number(q.qty) || 1))
     }
 
@@ -488,6 +701,10 @@ export default {
       this.product.sceneId = reorderData.sceneId || this.product.sceneId
       this.product.sceneRevisionId = reorderData.sceneRevisionId || this.product.sceneRevisionId
       this.product.sku = reorderData.sku || this.product.sku
+      if (reorderData.skuId != null) this.product.skuId = Number(reorderData.skuId) || null
+      if (reorderData.skuName) this.product.skuName = reorderData.skuName
+      if (reorderData.planId != null) this.product.planId = Number(reorderData.planId) || null
+      if (reorderData.planName) this.product.planName = reorderData.planName
       this.product.image = reorderData.image || this.product.image
       this.product.productType = reorderData.productType || this.product.productType
       this.product.rentPeriod = reorderData.rentPeriod || this.product.rentPeriod
@@ -516,23 +733,175 @@ export default {
     }
 
     // 若有账号且保存过地址，自动回填
+    this.loggedIn = this.hasToken()
     this.tryPrefillFromLocal()
+    if (this.loggedIn) this.loadInvoiceHeaders()
+    this.schedulePreview(0)
+  },
+
+  onShow() {
+    this.loggedIn = this.hasToken()
+    const picked = uni.getStorageSync('checkoutSelectedAddress')
+    if (picked) {
+      uni.removeStorageSync('checkoutSelectedAddress')
+      this.selectAddress(picked)
+    } else if (this.loggedIn) {
+      this.loadAddressList()
+      this.loadInvoiceHeaders()
+    }
   },
 
   methods: {
+    promptLogin() {
+      this.showAuthModal = true
+    },
+    onAuthSuccess() {
+      this.showAuthModal = false
+      this.loggedIn = true
+      this.loadAddressList()
+      this.loadInvoiceHeaders()
+      this.schedulePreview(0)
+    },
+    todayStr() {
+      const d = new Date()
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    },
+    // ================ 实时服务端核价预览 ================
+    buildOrderCalcPayload() {
+      const isRentalOrder = this.multiItems.length > 0 || this.product.type === 'rent' || this.product.type === 'plan'
+      const resolvedDays = this.multiItems.length
+        ? Math.max(1, Number(this.rentDays) || 1)
+        : (isRentalOrder ? Math.max(1, parseInt(this.product.rentPeriod, 10) || Number(this.rentDays) || 1) : 1)
+      const resolvedStartDate = isRentalOrder ? (this.product.startDate || '') : ''
+      const resolvedEndDate = (isRentalOrder && resolvedStartDate) ? this.addDays(resolvedStartDate, resolvedDays) : ''
+      const payload = {
+        product_id: this.product.id || 0,
+        sku: this.product.sku || '',
+        sku_id: this.product.skuId || null,
+        rental_plan_id: this.product.planId || null,
+        approval_ref: this.approvalRef || null,
+        qty: this.qty,
+        type: ['rent', 'plan', 'custom', 'skill', 'accessory'].includes(this.product.type) ? this.product.type : 'buy',
+        from: this.product.from || '',
+        scene_id: this.product.sceneId || null,
+        scene_revision_id: this.product.sceneRevisionId || null,
+        scene: this.product.scene || '',
+        rent_days: resolvedDays,
+        rentPeriod: isRentalOrder ? `${resolvedDays}天` : '',
+        startDate: resolvedStartDate,
+        endDate: resolvedEndDate,
+      }
+      if (this.isSkillOrder && this.couponCode.trim()) {
+        payload.coupon_code = this.couponCode.trim()
+      }
+      if (this.multiItems.length) {
+        payload.items = this.multiItems.map(it => ({
+          product_id: it.product_id || it.bagistoId || it.id,
+          sku_id: it.sku_id || null,
+          rental_plan_id: it.rental_plan_id || null,
+          qty: Math.max(1, Number(it.qty) || 1),
+          price: parseFloat(String(it.price).replace(/,/g, '')) || 0,
+          rent_days: this.rentDays,
+        }))
+        delete payload.product_id
+        delete payload.sku
+        delete payload.qty
+      }
+      return payload
+    },
+    schedulePreview(delay = 250) {
+      if (this._previewTimer) clearTimeout(this._previewTimer)
+      if (!tobOrderApi || typeof tobOrderApi.preview !== 'function') return
+      if (!this.multiItems.length && !(Number(this.product.id) > 0)) return
+      if (delay <= 0) {
+        this.fetchPreview()
+        return
+      }
+      this._previewTimer = setTimeout(() => { this.fetchPreview() }, delay)
+    },
+    async fetchPreview() {
+      if (!tobOrderApi || typeof tobOrderApi.preview !== 'function') return
+      if (!this.multiItems.length && !(Number(this.product.id) > 0)) return
+      const seq = ++this._previewSeq
+      this.previewLoading = true
+      this.previewError = ''
+      try {
+        const res = await tobOrderApi.preview(this.buildOrderCalcPayload())
+        if (seq !== this._previewSeq) return
+        const d = (res && res.data) || null
+        if (d) {
+          this.previewData = d
+          if (this.isSkillOrder && this.couponCode.trim()) {
+            this.couponAppliedValid = d.coupon_valid === true
+            this.couponAppliedMsg = d.coupon_valid === true
+              ? `已折抵 -¥${this.formatMoney(d.discount_amount || 0)}`
+              : (d.coupon_message || '优惠码无效')
+          } else {
+            this.couponAppliedValid = null
+            this.couponAppliedMsg = ''
+          }
+        }
+      } catch (e) {
+        if (seq !== this._previewSeq) return
+        this.previewError = (e && e.message) || ''
+      } finally {
+        if (seq === this._previewSeq) this.previewLoading = false
+      }
+    },
+    async verifyCoupon() {
+      if (!this.couponCode.trim()) {
+        this.couponAppliedValid = false
+        this.couponAppliedMsg = '请先输入优惠码'
+        return
+      }
+      await this.fetchPreview()
+    },
+    // ================ B 端发票抬头与备注 ================
+    loadInvoiceHeaders() {
+      if (!this.hasToken() || typeof invoiceApi === 'undefined' || !invoiceApi.headers) return
+      invoiceApi.headers()
+        .then((res) => {
+          const rows = (res && Array.isArray(res.data)) ? res.data : []
+          this.invoiceHeaders = rows
+        })
+        .catch(() => {})
+    },
+    openInvoicePicker() {
+      if (!this.invoiceHeaders.length) this.loadInvoiceHeaders()
+      this.showInvoicePicker = true
+    },
+    selectInvoiceHeader(hd) {
+      this.selectedInvoiceHeaderId = hd ? hd.id : null
+      this.showInvoicePicker = false
+    },
+    goManageInvoices() {
+      this.showInvoicePicker = false
+      uni.navigateTo({ url: '/pages/mine/invoices' })
+    },
+    appendRemarkTag(tag) {
+      const cur = String(this.buyerRemark || '').trim()
+      if (cur.includes(tag)) return
+      const next = cur ? `${cur}；${tag}` : tag
+      this.buyerRemark = next.slice(0, 500)
+    },
     // ================ 数量 & 租期 ================
     increaseQty() {
-      const cap = (this.product && this.product.rentableStock !== null && this.product.rentableStock !== undefined)
-        ? Math.min(99, this.product.rentableStock)
+      const stockCap = this.product && (this.product.type === 'rent' ? this.product.rentableStock : this.product.sellableStock)
+      const cap = (stockCap !== null && stockCap !== undefined)
+        ? Math.min(99, stockCap)
         : 99
       if (this.qty >= cap) {
         uni.showToast({ title: cap <= 0 ? '当前暂无可用库存' : `当前最多可选 ${cap} 台`, icon: 'none' })
         return
       }
       this.qty += 1
+      this.schedulePreview()
     },
     decreaseQty() {
-      if (this.qty > 1) this.qty -= 1
+      if (this.qty > 1) {
+        this.qty -= 1
+        this.schedulePreview()
+      }
     },
     changeMultiItemQty(idx, delta) {
       const target = this.multiItems[idx]
@@ -547,6 +916,7 @@ export default {
         return
       }
       this.multiItems.splice(idx, 1, { ...target, qty: next })
+      this.schedulePreview()
     },
     syncCheckoutRentDays(days) {
       const d = Math.max(1, Number(days) || 1)
@@ -555,6 +925,7 @@ export default {
       if (this.product.startDate) {
         this.product.endDate = this.addDays(this.product.startDate, d)
       }
+      this.schedulePreview()
     },
     selectCheckoutRentDays(days) {
       const d = Math.max(1, Number(days) || 1)
@@ -608,10 +979,20 @@ export default {
       const m = mi + 1
       const maxDay = new Date(y, m, 0).getDate()
       const d = Math.min(di + 1, maxDay)
-      this.checkoutDateVal = [yi, mi, d - 1]
       const nextStart = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+      const today = this.todayStr()
+      if (nextStart < today) {
+        const now = new Date()
+        this.checkoutDateVal = [0, now.getMonth(), now.getDate() - 1]
+        this.product.startDate = today
+        this.product.endDate = this.addDays(today, this.activeRentDays)
+        uni.showToast({ title: '起租日期不能早于今日', icon: 'none' })
+        return
+      }
+      this.checkoutDateVal = [yi, mi, d - 1]
       this.product.startDate = nextStart
       this.product.endDate = this.addDays(nextStart, this.activeRentDays)
+      this.schedulePreview()
     },
 
     // ================ 回填 ================
@@ -686,7 +1067,62 @@ export default {
 
     // ================ 收货地址 - 新增 / 编辑 / 删除（与「我的」地址管理互通） ================
     manageAddress() {
-      uni.showToast({ title: '地址已与「我的-地址管理」互通，可在此直接管理', icon: 'none' })
+      uni.navigateTo({ url: '/pages/mine/address?select=1' })
+    },
+    onAddrRegionPick(e) {
+      const val = (e && e.detail && e.detail.value) || []
+      if (val.length >= 2) {
+        this.addrForm.province = val[0] || ''
+        this.addrForm.city = val[1] || ''
+        this.addrForm.district = val[2] || ''
+      }
+    },
+    applyQuickCity(preset) {
+      this.addrForm.province = preset.province
+      this.addrForm.city = preset.city
+      this.addrForm.district = preset.district
+    },
+    importWechatAddress() {
+      if (typeof uni.chooseAddress !== 'function') {
+        uni.showToast({ title: '当前环境不支持微信地址导入', icon: 'none' })
+        return
+      }
+      uni.chooseAddress({
+        success: (res) => {
+          const payload = {
+            name: res.userName || '',
+            phone: res.telNumber || '',
+            province: res.provinceName || '',
+            city: res.cityName || '',
+            district: res.countyName || '',
+            detail: res.detailInfo || '',
+            isDefault: this.addressList.length === 0,
+          }
+          if (this.hasToken()) {
+            const customer = uni.getStorageSync('customer') || {}
+            const serverPayload = localToServerPayload(payload, customer.email || '')
+            addressApi.createAddress(serverPayload)
+              .then(() => {
+                uni.showToast({ title: '已导入微信地址', icon: 'success' })
+                this.loadAddressList()
+              })
+              .catch(() => {
+                this.editingAddrId = null
+                this.addrForm = payload
+                this.showAddrForm = true
+              })
+            return
+          }
+          this.editingAddrId = null
+          this.addrForm = payload
+          this.showAddrForm = true
+        },
+        fail: (err) => {
+          if (!/cancel/i.test(String((err && err.errMsg) || ''))) {
+            uni.showToast({ title: '导入微信地址失败', icon: 'none' })
+          }
+        },
+      })
     },
     openAddForm() {
       this.editingAddrId = null
@@ -710,7 +1146,7 @@ export default {
       if (!/^1\d{10}$/.test(f.phone.trim())) { uni.showToast({ title: '请输入正确的手机号', icon: 'none' }); return }
       if (!f.province.trim()) { uni.showToast({ title: '请输入省份', icon: 'none' }); return }
       if (!f.city.trim()) { uni.showToast({ title: '请输入城市', icon: 'none' }); return }
-      if (!f.district.trim()) { uni.showToast({ title: '请输入区/县', icon: 'none' }); return }
+      if (!f.district.trim() && !(this.editingAddrId !== null && f.server)) { uni.showToast({ title: '请输入区/县', icon: 'none' }); return }
       if (!f.detail.trim()) { uni.showToast({ title: '请输入详细地址', icon: 'none' }); return }
 
       // 已登录:走后台接口(真实新增/更新)
@@ -813,31 +1249,34 @@ export default {
       uni.setStorageSync('addressList', list)
     },
 
-    // ================ 提交订单（完整购买路径） ================
+    checkoutSubmissionSlot() {
+      const scope = sceneAccountScope()
+      if (this.multiItems.length) {
+        const sig = this.multiItems
+          .map(it => `${it.product_id || it.bagistoId || it.id}x${Math.max(1, Number(it.qty) || 1)}`)
+          .join(',')
+        return `checkout_pending_v2:${scope}:multi:${sig}:${this.rentDays}`
+      }
+      return `checkout_pending_v2:${scope}:${this.product.type || 'buy'}:${this.product.id || 0}:${this.product.skuId || 0}:${this.product.planId || 0}`
+    },
+
+    // ================ 提交订单（完整购买路径，强制登录） ================
     async submitOrder() {
       if (this.submitting) return
 
-      // 技能强制登录:后端 /api/tob-order 对 type=skill 且未登录直接返回 401。
-      // 必须在客户端先拦一道 —— 否则用户填完整页表单才被拒,而且失败会退化成
-      // "意向单"兜底,把"需要登录"这个真实原因彻底掩盖掉。
-      // 项目没有独立登录页,登录在「我的」页面内完成。
-      if (this.product.type === 'skill' && !uni.getStorageSync(TOKEN_KEY)) {
-        uni.showModal({
-          title: '需要先登录',
-          content: '购买技能需要先登录。登录后可在「我的 - 我的设备」绑定机器并使用技能。',
-          confirmText: '去登录',
-          success: (r) => {
-            if (r.confirm) uni.switchTab({ url: '/pages/mine/index' })
-          },
-        })
+      // 全品类强制登录：直接在当前页弹出 AuthModal 原地登录
+      if (!uni.getStorageSync(TOKEN_KEY)) {
+        this.showAuthModal = true
         return
       }
 
       const v = this.form
-      if (!v.name.trim()) { uni.showToast({ title: '请输入收货人姓名', icon: 'none' }); return }
+      if (!v.name.trim()) { uni.showToast({ title: this.isSkillOrder ? '请输入联系人姓名' : '请输入收货人姓名', icon: 'none' }); return }
       if (!v.phone.trim() || !/^1\d{10}$/.test(v.phone.trim())) { uni.showToast({ title: '请输入正确的手机号', icon: 'none' }); return }
-      if (!v.city.trim()) { uni.showToast({ title: '请输入所在城市', icon: 'none' }); return }
-      if (!v.address.trim()) { uni.showToast({ title: '请输入详细地址', icon: 'none' }); return }
+      if (!this.isSkillOrder) {
+        if (!v.city.trim()) { uni.showToast({ title: '请输入所在城市', icon: 'none' }); return }
+        if (!v.address.trim()) { uni.showToast({ title: '请输入详细地址', icon: 'none' }); return }
+      }
 
       const isRentalOrder = this.multiItems.length > 0 || this.product.type === 'rent' || this.product.type === 'plan'
       const resolvedDays = this.multiItems.length
@@ -859,7 +1298,7 @@ export default {
       this.submitting = true
       uni.showLoading({ title: '提交订单中...', mask: true })
 
-      // 租/买/配件/技能统一走 TOB 统一下单：直接创建真实后台订单（不依赖配送、支付、登录）
+      // 租/买/配件/技能统一走 TOB 统一下单：直接创建真实后台订单
       try {
         const payload = {
           product_id: this.product.id || 0,
@@ -871,31 +1310,28 @@ export default {
           product_name: this.product.name,
           price: parseFloat(String(this.product.price).replace(/,/g, '')) || 0,
           qty: this.qty,
-          // 类型白名单透传:rent/plan/custom/skill/accessory 按实际类型落库(修复 custom/技能/配件 被吞成 buy)
           type: ['rent', 'plan', 'custom', 'skill', 'accessory'].includes(this.product.type) ? this.product.type : 'buy',
-          // 下单来源(场景租用 from=scene → 后端归类为「方案」) + 场景名(写入条目名,后台可辨认)
           from: this.product.from || '',
           scene_id: this.product.sceneId || null,
           scene_revision_id: this.product.sceneRevisionId || null,
           scene: this.product.scene || '',
           phone: v.phone,
-          city: v.city,
-          address: v.address,
+          city: this.isSkillOrder ? (v.city.trim() || '线上交付') : v.city,
+          address: this.isSkillOrder ? (v.address.trim() || '线上授权交付') : v.address,
           email: v.email || '',
+          buyer_remark: this.buyerRemark.trim() || null,
+          invoice_header_id: this.selectedInvoiceHeaderId || null,
           rent_days: resolvedDays,
           rentPeriod: isRentalOrder ? `${resolvedDays}天` : '',
           startDate: resolvedStartDate,
           endDate: resolvedEndDate,
         }
-        // B-18:技能单带券。空串不带该字段(后端 coupon_code 为 nullable,不带即不用券)。
-        // 券的校验与折抵全在后端:前端不做任何"看起来能用"的本地判断。
         if (this.isSkillOrder && this.couponCode.trim()) {
           payload.coupon_code = this.couponCode.trim()
         }
         if (this.isSkillOrder && this.product.deviceId) {
           payload.device_id = this.product.deviceId
         }
-        // 多机合单:整包 items[],后端按行计价建单(共用租期)
         if (this.multiItems.length) {
           payload.items = this.multiItems.map(it => ({
             product_id: it.product_id || it.bagistoId || it.id,
@@ -909,8 +1345,8 @@ export default {
           delete payload.price
           delete payload.qty
         }
-        // 只保存请求号。若上次请求结果未知，由服务端核对内容并返回原单。
-        const slot = 'checkout_pending_v1:' + sceneAccountScope()
+        // 按商品/配置/租期隔离提交号，避免切换商品复用旧 submission_key 触发 409 CONFLICT
+        const slot = this.checkoutSubmissionSlot()
         payload.submission_key = uni.getStorageSync(slot) || sceneCommandKey()
         uni.setStorageSync(slot, payload.submission_key)
         let res
@@ -923,6 +1359,7 @@ export default {
               ? this.multiItems.find(it => Number(it.product_id || it.bagistoId || it.id) === Number(e.data.product_id))
               : this.product
             if (target) target.price = String(e.data.unit_price)
+            this.previewData = null
             uni.hideLoading()
             this.submitting = false
             uni.showModal({ title: '价格已更新', content: e.message, showCancel: false })
@@ -932,21 +1369,34 @@ export default {
         }
         if (!res || res.success !== true || !res.order_id) throw new Error((res && res.message) || '服务端尚未确认创建订单，请重试')
         uni.removeStorageSync(slot)
-        this.syncAddressToMine()
+        if (!this.isSkillOrder) this.syncAddressToMine()
         uni.hideLoading()
-        // 游客订单由 guest-orders 通用接口列表展示(真实数据);不再本地记一条,避免与真实单重复
-        // 请求失败时不创建本地意向单。
+        this.submitting = false
 
-        if (this.product.type === 'skill') {
-          await this.payOrder(res.order_id)
+        // 写入下单成功页即时快照，跳转至下单成功与双通道付款引导页
+        uni.setStorageSync('lastOrderResult', {
+          ...res,
+          product_name: this.product.name,
+          product_image: this.product.image || '',
+          sku_name: this.product.skuName || '',
+          plan_name: this.product.planName || '',
+          start_date: resolvedStartDate,
+          end_date: resolvedEndDate,
+          rent_days: resolvedDays,
+        })
+        uni.setStorageSync('orderNeedRefresh', Date.now())
+        uni.setStorageSync('orderStatus', 'pending')
+
+        const resultUrl = '/pages/order/result?id=' + encodeURIComponent(String(res.order_id))
+        if (typeof uni.redirectTo === 'function') {
+          uni.redirectTo({
+            url: resultUrl,
+            fail: () => uni.switchTab({ url: '/pages/order/index' }),
+          })
+        } else {
           uni.switchTab({ url: '/pages/order/index' })
-          return
         }
-
-        uni.showToast({ title: (res && res.success) ? '下单成功' : '订单已提交', icon: 'success' })
-        setTimeout(() => { uni.switchTab({ url: '/pages/order/index', complete: () => { this.submitting = false } }) }, 800)
       } catch (e) {
-        // 未获服务端确认时保留当前表单，不能制造本地成功订单。
         uni.hideLoading(); this.submitting = false
         uni.showToast({ title: (e && e.message) || '订单未能提交，请重试', icon: 'none' })
       }
@@ -1368,7 +1818,7 @@ export default {
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 999;
+  z-index: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1598,4 +2048,48 @@ export default {
 .date-pill { display: inline-flex; align-items: center; gap: 4rpx; font-size: 26rpx; color: #165DFF; background: #EAF1FF; border-radius: 28rpx; padding: 8rpx 20rpx; }
 .pv-arrow { color: #94A3B8; font-size: 22rpx; margin-left: 4rpx; }
 .date-pv { height: 400rpx; background: #fff; border-radius: 16rpx; }
+.login-guard-banner { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; background: #EEF4FF; border: 2rpx solid #BFDBFE; border-radius: 20rpx; padding: 20rpx 24rpx; margin-bottom: 20rpx; }
+.login-guard-info { flex: 1; min-width: 0; }
+.login-guard-title { display: block; font-size: 28rpx; font-weight: 700; color: #102F6E; }
+.login-guard-desc { display: block; font-size: 22rpx; color: #475569; margin-top: 4rpx; }
+.login-guard-btn { flex-shrink: 0; padding: 12rpx 24rpx; border-radius: 999rpx; background: #165DFF; color: #FFFFFF; font-size: 24rpx; font-weight: 600; }
+.product-spec-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 6rpx; }
+.spec-pill { font-size: 20rpx; color: #165DFF; background: #EEF4FF; padding: 2rpx 12rpx; border-radius: 999rpx; }
+.skill-delivery-badge { font-size: 22rpx; color: #059669; background: #ECFDF5; padding: 4rpx 14rpx; border-radius: 999rpx; font-weight: 600; }
+.compact-card { padding: 20rpx 24rpx; }
+.collapsible-row { display: flex; align-items: center; justify-content: space-between; }
+.collapsible-label { font-size: 26rpx; font-weight: 600; color: #334155; }
+.collapsible-val { font-size: 24rpx; color: #165DFF; }
+.collapsible-body { margin-top: 14rpx; }
+.addr-action-row { display: flex; gap: 16rpx; margin-top: 16rpx; align-items: center; }
+.addr-action-row .btn-add-address { margin-top: 0; }
+.flex-1 { flex: 1; }
+.btn-wx-address { padding: 20rpx 22rpx; border-radius: 16rpx; background: #ECFDF5; border: 2rpx solid #A7F3D0; color: #047857; font-size: 24rpx; font-weight: 600; white-space: nowrap; }
+.region-picker-bar { display: flex; align-items: center; justify-content: space-between; padding: 18rpx 20rpx; background: #F0F6FF; border: 1rpx solid #BFDBFE; border-radius: 14rpx; margin-bottom: 14rpx; }
+.region-picker-text { font-size: 26rpx; color: #1E3A8A; }
+.region-picker-arrow { font-size: 24rpx; color: #165DFF; font-weight: 600; }
+.preset-city-row { display: flex; flex-wrap: wrap; gap: 10rpx; margin-bottom: 14rpx; }
+.preset-city-chip { font-size: 22rpx; color: #1E40AF; background: #EEF4FF; padding: 6rpx 16rpx; border-radius: 999rpx; }
+.b2b-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20rpx; margin-bottom: 18rpx; border-bottom: 1rpx solid #F1F5F9; }
+.b2b-label { font-size: 26rpx; font-weight: 600; color: #1A2A3A; }
+.b2b-value-wrap { display: flex; align-items: center; gap: 6rpx; max-width: 65%; }
+.b2b-value { font-size: 25rpx; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remark-block { display: flex; flex-direction: column; gap: 12rpx; }
+.remark-textarea { width: 100%; min-height: 120rpx; padding: 16rpx 20rpx; box-sizing: border-box; background: #F8FAFC; border: 1rpx solid #E2E8F0; border-radius: 14rpx; font-size: 25rpx; color: #1A2A3A; }
+.remark-tags { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.remark-tag { font-size: 22rpx; color: #165DFF; background: #EEF4FF; padding: 6rpx 16rpx; border-radius: 999rpx; }
+.coupon-apply-btn { flex-shrink: 0; padding: 0 24rpx; height: 72rpx; line-height: 72rpx; border-radius: 12rpx; background: #165DFF; color: #FFFFFF; font-size: 24rpx; font-weight: 600; margin-left: 12rpx; }
+.coupon-status { font-size: 22rpx; margin-top: 10rpx; }
+.coupon-status.valid { color: #059669; font-weight: 600; }
+.coupon-status.invalid { color: #DC2626; }
+.preview-tag { font-size: 20rpx; color: #64748B; background: #F1F5F9; padding: 4rpx 12rpx; border-radius: 999rpx; }
+.preview-tag.ok { color: #059669; background: #ECFDF5; }
+.discount-val { color: #059669 !important; font-weight: 600; }
+.pay-cap { color: #165DFF !important; font-size: 23rpx; }
+.invoice-modal { max-height: 70vh; }
+.invoice-list-scroll { max-height: 460rpx; padding: 12rpx 24rpx; box-sizing: border-box; }
+.invoice-pick-item { padding: 20rpx; border-radius: 16rpx; border: 2rpx solid #E2E8F0; background: #F8FAFC; margin-bottom: 14rpx; }
+.invoice-pick-item.active { border-color: #165DFF; background: #EEF4FF; }
+.invoice-pick-title { display: block; font-size: 27rpx; font-weight: 600; color: #0F172A; }
+.invoice-pick-sub { display: block; font-size: 22rpx; color: #64748B; margin-top: 4rpx; }
 </style>

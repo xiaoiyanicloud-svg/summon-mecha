@@ -8,7 +8,7 @@ const {parse,compileTemplate}=require('@vue/compiler-sfc')
 const {parse:parseScript}=require('@babel/parser')
 const {chromium}=require('playwright-core')
 const out=path.resolve(process.env.SCENE_EVIDENCE_DIR||'docs/scenes/sc1-sc5-batch2-evidence');fs.mkdirSync(out,{recursive:true})
-const files=['pages/scene/request.vue','pages/scene/requests.vue','pages/scene/detail.vue','pages/scene/project.vue','pages/scene/confirm.vue','pages/home/index.vue','pages/robot/index.vue','pages/robot/fangan.vue','pages/home/rmfangan.vue','pages/order/checkout.vue','pages/order/index.vue','pages/order/order-detail.vue','pages/ai/index.vue','pages/mine/index.vue','components/StateView.vue','components/SceneFactsForm.vue','components/SceneAttachments.vue']
+const files=['pages/scene/request.vue','pages/scene/requests.vue','pages/scene/detail.vue','pages/scene/project.vue','pages/scene/confirm.vue','pages/home/index.vue','pages/robot/index.vue','pages/robot/fangan.vue','pages/home/rmfangan.vue','pages/order/checkout.vue','pages/order/index.vue','pages/order/order-detail.vue','pages/ai/index.vue','pages/mine/index.vue','components/StateView.vue','pages/scene/components/SceneFactsForm.vue','pages/scene/components/SceneAttachments.vue']
 const customTags=['view','text','image','scroll-view','swiper','swiper-item','input','textarea','button','picker','video','label']
 function stripImports(source){const ast=parseScript(source,{sourceType:'module'});for(const n of [...ast.program.body].reverse()){if(n.type==='ImportDeclaration')source=source.slice(0,n.start)+source.slice(n.end)}return source}
 const sources={}
@@ -20,7 +20,7 @@ for(const filename of files){
   new Function(stripImports(descriptor.script.content).replace('export default','return'))
   sources[filename]={script:stripImports(descriptor.script.content),render:template.code,styles:descriptor.styles.map(s=>s.content).join('\n')}
 }
-const routes=JSON.parse(fs.readFileSync('pages.json','utf8')).pages.map(p=>p.path)
+const pagesCfg=JSON.parse(fs.readFileSync('pages.json','utf8'));const routes=[...(pagesCfg.pages||[]).map(p=>p.path),...(pagesCfg.subPackages||[]).flatMap(sp=>(sp.pages||[]).map(p=>sp.root+'/'+p.path))]
 if(routes[0]!=='pages/home/index'||new Set(routes).size!==routes.length)throw new Error('页面入口或唯一路由错误')
 for(const p of ['request','requests','detail','project','confirm'])if(!routes.includes('pages/scene/'+p))throw new Error('缺页面路由 '+p)
 const browser=await chromium.launch({executablePath:process.env.SCENE_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true})
@@ -47,8 +47,8 @@ try{
     const SmLoading={props:['size','text','inline'],template:'<span class="sm-loading">{{text}}</span>'}
     const SmIcon={props:['name','size'],template:'<span class="sm-icon">{{name}}</span>'}
     const state=sources['components/StateView.vue'];const StateView=new Function('SmLoading',state.script.replace('export default','return'))(SmLoading);StateView.render=new Function('Vue',state.render)(Vue)
-    const factSource=sources['components/SceneFactsForm.vue'];const SceneFactsForm=new Function(factSource.script.replace('export default','return'))();SceneFactsForm.render=new Function('Vue',factSource.render)(Vue)
-    const attachmentSource=sources['components/SceneAttachments.vue'];const SceneAttachments=new Function(...Object.keys(helpers),attachmentSource.script.replace('export default','return'))(...Object.values(helpers));SceneAttachments.render=new Function('Vue',attachmentSource.render)(Vue)
+    const factSource=sources['pages/scene/components/SceneFactsForm.vue'];const SceneFactsForm=new Function(factSource.script.replace('export default','return'))();SceneFactsForm.render=new Function('Vue',factSource.render)(Vue)
+    const attachmentSource=sources['pages/scene/components/SceneAttachments.vue'];const SceneAttachments=new Function(...Object.keys(helpers),attachmentSource.script.replace('export default','return'))(...Object.values(helpers));SceneAttachments.render=new Function('Vue',attachmentSource.render)(Vue)
     window.compiledSceneSources=sources;window.sceneStatusForTests=helpers.sceneStatusLabel
     window.mountScene=(file,options={})=>{
       if(window.sceneApp)window.sceneApp.unmount()
@@ -59,7 +59,7 @@ try{
       const style=document.createElement('style');style.textContent=entry.styles.replace(/@import[^;]+;/g,'').replace(/([\d.]+)rpx/g,(_,v)=>Number(v)/2+'px');document.head.append(style)
       window.sceneApp=Vue.createApp(component);window.sceneVm=window.sceneApp.mount('#app')
     }
-  },{sources,helper:stripImports(fs.readFileSync('utils/scene-request.js','utf8')).replace(/^export /gm,''),fields:fs.readFileSync('utils/scene-fields.js','utf8').replace(/^export /gm,'')})
+  },{sources,helper:stripImports(fs.readFileSync('utils/scene-request.js','utf8')).replace(/^export /gm,''),fields:fs.readFileSync('pages/scene/utils/scene-fields.js','utf8').replace(/^export /gm,'')})
   await page.evaluate(()=>window.mountScene('pages/scene/request.vue',{sceneId:'1',source:'scene'}));await page.waitForFunction(()=>window.sceneVm.loading===false)
   await page.getByText('展会迎宾服务',{exact:true}).waitFor();checks.push('真实 Vue 挂载需求动态表单')
   await page.evaluate(()=>{const v=window.sceneVm;v.schema.fields.push({key:'payload_kg',label:'载荷',type:'decimal',unit:'kg',max:1000},{key:'environment',label:'环境',type:'choice',options:[{value:'ordinary',label:'普通环境'},{value:'hazardous',label:'高危环境'}]});const component=v.$.subTree.children.find(()=>false);v.form.facts.payload_kg='1.250';v.form.facts.environment='ordinary';v.form.facts.indoor=false})

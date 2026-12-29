@@ -106,7 +106,7 @@ import StateView from '@/components/StateView.vue'
 import { contentApi, favoriteApi } from '@/utils/api'
 import { BASE_URL, SSR_BASE_URL } from '@/utils/config'
 import FEATURES from '@/utils/features'
-import { buildSeo, applySeoToDocument } from '@/utils/ecosystem-seo'
+import { buildSeo, applySeoToDocument } from './utils/ecosystem-seo'
 import {
   normalizeContent,
   errorState,

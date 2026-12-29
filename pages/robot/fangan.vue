@@ -315,6 +315,13 @@
       </view>
     </view>
 
+    <AuthModal
+      :visible="showAuthModal"
+      title="登录后继续下单"
+      subtitle="支持微信一键登录，完成后自动进入确认订单页"
+      @close="closeAuthModal"
+      @success="onAuthSuccess"
+    />
   </view>
 </template>
 
@@ -322,14 +329,16 @@
 
 import { sceneApi } from '@/utils/api'
 import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request'
+import { isLoggedIn } from '@/utils/auth'
 import { BASE_URL } from '@/utils/config'
 import StateView from '@/components/StateView.vue'
 import NavBar from '@/components/NavBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
+import AuthModal from '@/components/AuthModal.vue'
 import { sceneId, configuredSceneProducts, normalizeSceneImage } from '@/utils/scene-catalog'
 
 export default {
-  components: { StateView, NavBar, SmIcon },
+  components: { StateView, NavBar, SmIcon, AuthModal },
   data() {
     const now = new Date()
     const y = now.getFullYear()
@@ -342,6 +351,7 @@ export default {
       showDatePicker: false, dateYearList: [y, y + 1, y + 2], dateVal: [0, now.getMonth(), now.getDate() - 1],
       showSelectedDrawer: false, orderSubmitting: false,
       showMachineModal: false, previewMachine: null, previewQty: 1, previewDays: 1,
+      showAuthModal: false, pendingAuthCheckoutUrl: '',
     }
   },
   computed: {
@@ -686,8 +696,17 @@ export default {
       const m = mi + 1
       const maxDay = new Date(y, m, 0).getDate()
       const d = Math.min(di + 1, maxDay)
+      const picked = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+      const today = this.todayStr()
+      if (picked < today) {
+        const now = new Date()
+        this.dateVal = [0, now.getMonth(), now.getDate() - 1]
+        this.rentStartDate = today
+        uni.showToast({ title: '起租日期不能早于今日', icon: 'none' })
+        return
+      }
       this.dateVal = [yi, mi, d - 1]
-      this.rentStartDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+      this.rentStartDate = picked
     },
     scenePerDay() {
       return this.selectedMachines.reduce((sum, m) => sum + Number(m.price || 0) * Math.max(1, Number(m.qty) || 1), 0)
@@ -801,12 +820,27 @@ export default {
         if (this.sceneInfo.scene_revision_id) {
           url += `&sceneRevisionId=${encodeURIComponent(String(this.sceneInfo.scene_revision_id))}`
         }
+        if (!isLoggedIn()) {
+          this.pendingAuthCheckoutUrl = url
+          this.showAuthModal = true
+          return
+        }
         uni.navigateTo({ url })
       } catch (e) {
         uni.showToast({ title: (e && e.message) || '场景机型核验失败，请重试', icon: 'none' })
       } finally {
         this.orderSubmitting = false
       }
+    },
+    closeAuthModal() {
+      this.showAuthModal = false
+      this.pendingAuthCheckoutUrl = ''
+    },
+    onAuthSuccess() {
+      const nextUrl = this.pendingAuthCheckoutUrl
+      this.showAuthModal = false
+      this.pendingAuthCheckoutUrl = ''
+      if (nextUrl) uni.navigateTo({ url: nextUrl })
     },
     onConsult() {
       if (!this.sceneLoaded || this.loading) return
@@ -1164,7 +1198,7 @@ page {
   bottom: calc(env(safe-area-inset-bottom) + 30rpx);
   height: 88rpx;
   line-height: 88rpx;
-  z-index: 1100;
+  z-index: 500;
   text-align: center;
   border-radius: 44rpx;
   font-size: 30rpx;
@@ -1198,7 +1232,7 @@ page {
 .step-num { min-width: 28rpx; text-align: center; font-size: 24rpx; font-weight: 600; color: #0F172A; }
 .product-select-btn { position: absolute; top: 12rpx; right: 12rpx; width: 50rpx; height: 50rpx; border-radius: 50%; background: rgba(255, 255, 255, 0.92); border: 1rpx solid #CBD5E1; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 30rpx; line-height: 1; z-index: 2; box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.1); }
 .product-select-btn.on { background: #165DFF; border-color: #165DFF; color: #fff; }
-.scene-cart-bar { position: fixed; left: 20rpx; right: 20rpx; bottom: calc(env(safe-area-inset-bottom) + 20rpx); background: #fff; border-radius: 24rpx; box-shadow: 0 10rpx 36rpx rgba(15, 23, 42, 0.18); padding: 18rpx 22rpx 20rpx; z-index: 1100; border: 1rpx solid #E2E8F0; }
+.scene-cart-bar { position: fixed; left: 20rpx; right: 20rpx; bottom: calc(env(safe-area-inset-bottom) + 20rpx); background: #fff; border-radius: 24rpx; box-shadow: 0 10rpx 36rpx rgba(15, 23, 42, 0.18); padding: 18rpx 22rpx 20rpx; z-index: 500; border: 1rpx solid #E2E8F0; }
 .cart-head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
 .cart-summary-left { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
 .scene-cart-count { font-size: 25rpx; font-weight: 700; color: #1F2937; flex-shrink: 0; }
@@ -1235,7 +1269,7 @@ page {
 .scene-cart-submit.disabled, .sheet-btn.disabled { opacity: 0.5; }
 
 /* ===== 单机预览与日期弹层 ===== */
-.machine-modal-mask, .date-modal-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1200; display: flex; align-items: flex-end; justify-content: center; }
+.machine-modal-mask, .date-modal-mask { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 600; display: flex; align-items: flex-end; justify-content: center; }
 .date-modal-mask { align-items: center; }
 .machine-sheet { width: 100%; max-height: 84vh; background: #fff; border-radius: 28rpx 28rpx 0 0; padding: 28rpx 28rpx calc(24rpx + env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; }
 .machine-sheet-head { display: flex; align-items: flex-start; gap: 18rpx; padding-bottom: 20rpx; border-bottom: 1rpx solid #F1F5F9; }
