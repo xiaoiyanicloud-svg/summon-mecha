@@ -1,0 +1,167 @@
+{
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "initial": {
+    "issued": 0,
+    "live": 0,
+    "revoked": 0,
+    "consumed": 0,
+    "changes": 0,
+    "denied": 0,
+    "receipts": 0,
+    "subjects": 2,
+    "reasons": [],
+    "digests": 0,
+    "maxLifetime": 0
+  },
+  "all": [
+    "ACTION_DENIED",
+    "ACTION_DENIED"
+  ],
+  "browser": "159.0.8154.113",
+  "refused": {
+    "csrf": 419,
+    "origin": 403,
+    "own": "VALIDATION_FAILED",
+    "foreign": "ACTION_DENIED",
+    "version": "VERSION_CONFLICT",
+    "url": "VALIDATION_FAILED",
+    "extra": "VALIDATION_FAILED",
+    "source": "ACTION_DENIED",
+    "list": "ACTION_DENIED"
+  },
+  "issued": {
+    "issued": 1,
+    "live": 1,
+    "revoked": 0,
+    "consumed": 0,
+    "changes": 0,
+    "denied": 8,
+    "receipts": 0,
+    "subjects": 2,
+    "reasons": [],
+    "digests": 2,
+    "maxLifetime": 44
+  },
+  "dialog": [
+    {
+      "width": 375,
+      "padding": "24px",
+      "overflow": 0,
+      "inside": true
+    },
+    {
+      "width": 1440,
+      "padding": "24px",
+      "overflow": 0,
+      "inside": true
+    }
+  ],
+  "review": {
+    "issued": 1,
+    "live": 0,
+    "revoked": 1,
+    "consumed": 0,
+    "changes": 1,
+    "denied": 15,
+    "receipts": 1,
+    "subjects": 2,
+    "reasons": [
+      "review"
+    ],
+    "digests": 2,
+    "maxLifetime": 32
+  },
+  "result": {
+    "issued": 1,
+    "live": 0,
+    "revoked": 1,
+    "consumed": 0,
+    "changes": 3,
+    "denied": 17,
+    "receipts": 3,
+    "subjects": 2,
+    "reasons": [
+      "review",
+      "role_change",
+      "leave"
+    ],
+    "digests": 2,
+    "maxLifetime": 31
+  },
+  "stop": {
+    "status": "stopped",
+    "count": 1
+  },
+  "expired": "ACTION_DENIED",
+  "off": "FEATURE_DISABLED",
+  "final": {
+    "issued": 2,
+    "live": 0,
+    "revoked": 2,
+    "consumed": 0,
+    "changes": 3,
+    "denied": 19,
+    "receipts": 3,
+    "subjects": 2,
+    "reasons": [
+      "review",
+      "role_change",
+      "leave"
+    ],
+    "digests": 4,
+    "maxLifetime": 36
+  },
+  "filesExamined": 150,
+  "browserExposures": 0,
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

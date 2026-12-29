@@ -92,6 +92,7 @@ final class WorkspaceController
 
         return response()->view('admin::regional.home', [
             'scope' => $scope, 'tableKey' => 'regional.'.hash('sha256', $scope.'|'.$market.'|'.$module),
+            'manage' => array_values(array_filter($access->management(), fn ($pair) => $pair === [$region, $market])),
             'lang' => $lang, 'markets' => $markets, 'market' => $market, 'module' => $module, 'modules' => $modules,
             'listing' => $grid?->process(), 'columns' => $grid?->getColumns(), 'page' => (int) $request->query('page', 1),
         ]);

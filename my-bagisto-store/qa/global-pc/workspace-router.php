@@ -23,7 +23,7 @@ try {
     $_SERVER['SCRIPT_NAME'] = '/index.php';
     $_SERVER['PHP_SELF'] = '/index.php';
     $app = launch();
-    demand(target()['role'] === 'region' && target()['region'] === 'intl', 'INTERNATIONAL_POOL');
+    demand(in_array(target()['role'], ['region', 'staff'], true) && target()['region'] === 'intl', 'INTERNATIONAL_POOL');
     $app->afterResolving(\Illuminate\Contracts\Debug\ExceptionHandler::class, static function ($handler) {
         $handler->reportable(static function (\Throwable $error) {
             $records = [];

@@ -91,6 +91,7 @@ function bootstrap(t) {
     ['region', 'SELECT'],
     ['stock', 'SELECT'],
     ['events', 'SELECT'],
+    ['staff', 'SELECT'],
     ['deploy', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, TRIGGER'],
     ['app', 'SELECT, INSERT, UPDATE, DELETE'],
     ['schema', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES'],
@@ -104,6 +105,9 @@ function bootstrap(t) {
     const tables = role === 'stock' ? { product_inventories: 'UPDATE' } : role === 'events' ? {
       business_outbox: 'INSERT, UPDATE', business_event_receipts: 'INSERT', operation_log: 'INSERT',
       jobs: 'INSERT, UPDATE, DELETE', failed_jobs: 'INSERT'
+    } : role === 'staff' ? {
+      admin_region_grants: 'UPDATE', admin_identity_links: 'UPDATE', admin_switch_tickets: 'INSERT, UPDATE',
+      admin_region_audits: 'INSERT', business_idempotency_keys: 'INSERT, UPDATE'
     } : {}
     // 业务表尚未创建。只在本批离线启动阶段登记，接流前撤销临时建表权并复核最终授权。
     for (const [name, rights] of Object.entries(tables)) {
@@ -119,7 +123,7 @@ function bootstrap(t) {
 }
 
 export function phpEnv(t, role = 'app') {
-  requireFact(['app', 'schema', 'region', 'deploy', 'stock', 'events'].includes(role), 'ROLE')
+  requireFact(['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff'].includes(role), 'ROLE')
   const { name, password } = t.accounts[role]
   const { region, port, uuid, pid, root, batch, serverId } = t
   return {
@@ -223,6 +227,8 @@ export async function withLab(work) {
       requireFact(verified.ok, 'STOCK_ID_' + verified.code)
       const consumer = probe(t, phpEnv(t, 'events'))
       requireFact(consumer.ok, 'EVENTS_ID_' + consumer.code)
+      const staff = probe(t, phpEnv(t, 'staff'))
+      requireFact(staff.ok, 'STAFF_ID_' + staff.code)
     }
     return await work(pair)
   } finally {

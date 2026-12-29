@@ -26,7 +26,7 @@ final class PcResponse
     private static function send(Request $request, array $body, int $status, array $meta = []): JsonResponse
     {
         $market = $request->attributes->get('pc.market');
-        $body['meta'] = ['request_id' => (string) Str::uuid(), 'market' => $market?->code] + $meta;
+        $body['meta'] = ['request_id' => $request->attributes->get('pc.request_id') ?? (string) Str::uuid(), 'market' => $market?->code] + $meta;
 
         return new JsonResponse($body, $status, ['Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

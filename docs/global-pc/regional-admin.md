@@ -38,3 +38,39 @@ GET /{admin_url}/regional/v1/contexts 读取既有 admin 会话，仅返回当�
 - AD07 的 GET /{admin_url}/regional/v1/markets 仅返回当前主体获准的本地市场与开关投影。可传精确 market 和 page，按市场代码与配置行排序，每页最多 50 行，items 和 next_page。未配置的市场保留一行空配置。字段 ref 为市场公开引用，policy_rev 与 row_version 用于分辨市场与行版本。enabled 只反映当前登记值，不代表下单或供给资格。禁止自由排序、客户信息、导出或任意过滤字段。修改和审计另由 P02-C.1 验收。
 - AD01、AD07 成功时 X-Admin-Scope 是不包含凭据的作用域对照摘要。按本区签发方、区域、主体、授权版本和有效权限生成。页面对照它以处理旧标签，不凭此摘要授权。授权、角色或会话变化时应失效，服务端每次独立核对。切换市场或语言只携带显式目标和语言，未应用的筛选需确认放弃。当前页开关状态筛选只在 sessionStorage 保存 all、on 或 off，按摘要、市场和模块分键。不会读取旧 datagrids 或保存文本草稿。页面离开或隐藏时遮住数据，唤醒、操作前及每 30 秒复核，失败移除界面和定时器。切换地区仍须等待 B 与 C 验收。
 - 隔离复测使用 node admin-shell.mjs B 证据父目录 和 node admin-grid.mjs B 证据父目录。关闭 PC_ADMIN_WORKSPACE 后核对国际 /login 拒绝。停止临时国际实例并重放国内登录、列表、个人账户和旧业务。上一版本验证使用同批临时副本和原后台代码，保留所有本区记录，绝不把该流程应用到生产目录。
+
+## 本区受控授权和一次性签发
+
+### 模块与部署边界
+
+在本区基础迁移之后使用 deploy 身份执行 bootstrap/region-schema.php，将 modules 设为 ["admin.access","admin.transfers"]。第一项已部署时可仅指明第二项。2026_12_30_000003_create_admin_region_transfers 新增下表。
+
+| 表 | 关键字段和索引 |
+| --- | --- |
+| admin_switch_tickets | digest 与 state_digest 分别唯一。issuer、subject、audience、source_market、target_region、target_market、return_key、origin_session_hash、scope_digest、grant_version、generation 绑定单次交接。expires_at 与 used_at 联合索引，subject 与会话摘要及 revoked_at 联合索引。主体外键限制删除 |
+| admin_region_audits | event_ref 唯一，按 request_id、主体时间、市场时间检索。追加记录 subject、market_key、action、target_type、target_ref、result、reason、occurred_at、detail。允许的差异只含动作数量、版本、区域、代次等，不记原始票据、客户内容和自由文本 |
+
+专用后台工作进程新增的表级写权限限 admin_region_grants 和 admin_identity_links 的 UPDATE、admin_switch_tickets 与 business_idempotency_keys 的 INSERT 和 UPDATE、admin_region_audits 的 INSERT。首次审批、迁移和应用身份分开。旧国内后台沿用既有本地连接，禁止增加跨区权限。
+
+### 首次绑定和审批
+
+1. 人员审批按 F05 独立完成。输入只来自本地已审批清单。使用独立受限 deploy 进程，核对 PC_DEPLOYMENT 和本地标记。**不提供 Web 端按邮箱、管理员 ID 或姓名关联身份的功能。**
+2. 在受控进程中单独注入 PC_ADMIN_PROVISION_ENABLED=true 和 PC_ADMIN_APPROVAL_SHA256。后者是批准文件原始字节（含文件实际结尾）的 SHA-256，只接受从审批通道独立下发的摘要。审批清单由标准输入送入 php bootstrap/region-admin-manage.php，限制 16 KiB，摘要和审批引用不允许由浏览器提供。清单与部署权限分开管理，生产启用需另行批准。
+3. enroll 的 12 项为 region、issuer、mode、approval_ref、approved_by、admin_id、subject、target_region、market_key、actions、valid_from、expires_at。mode 为 enroll。approval_ref 是一次性审批 UUID。approved_by 和 admin_id 使用本区已激活的两个不同管理员，保留审批依据。subject 是外部指定的小写稳定 UUID，禁止推算。每条指明一个市场及权限数组，至少含 regional.enter。起止时间用 UTC 的 YYYY-MM-DD HH:mm:ss，授权上界不含到期点。跨区身份和每一笔本区授权须分别独立审批。重复审批、重绑到他人和覆盖已有市场授权都会失败。审批端是首次信任来源，不能以命令执行成功代替人工审批。
+4. 使用同一主体新增其他市场时提升 auth_version 并撤销该主体全部尚未消费的票据。撤销后的旧行不会通过重新执行 enroll 复活。
+
+### 受限管理入口
+
+PC_ADMIN_DEPLOYMENT 在原有字段外可增 transfers 对象。各项默认关闭。manage=true 后，仅为指定范围具有 regional.grants.read 的主体显示顶栏授权操作。国际版只显示当前市场的管理入口。这个入口不增加国内常用菜单。操作必须复核变更前后、版本和审批原因。
+
+- AD06 GET /{admin_url}/regional/v1/grants 支持 market、target_region（缺省当前运行区）、limit（1–50）、cursor、q（限定完整主体 UUID）、sort（oldest）。游标只在同主体、当前授权版本、相同查询和区域内有效。服务端先限定本区批准的目标市场，再分页。返回授权行、可选动作和下一页游标。不得向未授权岗位返回人员目录。
+- AD06 PUT /{admin_url}/regional/v1/grants/{ref} 必须使用真实 PUT、当前后台会话、来源、X-CSRF-TOKEN、Idempotency-Key 和 JSON。仅 target_region、market_scope（单个原市场）、actions、version、reason。修改必须有读和写权限。只能管理自身有权的完整范围。禁止自批，禁止变更主体或扩大市场范围。增加动作不得比自己的有效期更长。原因只能是 role_change、market_change、leave、review 或 suspension。空动作数组撤销授权。长期授权的设立或恢复仍需独立审核。
+- 在事务内锁定并复核操作人、本地角色、身份及目标，复用 business_idempotency_keys。相同主体、操作、市场和键只产生一份回执，原键异文和版本不符为 409。每次变更同时提升当前授权版本和目标主体版本、失效未用票据、记录原因及脱敏差异。只允许在用户复核原意图后用相同键重试。不缓存票据、state 或会话。
+
+### 受控签发和停发
+
+在 transfers 中分别登记正整数 generation、issue=true 和 peer。peer 仅含目标 region、origin、prefix，必须是受控的异区独立 HTTPS 主机和固定后台前缀。仅 testing 可以使用回环临时端口。每次停发后再开使用更高的 generation。不得创建到国内库的国际备用路径。
+
+AD02 POST /{admin_url}/regional/v1/switch 仅接受 JSON 的 target_region、target_market、return_key（dashboard）和 version（AD01 的 grant_version）。当前有多个市场时通过 X-Admin-Market 限定已批准的来源市场。来源与目标均要求 regional.enter 与 regional.switch。受原登录、CSRF 和准确同源校验保护。返回一次 POST 的受控目标、表单字段和失效时间。45 秒内相同会话和目标不重签，失败重试不得重放凭据。禁止在代理、错误监控和访问日志记录请求或响应正文，禁止 URL、缓存、本地存储和通用幂等回执携带原始票据。转区交互在 P02-B 与 P02-C 都验收前隐藏。
+
+回退先在所有本区进程关闭 issue 并撤下相关入口。单独批准 mode=stop 的五字段清单（region、issuer、mode、approval_ref、approved_by），由相同受控审批程序执行，批准人须存在本区映射。确认已失效未用票据数、留存已消费票据和审计。关闭 manage 可隐藏新增管理入口。保留原国内岗位、原登录、既有业务会话和撤权状态，复核原业务请求。不得清空会话或将旧强权限快照覆盖回库。

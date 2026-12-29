@@ -18,6 +18,15 @@ final class RegionalModules
                     'grant_version', 'valid_from', 'expires_at', 'revoked_at', 'approved_by'],
             ],
         ],
+        'admin.transfers' => [
+            '2026_12_30_000003_create_admin_region_transfers', ['admin.access'], [
+                'admin_switch_tickets' => ['digest', 'state_digest', 'issuer', 'subject', 'audience', 'target_region',
+                    'source_market', 'target_market', 'origin_session_hash', 'grant_version', 'expires_at',
+                    'used_at', 'revoked_at', 'return_key', 'scope_digest', 'generation'],
+                'admin_region_audits' => ['event_ref', 'subject', 'market_key', 'action', 'target_type',
+                    'target_ref', 'result', 'reason', 'request_id', 'occurred_at', 'detail'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

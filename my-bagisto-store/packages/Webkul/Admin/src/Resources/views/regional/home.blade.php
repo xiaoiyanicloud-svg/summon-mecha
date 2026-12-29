@@ -4,6 +4,7 @@
         <style>
             .sm-region { --line:var(--sm-border);--panel:white;--ink:#142847;--muted:#566882;color:var(--ink);font-size:14px }
             .dark .sm-region { --panel:#111a2c;--ink:#e5edff;--line:#304054;--muted:#adbbd0 }
+            .sm-region [data-stale] { margin:20px auto;padding:24px;max-width:540px;background:var(--panel);border:1px solid var(--line);border-radius:10px }
             .sm-region [hidden] { display:none!important }
             .sm-region header, .sm-region nav, .sm-region section { background:var(--panel);border:1px solid var(--line) }
             .sm-region header,.sm-region .tools { display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between }
@@ -64,6 +65,9 @@
                     <button type="button" aria-label="@lang('admin::regional.theme')" data-theme>
                         <i class="icon-dark text-xl" aria-hidden="true"></i>
                     </button>
+                    @if ($manage)
+                        @include('admin::regional.grants')
+                    @endif
                     <form method="post" action="{{ route('admin.regional.logout') }}" data-logout>
                         @csrf
                         <button type="submit">@lang('admin::regional.signout')</button>

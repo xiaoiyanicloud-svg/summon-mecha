@@ -11,13 +11,13 @@ final class PcCursor
 {
     private string $scope;
 
-    public function __construct(Request $request, string $audience, string $revision)
+    public function __construct(Request $request, string $audience, string $revision, ?string $verifiedRegion = null)
     {
         $query = $request->query();
         unset($query['cursor']);
         ksort($query);
         $this->scope = hash('sha256', json_encode([
-            app(RegionRuntime::class)->region, $request->path(), $request->attributes->get('pc.locale'),
+            $verifiedRegion ?? app(RegionRuntime::class)->region, $request->path(), $request->attributes->get('pc.locale'),
             $request->attributes->get('pc.market')?->code, $query, $audience, $revision,
         ], JSON_THROW_ON_ERROR));
     }

@@ -27,7 +27,22 @@ final readonly class AdminAccess
             return null;
         }
         $admin = auth('admin')->user();
-        if (! $admin || ! $admin->status || ! $admin->role) {
+        if (! $admin) {
+            return null;
+        }
+        $binding = AdminInstallation::verify($request);
+        $access = self::resolve($binding, $admin);
+        if ($binding->region === 'INTL' && $access && $request->session()->get('regional.version') !== $access->version) {
+            return null;
+        }
+
+        return $access;
+    }
+
+    /** 仅使用本区模型。签发和变更在锁内复核，不能沿用上一次请求的角色。 */
+    public static function resolve(AdminInstallation $binding, object $admin): ?self
+    {
+        if (! $admin->status || ! $admin->role) {
             return null;
         }
         $all = $admin->role->permission_type === 'all';
@@ -36,7 +51,6 @@ final readonly class AdminAccess
             || ! in_array('regional.enter', $role, true))) {
             return null;
         }
-        $binding = AdminInstallation::verify($request);
         $link = DB::table('admin_identity_links')->where(['admin_id' => $admin->id, 'issuer' => $binding->issuer,
             'status' => 'active'])->whereNull('revoked_at')->first();
         if (! $link || ! Str::isUuid($link->subject) || $link->auth_version < 1) {
@@ -70,10 +84,6 @@ final readonly class AdminAccess
             $scopes[$region][$market] = ['actions' => $actions, 'version' => (int) $grant->grant_version];
         }
 
-        if ($binding->region === 'INTL' && $request->session()->get('regional.version') !== (int) $link->auth_version) {
-            return null;
-        }
-
         return empty($scopes[$binding->region]) ? null
             : new self($binding, (int) $admin->id, $link->subject, (int) $link->auth_version, $scopes);
     }
@@ -83,6 +93,21 @@ final readonly class AdminAccess
     {
         return hash_hmac('sha256', json_encode([$this->installation->issuer, $this->installation->region,
             $this->subject, $this->adminId, $this->version, $this->scopes], JSON_THROW_ON_ERROR), config('app.key'));
+    }
+
+    public function locked(): self
+    {
+        Deployment::require(DB::transactionLevel() > 0);
+        $link = DB::table('admin_identity_links')->where('subject', $this->subject)->lockForUpdate()->first();
+        $admin = \Webkul\User\Models\Admin::query()->whereKey($this->adminId)->lockForUpdate()->first();
+        if ($admin) {
+            $admin->setRelation('role', $admin->role()->lockForUpdate()->first());
+        }
+        $current = $link && $admin ? self::resolve($this->installation, $admin) : null;
+        \Webkul\Shop\Services\Region\RegionalFailure::check($current !== null
+            && $current->subject === $this->subject && hash_equals($this->fingerprint(), $current->fingerprint()));
+
+        return $current;
     }
 
     public function allows(string $region, string $market, string $action): bool
@@ -112,12 +137,35 @@ final readonly class AdminAccess
             'actions' => $actions, 'grant_version' => $this->version];
     }
 
+    public function management(): array
+    {
+        if (! $this->installation->grantsEnabled()) {
+            return [];
+        }
+        $allowed = [];
+        foreach ($this->scopes as $region => $grants) {
+            foreach ($grants as $code => $grant) {
+                if (in_array('regional.grants.read', $grant['actions'], true)) {
+                    $allowed[] = [$region, $code];
+                }
+            }
+        }
+
+        return $allowed;
+    }
+
     public static function header(Request $request): ?array
     {
         try {
-            $context = self::current($request)?->context();
+            $access = self::current($request);
+            if (! $access) {
+                return null;
+            }
+            $context = $access->context();
+            $context['manage'] = $access->management();
+            $context['scope'] = $access->fingerprint();
 
-            return $context && count($context['allowed_regions']) > 1 ? $context : null;
+            return count($context['allowed_regions']) > 1 || $context['manage'] ? $context : null;
         } catch (Throwable) {
             // 附加上下文不可用只隐藏新入口。禁止在旧登录或页面渲染中访问海外服务。
             return null;

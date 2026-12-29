@@ -25,6 +25,9 @@ final class AdminHttp
         'GET dashboard' => 'home',
         'GET regional/v1/contexts' => 'contexts',
         'GET regional/v1/markets' => 'markets',
+        'GET regional/v1/grants' => 'grants.index',
+        'PUT regional/v1/grants/{ref}' => 'grants.update',
+        'POST regional/v1/switch' => 'switch',
     ];
 
     public static function handle(Application $app, Request $request): Response
@@ -45,7 +48,11 @@ final class AdminHttp
             $path = explode('?', $request->getRequestUri(), 2)[0];
             $start = '/'.$prefix.'/';
             $method = $request->getRealMethod();
-            $name = self::ROUTES[$method.' '.substr($path, strlen($start))] ?? null;
+            $local = substr($path, strlen($start));
+            if (preg_match('~^regional/v1/grants/[a-f0-9-]{36}$~D', $local)) {
+                $local = 'regional/v1/grants/{ref}';
+            }
+            $name = self::ROUTES[$method.' '.$local] ?? null;
             if (! $name || ! str_starts_with($path, $start) || $method !== $request->getMethod()
                 || $request->headers->has('X-Forwarded-For') || $request->request->has('_method')
                 || ($method === 'GET' && $request->getContent() !== '')

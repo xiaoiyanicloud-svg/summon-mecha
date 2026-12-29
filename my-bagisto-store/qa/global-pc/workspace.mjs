@@ -9,13 +9,16 @@ import { regionalRuntime } from './regional.mjs'
 import { marketRegistration } from './entry.mjs'
 import { staffProfile } from './admin-tools.mjs'
 
-export async function withWorkspace(t, work, open = true, configure = () => {}) {
+export async function withWorkspace(t, work, open = true, configure = () => {}, account = 'region', requestedPort = null) {
   assert.equal(t.region, 'intl')
-  const port = await reservePort()
+  assert.ok(['region', 'staff'].includes(account))
+  const port = requestedPort ?? await reservePort()
+  assert.ok(Number.isInteger(port) && port >= 1024 && port < 65536)
   const origin = 'http://127.0.0.1:' + port
   const { pin } = marketRegistration(t)
-  const { args, options } = regionalRuntime(t, pin)
-  const profile = { ...staffProfile(t), prefix: 'admin', account: t.accounts.region.name + '@127.0.0.1', origin }
+  pin.user = t.accounts[account].name
+  const { args, options } = regionalRuntime(t, pin, 'http', account)
+  const profile = { ...staffProfile(t), prefix: 'admin', account: t.accounts[account].name + '@127.0.0.1', origin }
   configure(profile, options.env)
   Object.assign(options.env, {
     PC_ADMIN_REGION_SWITCH: 'true', PC_ADMIN_WORKSPACE: String(open), APP_ADMIN_URL: 'admin',

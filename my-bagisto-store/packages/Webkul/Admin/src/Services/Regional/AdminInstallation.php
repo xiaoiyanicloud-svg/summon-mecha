@@ -19,6 +19,7 @@ final readonly class AdminInstallation
         public string $issuer,
         public string $origin,
         public array $markets,
+        private array $transfers,
     ) {}
 
     public static function enabled(): bool
@@ -63,6 +64,40 @@ final readonly class AdminInstallation
                 'schema_rev' => RegionalSchema::REVISION])->whereNotNull('verified_at')->exists()
             && DB::table('region_identity')->count() === 1 && RegionalModules::installed('admin.access'));
 
-        return new self($pin['region'], $pin['issuer'], $origin, $pin['markets']);
+        return new self($pin['region'], $pin['issuer'], $origin, $pin['markets'], $pin['transfers'] ?? []);
+    }
+
+    public function grantsEnabled(): bool
+    {
+        return ($this->transfers['manage'] ?? false) === true && RegionalModules::installed('admin.transfers');
+    }
+
+    public function generation(): int
+    {
+        $generation = $this->transfers['generation'] ?? 0;
+        Deployment::require(is_int($generation) && $generation > 0 && RegionalModules::installed('admin.transfers'));
+
+        return $generation;
+    }
+
+    public function signing(): bool
+    {
+        return ($this->transfers['issue'] ?? false) === true;
+    }
+
+    public function peer(string $region): array
+    {
+        Deployment::require(in_array($region, ['CN', 'INTL'], true) && $region !== $this->region);
+        $entry = $this->transfers['peer'] ?? [];
+        $origin = $entry['origin'] ?? null;
+        $prefix = $entry['prefix'] ?? null;
+        Deployment::require(($entry['region'] ?? '') === $region && is_string($prefix)
+            && preg_match('/^[a-zA-Z0-9_-]+$/D', $prefix) && ! in_array(strtolower($prefix), ['api', 'sanctum'], true)
+            && is_string($origin) && $origin !== $this->origin && strlen($origin.'/'.$prefix) <= 120
+            && ((preg_match('~^https://[a-z0-9.-]+(?::[1-9][0-9]{0,4})?$~D', $origin)
+                && filter_var($origin, FILTER_VALIDATE_URL) && parse_url($origin, PHP_URL_HOST) !== parse_url($this->origin, PHP_URL_HOST))
+                || (app()->environment('testing') && preg_match('~^http://127\.0\.0\.1:[1-9][0-9]{0,4}$~D', $origin))));
+
+        return ['origin' => $origin, 'prefix' => $prefix, 'audience' => $origin.'/'.$prefix];
     }
 }

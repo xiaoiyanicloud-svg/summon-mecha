@@ -60,8 +60,9 @@ export function php(t, role, script, params = [], input = {}) {
   return report
 }
 
-export async function withHttp(t, work, adminProfile = null) {
-  const port = await reservePort()
+export async function withHttp(t, work, adminProfile = null, requestedPort = null) {
+  const port = requestedPort ?? await reservePort()
+  assert.ok(Number.isInteger(port) && port >= 1024 && port < 65536)
   const site = 'http://127.0.0.1:' + port
   const { args, options } = runtime(t, 'app')
   if (adminProfile) {
