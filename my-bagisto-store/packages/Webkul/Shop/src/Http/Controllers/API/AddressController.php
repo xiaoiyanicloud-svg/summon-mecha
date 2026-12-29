@@ -73,13 +73,18 @@ class AddressController extends APIController
     /**
      * Update address for customer.
      */
-    public function update(AddressRequest $request): JsonResource
+    public function update(AddressRequest $request)
     {
         $customer = auth()->guard('customer')->user();
+        $address = $customer->addresses()->where('id', (int) request('id'))->first();
+
+        if (! $address) {
+            return response()->json(['message' => '地址不存在或无权修改。'], 404);
+        }
 
         Event::dispatch('customer.addresses.update.before');
 
-        $customerAddress = $this->customerAddressRepository->update(array_merge($request->only([
+        $data = array_merge($request->only([
             'company_name',
             'first_name',
             'last_name',
@@ -94,8 +99,17 @@ class AddressController extends APIController
             'email',
         ]), [
             'customer_id' => $customer->id,
-            'address'     => implode(PHP_EOL, array_filter(request()->input('address'))),
-        ]), request('id'));
+            'address'     => implode(PHP_EOL, array_filter($request->input('address'))),
+        ]);
+
+        if (! empty($data['default_address'])) {
+            $this->customerAddressRepository->where('customer_id', $customer->id)
+                ->where('id', '!=', $address->id)
+                ->where('default_address', 1)
+                ->update(['default_address' => 0]);
+        }
+
+        $customerAddress = $this->customerAddressRepository->update($data, $address->id);
 
         Event::dispatch('customer.addresses.update.after', $customerAddress);
 

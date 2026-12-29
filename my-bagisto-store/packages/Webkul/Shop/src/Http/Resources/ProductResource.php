@@ -7,6 +7,8 @@ use Webkul\Product\Helpers\Review;
 
 class ProductResource extends JsonResource
 {
+    protected Review $reviewHelper;
+
     /**
      * Create a new resource instance.
      *

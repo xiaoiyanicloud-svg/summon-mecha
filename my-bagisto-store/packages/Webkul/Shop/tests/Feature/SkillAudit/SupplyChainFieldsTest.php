@@ -105,6 +105,26 @@ function scfDeveloper(string $prefix = 'scf'): array
 /** 门户建一个技能商品，返回真实商品 id（发布要把商品置为可售，商品必须真实存在）。 */
 function scfSkill(string $name): int
 {
+    $categoryId = \Illuminate\Support\Facades\DB::table('category_translations')->where('slug', 'skill')->value('category_id');
+
+    if (! $categoryId) {
+        $categoryId = \Illuminate\Support\Facades\DB::table('categories')->insertGetId([
+            'status'     => 1,
+            '_lft'       => 1,
+            '_rgt'       => 2,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('category_translations')->insert([
+            'category_id' => $categoryId,
+            'locale_id'   => \Illuminate\Support\Facades\DB::table('locales')->value('id') ?: 1,
+            'locale'      => 'en',
+            'name'        => 'Step 10 skill',
+            'slug'        => 'skill',
+        ]);
+    }
+
     post(route('shop.dev.skills.store'), ['name' => $name, 'price' => 199])->assertRedirect();
 
     return (int) DB::table('products')->orderByDesc('id')->value('id');

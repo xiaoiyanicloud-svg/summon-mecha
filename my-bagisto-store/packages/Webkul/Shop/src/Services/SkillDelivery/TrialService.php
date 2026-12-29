@@ -101,6 +101,24 @@ class TrialService
 
         try {
             return DB::transaction(function () use ($customerId, $productId, $device, $binding, $version) {
+                DB::table('customers')->where('id', $customerId)->lockForUpdate()->firstOrFail();
+                $device = Device::whereKey($device->id)->where('customer_id', $customerId)
+                    ->where('bind_status', Device::STATUS_BOUND)->lockForUpdate()->first();
+                $binding = $device ? \Webkul\Shop\Models\DeviceBinding::whereKey($device->binding_id)
+                    ->where('devices_id', $device->id)->where('owner_customer_id', $customerId)
+                    ->where('did', $binding->did)->where('bind_status', 'bound')->lockForUpdate()->first() : null;
+                if (! $binding) {
+                    return $this->fail('DEVICE_BINDING_MISSING', '设备确权已变更。', 409);
+                }
+                if ($this->trialedRecently($customerId, $productId)) {
+                    return $this->fail('TRIAL_LIMIT_REACHED', '当前仍在试用冷却期。');
+                }
+                $asset = app(SkillDeliveryAssetResolver::class)->resolveForVersion(
+                    (int) $version->id, $binding->model?->model_code ?: $device->model_code
+                );
+                if ($binding->source !== 'agent' || ! $asset || ! SkillEvidenceReview::bytesMatch($asset)) {
+                    return $this->fail('TRIAL_CHANNEL_UNSUPPORTED', '试用需要已配对的 Agent 和可核实的交付文件。', 409);
+                }
                 $now = now();
 
                 $entitlement = SkillEntitlement::create([
@@ -119,6 +137,7 @@ class TrialService
                     'expires_at'       => $now->copy()->addMinutes(SkillEntitlement::TRIAL_MINUTES),
                     'meta'             => [
                         'trial'            => true,
+                        'bound_did' => $binding->did, 'bound_at' => $binding->getRawOriginal('bound_at'),
                         'trial_started_at' => $now->toDateTimeString(),
                     ],
                 ]);
@@ -135,6 +154,10 @@ class TrialService
                     createdBy: 'customer:'.$customerId,
                 );
 
+                if ($task->isDryRun() || (int) $task->package_asset_id !== (int) $asset->id
+                    || (int) $task->entitlement_id !== (int) $entitlement->id || $task->status === 'failed') {
+                    throw new \DomainException('TRIAL_TASK_INVALID');
+                }
                 return [
                     'ok'          => true,
                     'code'        => null,
@@ -143,6 +166,11 @@ class TrialService
                     'task'        => $task,
                 ];
             });
+        } catch (\DomainException $e) {
+            if ($e->getMessage() !== 'TRIAL_TASK_INVALID') {
+                throw $e;
+            }
+            return $this->fail('TRIAL_CHANNEL_UNSUPPORTED', '试用任务与指定包不一致，未开通试用。', 409);
         } catch (SkillBlockedException $e) {
             return $this->fail('SKILL_BLOCKED', $e->getMessage(), 409);
         } catch (SkillAssetAmbiguousException $e) {
@@ -186,55 +214,37 @@ class TrialService
             return $result;
         }
 
-        foreach ($candidates as $entitlement) {
-            // 原子认领：条件更新（读到的状态为条件），命中 0 行 = 已被别人抢走 → 跳过。
-            // 单机调度下这层也防"上一轮没跑完下一轮又起来"（配合 withoutOverlapping）。
-            $claimed = SkillEntitlement::query()
-                ->whereKey($entitlement->id)
-                ->where('status', $entitlement->status)
-                ->update([
-                    'status'     => SkillEntitlement::STATUS_EXPIRING,
-                    'updated_at' => $now,
-                ]);
-
-            if ($claimed === 0) {
-                continue;
-            }
-
-            $result['reclaimed']++;
-
-            $did = $this->didFor($entitlement);
-
-            // 从未装到任何设备（没有可确权设备）→ 没有可回收的实体，直接终态
-            if (! $did) {
-                SkillEntitlement::query()->whereKey($entitlement->id)
-                    ->update(['status' => SkillEntitlement::STATUS_EXPIRED]);
-
-                $result['expired']++;
-
-                continue;
-            }
-
+        foreach ($candidates as $candidate) {
             try {
-                $this->deploy->create(
-                    did: $did,
-                    skillId: (int) $entitlement->product_id,
-                    skillVersionId: $entitlement->skill_version_id ?: null,
-                    entitlementId: (int) $entitlement->id,
-                    operation: DeployTask::OP_RECLAIM,
-                    channel: 'agent',
-                    createdBy: 'system:trial-reclaim',
-                );
+                $outcome = DB::transaction(function () use ($candidate, $now) {
+                    $e = SkillEntitlement::whereKey($candidate->id)->whereNull('order_id')
+                        ->where('expires_at', '<=', $now)->where('status', $candidate->status)->lockForUpdate()->first();
+                    if (! $e || ! $e->isTrial()) {
+                        return null;
+                    }
+                    if (! $e->device_id) {
+                        $e->update(['status' => SkillEntitlement::STATUS_EXPIRED]);
+                        return 'expired';
+                    }
+                    $did = $this->didFor($e);
+                    if (! $did || ! $e->permitsDevice($did, true)) {
+                        throw new \RuntimeException('TRIAL_BINDING_CHANGED: '.$e->id);
+                    }
+                    $e->update(['status' => SkillEntitlement::STATUS_EXPIRING]);
+                    $this->deploy->create(
+                        did: $did, skillId: (int) $e->product_id, skillVersionId: $e->skill_version_id ?: null,
+                        entitlementId: (int) $e->id, operation: DeployTask::OP_RECLAIM,
+                        channel: 'agent', createdBy: 'system:trial-reclaim',
+                    );
 
-                $result['tasks']++;
-            } catch (Throwable $e) {
-                // 建任务失败（熔断 / 设备状态异常等）→ 退回待回收，下一轮重试。
-                // 不能卡在 expiring：那会让这条授权永远"回收中"，也再不会被扫到。
-                report($e);
-
-                SkillEntitlement::query()->whereKey($entitlement->id)
-                    ->update(['status' => $entitlement->status]);
-
+                    return 'tasks';
+                });
+                if ($outcome !== null) {
+                    $result['reclaimed']++;
+                    $result[$outcome]++;
+                }
+            } catch (Throwable $error) {
+                report($error);
                 $result['failed']++;
             }
         }

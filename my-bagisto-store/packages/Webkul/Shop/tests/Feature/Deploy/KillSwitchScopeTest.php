@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
 
 use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Models\DeployTask;
@@ -194,9 +196,8 @@ it('S-5 · C 端自报安装 → install_record.channel 与该授权的 delivery
     // 故意用一个**非默认**通道值,证明落的是授权上的真实值,不是硬编码的 'app'
     $entitlement = SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 920000 + random_int(1, 90000),
-        'order_item_id'    => 920000 + random_int(1, 90000),
-        'product_id'       => 920000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 920000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'skill_version_id' => $versionId,
         'device_id'        => $device->id,
         'status'           => SkillEntitlement::STATUS_GRANTED,

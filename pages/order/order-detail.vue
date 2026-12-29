@@ -109,12 +109,16 @@
 			<!-- 费用明细 -->
 			<view class="card fee-card">
 				<view class="fee-row" v-if="order.rentPrice">
-					<text class="label">租金</text>
+					<text class="label">租金合计</text>
 					<text class="value">¥{{ order.rentPrice }}</text>
 				</view>
+				<view class="fee-row" v-else-if="order.goodsAmount">
+					<text class="label">商品金额</text>
+					<text class="value">¥{{ order.goodsAmount }}</text>
+				</view>
 				<view class="fee-row" v-if="order.deposit">
-					<text class="label">押金</text>
-					<text class="value">¥{{ order.deposit }}</text>
+					<text class="label">参考押金</text>
+					<text class="value">¥{{ order.deposit }}（不计入本单实付）</text>
 				</view>
 				<view class="fee-row" v-if="order.freight">
 					<text class="label">运费</text>
@@ -125,7 +129,7 @@
 					<text class="value">-¥{{ order.discount || '0' }}</text>
 				</view>
 				<view class="fee-row total">
-					<text class="label">实付</text>
+					<text class="label">{{ order.paymentConfirmed ? '已核实收款' : '订单金额' }}</text>
 					<text class="value price">¥{{ order.actualAmount || '0' }}</text>
 				</view>
 			</view>
@@ -133,6 +137,12 @@
 			<!-- 履约时间轴（真实订单暂无履约数据时隐藏,不伪造进度） -->
 			<view class="card timeline-card" v-if="order.timeline && order.timeline.length">
 				<text class="card-title">履约进度</text>
+				<view v-for="line in order.lines" :key="line.order_no">
+					<view class="fee-row" v-for="unit in line.devices" :key="unit.serial">
+						<text>{{ line.order_no }} · {{ unit.serial }}</text>
+						<text>{{ unit.inspection_result ? '已验机' : unit.returned_at ? '已归还待验机' : line.handed_over_at ? '已交接' : '已分配' }}</text>
+					</view>
+				</view>
 				<view class="timeline">
 					<view class="timeline-item" v-for="(item, idx) in order.timeline" :key="idx">
 						<view class="timeline-dot" :class="{ done: item.done }"></view>
@@ -160,7 +170,8 @@
 					<text class="label">技能状态</text>
 					<text class="value">{{ skillStatusText }}</text>
 				</view>
-				<view class="go-skills" @click="goSkills">去使用这个技能 ›</view>
+				<view v-if="features.enableDeviceCockpit && order.skillUsable" class="go-skills" @click="goSkills">去使用这个技能 ›</view>
+				<view v-else class="go-skills" @click="contactService">联系客服协助技能交付 ›</view>
 			</view>
 
 			<view style="height: 180rpx;"></view>
@@ -176,14 +187,14 @@
 		<!-- 底部操作按钮（根据状态动态渲染） -->
 		<view class="bottom-actions" v-if="order">
 			<template v-if="order.status === 'pending'">
-				<view class="btn-outline" @click="cancelOrder">取消订单</view>
-				<view class="btn-primary" @click="payOrder">立即付款</view>
+				<view v-if="!order.paymentReviewing" class="btn-outline" @click="cancelOrder">取消订单</view>
+				<view class="btn-primary" @click="payOrder">{{ order.paymentReviewing ? '到账待复核' : order.paymentMode === 'offline' ? '对公付款' : '立即付款' }}</view>
 			</template>
 			<template v-else-if="order.status === 'confirm'">
 				<view v-if="order.fulfillment && ['shipped', 'in_use'].includes(order.fulfillment.status)" class="btn-outline" @click="extendRent">续租</view>
 				<view v-if="order.fulfillment && ['shipped', 'in_use'].includes(order.fulfillment.status)" class="btn-outline" @click="applyReturn">申请归还</view>
 				<view v-if="order.type !== 'skill'" class="btn-outline" @click="goOrderAfterSale">申请售后</view>
-				<view v-if="order.type === 'skill'" class="btn-primary" @click="goSkills">去使用</view>
+				<view v-if="order.type === 'skill' && order.skillUsable && features.enableDeviceCockpit" class="btn-primary" @click="goSkills">去使用</view>
 				<view v-else class="btn-primary" @click="contactService">联系客服</view>
 			</template>
 			<template v-else-if="order.status === 'active'">
@@ -205,6 +216,7 @@
 <script>
 import { orderApi, ticketApi, invoiceApi, reviewApi, paymentApi } from '@/utils/api'
 import { TOKEN_KEY } from '@/utils/config'
+import FEATURES from '@/utils/features'
 import StateView from '@/components/StateView.vue'
 import NavBar from '@/components/NavBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
@@ -212,6 +224,7 @@ import SmIcon from '@/components/SmIcon.vue'
 		components: { StateView, NavBar, SmIcon },
 		data() {
 			return {
+				features: FEATURES,
 				order: null,
 				orderId: null,
 				loading: true,
@@ -238,6 +251,8 @@ import SmIcon from '@/components/SmIcon.vue'
 			// 这里转成人话 —— 「已开通」是「已授权」,不等于「已能使用」(还要绑设备)。
 			skillStatusText() {
 				const map = {
+					payment_pending: '待核实收款 · 暂不能交付',
+					blocked: '当前授权不可用 · 请核实设备或联系售后',
 					pending_bind: '已开通 · 待指派设备',
 					granted: '已开通 · 可用',
 					active: '已安装',
@@ -358,11 +373,13 @@ import SmIcon from '@/components/SmIcon.vue'
 				} : null
 				const f = d.fulfillment && typeof d.fulfillment === 'object' ? d.fulfillment : null
 				const fulfillmentStatusLabels = {
+					partial: '部分履约', inspected: '已验机待完结',
 					pending_shipment: '待商户发货',
 					shipped: '已发货',
 					in_use: '租赁履约中',
 					returning: '归还途中',
 					returned: '已归还待验机',
+					returned_inspecting: '归还验机中',
 					completed: '履约已完结',
 					cancelled: '已取消',
 				}
@@ -375,19 +392,53 @@ import SmIcon from '@/components/SmIcon.vue'
 					contractNo: f.contract_no || '',
 				} : null
 				const statusMap = {
-					pending: ['待处理', 'pending'],
+					pending: ['待付款', 'pending'],
+					pending_payment: ['待付款', 'pending'],
 					processing: ['待确认', 'confirm'],
 					completed: ['已完成', 'completed'],
 					closed: ['已完成', 'completed'],
 					canceled: ['已取消', 'cancelled'],
+					fraud: ['已取消', 'cancelled'],
 				}
-				const pair = statusMap[d.status] || ['服务中', 'active']
+				let [statusText, status] = d.order_type === 'custom'
+					? ['已完成', 'completed']
+					: (statusMap[d.status] || ['服务中', 'active'])
+				const fStatus = fulfillment && fulfillment.status
+				if (d.order_type !== 'custom' && d.status === 'processing' && fStatus) {
+					if (['partial', 'inspected'].includes(fStatus)) {
+						status = 'active'
+						statusText = fStatus === 'partial' ? '部分履约' : '已验机待完结'
+					} else if (fStatus === 'shipped') {
+						status = 'active'
+						statusText = '已发货 · 服务中'
+					} else if (fStatus === 'in_use') {
+						status = 'active'
+						statusText = '服务中'
+					} else if (['returning', 'returned', 'returned_inspecting'].includes(fStatus)) {
+						status = 'active'
+						statusText = '归还待验机'
+					} else if (fStatus === 'pending_shipment') {
+						status = 'confirm'
+						statusText = '待发货'
+					} else if (fStatus === 'completed') {
+						status = 'completed'
+						statusText = '已完成'
+					} else if (fStatus === 'cancelled') {
+						status = 'cancelled'
+						statusText = '已取消'
+					}
+				}
+				const pair = [statusText, status]
 				const typeLabels = { rent: '租赁', buy: '购买', plan: '方案', custom: '定制', skill: '技能', accessory: '配件' }
 				return {
 					id: d.id,
 					isGuest: !!d.is_guest,
+					paymentMode: d.payment_mode,
+					paymentConfirmed: !!d.payment_confirmed,
+					lines: d.fulfillment_lines || [],
+					paymentReviewing: !!d.payment_reviewing,
 					createdAt: d.created_at || '',
-					orderNo: d.increment_id,
+					orderNo: d.increment_id || `SO${d.id}`,
 					name: cleanTitle,
 					icon: '🤖',
 					bg: '#F0F4FA',
@@ -399,7 +450,12 @@ import SmIcon from '@/components/SmIcon.vue'
 					rentDays,
 					startDate: (sr && sr.start_date) || (rangeMatch ? rangeMatch[1] : ''),
 					endDate: (sr && sr.end_date) || (rangeMatch ? rangeMatch[2] : ''),
-					rentPrice: d.grand_total != null ? String(d.grand_total) : '',
+					rentPrice: ['rent', 'plan'].includes(d.order_type)
+						? (d.sub_total != null ? String(d.sub_total) : (d.grand_total != null ? String(d.grand_total) : ''))
+						: '',
+					goodsAmount: !['rent', 'plan'].includes(d.order_type)
+						? (d.sub_total != null ? String(d.sub_total) : (d.grand_total != null ? String(d.grand_total) : ''))
+						: '',
 					deposit: (sr && Number(sr.deposit_yuan) > 0) ? String(sr.deposit_yuan) : '',
 					freight: (Number(d.shipping_amount) > 0) ? String(d.shipping_amount) : '',
 					discount: (Number(d.discount_amount) > 0) ? String(d.discount_amount) : '',
@@ -420,6 +476,7 @@ import SmIcon from '@/components/SmIcon.vue'
 					snCode: d.sn_code || '',
 					deliveryMethod: d.delivery_method || '',
 					skillStatus: item.skill_status || '',
+					skillUsable: !!item.license_key,
 					// B-20:评价要落在商品上 —— 后端订单条目的 product_id(没有就不能评价)
 					productId: item.product_id != null ? item.product_id : null,
 					productName: item.name || '',
@@ -443,10 +500,25 @@ import SmIcon from '@/components/SmIcon.vue'
 			},
 
 			// 技能单的「开通」落点在「我的技能」页(绑设备 + 下技能包)
-			goSkills() { uni.navigateTo({ url: '/pages/mine/skills' }); },
+			goSkills() {
+				if (!this.features.enableDeviceCockpit) {
+					this.contactService()
+					return
+				}
+				uni.navigateTo({ url: '/pages/mine/skills' })
+			},
 
 			// ===== 按钮交互 =====
 			async payOrder() {
+				if (this.order && (this.order.paymentReviewing || this.order.paymentMode === 'scene' ||
+					(this.order.paymentMode === 'offline' && !this.features.enableMockPay))) {
+					const content = this.order.paymentReviewing ? '已登记收款凭证，请等待复核，切勿重复付款。'
+						: this.order.paymentMode === 'scene' ? '请在交付项目中核对商务约定和款项记录。'
+						: '订单 ' + this.order.orderNo + ' 应付 ¥' + this.order.actualAmount + '。请联系客服核对对公账户和押金，转账备注订单号。财务核销后安排发货。'
+					uni.showModal({ title: '付款说明', content, confirmText: '联系客服',
+						success: r => { if (r.confirm) this.contactService() } })
+					return
+				}
 				const id = this.order && this.order.id
 				if (!id) return
 				if (!uni.getStorageSync(TOKEN_KEY)) {
@@ -463,6 +535,16 @@ import SmIcon from '@/components/SmIcon.vue'
 					const data = (res && res.data) || {}
 					const params = data.params || {}
 					if (params.mock && data.out_trade_no) {
+						if (!this.features.enableMockPay) {
+							uni.showModal({
+								title: '对公转账 / 客服确认付款',
+								content: `当前订单（${data.out_trade_no}，金额 ¥${params.amount || this.order.actualAmount}）已锁单。因在线微信商户号资质仍在核验中，请联系交付客服获取对公账号或收款码完成支付核销。`,
+								confirmText: '联系客服',
+								cancelText: '稍后再付',
+								success: (m) => { if (m.confirm) this.contactService() },
+							})
+							return
+						}
 						uni.showModal({
 							title: '沙箱模拟支付确认',
 							content: `当前为联调模拟支付环境（真实微信商户号待配置），单号 ${data.out_trade_no}，应付 ¥${params.amount || this.order.actualAmount}。是否模拟支付回调？`,
@@ -499,6 +581,7 @@ import SmIcon from '@/components/SmIcon.vue'
 
 			// 真实自助取消:仅本人待处理订单(后端校验),成功后刷新状态
 			cancelOrder() {
+				if (!this.order || this.order.status !== 'pending' || this.order.paymentReviewing) return
 				const id = this.order && this.order.id
 				if (!id) return
 				uni.showModal({
@@ -512,8 +595,9 @@ import SmIcon from '@/components/SmIcon.vue'
 							: orderApi.cancelOrder(id)
 						req
 							.then((r) => {
-								uni.showToast({ title: (r && r.message) || '订单已取消', icon: 'success' })
-								uni.setStorageSync('orderNeedRefresh', Date.now())
+								if (!r || r.success !== true) throw new Error((r && r.message) || '未确认取消，请刷新订单')
+								uni.showToast({ title: r.message || '订单已取消', icon: 'success' })
+								uni.setStorageSync('orderNeedRefresh', true)
 								// 本地同步状态 + 更新缓存列表
 								if (this.order) {
 									this.order.status = 'cancelled'
@@ -617,7 +701,7 @@ import SmIcon from '@/components/SmIcon.vue'
 				const orderId = this.order && this.order.id
 				if (!orderId) { uni.showToast({ title: '暂不可开票', icon: 'none' }); return }
 				if (!this.ensureLoggedIn('开发票')) return
-				uni.navigateTo({ url: '/pages/mine/invoices' })
+				uni.navigateTo({ url: `/pages/mine/invoices?orderId=${encodeURIComponent(orderId)}` })
 			},
 			promptInvoiceTitle(type) {
 				uni.showModal({

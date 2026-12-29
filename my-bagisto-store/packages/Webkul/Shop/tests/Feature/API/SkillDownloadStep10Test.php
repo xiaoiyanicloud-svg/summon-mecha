@@ -54,6 +54,9 @@ function step10DownloadFixture(): array
         'qty_ordered' => 1, 'price' => 100, 'total' => 100,
         'created_at'  => now(), 'updated_at' => now(),
     ]);
+    \Webkul\Shop\Models\PaymentTransaction::create(['order_id' => $orderId, 'out_trade_no' => testUniqueNo('PAY'),
+        'transaction_id' => testUniqueNo('TX'), 'gateway' => 'wechat', 'amount' => 100,
+        'status' => 'paid', 'paid_at' => now()]);
     $ledger = [
         'cycle_id'      => 'step10-download-cycle', 'state' => 'pending', 'attempts' => 2,
         'lease_token'   => 'keep-this-token', 'lease_until' => now()->addMinute()->timestamp,
@@ -71,7 +74,7 @@ function step10DownloadFixture(): array
     $asset = SkillAsset::create([
         'skill_version_id' => $version->id, 'carrier_type' => SkillAsset::CARRIER_FILE,
         'file_path'        => 'step10/'.$token.'.zip', 'file_name' => 'step10.zip',
-        'file_size'        => strlen($payload), 'sort_order' => 0,
+        'file_hash' => hash('sha256', $payload), 'file_size' => strlen($payload), 'sort_order' => 0,
     ]);
     Storage::disk(SkillAsset::disk())->put($asset->file_path, $payload);
 
@@ -194,3 +197,133 @@ it('Step 10 preserves download kill-switch strength semantics', function ($actio
     [SkillBlocklist::ACTION_FORCE_UNINSTALL, true],
     [SkillBlocklist::ACTION_FORCE_ROLLBACK, true],
 ]);
+
+it('P2 checks actual payment, customer report, per-item acceptance, replay, rectification and refund', function (string $result) {
+    ['customer' => $customer, 'entitlement' => $e, 'asset' => $asset] = step10DownloadFixture();
+    $device = \Webkul\Shop\Models\Device::create([
+        'customer_id' => $customer->id, 'sn' => uniqid('P2'), 'model_code' => 'QA-model', 'bind_status' => 'bound', 'bound_at' => now(),
+    ]);
+    $e->update(['meta' => []]);
+    $payment = DB::table('payment_transaction')->where('order_id', $e->order_id);
+    $payment->update(['status' => 'pending']);
+    actingAs($customer, 'customer');
+    $download = route('shop.api.skills.download', [$e->id, $asset->id]);
+    $confirm = route('shop.api.skills.confirm-install', $e->id);
+    $bind = route('shop.api.skills.bind', $e->id);
+    $accept = route('shop.api.skills.acceptance', $e->id);
+    $mine = route('shop.api.skills.mine');
+    getJson($mine)->assertOk()->assertJsonPath('data.0.license_key', null)->assertJsonPath('data.0.usable', false);
+    getJson($download)->assertStatus(409);
+    $this->putJson($bind, ['device_id' => $device->id])->assertStatus(409);
+    $this->postJson($confirm)->assertStatus(409);
+    $this->postJson(route('shop.api.skills.executions.trigger', $e->id))->assertStatus(409);
+    expect($e->fresh()->meta)->toBe([])->and($e->fresh()->device_id)->toBeNull();
+
+    $ticket = ['entitlement_id' => $e->id, 'reason_category' => 'unable_to_install', 'detail' => 'QA only'];
+    $apply = route('shop.api.after-sale.store');
+    $this->postJson($apply, $ticket)->assertStatus(422);
+    $this->postJson(route('shop.api.skill-reviews.store'), ['skill_id' => $e->product_id, 'rating' => 4,
+        'title' => 'QA', 'content' => 'QA only'])->assertJsonPath('code', 'SKILL_NOT_OWNED');
+    $payment->update(['status' => 'paid']);
+    $this->putJson($bind, ['device_id' => $device->id])->assertOk();
+    $bytes = Storage::disk(SkillAsset::disk())->get($asset->file_path);
+    Storage::disk(SkillAsset::disk())->put($asset->file_path, 'tampered');
+    getJson($download)->assertStatus(404);
+    Storage::disk(SkillAsset::disk())->put($asset->file_path, $bytes);
+    getJson($download)->assertOk();
+    $this->postJson($confirm)->assertOk();
+    $this->postJson($confirm)->assertOk()->assertJsonPath('data.idempotent', true);
+    $e->refresh();
+    expect($e->activations)->toBe(3)->and($e->meta['installed_by'])->toBe('user_reported')
+        ->and($e->meta['installation']['hash'])->toBe(hash('sha256', $bytes));
+    $admin = \Webkul\User\Models\Admin::factory()->create(['role_id' => 1, 'status' => 1]);
+    actingAs($admin, 'admin');
+    $task = ['entitlement_id' => $e->id, 'criteria' => "安装包一致\n静态示例运行"];
+    $this->postJson(route('admin.catalog.skills.acceptance', $e->skill_version_id), $task)->assertOk();
+    $this->postJson(route('admin.catalog.skills.acceptance', $e->skill_version_id), $task)->assertStatus(422);
+    actingAs($customer, 'customer');
+    getJson($mine)->assertOk()->assertJsonPath('data.0.acceptance.status', 'pending');
+    $payload = ['revision' => 0, 'items' => [['result' => 'pass', 'evidence' => 'QA-file']]];
+    $this->postJson($accept, $payload)->assertStatus(422);
+    $payload['items'][] = ['result' => 'rectify', 'evidence' => 'QA-run-1'];
+    $this->postJson($accept, $payload)->assertOk()->assertJsonPath('data.status', 'rectify');
+    $this->postJson($accept, $payload)->assertOk()->assertJsonCount(1, 'data.reports');
+    $payload['items'][1] = ['result' => $result, 'evidence' => 'QA-run-2'];
+    $this->postJson($accept, $payload)->assertStatus(422);
+    $payload['revision'] = 1;
+    $this->postJson($accept, $payload)->assertOk()->assertJsonPath('data.status', $result)->assertJsonCount(2, 'data.reports');
+    expect($e->fresh()->meta['acceptance']['reports'][1]['customer_id'])->toBe($customer->id)
+        ->and(DB::table('orders')->find($e->order_id)->status)->toBe('processing')
+        ->and($payment->value('status'))->toBe('paid')
+        ->and(DB::table('refund_items')->where('order_item_id', $e->order_item_id)->count())->toBe(0);
+    if ($result === 'reject') {
+        $this->postJson($apply, $ticket)->assertStatus(201)->assertJsonPath('data.policy_basis', 'activated')
+            ->assertJsonPath('data.status', \Webkul\Shop\Models\AfterSale::STATUS_REVIEWING);
+        $this->postJson($apply, $ticket)->assertStatus(422);
+        $case = \Webkul\Shop\Models\AfterSale::where('entitlement_id', $e->id)->sole();
+        expect((int) $case->order_item_id)->toBe((int) $e->order_item_id)->and($payment->value('status'))->toBe('paid');
+    }
+    DB::table('order_items')->where('id', $e->order_item_id)->update(['qty_refunded' => 1]);
+    getJson($download)->assertStatus(409);
+    $this->postJson($confirm)->assertStatus(409);
+    $this->postJson($accept, $payload)->assertStatus(422);
+})->with(['pass', 'reject']);
+
+it('P2 HTTP 内部登记到管理员复核再到客户查验，换包失效', function () {
+    ['customer' => $customer, 'version' => $v, 'asset' => $asset] = step10DownloadFixture();
+    $code = uniqid('QA-model-');
+    $model = DB::table('device_model')->insertGetId(['model_code' => $code, 'model_name' => 'QA only', 'brand' => 'QA']);
+    $v->update(['compatibility' => ['models' => [['model' => $code, 'min_firmware' => '1.0']]],
+        'delivery_channels' => ['manual']]);
+    $device = \Webkul\Shop\Models\Device::create(['customer_id' => $customer->id, 'sn' => uniqid('QA'),
+        'model_code' => $code, 'firmware_version' => '1.0', 'bind_status' => 'bound', 'bound_at' => now()]);
+    $b = \Webkul\Shop\Models\DeviceBinding::create(['did' => uniqid('did_p2_'), 'sn' => $device->sn,
+        'source' => 'agent', 'model_id' => $model, 'owner_customer_id' => $customer->id,
+        'devices_id' => $device->id, 'bind_status' => 'bound', 'bound_at' => now(),
+        'meta' => ['capability_snapshot' => ['model_code' => $code, 'firmware_version' => '1.0', 'sdk_version' => '1.0']]]);
+    $device->binding_id = $b->id;
+    $device->save();
+    config(['skill_delivery.upload_key' => 'isolated-qa-key']);
+    $headers = ['X-Internal-Key' => 'isolated-qa-key'];
+    $url = route('shop.api.skill-supply.compatibility-evidence.store', $v->id);
+    $input = ['asset_id' => $asset->id, 'model_code' => $code, 'source' => 'device',
+        'device_did' => $b->did, 'result' => 'match', 'evidence_type' => 'install',
+        'firmware_version' => '1.0', 'sdk_version' => '1.0'];
+    $this->postJson($url, $input)->assertStatus(401);
+    $this->postJson($url, $input + ['verified_by' => 'admin:1'], $headers)->assertStatus(422);
+    $this->postJson($url, $input, $headers)->assertStatus(201);
+    $proof = \Webkul\Shop\Models\SkillCompatibilityEvidence::where('asset_id', $asset->id)->sole();
+    expect($proof->verified_by)->toBe('internal:key');
+    actingAs($customer, 'customer');
+    $check = route('shop.api.skills.compatibility', ['productId' => $v->product_id, 'device_id' => $device->id]);
+    getJson($check)->assertOk()->assertJsonPath('data.adaptation_status', 'needs_confirmation');
+    $admin = \Webkul\User\Models\Admin::factory()->create(['role_id' => 1, 'status' => 1]);
+    actingAs($admin, 'admin');
+    $review = route('admin.catalog.skills.evidence.review', $proof->id);
+    $body = ['task_no' => 'ISOLATED-QA', 'scope' => '软件测试', 'reference' => 'QA-only',
+        'expires_at' => now()->addDay()->toDateTimeString(), 'distribution_confirmed' => true];
+    $this->postJson($review, $body)->assertStatus(422);
+    $this->postJson($review, $body + ['independent_install' => true])->assertOk();
+    actingAs($customer, 'customer');
+    getJson($check)->assertOk()->assertJsonPath('data.adaptation_status', 'verified_match');
+    // A seller's self-test requires the actual original request and a separate reviewer.
+    $v->forceFill(['seller_id' => 7])->save();
+    $proof->delete();
+    $proof = $proof->replicate();
+    $proof->forceFill(['verified_by' => 'seller:7', 'independent_review' => null,
+        'test_context' => ['origin' => 'developer', 'steps' => 'QA steps', 'limits' => 'QA only', 'request_no' => 'SR-P2-QA']])->save();
+    $review = route('admin.catalog.skills.evidence.review', $proof->id);
+    actingAs($admin, 'admin');
+    $this->postJson($review, $body + ['independent_install' => true])->assertStatus(422);
+    $requestId = DB::table('scene_requests')->insertGetId(['request_no' => 'SR-P2-QA',
+        'source' => 'robot', 'revision_no' => 1, 'consent_version' => 'qa', 'customer_id' => $customer->id]);
+    $this->postJson($review, $body + ['independent_install' => true])->assertOk();
+    expect($proof->fresh()->independent_review['request_id'])->toBe($requestId);
+    actingAs($customer, 'customer');
+    getJson($check)->assertOk()->assertJsonPath('data.adaptation_status', 'verified_match');
+    DB::table('scene_requests')->where('id', $requestId)->update(['revision_no' => 2]);
+    getJson($check)->assertOk()->assertJsonPath('data.adaptation_status', 'needs_confirmation');
+    DB::table('scene_requests')->where('id', $requestId)->update(['revision_no' => 1]);
+    Storage::disk(SkillAsset::disk())->put($asset->file_path, 'changed');
+    getJson($check)->assertOk()->assertJsonPath('data.adaptation_status', 'needs_confirmation');
+});

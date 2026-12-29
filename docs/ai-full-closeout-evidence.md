@@ -40,6 +40,8 @@
 
 错误信封继续使用 `APIController` 与 `ApiErrorCode`，未新增错误码字面量。
 
+埋点接口的两级语义（2026-11-29 修正）：**只有信封非法**（`events` 非数组、为空、超过 20 条）才返回 422；**单条事件非法**（未登记事件名、`event_id` 形状不对）只丢弃该条，其余照常入库，返回 `200 {success, accepted, rejected}`，并以 5 分钟去重的方式写一条 `ai_analytics.rejected_events` warning。此前未登记事件名会整批 422，导致前端队列反复重发同一批、永久阻塞。
+
 ## 4. 前端
 
 - `pages/ai/index.vue`
@@ -64,9 +66,14 @@
 ```text
 AiConversationSyncTest + AiAnalyticsTest + HardeningRound4Test
 22 passed / 125 assertions
+
+2026-11-29 补充（埋点接入层修正）：
+AiAnalyticsTest + AiAnalyticsContractTest
+8 passed / 44 assertions
 ```
 
-覆盖：版本覆盖、墓碑防复活、跨客户隔离、未登录拒绝、去重、白名单、属性裁剪、漏斗报表、write 限流。
+覆盖：版本覆盖、墓碑防复活、跨客户隔离、未登录拒绝、去重、白名单、属性裁剪、漏斗报表、write 限流；
+新增覆盖：未登记事件只丢单条不整批失败、信封非法才 422、属性超限只裁剪、前端 `trackAiEvent` 事件名与后端白名单的契约扫描。
 
 ### 仓库门禁
 

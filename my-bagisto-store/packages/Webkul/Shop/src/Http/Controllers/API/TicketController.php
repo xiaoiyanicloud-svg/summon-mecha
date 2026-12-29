@@ -889,9 +889,17 @@ class TicketController extends APIController
                 ])->validate();
 
                 if ($customerId > 0) {
+                    $guestKey = $this->guestKey(request());
                     $owned = DB::table('orders')
                         ->where('id', (int) $data['order_id'])
-                        ->where('customer_id', $customerId)
+                        ->where(function ($q) use ($customerId, $guestKey) {
+                            $q->where('customer_id', $customerId);
+                            if ($guestKey) {
+                                $q->orWhere(function ($gq) use ($guestKey) {
+                                    $gq->whereNull('customer_id')->where('guest_key', $guestKey);
+                                });
+                            }
+                        })
                         ->exists();
 
                     if (! $owned) {

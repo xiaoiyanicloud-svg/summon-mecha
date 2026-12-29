@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Http\Controllers\API;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Webkul\Sales\Models\OrderProxy;
 use Webkul\Shop\Services\Payment\PaymentManager;
 
@@ -22,13 +23,21 @@ class PaymentController extends APIController
     /**
      * 为一个订单创建支付单。
      */
-    public function create(int $orderId): JsonResponse
+    public function create(int $orderId, Request $request): JsonResponse
     {
         $customer = auth()->guard('customer')->user();
+        $guestKey = $this->guestKey($request);
 
         $order = OrderProxy::modelClass()::query()
-            ->where('customer_id', $customer->id)
             ->where('id', $orderId)
+            ->where(function ($q) use ($customer, $guestKey) {
+                $q->where('customer_id', $customer->id);
+                if ($guestKey) {
+                    $q->orWhere(function ($gq) use ($guestKey) {
+                        $gq->whereNull('customer_id')->where('guest_key', $guestKey);
+                    });
+                }
+            })
             ->first();
 
         if (! $order) {

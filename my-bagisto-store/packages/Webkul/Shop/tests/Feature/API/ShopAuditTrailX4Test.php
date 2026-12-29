@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
+
 use Illuminate\Support\Facades\Storage;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartAddress;
@@ -150,21 +153,12 @@ it('X4 · 技能包下载写留痕(不记明文路径之外的东西)', function
         'carrier_type'     => SkillAsset::CARRIER_FILE,
         'file_path'        => $path,
         'file_name'        => 'demo.skill',
-        'file_size'        => 11,
+        'file_hash' => hash('sha256', 'SKILL-BYTES'), 'file_size' => 11,
         'created_at'       => now(),
         'updated_at'       => now(),
     ]);
 
-    $orderId = DB::table('orders')->insertGetId([
-        'increment_id' => 'X4'.uniqid(),
-        'customer_id'  => $customer->id,
-        'status'       => 'processing', // 已支付,越过付费墙
-        'grand_total'  => 100,
-        'created_at'   => now(),
-        'updated_at'   => now(),
-    ]);
-
-    $entitlement = x4Entitlement($customer, SkillEntitlement::STATUS_ACTIVE, null, $versionId, $orderId);
+    $entitlement = x4Entitlement($customer, SkillEntitlement::STATUS_ACTIVE, null, $versionId);
 
     actingAs($customer, 'customer');
 
@@ -267,13 +261,11 @@ function x4Entitlement(
     string $status,
     ?int $deviceId = null,
     ?int $versionId = null,
-    ?int $orderId = null,
 ): SkillEntitlement {
     return SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => $orderId ?? 900000 + random_int(1, 90000),
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = DB::table('skill_versions')->where('id', $versionId)->value('product_id') ?? random_int(900000, 990000)),
+        'product_id' => $productId,
         'skill_version_id' => $versionId,
         'device_id'        => $deviceId,
         'status'           => $status,

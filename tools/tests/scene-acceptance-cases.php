@@ -416,6 +416,6 @@ try {
         unlink($compiledView);
     }
     foreach (['/app/private/scenes', '/app/private', '/app', ''] as $suffix) {
-        rmdir($acceptanceStorage.$suffix);
+        sceneRemoveEmptyViewDirectory($acceptanceStorage.$suffix);
     }
 }

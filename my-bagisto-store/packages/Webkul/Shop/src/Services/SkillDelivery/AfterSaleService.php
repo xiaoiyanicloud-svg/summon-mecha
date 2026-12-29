@@ -72,6 +72,9 @@ class AfterSaleService
             if (! $policy['ok']) {
                 return $policy;
             }
+            if (! $entitlement->isOrderPaid()) {
+                return ['ok' => false, 'message' => '请先核实原订单与收款记录。'];
+            }
             $isActivated = $policy['requires_manual_review'];
             $policyBasis = $policy['policy_basis'];
 
@@ -131,6 +134,9 @@ class AfterSaleService
                 return ['ok' => false, 'message' => '售后单不存在。'];
             }
 
+            if ($afterSale->target_domain === AfterSale::DOMAIN_ORDER && ! $afterSale->entitlement_id) {
+                return ['ok' => false, 'message' => '实物售后请通过履约工单和财务核销处理。'];
+            }
             if (in_array($afterSale->status, [AfterSale::STATUS_APPROVED, AfterSale::STATUS_REFUNDED], true)) {
                 return ['ok' => false, 'message' => '该售后单已处理。'];
             }
@@ -328,6 +334,9 @@ class AfterSaleService
             return ['ok' => false, 'message' => '售后单不存在。'];
         }
 
+        if ($afterSale->target_domain === AfterSale::DOMAIN_ORDER && ! $afterSale->entitlement_id) {
+            return ['ok' => false, 'message' => '实物售后请通过履约工单和财务核销处理。'];
+        }
         $afterSale->status = AfterSale::STATUS_REJECTED;
         $afterSale->reviewer_id = $reviewerId;
         $afterSale->reviewed_at = now();

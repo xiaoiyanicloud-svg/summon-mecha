@@ -34,7 +34,9 @@ class SceneIntakeClockService
     public function routed(int $requestId, int $actor): void
     {
         DB::table('scene_service_clocks')->where('request_id', $requestId)->where('state', 'awaiting_contact')->update(['assignee_id' => $actor, 'updated_at' => now('UTC')]);
-        DB::table('scene_operation_todos')->where('request_id', $requestId)->where('state', 'open')->whereIn('kind', ['unassigned_request', 'contact_overdue'])
+        DB::table('scene_operation_todos')->where('request_id', $requestId)->where('state', 'open')->where('kind', 'unassigned_request')
+            ->update(['state' => 'resolved', 'resolution_code' => 'request_routed_or_closed', 'updated_at' => now('UTC')]);
+        DB::table('scene_operation_todos')->where('request_id', $requestId)->where('state', 'open')->whereIn('kind', ['calendar_unconfigured', 'contact_overdue', 'supply_follow_up'])
             ->update(['assignee_id' => $actor, 'updated_at' => now('UTC')]);
     }
 
@@ -100,6 +102,11 @@ class SceneIntakeClockService
     {
         $clock = DB::table('scene_service_clocks')->where('request_id', $requestId)->first();
         if (! $clock) {
+            $contact = DB::table('scene_activities')->where('request_id', $requestId)->where('kind', 'contact')->min('occurred_at');
+            if ($contact) {
+                return ['status' => 'contacted', 'contacted_at' => $contact, 'notice' => '已记录首次联系，未设置工作日历时限。'];
+            }
+
             return ['status' => 'not_committed', 'notice' => '响应时限尚未确认，平台将在受理后与您沟通。'];
         }
         $snapshot = SceneWorkflow::unpack($clock->calendar_snapshot);

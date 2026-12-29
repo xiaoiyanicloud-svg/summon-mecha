@@ -123,10 +123,9 @@ class SkillReviewService
      */
     public function owns(int $customerId, int $skillId): bool
     {
-        return DB::table('skill_entitlements')
-            ->where('customer_id', $customerId)
-            ->where('product_id', $skillId)
-            ->exists();
+        return \Webkul\Shop\Models\SkillEntitlement::where('customer_id', $customerId)
+            ->where('product_id', $skillId)->whereNotNull('order_id')->with(['order', 'orderItem'])
+            ->get()->contains(fn ($e) => ! $e->isTrial() && $e->isOrderPaid());
     }
 
     public function existing(int $customerId, int $skillId): ?SkillReview

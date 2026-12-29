@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
 
 use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Models\Device;
@@ -45,9 +47,8 @@ function d1Entitlement(Customer $customer, Device $device, int $activations = 0,
 {
     return SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 900000 + random_int(1, 90000),
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 900000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'device_id'        => $device->id,
         'status'           => SkillEntitlement::STATUS_GRANTED,
         'delivery_channel' => 'app',

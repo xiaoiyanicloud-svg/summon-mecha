@@ -53,7 +53,7 @@ function step10CompensationFixture(bool $payment = true): SkillEntitlement
         'qty_ordered'                                           => 1, 'price' => 100, 'total' => 100, 'created_at' => now(), 'updated_at' => now()]);
     if ($payment) {
         PaymentTransaction::create(['order_id' => $orderId, 'out_trade_no' => testUniqueNo('PAY'),
-            'transaction_id'                   => testUniqueNo('TX'), 'gateway' => 'mock', 'amount' => 100,
+            'transaction_id'                   => testUniqueNo('TX'), 'gateway' => 'wechat', 'amount' => 100,
             'status'                           => 'paid', 'paid_at' => now()]);
     }
     $entitlement = SkillEntitlement::create(['customer_id' => $customer->id, 'order_id' => $orderId,

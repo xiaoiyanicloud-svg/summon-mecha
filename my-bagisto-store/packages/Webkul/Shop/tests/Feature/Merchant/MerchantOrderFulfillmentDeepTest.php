@@ -261,10 +261,10 @@ class MerchantOrderFulfillmentDeepTest extends TestCase
 
         // GMV = 3000 + 1500 + 800 = 5300.00
         $this->assertEquals('5300.00', $metrics['gmv']['value']);
-        // 净销售额 = (3000 + 1500) + 定损 500 = 5000.00
-        $this->assertEquals('5000.00', $metrics['net_sales']['value']);
-        // 履约中在押押金池 = 5000.00 (只算 in_use 的 5000，completed 不在履约中)
-        $this->assertEquals('5000.00', $metrics['deposit_in_custody']['value']);
+        // 历史夹具没有收款、押金或交接凭证，不能计入实收。
+        $this->assertEquals('0.00', $metrics['net_sales']['value']);
+        $this->assertEquals('0.00', $metrics['deposit_in_custody']['value']);
+        $this->assertSame(0, $metrics['settlement_pending_cents']['value']);
         $this->assertEquals(1, $metrics['cancelled_orders']['value']);
         $this->assertEquals(1, $metrics['completed_orders']['value']);
 

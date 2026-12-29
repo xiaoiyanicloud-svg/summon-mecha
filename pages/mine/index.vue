@@ -31,8 +31,8 @@
 			</view>
 		</view>
 
-		<!-- 第 2 层：核心资产驾驶舱 -->
-		<view class="cockpit-card">
+		<!-- 第 2 层：核心资产驾驶舱（仅在启用设备驾驶舱时显示，避免孤立单列卡片） -->
+		<view class="cockpit-card" v-if="features.enableDeviceCockpit">
 			<view class="cockpit-item" @tap="goPage('/pages/mine/devices', true)">
 				<text class="cp-num sm-mono">{{ isLoggedIn ? counts.devices_total : '—' }}</text>
 				<text class="cp-label">我的设备</text>
@@ -47,14 +47,14 @@
 				<text class="cp-num sm-mono">{{ isLoggedIn ? counts.running_deploy_tasks : '—' }}</text>
 				<text class="cp-label">下发记录</text>
 			</view>
-			<view class="cp-divider" />
-			<view class="cockpit-item" @tap="goPage('/pages/mine/invoices', true)">
+			<view class="cp-divider" v-if="features.enableInvoices" />
+			<view class="cockpit-item" v-if="features.enableInvoices" @tap="goPage('/pages/mine/invoices', true)">
 				<text class="cp-num sm-mono">{{ isLoggedIn ? counts.invoices_total : '—' }}</text>
-				<text class="cp-label">发票</text>
+				<text class="cp-label">发票与抬头</text>
 			</view>
 		</view>
 
-		<view class="body-wrap">
+		<view class="body-wrap" :class="{ 'no-cockpit': !features.enableDeviceCockpit }">
 			<!-- 第 3 层：订单履约与售后 -->
 			<view class="panel-card">
 				<view class="panel-head">
@@ -112,11 +112,18 @@
 						<view class="tool-icon"><SmIcon name="location" :size="46" /></view>
 						<text class="tool-label">收货地址</text>
 					</view>
-					<view class="tool-item" @tap="goPage('/pages/ecosystem/my-favorites?tab=product', false)">
+					<view class="tool-item" v-if="features.enableFavorites" @tap="goPage('/pages/ecosystem/my-favorites?tab=product', false)">
 						<view class="tool-icon"><SmIcon name="favorite" :size="46" /></view>
 						<text class="tool-label">我的收藏</text>
 					</view>
-					<view class="tool-item" @tap="goPage('/pages/ecosystem/my-registrations', true)">
+					<view class="tool-item" v-if="!features.enableDeviceCockpit && features.enableInvoices" @tap="goPage('/pages/mine/invoices', true)">
+						<view class="tool-icon">
+							<SmIcon name="invoice" :size="46" />
+							<text v-if="counts.invoices_total > 0" class="cell-badge subtle sm-mono">{{ counts.invoices_total }}</text>
+						</view>
+						<text class="tool-label">发票抬头</text>
+					</view>
+					<view class="tool-item" v-if="features.enableMyRegistrations" @tap="goPage('/pages/ecosystem/my-registrations', true)">
 						<view class="tool-icon"><SmIcon name="event" :size="46" /></view>
 						<text class="tool-label">我的赛事</text>
 					</view>
@@ -127,7 +134,7 @@
 						</view>
 						<text class="tool-label">客服工单</text>
 					</view>
-					<view class="tool-item" @tap="goPage('/pages/mine/incidents', true)">
+					<view class="tool-item" v-if="features.enableIncidents" @tap="goPage('/pages/mine/incidents', true)">
 						<view class="tool-icon"><SmIcon name="shield-lock" :size="46" /></view>
 						<text class="tool-label">事故上报</text>
 					</view>
@@ -160,7 +167,7 @@
 						<view class="tob-main-icon"><SmIcon name="hub-portal" :size="44" /></view>
 						<view class="tob-main-info">
 							<view class="tob-title-line">
-								<text class="tob-main-title">商家/开发者工作台</text>
+								<text class="tob-main-title">{{ features.enableDevPortal ? '商家/开发者工作台' : '商家工作台（供给端）' }}</text>
 								<text v-if="hasBusinessRole" class="tob-active-tag">已开通</text>
 							</view>
 						</view>
@@ -300,8 +307,10 @@
 import CustomTabBar from '@/components/CustomTabBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
 import { authApi } from '@/utils/api'
+import { claimGuestSceneRequests } from '@/utils/scene-request'
 import { TOKEN_KEY, CUSTOMER_KEY } from '@/utils/config'
 import { splitName } from '@/utils/address'
+import FEATURES from '@/utils/features'
 
 const EMPTY_COUNTS = () => ({
 	devices_total: 0,
@@ -320,12 +329,21 @@ export default {
 	components: { CustomTabBar, SmIcon },
 	data() {
 		let statusBarPx = 0
+		let capsuleBottomPx = 0
 		try {
-			const sys = uni.getSystemInfoSync && uni.getSystemInfoSync()
+			const sys = typeof uni !== 'undefined' && uni.getSystemInfoSync ? uni.getSystemInfoSync() : null
 			if (sys && Number(sys.statusBarHeight) > 0) statusBarPx = Number(sys.statusBarHeight)
 		} catch (_) {}
+		// #ifdef MP
+		try {
+			const rect = uni.getMenuButtonBoundingClientRect && uni.getMenuButtonBoundingClientRect()
+			if (rect && rect.bottom > 0) capsuleBottomPx = Number(rect.bottom)
+		} catch (_) {}
+		// #endif
 		return {
+			features: FEATURES,
 			statusBarPx,
+			capsuleBottomPx,
 			isLoggedIn: false,
 			customer: {},
 			identities: [],
@@ -343,8 +361,9 @@ export default {
 	},
 	computed: {
 		headerSafeStyle() {
-			if (this.statusBarPx > 0) {
-				return { paddingTop: `${this.statusBarPx + 12}px` }
+			const topPx = Math.max(this.statusBarPx > 0 ? this.statusBarPx + 14 : 0, this.capsuleBottomPx > 0 ? this.capsuleBottomPx + 8 : 0)
+			if (topPx > 0) {
+				return { paddingTop: `${topPx}px` }
 			}
 			return {}
 		},
@@ -521,11 +540,17 @@ export default {
 			this.loginForm = { email: '', password: '' }
 			this.regForm = { name: '', email: '', company_name: '', password: '', confirmPassword: '' }
 			this.syncSessionState()
+			claimGuestSceneRequests().catch(() => {})
 			uni.showToast({ title: '欢迎回来', icon: 'success' })
 			if (this.pendingJumpUrl) {
 				const target = this.pendingJumpUrl
 				this.pendingJumpUrl = ''
-				setTimeout(() => uni.navigateTo({ url: target }), 250)
+				const tabPaths = ['/pages/home/index', '/pages/robot/index', '/pages/ai/index', '/pages/order/index', '/pages/mine/index']
+				const purePath = String(target).split('?')[0]
+				setTimeout(() => {
+					if (tabPaths.includes(purePath)) uni.switchTab({ url: purePath })
+					else uni.navigateTo({ url: target })
+				}, 250)
 			}
 		},
 		sendResetCode() {
@@ -667,6 +692,7 @@ export default {
 .cp-divider { width: 1rpx; height: 64rpx; background: #EDF2F7; }
 
 .body-wrap { padding: 0 28rpx; }
+.body-wrap.no-cockpit { margin-top: -54rpx; position: relative; z-index: 5; }
 .panel-card { background: #FFFFFF; border-radius: 24rpx; padding: 28rpx; margin-bottom: 22rpx; border: 1rpx solid #E5EAF2; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24rpx; }
 .panel-title { font-size: 30rpx; font-weight: 600; color: #0F172A; }

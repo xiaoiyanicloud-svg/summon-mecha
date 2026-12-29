@@ -3,7 +3,7 @@
     <nav-bar title="赛事活动" fallback-tab="/pages/home/index" />
 
     <view class="filter-wrap">
-      <view class="search-row">
+      <view v-if="features.enableEcosystemSearch" class="search-row">
         <view class="search-box">
           <view class="search-icon" aria-hidden="true">
             <view class="search-icon-ring"></view>
@@ -232,6 +232,7 @@ import StateView from '@/components/StateView.vue'
 import SmIcon from '@/components/SmIcon.vue'
 import { eventApi } from '@/utils/api'
 import { BASE_URL } from '@/utils/config'
+import FEATURES from '@/utils/features'
 import {
   normalizeEventPage,
   appendUnique,
@@ -270,6 +271,7 @@ export default {
   components: { NavBar, StateView, SmIcon },
   data() {
     return {
+      features: FEATURES,
       filters: { q: '', kind: '', hosting_status: '', city: '', registration_state: '', starts_from: '', starts_to: '' },
       datePreset: '',
       showFilterPanel: false,

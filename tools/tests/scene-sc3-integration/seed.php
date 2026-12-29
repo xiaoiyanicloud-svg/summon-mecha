@@ -46,7 +46,7 @@ foreach (['robot' => 'simple', 'service' => 'virtual', 'transport' => 'virtual']
     $products[$name] = $product->id;
 }
 $model = DB::table('device_model')->insertGetId(['brand' => 'SC3 QA', 'model_code' => 'sc3_http_qa', 'model_name' => 'Isolated QA', 'comm_channels' => '["manual"]', 'firmware_versions' => '["1.0"]', 'created_at' => now(), 'updated_at' => now()]);
-$binding = DB::table('device_binding')->insertGetId(['did' => 'sn_sc3_http_qa', 'model_id' => $model, 'owner_customer_id' => $customers[0]['id'], 'bind_status' => 'bound', 'source' => 'manual', 'created_at' => now(), 'updated_at' => now()]);
+$binding = DB::table('device_binding')->insertGetId(['did' => 'sn_sc3_http_qa', 'sn' => 'SC3-HTTP-QA', 'model_id' => $model, 'owner_customer_id' => $customers[0]['id'], 'bind_status' => 'bound', 'source' => 'manual', 'created_at' => now(), 'updated_at' => now()]);
 $policy = app(Webkul\Shop\Services\Scenes\ScenePolicyService::class);
 $commercial = $policy->create('commercial', ['supplier_name' => '独立 QA 测试主体', 'supplier_contact' => 'qa@sc3.invalid', 'text' => '仅供独立集成测试，范围、取消、损坏、退款均以测试报价冻结内容为准，不用于真实客户签约。', 'required_price_codes' => ['robot.http', 'transport.http']], $admins['author']['id']);
 $policy->decide($commercial['id'], 1, 'approve', '独立 QA 政策复核', $admins['reviewer']['id']);
@@ -83,6 +83,15 @@ foreach (array_keys($prices) as $kind) {
 $solution = app(Webkul\Shop\Services\Scenes\SceneSolutionService::class)->draft($request['id'], (int) DB::table('scene_requests')->find($request['id'])->row_version, ['assessment_id' => $assessment['id'], 'title' => 'SC3 HTTP QA', 'scope' => '受控迎宾', 'exclusions' => '不包含自主跨楼层', 'components' => $components, 'acceptance' => [['key' => 'greeting', 'label' => '完成冻结脚本', 'required' => true]]], $admins['author']['id'], 1);
 app(Webkul\Shop\Services\Scenes\SceneSolutionService::class)->decide($solution['id'], 1, 'approve', '独立 QA 方案复核', $admins['reviewer']['id'], 1);
 $quotes = app(Webkul\Shop\Services\Scenes\SceneProposalService::class);
+$requests = app(Webkul\Shop\Services\Scenes\SceneRequestService::class);
+$version = (int) DB::table('scene_requests')->find($request['id'])->row_version;
+$requests->operate($request['id'], $version, 'assign', ['assignee_id' => $admins['author']['id']], $admins['reviewer']['id']);
+$requests->operate($request['id'], $version + 1, 'supply', [
+    'candidate' => 'HTTP QA', 'decision' => 'accepted', 'role' => 'merchant', 'mode' => 'rent',
+    'reason' => '隔离核验档期和人员', 'basis' => 'SC3-HTTP-QA-EVIDENCE', 'cost_minor' => 5000,
+    'available_from' => $start->toDateString(), 'available_until' => $start->toDateString(),
+    'device' => 'SC3-HTTP-QA', 'staff' => 'QA', 'transport' => '专车', 'rehearsal' => '前一日', 'backup' => '隔离备用安排',
+], $admins['author']['id']);
 $quote = $quotes->draft($request['id'], (int) DB::table('scene_requests')->find($request['id'])->row_version, ['assessment_id' => $assessment['id'], 'proposal_id' => $solution['id'], 'items' => array_map(fn ($p) => ['price_item_id' => $p, 'quantity' => 1, 'billing_units' => 1], array_values($prices)), 'discount_bps' => 1000, 'expires_at' => now('UTC')->addDays(2)->toIso8601String(), 'confirmation' => ['method' => 'offline_contract', 'required_minor' => 0], 'confirmation_deadline' => now('UTC')->addDays(3)->toIso8601String(), 'schedule' => array_intersect_key($facts, array_flip(['starts_at', 'ends_at', 'timezone'])) + ['buffer_before_minutes' => 60, 'buffer_after_minutes' => 60]], $admins['author']['id'], 1);
 foreach ([[1, 'review', $admins['author']['id']], [2, 'approve', $admins['reviewer']['id']], [3, 'send', $admins['author']['id']]] as [$version,$action,$actor]) {
     $quotes->transition($quote['id'], $version, $action, $actor, 1);

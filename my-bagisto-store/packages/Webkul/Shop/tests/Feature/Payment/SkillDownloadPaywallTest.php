@@ -44,11 +44,17 @@ function paywallOrder(Customer $customer, string $status): int
 
 function paywallEntitlement(Customer $customer, int $orderId): SkillEntitlement
 {
+    $productId = 900000 + random_int(1, 9999);
+    $itemId = DB::table('order_items')->insertGetId(['order_id' => $orderId, 'product_id' => $productId,
+        'type' => 'simple', 'name' => 'P2', 'sku' => uniqid(), 'qty_ordered' => 1, 'price' => 199, 'total' => 199]);
+    \Webkul\Shop\Models\PaymentTransaction::create(['order_id' => $orderId, 'out_trade_no' => testUniqueNo('PAY'),
+        'transaction_id' => testUniqueNo('TX'), 'gateway' => 'wechat', 'amount' => 199,
+        'status' => 'paid', 'paid_at' => now()]);
     return SkillEntitlement::create([
         'customer_id'      => $customer->id,
         'order_id'         => $orderId,
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        'order_item_id'    => $itemId,
+        'product_id'       => $productId,
         'status'           => SkillEntitlement::STATUS_GRANTED,
         'delivery_channel' => 'app',
         'license_key'      => SkillEntitlement::newLicenseKey(),

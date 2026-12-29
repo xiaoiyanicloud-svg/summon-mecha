@@ -661,14 +661,35 @@ class MerchantPortalController extends Controller
         $validated = $request->validate([
             'carrier'     => ['nullable', 'string', 'max:64'],
             'tracking_no' => ['required', 'string', 'max:64'],
-            'device_sn'   => ['nullable', 'string', 'max:64'],
+            'device_sn'   => ['nullable', 'string', 'max:6500'],
         ]);
 
         try {
             $customer = auth()->guard('merchant')->user();
             $this->tenantService->shipOrder($this->currentShop($request), (int) $customer->id, $id, $validated);
 
-            return back()->with('success', '订单已发货并绑定机器序列号 SN。');
+            return back()->with('success', '订单已发货，等待交接。');
+        } catch (RuntimeException $e) {
+            return back()->with('error', $this->humanizeError($e->getMessage()));
+        }
+    }
+
+    public function handoverOrder(Request $request, int $id): RedirectResponse
+    {
+        $member = $this->currentMember($request);
+        if (! $member->hasPermission('merchant.order.fulfill')) {
+            return back()->with('error', '当前角色无权登记交接。');
+        }
+
+        $validated = $request->validate([
+            'handover_ref' => ['required', 'string', 'max:120'],
+        ]);
+
+        try {
+            $customer = auth()->guard('merchant')->user();
+            $this->tenantService->handoverOrder($this->currentShop($request), (int) $customer->id, $id, $validated['handover_ref']);
+
+            return back()->with('success', '交接已登记。');
         } catch (RuntimeException $e) {
             return back()->with('error', $this->humanizeError($e->getMessage()));
         }
@@ -683,6 +704,7 @@ class MerchantPortalController extends Controller
 
         $validated = $request->validate([
             'return_carrier'     => ['nullable', 'string', 'max:64'],
+            'serials' => ['nullable', 'string', 'max:6500'],
             'return_tracking_no' => ['nullable', 'string', 'max:64'],
         ]);
 
@@ -704,6 +726,7 @@ class MerchantPortalController extends Controller
         }
 
         $validated = $request->validate([
+            'serials' => ['nullable', 'string', 'max:6500'],
             'inspection_result'  => ['required', 'string', 'in:passed,minor_damage,major_damage'],
             'inspection_notes'   => ['nullable', 'string', 'max:500'],
             'damage_deduct_yuan' => ['nullable', 'numeric', 'min:0'],
@@ -713,6 +736,7 @@ class MerchantPortalController extends Controller
         try {
             $customer = auth()->guard('merchant')->user();
             $this->tenantService->inspectOrder($this->currentShop($request), (int) $customer->id, $id, [
+                'serials' => $validated['serials'] ?? null,
                 'inspection_result'   => $validated['inspection_result'],
                 'inspection_notes'    => $validated['inspection_notes'] ?? '',
                 'damage_deduct_cents' => (int) round(((float) ($validated['damage_deduct_yuan'] ?? 0)) * 100),

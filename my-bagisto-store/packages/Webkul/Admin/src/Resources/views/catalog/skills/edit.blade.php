@@ -165,6 +165,51 @@
             </div>
 
             {{-- 授权参数 + 安装指引 --}}
+            @if (bouncer()->hasPermission('catalog.skills.manage'))
+                    <details class="my-3">
+                        <summary>购买人验收与整改记录</summary>
+                        <form method="POST" class="grid gap-2" action="{{ route('admin.catalog.skills.acceptance', $version->id) }}">
+                            @csrf
+                            <label>本版本已安装的授权 ID <input name="entitlement_id" type="number" min="1" required></label>
+                            <textarea name="criteria" maxlength="2000" required placeholder="逐行填写约定验收项，最多 10 项"></textarea>
+                            <button class="secondary-button">交购买人逐项验收</button>
+                        </form>
+                        @foreach (\Webkul\Shop\Models\SkillEntitlement::where('skill_version_id', $version->id)->whereNotNull('meta->acceptance')->orderByDesc('id')->cursor() as $grant)
+                            @php($task = $grant->meta['acceptance'])
+                            <p>订单 #{{ $grant->order_id }} · 授权 #{{ $grant->id }} · {{ $task['status'] }}</p>
+                            @foreach ($task['reports'] as $report)
+                                <p>{{ $report['at'] }} · 客户 #{{ $report['customer_id'] }}</p>
+                                @foreach ($report['items'] as $n => $item)
+                                    <p>{{ $task['criteria'][$n] }} · {{ $item['result'] }} · {{ $item['evidence'] }}</p>
+                                @endforeach
+                            @endforeach
+                        @endforeach
+                    </details>
+                @foreach ($version->compatibilityEvidence as $proof)
+                    <details class="my-3 rounded border p-3">
+                        <summary>安装证据 #{{ $proof->id }} · {{ $proof->originLabel() }} · {{ $proof->sourceLabel() }} · {{ $proof->resultLabel() }}</summary>
+                        <p>{{ $proof->model_code }} / {{ $proof->device_did ?: '未提供 DID' }} / 固件 {{ $proof->firmware_version }} / SDK {{ $proof->sdk_version }}</p>
+                        <p>文件 #{{ $proof->asset_id }} · {{ $proof->asset_hash }}</p>
+                        <p>{{ $proof->test_context['request_no'] ?? '' }} {{ $proof->test_context['steps'] ?? '' }} {{ $proof->summary }} {{ $proof->test_context['limits'] ?? '' }}</p>
+                        @if ($proof->independent_review)
+                            <p>复核人 #{{ $proof->independent_review['admin_id'] }} · 任务 {{ $proof->independent_review['task_no'] }} · {{ $proof->independent_review['scope'] }} · 截止 {{ date('c', $proof->independent_review['expires_at']) }}，实际使用时重新核对。</p>
+                        @elseif (!$proof->test_context || !$proof->device_did)
+                            <p>来源或 DID 不完整。请重新登记，暂不计入独立验证。</p>
+                        @elseif ($proof->source === 'device' && $proof->result === 'match' && $proof->evidence_type === 'install')
+                            <form method="POST" class="grid gap-2" action="{{ route('admin.catalog.skills.evidence.review', $proof->id) }}">
+                                @csrf
+                                <input required name="task_no" placeholder="平台独立实机测试任务号">
+                                <input required name="reference" placeholder="独立测试记录索引（含异常与恢复记录）">
+                                <input required name="scope" placeholder="本次验证的交付范围">
+                                <label>证据有效期 <input required type="datetime-local" name="expires_at"></label>
+                                <label><input required type="checkbox" name="distribution_confirmed" value="1"> 已核对来源、分发权和审核版本</label>
+                                <label><input required type="checkbox" name="independent_install" value="1"> 已独立确认该设备、环境与产物的安装结果</label>
+                                <button type="submit" class="secondary-button">提交独立复核</button>
+                            </form>
+                        @endif
+                    </details>
+                @endforeach
+            @endif
             <form method="POST" action="{{ route('admin.catalog.skills.versions.update', $version->id) }}">
                 @csrf
                 @method('PUT')

@@ -24,17 +24,19 @@ use function Pest\Laravel\getJson;
 function a4Binding(bool $withDevice = true): DeviceBinding
 {
     $deviceId = null;
+    $owner = \Webkul\Customer\Models\Customer::factory()->create()->id;
 
     if ($withDevice) {
         $deviceId = Device::create([
             'sn'          => 'A4-DEV-'.uniqid(),
-            'model_code'  => 'mock',
+            'customer_id' => $owner, 'model_code'  => 'mock',
             'bind_status' => 'bound',
             'bound_at'    => now(),
         ])->id;
     }
 
-    return DeviceBinding::create([
+    $binding = DeviceBinding::create([
+        'owner_customer_id' => $owner,
         'did'         => 'did_a4_'.uniqid(),
         'sn'          => 'A4-SN-'.uniqid(),
         'source'      => DeviceBinding::SOURCE_AGENT,
@@ -42,6 +44,8 @@ function a4Binding(bool $withDevice = true): DeviceBinding
         'bound_at'    => now(),
         'devices_id'  => $deviceId,
     ]);
+    Device::whereKey($deviceId)->update(['binding_id' => $binding->id]);
+    return $binding;
 }
 
 function a4Version(int $productId, array $overrides = []): SkillVersion
@@ -63,14 +67,23 @@ function a4Version(int $productId, array $overrides = []): SkillVersion
 function a4Entitlement(DeviceBinding $binding, int $productId, ?int $versionId = null, array $overrides = []): SkillEntitlement
 {
     $order = Order::factory()->create([
+        'customer_id' => $binding->owner_customer_id, 'grand_total' => 100, 'grand_total_refunded' => 0,
         'status' => $overrides['order_status'] ?? Order::STATUS_PROCESSING,
     ]);
 
     unset($overrides['order_status']);
 
+    $orderId = $order->id;
+
+    $itemId = DB::table('order_items')->insertGetId(['order_id' => $orderId, 'product_id' => $productId,
+        'type' => 'simple', 'name' => 'P2', 'sku' => uniqid(), 'qty_ordered' => 1, 'price' => 100, 'total' => 100]);
+    \Webkul\Shop\Models\PaymentTransaction::create(['order_id' => $orderId, 'out_trade_no' => testUniqueNo('PAY'),
+        'transaction_id' => testUniqueNo('TX'), 'gateway' => 'wechat', 'amount' => 100,
+        'status' => 'paid', 'paid_at' => now()]);
     return SkillEntitlement::create(array_merge([
+        'customer_id' => $binding->owner_customer_id, 'meta' => ['bound_did' => $binding->did],
         'order_id'         => $order->id,
-        'order_item_id'    => null,
+        'order_item_id'    => $itemId,
         'product_id'       => $productId,
         'skill_version_id' => $versionId,
         'device_id'        => $binding->devices_id,

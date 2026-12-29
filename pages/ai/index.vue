@@ -261,7 +261,7 @@
         <view class="custom-cta-card" v-if="m.role === 'ai' && m.customCta" @tap="openCustomPlan(m.retryPrompt)">
           <view class="custom-cta-copy">
             <text class="custom-cta-title">需要按你的场地和预算出方案？</text>
-            <text class="custom-cta-sub">把这次需求交给方案专家，1 小时内联系</text>
+            <text class="custom-cta-sub">把这次需求交给方案专家，提交后查看联系安排</text>
           </view>
           <text class="custom-cta-arrow">›</text>
         </view>
@@ -650,7 +650,20 @@ export default {
     const pendingQuery = uni.getStorageSync('aiPendingQuery');
     if (pendingQuery) {
       uni.removeStorageSync('aiPendingQuery');
-      this.inputValue = String(pendingQuery);
+      const queryText = String(pendingQuery).trim();
+      if (queryText) {
+        if (!this.isGenerating) {
+          this.newConversation();
+          this.inputValue = queryText;
+          this.$nextTick(() => {
+            if (this.inputValue.trim() && !this.isGenerating) {
+              this.onSendMsg();
+            }
+          });
+        } else {
+          this.inputValue = queryText;
+        }
+      }
     }
 
   },
@@ -910,7 +923,7 @@ export default {
       this.saveConversations()
       this.saveTombstones()
 
-      if (this.currentConvId) {
+      if (!this.isGenerating && this.currentConvId) {
         const current = this.conversations.find(item => String(item.clientId || item.id) === String(this.currentConvId))
         if (current) this.messages = current.messages || []
         else this.resetCurrentConversation(false)
@@ -1480,10 +1493,19 @@ export default {
       this.inputValue = q
       this.onSendMsg()
     },
+    requestText(prompt, end = this.messages.length) {
+      // 仅回溯明确的连续补充，避免把上一段无关对话随需求提交。
+      const turns = this.messages.slice(0, end).filter(m => m.role === 'user' && m.text).map(m => m.text.trim())
+      let i = turns.lastIndexOf(prompt.trim())
+      if (i < 0) return prompt
+      const last = i
+      while (i > 0 && /^(第.{1,4}天|再加|补充|改成|改为|另外|预算改|时间改|数量改)/.test(turns[i])) i--
+      return turns.slice(i, last + 1).join('\n')
+    },
     openCustomPlan(prompt) {
       const demand = String(prompt || this.lastUserPrompt || this.inputValue || '').trim()
       trackAiEvent('ai_custom_plan_click', { demand_length: demand.length, logged_in: this.loggedIn })
-      openSceneRequest(sceneDraftPayload({ source: 'ai', text: demand, category: 'enterprise', contact: { name: '', phone: '' } }))
+      openSceneRequest(sceneDraftPayload({ source: 'ai', text: this.requestText(demand), category: 'enterprise', contact: { name: '', phone: '' } }))
     },
 
     // 以「打字机」方式吐出一条 AI 消息(模拟流式输出)。
@@ -1702,7 +1724,7 @@ export default {
     createSceneRequest(index) {
       const question=this.messages.slice(0,index).reverse().find(message=>message.role==='user')
       if(!question?.text)return
-      openSceneRequest(sceneDraftPayload({source:'ai',text:question.text,category:'enterprise',contact:{name:'',phone:''}}))
+      openSceneRequest(sceneDraftPayload({source:'ai',text:this.requestText(question.text,index),category:'enterprise',contact:{name:'',phone:''}}))
     },
     // 点推荐卡片 → 打开机器人库页的商品详情
     //

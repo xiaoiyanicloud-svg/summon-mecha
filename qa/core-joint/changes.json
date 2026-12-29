@@ -1,0 +1,134 @@
+[
+  {
+    "path": "my-bagisto-store/packages/Webkul/Admin/src/Http/Controllers/Catalog/SceneWorkflowController.php",
+    "sha256": "ea5c95293b98f69a36926d3a39a01157eb7b9488d673dba3eaef8251479fb422",
+    "new": false,
+    "before_sha256": "ebf8c99958c9ac725826e71462b7c3c07b49cd1f9a786a36b462287e16ffd7fb"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Admin/src/Resources/views/catalog/scene-workflow/index.blade.php",
+    "sha256": "03ace4fa2edc8597f0a0efc869e70a31735d34a98880b0c9357208279dd9035b",
+    "new": false,
+    "before_sha256": "936a1207af985e8bac8f11070fd31f920286a8554ecb71359d10d7b716f79acd"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Admin/src/Resources/views/catalog/scene-workflow/show.blade.php",
+    "sha256": "4e7e5d8b2cce134fd4ed8b973c17dbcdadb8fd73adbf38bd43e05d4decfe3b92",
+    "new": false,
+    "before_sha256": "b04e180b1764eb44f9ed366477864dd8b6840e924eaa859743dbf50b3399d517"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Console/Commands/SceneOperations.php",
+    "sha256": "54d3a3384ce8eb16a82e13d173fc4fd5f8c1e7a1727889eea4ff582bf54ec464",
+    "new": false,
+    "before_sha256": "bd0d15e13280e344225514cab9a98403497a80d6348a9ac6a375787f0ea84b39"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Database/Migrations/2026_12_29_100010_add_scene_reservation_return_time.php",
+    "sha256": "4e00088f33a46f429f3cebeee2890c032b2c7448de218a6e05fad5e659fed6b1",
+    "new": true,
+    "before_sha256": null
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Database/Migrations/2026_12_29_100011_add_scene_refund_deposit_share.php",
+    "sha256": "bf40de193aa2954c9f4f5ea6818e1550b6b78d79790474fef65fd53ac065c0f1",
+    "new": true,
+    "before_sha256": null
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Services/Scenes/SceneAssetGuard.php",
+    "sha256": "6ccd31221ff3203d958cb7e89818db707253c1220ce676ea717c8a5643b9e1ec",
+    "new": false,
+    "before_sha256": "aedaf4ba52ed8209825c5e6de00f635540d96e7e3445984a018414b9458a5700"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Services/Scenes/SceneFinancialMetrics.php",
+    "sha256": "8d9a181916ddab4366df4ab334ec4dfeefb6c86e4d23d3c8cff2ef137e04d1a8",
+    "new": false,
+    "before_sha256": "97220ae3346341e3bb5286e48395d7e0ff60921688859f920eef179c5f7fd886"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Services/Scenes/SceneOperationsService.php",
+    "sha256": "99334f69da4e1e1726dff5010af23f5dc783cdf29d8d642836ad29d3206ccd86",
+    "new": false,
+    "before_sha256": "66216cbe659f5cdf77b0bb77e283f799d6eb9f267d74113c0c4f143f60bb98be"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Services/Scenes/SceneProjectService.php",
+    "sha256": "060441cf8346c2a85510f2f3706898c22fd9e101f6042294456b0935def71c85",
+    "new": false,
+    "before_sha256": "8e94084d1557dca1280b1414dbbd3c034ff0329bbbac64327861f099be782114"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Services/Scenes/SceneReservationService.php",
+    "sha256": "c88e6b18a5f0256f205dd182155f3f1e4187456ae7a445f49c354b597c983493",
+    "new": false,
+    "before_sha256": "beb6dff5cd5f1d556185d1e3b6bf69b3032272bbe7ead529e18111dc60026897"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Services/Scenes/SceneResourceService.php",
+    "sha256": "e84c1917d3057c9be77480a3c53d80e8701a1a4000aa80ba519374ddc6976cc6",
+    "new": false,
+    "before_sha256": "3d3ba2cc3cc3aae89adebaedc4b536b44732c712b6aed75287d565c3880630af"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/src/Services/Scenes/SceneSkillAfterSaleService.php",
+    "sha256": "88e21df297a49d2ff5f081c96f899cc1cd911cc9debe44dbacc83ddeaa7d731f",
+    "new": false,
+    "before_sha256": "bbc710fc7d11030734d997c604f1d679a66899a9efb02a66899ffc25405a4338"
+  },
+  {
+    "path": "my-bagisto-store/packages/Webkul/Shop/tests/Feature/SceneJointHttpTest.php",
+    "sha256": "2a0f7a6544f3e9f729f5af85be72a056d8fad33e007281245eac3c6c6f801843",
+    "new": true,
+    "before_sha256": null
+  },
+  {
+    "path": "pages/scene/project.vue",
+    "sha256": "2e6b7261e7fa7be81a6b0947d28d507a4f2d0e961f5c7f6949565d21afd01336",
+    "new": false,
+    "before_sha256": "27c59865c42f20a7b5b4a397389f92dc3979f4254edab6a6751a94fe75ca725c"
+  },
+  {
+    "path": "tools/tests/fixtures/scene-concord.php",
+    "sha256": "f671023438bfbf2b2f59a5811eaf8f80df085c8731d75e10187d238cbf90182d",
+    "new": true,
+    "before_sha256": null
+  },
+  {
+    "path": "tools/tests/scene-joint-cases.php",
+    "sha256": "896405258e029aa49d2073148a574e5be33881109af3dfa885d9748f48b6767d",
+    "new": true,
+    "before_sha256": null
+  },
+  {
+    "path": "tools/tests/scene-sc3-cases.php",
+    "sha256": "6fc380ced868a0d3ec7e2822b44ce735ee2dc19fb2cd85a27671b7a8995971d2",
+    "new": false,
+    "before_sha256": "84ad832d61c26fde6e592c5b2a3292155d96275016a307b871c0c8628d724b12"
+  },
+  {
+    "path": "tools/tests/scene-sc3-foundation.php",
+    "sha256": "3eac9c3c590384bd8441a3c900ce94c1ac456a9432e891d5c06af7f7ff511489",
+    "new": false,
+    "before_sha256": "cb29b73d6c97908781d2df952d9a747882ff573d9cfa8bb51e1e893571b7ba9b"
+  },
+  {
+    "path": "tools/tests/scene-sc45-p2-cases.php",
+    "sha256": "38907c52c27886898cc7f6efe01534d1c41b46981ca38bbd5bac4deefaf97535",
+    "new": false,
+    "before_sha256": "f1543d1a9df8c122ae84a460a480ffd9400d916bc148cf689c591174f37b8f81"
+  },
+  {
+    "path": "tools/tests/scene-sc5-cases.php",
+    "sha256": "384612d476de65435b8877ff42c105e150a9022875be929325649c1f0fead889",
+    "new": false,
+    "before_sha256": "e5923f64ce0a15837a261b777415b5bcae093ae929e222c997ee656e7c96b650"
+  },
+  {
+    "path": "tools/tests/scene-workflow.php",
+    "sha256": "e418a84526487e3028bf648a1b975f1c9ff1e4b74ab749ae2de2453d376b6ecc",
+    "new": false,
+    "before_sha256": "d382fa730958ad6372a1fa1c11f7f1cab01bc155e51280ec5358d9a195a0d468"
+  }
+]

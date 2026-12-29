@@ -41,21 +41,23 @@ test('SC3 独立核验逐台资源与真实服务 SKU；来源与班次不默认
 });
 
 /** 全部经过需求→原件勘察→评估→独立批准 BOM→报价→接受→商务复核；不直接拼接 accepted 状态。 */
-function sc3Quote(bool $operator = false, int $customer = 1, bool $commercial = true, bool $hold = true, bool $withSkill = false): array
+function sc3Quote(bool $operator = false, int $customer = 1, bool $commercial = true, bool $hold = true, bool $withSkill = false, ?array $revision = null, array $options = []): array
 {
     global $facts, $requests, $supply, $proposals, $solutionId, $sceneTestFiles;
     $owner = new ScenePrincipal($customer, null);
-    $r = $requests->create($owner, sc3Key(), requestPayload('SC3 隔离完整链路需求'));
+    $r = $revision ?? $requests->create($owner, sc3Key(), requestPayload('SC3 隔离完整链路需求'));
+    $currentFacts = $requests->detail($owner, $r['id'])['facts'];
     $source = DB::table('scene_attachments')->orderBy('id')->first();
     $storageKey = (string) Illuminate\Support\Str::uuid();
     $path = storage_path('app/private/scenes/'.$storageKey);
     copy(storage_path('app/private/scenes/'.$source->storage_key), $path);
     $sceneTestFiles[] = $path;
     $proof = DB::table('scene_attachments')->insertGetId(['request_id' => $r['id'], 'storage_key' => $storageKey, 'sha256' => $source->sha256, 'mime' => $source->mime, 'size' => $source->size, 'state' => 'clean', 'expires_at' => '2027-01-01 00:00:00', 'created_at' => now(), 'updated_at' => now()]);
-    $survey = app(Webkul\Shop\Services\Scenes\SceneSurveyService::class)->record($r['id'], 1, ['facts' => $facts, 'verified_keys' => array_keys($facts), 'evidence_ids' => [$proof], 'occurred_at' => '2026-10-19T18:00:00+08:00', 'note' => 'SC3 隔离现场原件'], 1);
+    $survey = app(Webkul\Shop\Services\Scenes\SceneSurveyService::class)->record($r['id'], $r['row_version'], ['facts' => $currentFacts, 'verified_keys' => array_keys($currentFacts), 'evidence_ids' => [$proof], 'occurred_at' => '2026-10-19T18:00:00+08:00', 'note' => 'SC3 隔离现场原件'], 1);
     $e = DB::table('scene_evidence')->orderBy('id')->first();
     $candidates = [['product_id' => 11, 'binding_id' => 10, 'capability' => 'greeting', 'evidence_id' => $e->id]];
-    $skill = $withSkill ? sc3SkillFixture() : null;
+    $candidates = $options['candidates'] ?? $candidates;
+    $skill = $withSkill ? ($options['skill'] ?? sc3SkillFixture()) : null;
     if ($skill) {
         foreach (['greeting', 'script_skill'] as $capability) {
             $evidence = $supply->evidence(['product_id' => 11, 'binding_id' => 10, 'capability' => $capability, 'level' => 'L1', 'scope' => '隔离设备与技能脚本任务', 'source_reference' => sc3Key(), 'artifact_hash' => str_repeat('c', 64), 'verified_at' => '2026-10-19T00:00:00Z', 'expires_at' => '2026-12-31T00:00:00Z',
@@ -69,8 +71,10 @@ function sc3Quote(bool $operator = false, int $customer = 1, bool $commercial = 
     $original = DB::table('scene_proposals')->find($solutionId);
     $components = SceneWorkflow::unpack($original->components);
     $items = [['price_item_id' => 1, 'quantity' => 1, 'billing_units' => 1], ['price_item_id' => 2, 'quantity' => 1, 'billing_units' => 1]];
+    $components = $options['components'] ?? $components;
+    $items = $options['items'] ?? $items;
     if ($skill) {
-        $components[] = ['key' => 'script', 'label' => '已核验技能', 'kind' => 'skill', 'product_id' => 12, 'skill_version_id' => $skill['input']['version_id'], 'price_code' => 'skill.sc3', 'quantity' => 1, 'min_quantity' => 1, 'max_quantity' => 1, 'required' => true, 'selected' => true, 'dependencies' => ['robot']];
+        $components[] = ['key' => 'script', 'label' => '已核验技能', 'kind' => 'skill', 'product_id' => 12, 'skill_version_id' => $skill['input']['version_id'], 'price_code' => 'skill.sc3', 'quantity' => 1, 'min_quantity' => 1, 'max_quantity' => 1, 'required' => true, 'selected' => true, 'dependencies' => $options['dependencies'] ?? ['robot']];
         $price = $supply->price(['code' => 'skill.sc3', 'name' => '技能', 'kind' => 'skill', 'product_id' => 12, 'unit' => 'item', 'currency' => 'CNY', 'unit_minor' => 101, 'tax_bps' => 0, 'charge_type' => 'fee', 'valid_from' => '2026-10-01T00:00:00Z', 'valid_until' => '2026-12-31T00:00:00Z'], 1);
         $items[] = ['price_item_id' => $price['id'], 'quantity' => 1, 'billing_units' => 1];
         $mapping = app(SceneSkuService::class)->register(['price_item_id' => $price['id'], 'channel_id' => 1, 'product_id' => 12, 'mode' => 'skill', 'reason' => '原技能商品与正式版本一致'], 1);
@@ -84,8 +88,12 @@ function sc3Quote(bool $operator = false, int $customer = 1, bool $commercial = 
         ['assessment_id' => $a['id'], 'title' => 'SC3 完整履约方案', 'scope' => $original->scope, 'exclusions' => $original->exclusions,
             'components' => array_map(fn ($c) => array_diff_key($c, ['unit' => true]), $components), 'acceptance' => SceneWorkflow::unpack($original->acceptance)], 1, 1);
     app(Webkul\Shop\Services\Scenes\SceneSolutionService::class)->decide($solution['id'], 1, 'approve', 'SC3 独立复核完整方案', 2, 1);
+    if (empty($options['supplied'])) {
+        sceneReceiptFixture($r['id']);
+    }
     $q = $proposals->draft($r['id'], (int) DB::table('scene_requests')->find($r['id'])->row_version,
-        quoteFixtureInput($a['id'], ['proposal_id' => $solution['id'], 'items' => $items, 'confirmation' => ['method' => 'offline_contract', 'required_minor' => 0], 'confirmation_deadline' => '2026-10-31T18:00:00+08:00']), 1, 1);
+        quoteFixtureInput($a['id'], ['proposal_id' => $solution['id'], 'items' => $items,
+            'schedule' => array_intersect_key($currentFacts, array_flip(['starts_at', 'ends_at', 'timezone'])) + ['buffer_before_minutes' => 60, 'buffer_after_minutes' => 60], 'confirmation' => ['method' => 'offline_contract', 'required_minor' => 0], 'expires_at' => $options['expires'] ?? '2026-10-30 00:00:00', 'confirmation_deadline' => $options['deadline'] ?? '2026-10-31T18:00:00+08:00']), 1, 1);
     sendFixtureQuote($q['id']);
     $row = DB::table('scene_quotes')->find($q['id']);
     $proposals->accept($owner, $q['id'], sc3Key(), $row->terms_hash, $row->content_hash, 1);
@@ -95,14 +103,14 @@ function sc3Quote(bool $operator = false, int $customer = 1, bool $commercial = 
         app(SceneCommercialService::class)->review($q['id'], $c['id'], ['decision' => 'approve', 'reason' => '已核对真实隔离合同原件'], 2);
     }
     if ($hold) {
-        $h = app(SceneReservationService::class)->hold($q['id'], ['resource_ids' => $operator ? [$GLOBALS['sc3Resource'], $GLOBALS['sc3Operator']] : [$GLOBALS['sc3Resource']]], sc3Key(), 2, 1);
+        $h = app(SceneReservationService::class)->hold($q['id'], ['resource_ids' => $options['resources'] ?? ($operator ? [$GLOBALS['sc3Resource'], $GLOBALS['sc3Operator']] : [$GLOBALS['sc3Resource']])], sc3Key(), 2, 1);
         $data['hold_group'] = $h['hold_group'];
     }
 
     return ['id' => $q['id'], 'request_id' => $r['id'], 'owner' => $owner, 'data' => $data, 'proof' => $proof];
 }
 
-function sc3SkillFixture(): array
+function sc3SkillFixture(bool $review = true): array
 {
     global $sceneTestFiles;
     DB::table('products')->insert(['id' => 12, 'type' => 'simple', 'sku' => 'SC3-SKILL', 'manage_stock' => true]);
@@ -120,7 +128,11 @@ function sc3SkillFixture(): array
     file_put_contents($path, 'SC3 ISOLATED SKILL ARTIFACT');
     $sceneTestFiles[] = $path;
     $asset = DB::table('skill_assets')->insertGetId(['skill_version_id' => $version, 'carrier_type' => 'file', 'file_path' => $name, 'file_name' => 'sc3.bin', 'file_hash' => hash_file('sha256', $path), 'sort_order' => 0]);
-    DB::table('skill_compatibility_evidence')->insert(['skill_version_id' => $version, 'product_id' => 12, 'model_code' => 'isolated-test-model', 'asset_id' => $asset, 'asset_hash' => hash_file('sha256', $path), 'source' => 'device', 'evidence_type' => 'install', 'result' => 'match', 'observed_at' => '2026-10-19 00:00:00']);
+    if (! $review) {
+        return ['input' => ['version_id' => $version, 'asset_id' => $asset, 'device_id' => $device], 'path' => $path];
+    }
+    $evidence = DB::table('skill_compatibility_evidence')->insertGetId(['skill_version_id' => $version, 'product_id' => 12, 'model_code' => 'isolated-test-model', 'asset_id' => $asset, 'asset_hash' => hash_file('sha256', $path), 'source' => 'device', 'evidence_type' => 'install', 'result' => 'match', 'observed_at' => '2026-10-19 00:00:00']);
+    sceneReviewSkillInstallation($evidence);
 
     return ['input' => ['version_id' => $version, 'asset_id' => $asset, 'device_id' => $device]];
 }
@@ -129,6 +141,64 @@ function sc3Convert(array $f, ?string $key = null): array
 {
     return app(SceneOrderConversionService::class)->convert($f['owner'], $f['id'], $f['data'], $key ?? sc3Key(), 1);
 }
+
+if (in_array('--joint', $argv, true)) {
+    if (SCENE_SC3_MODE !== 'sqlite' || DB::connection()->getConfig('database') !== ':memory:') {
+        throw new RuntimeException('联合验收仅限隔离内存库');
+    }
+    require __DIR__.'/scene-joint-cases.php';
+
+    return;
+}
+
+test('P1 同单改期、重估重报价、重新确认预留转单、五项任务、整改复验和售后回读', fn () => sceneSandbox(function () {
+    global $requests;
+    $first = sc3Quote();
+    $owner = $first['owner'];
+    $requestId = $first['request_id'];
+    $detail = $requests->detail($owner, $requestId);
+    $facts = $detail['facts'];
+    $facts['starts_at'] = '2026-11-01T11:00:00+08:00';
+    $facts['task_goal'] = '改为双人接待并增加一名操作员';
+    $revision = $requests->supplement($owner, $requestId, $detail['row_version'], sc3Key(),
+        ['original_text' => '改时间和人员安排', 'facts' => $facts]);
+    $old = DB::table('scene_quotes')->find($first['id']);
+    same('voided', $old->state);
+    same('released', DB::table('scene_reservations')->where('quote_id', $old->id)->value('state'));
+    $second = sc3Quote(true, revision: $revision);
+    $new = DB::table('scene_quotes')->find($second['id']);
+    same(2, (int) $new->request_revision_no);
+    same(true, $new->assessment_id !== $old->assessment_id && $new->total_minor > $old->total_minor);
+    same(true, $new->content_hash !== $old->content_hash);
+    same(1, DB::table('scene_quote_acceptances')->where('quote_id', $new->id)->count());
+    $result = sc3Convert($second);
+    same(2, DB::table('scene_reservations')->where('quote_id', $new->id)->where('state', 'confirmed')->count());
+    $projectId = $result['project_id'];
+    $service = app(Webkul\Shop\Services\Scenes\SceneProjectService::class);
+    $version = fn () => (int) DB::table('scene_projects')->find($projectId)->row_version;
+    $tasks = DB::table('scene_project_tasks')->where('project_id', $projectId)->orderBy('id')->get();
+    same(['dispatch', 'transport', 'setup', 'rehearsal', 'service'], $tasks->pluck('task_key')->all());
+    $now = Carbon::getTestNow();
+    try {
+        Carbon::setTestNow(Carbon::parse('2026-11-01T11:00:00Z'));
+        foreach ($tasks as $i => $task) {
+            $service->completeTask($projectId, $task->id, $task->row_version,
+                ['checks' => SceneWorkflow::unpack($task->checklist), 'evidence_ids' => [$second['proof']],
+                    'occurred_at' => sprintf('2026-11-01T%02d:00:00+08:00', 7 + $i)], 1);
+        }
+        same('awaiting_acceptance', DB::table('scene_projects')->find($projectId)->state);
+        foreach (['fail' => 'rectification', 'pass' => 'accepted'] as $result => $expected) {
+            same($expected, $service->acceptance($owner, $projectId, $version(), sc3Key(),
+                ['items' => [['key' => 'greeting', 'result' => $result, 'note' => '隔离验收记录', 'evidence_ids' => []]]])['state']);
+        }
+        $ticket = $service->customerAction($owner, $projectId, $version(), sc3Key(), 'after_sale', ['reason' => '隔离回访申请']);
+        $service->resolveTicket($ticket['id'], 1, '隔离回访处理完成', 1);
+        same('隔离回访处理完成', $service->detail($owner, $projectId)['tickets'][0]->resolution);
+        same('converted', $requests->detail($owner, $requestId)['state']);
+    } finally {
+        Carbon::setTestNow($now);
+    }
+}));
 
 test('SC3 服务端核价、订单/项目/资源/任务同事务；重复键、新键与丢响应返回同一订单', fn () => sceneSandbox(function () {
     $f = sc3Quote(true);
@@ -489,7 +559,9 @@ test('SC3 真实订单取消/支付创建/支付回调入口识别场景关联�
     $response = app(Webkul\Shop\Http\Controllers\API\OrderController::class)->cancel($request, $result['order_id']);
     same(409, $response->getStatusCode());
     same('SCENE_CHANGE_REQUIRED', json_decode($response->getContent(), true)['code']);
-    $response = app(Webkul\Shop\Http\Controllers\API\PaymentController::class)->create($result['order_id']);
+    $response = app(Webkul\Shop\Http\Controllers\API\PaymentController::class)->create(
+        $result['order_id'], Illuminate\Http\Request::create('/api/payment/orders/'.$result['order_id'], 'POST')
+    );
     same(409, $response->getStatusCode());
     same('SCENE_OFFLINE_ONLY', json_decode($response->getContent(), true)['code']);
     $trade = Webkul\Shop\Services\Payment\MockGateway::makeOutTradeNo(now(), $result['order_id']);

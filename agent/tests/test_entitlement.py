@@ -124,6 +124,32 @@ class TestEntitlementGuard(unittest.TestCase):
         # checked_at 被回拨到"授权过期那一刻"，因此下一次检查会重新回源
         self.assertLessEqual(cached["checked_at"], now)
 
+    def test_p2_scoped_grant_must_be_live_even_when_legacy_switch_is_off(self):
+        from unittest.mock import Mock, patch
+        client = Mock()
+        client.check_entitlement.side_effect = [
+            (True, {"data": {"allowed": True, "entitlement_id": 10, "expires_at": 1200}}),
+            (False, {}),
+            (True, {"data": {"allowed": True, "entitlement_id": 11}}),
+            (True, {"data": {"allowed": True, "entitlement_id": 10, "expires_at": 1200}}),
+            (True, {"data": {"allowed": False, "reason": "REVOKED"}}),
+            (False, {}),
+        ]
+        guard = EntitlementGuard(client, self.storage)
+        adapter = CountingAdapter(app_dir=self.temp_dir)
+        executor = SkillExecutor(self.storage, adapter, entitlement_guard=guard)
+        with patch("time.time", return_value=1199):
+            self.assertTrue(guard.check("100")[0])
+        with patch("time.time", return_value=1200), patch.object(self.storage, "acquire_execution_lease") as lease:
+            self.assertFalse(guard.check("100")[0])
+            for reason in ("MISMATCH", "EXPIRED", "REVOKED", "UNVERIFIED"):
+                ok, _, message = executor.execute("p2-" + reason, "100", skill_version_id=5, entitlement_id=10)
+                self.assertFalse(ok)
+                self.assertIn(reason, message)
+                client.check_entitlement.assert_called_with("100", 5, 10)
+            lease.assert_not_called()
+            self.assertEqual(adapter.execute_calls, 0)
+
     def test_switch_command_denies_without_touching_adapter_or_lease(self):
         os.environ[SWITCH] = "1"
         self.storage.save_installed_skill(

@@ -1,0 +1,7 @@
+PASS A7 开发者无 DID 不升级，换包失效
+PASS A1 未付款禁止完结
+PASS A2 未退款不得写实退
+PASS A2 争议隔离与分摊尾差
+PASS A3 维保数量守恒
+PASS A4 混合状态唯一
+PASS A5 租赁出库需实机

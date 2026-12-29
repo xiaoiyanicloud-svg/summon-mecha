@@ -77,6 +77,9 @@ Route::prefix(config('portal_backends.merchant_prefix', 'merchant'))->group(func
         Route::post('orders/{id}/ship', [MerchantPortalController::class, 'shipOrder'])
             ->whereNumber('id')
             ->name('shop.merchant.orders.ship');
+        Route::post('orders/{id}/handover', [MerchantPortalController::class, 'handoverOrder'])
+            ->whereNumber('id')
+            ->name('shop.merchant.orders.handover');
         Route::post('orders/{id}/return', [MerchantPortalController::class, 'returnOrder'])
             ->whereNumber('id')
             ->name('shop.merchant.orders.return');

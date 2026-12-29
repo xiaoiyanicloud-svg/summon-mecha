@@ -42,7 +42,9 @@ export function createSceneCatalog(fetchScenes, { imageUrl = value => value || '
         return {
           id, name: item.name, desc: item.description || '', category: item.category || '',
           banner: imageUrl(item.banner), icon: item.icon || '🤖', bg: item.bg_color || '#E8F0FE',
-          tags: Array.isArray(item.tags) ? item.tags : [], sort: Number(item.sort) || 0,
+          tags: Array.isArray(item.tags) ? item.tags : [],
+          robots: Array.isArray(item.robots) ? Array.from(new Set(item.robots.map(r => sceneId(r)).filter(Boolean))) : [],
+          sort: Number(item.sort) || 0,
           is_hot: item.is_hot === true || item.is_hot === 1, source: 'server'
         }
       }).sort((a, b) => b.sort - a.sort || a.id - b.id)

@@ -362,7 +362,7 @@ test('P1 商务政策：独立批准后真实报价冻结取消规则及 hash，
     $solution = app(SceneSolutionService::class)->draft($fixture['request']->id, 3, sceneSolutionPayload($fixture['assessment']), 1, 1);
     app(SceneSolutionService::class)->decide($solution['id'], 1, 'approve', 'QA 独立批准方案', 2, 1);
     $service = app(SceneProposalService::class);
-    $quote = $service->draft($fixture['request']->id, 3, quoteFixtureInput($fixture['assessment']->id, ['proposal_id' => $solution['id']]), 1, 1);
+    $quote = $service->draft($fixture['request']->id, sceneReceiptFixture($fixture['request']->id), quoteFixtureInput($fixture['assessment']->id, ['proposal_id' => $solution['id']]), 1, 1);
     $row = DB::table('scene_quotes')->find($quote['id']);
     $frozen = SceneWorkflow::unpack($row->terms_snapshot);
     same($approved['version'], $frozen['cancellation']['version']);
@@ -477,7 +477,8 @@ test('P1 Admin：真实详情 Blade 渲染六个表单分支；URL、字段与�
         Webkul\User\Facades\Bouncer::swap($priorBouncer);
         foreach (glob($cache.'/*.php') as $file) {
             unlink($file);
-        } rmdir($cache);
+        }
+        sceneRemoveEmptyViewDirectory($cache);
     }
 }));
 

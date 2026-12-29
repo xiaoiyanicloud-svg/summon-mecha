@@ -56,6 +56,11 @@ class SceneResourceService
             if (! $r->created_by || (int) $r->created_by === $actor) {
                 throw new SceneWorkflowException('SCENE_SELF_APPROVAL', '资源登记人不能自行复核；历史资源须先补齐登记来源。', 403);
             }
+            if (DB::table('scene_operation_todos')->where('state', 'open')
+                ->whereIn('kind', ['late_return_impact', 'return_damage_review'])
+                ->where('dedupe_key', 'like', 'return-risk:%:'.$id)->lockForUpdate()->first()) {
+                throw new SceneWorkflowException('SCENE_RESOURCE_COMMITTED', '请先处理该设备的返库异常并记录结论，再独立核验恢复。', 409);
+            }
             if (DB::table('scene_reservations')->where('resource_id', $id)->where('state', 'confirmed')->where('occupies_until', '>', now('UTC'))->lockForUpdate()->first()) {
                 throw new SceneWorkflowException('SCENE_RESOURCE_COMMITTED', '已有未完成承诺，资源恢复或核验变更须先处理影响待办。', 409);
             }
@@ -105,7 +110,10 @@ class SceneResourceService
 
     public function snapshot(object $r): array
     {
-        return ['resource_id' => (int) $r->id, 'resource_no' => $r->resource_no, 'kind' => $r->kind,
+        $serial = $r->kind === 'robot' ? DB::table('device_binding')->where('id', $r->binding_id)->lockForUpdate()->value('sn') : null;
+
+        return ['serial_hash' => $serial ? hash('sha256', strtoupper($serial)) : null,
+            'resource_id' => (int) $r->id, 'resource_no' => $r->resource_no, 'kind' => $r->kind,
             'product_id' => $r->product_id ? (int) $r->product_id : null, 'binding_id' => $r->binding_id ? (int) $r->binding_id : null,
             'row_version' => (int) $r->row_version, 'verified_by' => (int) $r->verified_by,
             'verified_at' => $r->verified_at, 'verification_expires_at' => $r->verification_expires_at,

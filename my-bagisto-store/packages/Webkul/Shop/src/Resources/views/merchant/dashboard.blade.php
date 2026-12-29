@@ -711,7 +711,7 @@
                         </div>
                         <div class="field">
                             <label>在租占用锁定（台）</label>
-                            <input type="number" min="0" name="rented_locked_qty" id="stocktake-locked" required>
+                            <input type="number" min="0" name="rented_locked_qty" id="stocktake-locked" readonly>
                         </div>
                         <div class="field">
                             <label>维保检修锁定（台）</label>
@@ -878,7 +878,8 @@
                             @endphp
                             <tr>
                                 <td>
-                                    <div style="font-weight: 700; color: var(--text-primary);"><code>{{ $ord['order_no'] }}</code></div>
+                                    <div style="font-weight: 700; color: var(--text-primary);"><code>{{ $ord['order_no'] }}</code> #{{ $ord['id'] }}
+                                        <div>{{ $ord['payment_confirmed'] ? '已核实收款' : '待核实收款' }}</div></div>
                                     <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 3px;">
                                         {{ $ord['buyer_name_masked'] }} · {{ $ord['buyer_phone_masked'] }}
                                     </div>
@@ -905,7 +906,11 @@
                                     @endif
                                     @if(!empty($ord['device_sn']))
                                         <div style="font-size: 12px; margin-top: 3px;">
-                                            机身 SN：<code>{{ $ord['device_sn'] }}</code>
+                                            @forelse($ord['device_progress'] as $device)
+                                                <div>{{ $device->serial }} · {{ $device->inspected_at ? ($device->maintenance_ticket_id ? '已送修' : '已验机') : ($device->returned_at ? '待验机' : '已分配') }}</div>
+                                            @empty
+                                                {{ $ord['device_sn'] }}
+                                            @endforelse
                                         </div>
                                     @endif
                                     @if(!empty($ord['tracking_no']))
@@ -923,7 +928,7 @@
                                     <div style="font-weight: 700; font-size: 14px;">¥{{ $ord['total_amount_yuan'] }}</div>
                                     @if($ord['deposit_cents'] > 0)
                                         <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
-                                            押金 ¥{{ $ord['deposit_yuan'] }}
+                                            应收押金 ¥{{ $ord['deposit_yuan'] }} · 实收 ¥{{ number_format($ord['deposit_received_cents']/100, 2) }} · 实退 ¥{{ number_format($ord['deposit_returned_cents']/100, 2) }}
                                             @if($ord['damage_deduct_cents'] > 0)
                                                 · <span style="color: var(--danger);">定损扣 ¥{{ $ord['damage_deduct_yuan'] }}</span>
                                             @endif
@@ -960,6 +965,12 @@
                                                 onclick="openCancelOrderModal({{ $ord['id'] }}, '{{ $ord['order_no'] }}')"
                                                 style="color: var(--danger);"
                                             >取消订单</button>
+                                        @elseif($ord['status'] === 'shipped' && empty($ord['handover_ref']))
+                                            <form method="POST" action="{{ route('shop.merchant.orders.handover', $ord['id']) }}">
+                                                @csrf
+                                                <input required name="handover_ref" maxlength="120" placeholder="签收或交接凭证号">
+                                                <button class="btn btn-primary btn-sm">确认交接</button>
+                                            </form>
                                         @elseif($ord['status'] === 'in_use')
                                             <button
                                                 type="button"
@@ -1076,7 +1087,7 @@
                     </div>
                     <div class="field" style="margin-bottom:0;">
                         <label>出库真机序列号 SN（一机一码溯源）</label>
-                        <input type="text" name="device_sn" placeholder="例如：SN-G1-2026-088">
+                        <input type="text" name="device_sn" placeholder="租赁每台必填，多个 SN 用逗号分隔">
                         <div class="field-hint">绑定后将全链路追踪该机身归还验机与售后维保记录</div>
                     </div>
                 </div>
@@ -1104,6 +1115,7 @@
                     </div>
                     <div class="field" style="margin-bottom:0;">
                         <label>归还物流运单号</label>
+                        <input type="text" name="serials" placeholder="本批 SN，逗号分隔，留空处理本批全部设备">
                         <input type="text" name="return_tracking_no" required placeholder="输入客户寄回的运单号">
                     </div>
                 </div>
@@ -1127,6 +1139,7 @@
                 <div class="modal-body">
                     <div class="field">
                         <label>整机检测结论（联动双轨库存与维保工单）</label>
+                        <input type="text" name="serials" placeholder="本批 SN，逗号分隔，留空处理本批全部设备">
                         <select name="inspection_result" required>
                             <option value="passed">完好无损 — 释放锁定库存回补可租池</option>
                             <option value="minor_damage">轻微磨损 — 扣除定损费并释放回可租池</option>
@@ -1182,11 +1195,11 @@
         function openMerchantOrderDetailModal(order) {
             document.getElementById('merchant-order-detail-title').textContent = '订单 ' + order.order_no + ' 全生命周期详情';
             document.getElementById('m-detail-amount').textContent = '¥' + order.total_amount_yuan;
-            document.getElementById('m-detail-deposit').textContent = order.deposit_cents > 0 ? ('冻结押金: ¥' + order.deposit_yuan + (order.damage_deduct_cents > 0 ? (' · 定损扣款: ¥' + order.damage_deduct_yuan) : '')) : '免押金';
+            document.getElementById('m-detail-deposit').textContent = order.deposit_cents > 0 ? ('实收押金 ¥' + (order.deposit_received_cents / 100).toFixed(2) + (order.damage_deduct_cents > 0 ? (' · 定损扣款: ¥' + order.damage_deduct_yuan) : '')) : '免押金';
             document.getElementById('m-detail-buyer').textContent = (order.buyer_name_masked || '客户') + ' (' + (order.buyer_phone_masked || '—') + ')';
             document.getElementById('m-detail-address').textContent = '地址: ' + (order.shipping_address_masked || '自提/电子交付');
             document.getElementById('m-detail-product').textContent = order.product_name + ' × ' + order.qty;
-            document.getElementById('m-detail-device').textContent = order.device_sn ? ('机身 SN: ' + order.device_sn) : (order.fulfillment_type === 'rental' ? '待出库绑定 SN' : '标品发货');
+            document.getElementById('m-detail-device').textContent = order.device_sn ? ('机身 SN ' + (order.device_serials.join('、') || order.device_sn)) : (order.fulfillment_type === 'rental' ? '待出库绑定 SN' : '标品发货');
 
             const cancelBox = document.getElementById('m-detail-cancel-box');
             if (order.status === 'cancelled') {
@@ -1344,7 +1357,7 @@
                             @endphp
                             <tr>
                                 <td>
-                                    <div style="font-weight: 700;"><code>{{ $tk['ticket_no'] }}</code></div>
+                                    <div style="font-weight: 700;"><code>{{ $tk['ticket_no'] }}</code> #{{ $tk['id'] }}</div>
                                     <span class="badge {{ $tType['class'] }}" style="margin-top: 4px;">{{ $tType['label'] }}</span>
                                 </td>
                                 <td>
@@ -1363,7 +1376,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <div>涉退 ¥{{ $tk['refund_yuan'] }}</div>
+                                    <div>核定 ¥{{ $tk['refund_yuan'] }} · 实退 ¥{{ number_format($tk['refunded_cents']/100, 2) }}</div>
                                     <div style="font-size: 12px; color: var(--text-muted);">定损/赔偿 ¥{{ $tk['compensation_yuan'] }}</div>
                                 </td>
                                 <td>
@@ -1540,17 +1553,19 @@
                         @foreach($settlements as $stl)
                             <tr>
                                 <td>
-                                    <div style="font-weight: 700;"><code>{{ $stl['settlement_no'] }}</code></div>
+                                    <div style="font-weight: 700;"><code>{{ $stl['settlement_no'] }}</code> #{{ $stl['id'] }}</div>
                                     <div style="font-size: 12px; color: var(--text-muted);">账期：{{ $stl['period_label'] }}</div>
                                 </td>
                                 <td><span class="badge badge-blue">{{ $stl['orders_count'] }} 笔完结单</span></td>
                                 <td style="font-weight: 600;">¥{{ $stl['gross_amount_yuan'] }}</td>
                                 <td style="color: var(--success); font-weight: 600;">+¥{{ $stl['damage_income_yuan'] }}</td>
                                 <td style="color: var(--danger);">-¥{{ $stl['platform_fee_yuan'] }}</td>
-                                <td style="font-weight: 700; font-size: 15px; color: var(--brand-blue);">¥{{ $stl['net_amount_yuan'] }}</td>
+                                <td style="font-weight: 700; font-size: 15px; color: var(--brand-blue);">¥{{ number_format(($stl['net_amount_cents'] + $stl['adjustment_cents']) / 100, 2) }} @if($stl['adjustment_cents'])（含调整 ¥{{ number_format($stl['adjustment_cents']/100, 2) }}）@endif</td>
                                 <td style="text-align: right;">
                                     <div style="display: inline-flex; align-items: center; gap: 8px;">
-                                        @if($stl['status'] === 'confirmed')
+                                        @if($stl['status'] === 'paid')
+                                            <span class="badge badge-green">已核销付款</span>
+                                        @elseif($stl['status'] === 'confirmed')
                                             <span class="badge badge-green"><span class="badge-dot"></span>已确认对账</span>
                                         @else
                                             <span class="badge badge-amber"><span class="badge-dot"></span>待商户确认</span>
@@ -1571,7 +1586,7 @@
                                         <div style="display: flex; flex-wrap: wrap; gap: 12px;">
                                             @foreach($stl['items'] as $line)
                                                 <div style="font-size: 12px; background: #fff; border: 1px solid var(--border-subtle); padding: 6px 12px; border-radius: 6px;">
-                                                    订单 <code>{{ $line['order_no'] }}</code>：毛额 ¥{{ $line['gross_yuan'] }} · 定损 +¥{{ $line['damage_yuan'] }} · 服务费 -¥{{ $line['fee_yuan'] }} → <strong>净额 ¥{{ $line['net_yuan'] }}</strong>
+                                                    订单 <code>{{ $line['order_no'] }}</code>：毛额 ¥{{ $line['gross_yuan'] }} · 定损 +¥{{ $line['damage_yuan'] }} · 服务费 -¥{{ $line['fee_yuan'] }} · 实退 -¥{{ $line['refund_yuan'] }} → <strong>净额 ¥{{ $line['net_yuan'] }}</strong>
                                                 </div>
                                             @endforeach
                                         </div>
@@ -1685,7 +1700,7 @@
                             <select name="settlement_id">
                                 <option value="">不限定特定结算单</option>
                                 @foreach($settlements as $stl)
-                                    <option value="{{ $stl['id'] }}">{{ $stl['settlement_no'] }} (¥{{ $stl['net_amount_yuan'] }})</option>
+                                    <option value="{{ $stl['id'] }}">{{ $stl['settlement_no'] }} (¥{{ number_format(($stl['net_amount_cents'] + $stl['adjustment_cents']) / 100, 2) }} @if($stl['adjustment_cents'])（含调整 ¥{{ number_format($stl['adjustment_cents']/100, 2) }}）@endif)</option>
                                 @endforeach
                             </select>
                         </div>

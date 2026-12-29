@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
+
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -47,8 +50,7 @@ function a1rSkill(?Customer $owner = null): int
     if ($owner) {
         DB::table('skill_entitlements')->insert([
             'customer_id'      => $owner->id,
-            'order_id'         => 0,
-            'order_item_id'    => 0,
+            ...\Tests\Support\SkillPurchase::create($owner->id, $productId),
             'product_id'       => $productId,
             'skill_version_id' => 0,
             'status'           => 'active',

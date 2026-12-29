@@ -673,23 +673,23 @@ class DeveloperSkillService
             return null;
         }
 
-        $asset = null;
-        if (! empty($data['asset_id'])) {
-            $asset = SkillAsset::query()
-                ->where('id', (int) $data['asset_id'])
-                ->where('skill_version_id', $version->id)
-                ->first();
+        $query = SkillAsset::query()->where('skill_version_id', $version->id)->where('carrier_type', 'file');
+        if (isset($data['asset_id'])) {
+            $query->whereKey((int) $data['asset_id']);
         }
-
-        if (! $asset) {
-            $asset = SkillAsset::query()
-                ->where('skill_version_id', $version->id)
-                ->orderByRaw("CASE WHEN carrier_type = 'file' THEN 0 ELSE 1 END")
-                ->orderByDesc('id')
-                ->first();
+        $matches = $query->get()->filter(fn ($a) => ! $a->isSource()
+            && (! $a->target_model_code || $a->target_model_code === trim($data['model_code'])));
+        $asset = $matches->count() === 1 ? $matches->first() : null;
+        if (! $asset || ! preg_match('/^[a-f0-9]{64}$/D', (string) $asset->file_hash)
+            || (isset($data['asset_hash']) && ! hash_equals($asset->file_hash, $data['asset_hash']))) {
+            return ['ok' => false, 'status' => 422, 'code' => 'SKILL_COMPATIBILITY_EVIDENCE_INVALID',
+                'message' => '请重新选择本版本、目标机型对应的唯一文件，确认产物指纹未变。'];
         }
 
         $evidence = SkillCompatibilityEvidence::create([
+            'test_context' => ['origin' => 'developer', 'request_no' => $data['request_no'] ?? null,
+                'steps' => $data['steps'] ?? null, 'limits' => $data['limits'] ?? null],
+            'development_version' => $data['development_version'] ?? null,
             'skill_version_id' => $version->id,
             'product_id'       => $version->product_id,
             'model_code'       => trim((string) $data['model_code']),

@@ -174,10 +174,20 @@ export default {
 			const token = uni.getStorageSync(TOKEN_KEY)
 			const customer = uni.getStorageSync(CUSTOMER_KEY)
 			const guestKey = uni.getStorageSync('guest_key')
+			const preservedSceneEntries = []
+			try {
+				const info = uni.getStorageInfoSync()
+				const keys = Array.isArray(info && info.keys) ? info.keys : []
+				keys.filter(k => String(k).startsWith('scene_request_v1:')).forEach((k) => {
+					const v = uni.getStorageSync(k)
+					if (v) preservedSceneEntries.push([k, v])
+				})
+			} catch (_) {}
 			uni.clearStorageSync()
 			if (token) uni.setStorageSync(TOKEN_KEY, token)
 			if (customer) uni.setStorageSync(CUSTOMER_KEY, customer)
 			if (guestKey) uni.setStorageSync('guest_key', guestKey)
+			preservedSceneEntries.forEach(([k, v]) => uni.setStorageSync(k, v))
 			uni.showToast({ title: '缓存已清理', icon: 'success' })
 		},
 		submitDeletion() {

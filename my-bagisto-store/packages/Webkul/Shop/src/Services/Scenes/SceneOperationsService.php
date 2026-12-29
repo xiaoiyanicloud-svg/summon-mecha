@@ -11,7 +11,7 @@ class SceneOperationsService
     private const EVENTS = [
         'scene' => ['scene.revision.review', 'scene.revision.approve', 'scene.revision.publish', 'scene.revision.withdraw', 'scene.availability.changed'],
         'scene_revision' => ['scene.revision.drafted'],
-        'scene_request' => ['scene.request.submitted', 'scene.request.supplemented', 'scene.request.claimed', 'scene.request.assign', 'scene.request.contact', 'scene.request.close', 'scene.assessment.created', 'scene.survey.recorded', 'scene.attachment.added', 'scene.request.contact.overdue', 'scene.request.contact.escalated'],
+        'scene_request' => ['scene.request.submitted', 'scene.request.supplemented', 'scene.request.claimed', 'scene.request.assign', 'scene.request.supply', 'scene.request.contact', 'scene.request.close', 'scene.assessment.created', 'scene.survey.recorded', 'scene.attachment.added', 'scene.request.contact.overdue', 'scene.request.contact.escalated'],
         'scene_policy' => ['scene.policy.drafted', 'scene.policy.approve', 'scene.policy.reject', 'scene.policy.revoke'],
         'scene_content_evidence' => ['scene.content-evidence.created', 'scene.content-evidence.approve', 'scene.content-evidence.revoke'],
         'scene_proposal' => ['scene.proposal.drafted', 'scene.proposal.approve', 'scene.proposal.return'],
@@ -240,7 +240,12 @@ class SceneOperationsService
         // 1. 漏斗与需求 (Funnel)
         $requestsCount = count($realIds);
         $assignedCount = (clone $real)->whereNotNull('assignee_id')->count();
-        $contactedCount = DB::table('scene_service_clocks')->whereIn('request_id', $realIds)->where('state', 'contacted')->count();
+        // 没有生效日历也可实际联系。时钟衡量时限，活动记录衡量人工联系。
+        $contacts = DB::table('scene_activities')->whereIn('request_id', $realIds)->where('kind', 'contact')
+            ->whereNotNull('occurred_at')->select('request_id');
+        $clockContacts = DB::table('scene_service_clocks')->whereIn('request_id', $realIds)
+            ->whereNotNull('contacted_at')->select('request_id');
+        $contactedCount = DB::query()->fromSub($contacts->union($clockContacts), 'contacts')->count();
         $overdueCount = DB::table('scene_service_clocks')->whereIn('request_id', $realIds)
             ->where(fn ($q) => $q->where('state', 'overdue')->orWhere(fn ($sub) => $sub->whereNotNull('contacted_at')->whereRaw('contacted_at > due_at')))->count();
         $convertedCount = (clone $real)->where('state', 'converted')->count();
@@ -261,6 +266,14 @@ class SceneOperationsService
         $projectsByState = (clone $projectsQuery)->select('state', DB::raw('count(*) as count'))->groupBy('state')->pluck('count', 'state')->all();
         $pausedIncidentProjects = (clone $projectsQuery)->where(fn ($q) => $q->where('state', 'paused')->orWhereNotNull('incident_ref'))->count();
 
+        $quoted = (clone $quotesQuery)->whereNotNull('sent_at')->distinct()->count('request_id');
+        $paid = (clone $projectsQuery)->where('payment_state', 'offline_verified')
+            ->where(fn ($q) => $q->whereIn('id', DB::table('scene_commercial_records')->select('project_id')
+                ->where('kind', 'payment_receipt')->whereNotNull('reviewed_at')->whereColumn('reviewed_by', '!=', 'recorded_by')->where('amount_minor', '>', 0))
+                ->orWhereIn('quote_id', DB::table('scene_quote_commercial')->select('quote_id')->where('kind', 'offline_receipt')
+                    ->where('state', 'approved')->whereNotNull('reviewed_at')->whereColumn('reviewed_by', '!=', 'recorded_by')->where('amount_minor', '>', 0)))
+            ->distinct()->count('request_id');
+        $accepted = (clone $projectsQuery)->where('state', 'accepted')->distinct()->count('request_id');
         $projectIds = (clone $projectsQuery)->pluck('id')->all();
         $tasksQuery = DB::table('scene_project_tasks')->whereIn('project_id', $projectIds);
         $totalTasks = (clone $tasksQuery)->count();
@@ -284,7 +297,8 @@ class SceneOperationsService
         // 6. 实物资源 (Physical Resources)
         $totalResources = DB::table('scene_resources')->count();
         $resourcesByState = DB::table('scene_resources')->select('state', DB::raw('count(*) as count'))->groupBy('state')->pluck('count', 'state')->all();
-        $activeReservations = DB::table('scene_reservations')->where('occupies_until', '>', now('UTC'))->whereIn('state', ['held', 'confirmed'])->count();
+        $activeReservations = DB::table('scene_reservations')->where('occupies_until', '>', now('UTC'))
+            ->where(fn ($q) => $q->where('state', 'confirmed')->orWhere(fn ($h) => $h->where('state', 'held')->where('hold_expires_at', '>', now('UTC'))))->count();
 
         // 7. 售后与工单 (Service Tickets)
         $ticketsQuery = DB::table('scene_service_tickets')->whereIn('project_id', $projectIds);
@@ -311,6 +325,9 @@ class SceneOperationsService
                 'total_requests' => $requestsCount,
                 'assigned_requests' => $assignedCount,
                 'contacted_requests' => $contactedCount,
+                'quoted_requests' => $quoted,
+                'paid_requests' => $paid,
+                'accepted_requests' => $accepted,
                 'overdue_contact_requests' => $overdueCount,
                 'converted_requests' => $convertedCount,
                 'conversion_rate' => $conversionRate,

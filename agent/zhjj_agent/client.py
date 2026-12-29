@@ -183,10 +183,13 @@ class AgentClient:
         self,
         skill_id: Any,
         skill_version_id: Optional[int] = None,
+        entitlement_id: Optional[int] = None,
     ) -> Tuple[bool, Dict[str, Any]]:
         """A5：执行前向平台回源确认本机对该技能仍持有有效授权。"""
         payload: Dict[str, Any] = {"did": self.did, "skill_id": int(skill_id)}
 
+        if entitlement_id is not None:
+            payload["entitlement_id"] = int(entitlement_id)
         if skill_version_id is not None:
             payload["skill_version_id"] = int(skill_version_id)
 

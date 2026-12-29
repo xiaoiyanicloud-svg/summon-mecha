@@ -69,6 +69,18 @@ class AgentPackageController extends APIController
             return $this->fail(ApiErrorCode::SKILL_ASSET_NOT_FOUND, $message, 404);
         }
 
+        // A valid URL may outlive payment, ownership, or a trial.
+        if ($request->query('entitlement_id') !== null) {
+            $e = \Webkul\Shop\Models\SkillEntitlement::find((int) $request->query('entitlement_id'));
+            $did = $request->attributes->get('agent.did');
+            if (! $e || ! $did || ! $e->isUsable() || ! $e->isOrderPaid() || ! $e->permitsDevice($did)
+                || ($e->skill_version_id && (int) $e->skill_version_id !== $versionId)
+                || (int) $asset->version?->product_id !== (int) $e->product_id
+                || app(\Webkul\Shop\Services\Deploy\KillSwitchService::class)->isBlockedFor((int) $e->product_id, 'new')) {
+                return $this->fail(ApiErrorCode::ENTITLEMENT_REVOKED, '设备或交付授权已变更。', 403);
+            }
+        }
+
         if (! $asset->fileExists()) {
             // 有记录、东西不在盘上 —— 需人工介入，不是客户端能纠正的错。
             return $this->fail(ApiErrorCode::SKILL_ASSET_FILE_MISSING, '交付物文件不存在，请联系平台。', 404);

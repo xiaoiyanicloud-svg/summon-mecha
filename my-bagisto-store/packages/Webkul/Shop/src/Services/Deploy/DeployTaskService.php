@@ -172,6 +172,7 @@ class DeployTaskService
                         $operation,
                         $packageUrl,
                         $packageHash,
+                        $entitlementId,
                     );
 
                     $task = DeployTask::create([
@@ -241,6 +242,7 @@ class DeployTaskService
         int $operation,
         ?string $overrideUrl,
         ?string $overrideHash,
+        ?int $entitlementId = null,
     ): array
     {
         // 显式覆盖优先：给测试与平台特例留的口子（默认路径一律自动推导）。
@@ -289,7 +291,7 @@ class DeployTaskService
             return [null, null, null];
         }
 
-        return [$this->packageUrlFor((int) $versionId, (int) $asset->id), $hash, (int) $asset->id];
+        return [$this->packageUrlFor((int) $versionId, (int) $asset->id, $entitlementId), $hash, (int) $asset->id];
     }
 
     /**
@@ -300,11 +302,14 @@ class DeployTaskService
      * 这只是**第一重**闸 —— 端点同时还要求 agent 身份（`agent.key`），
      * 故 URL 即便泄露，没有设备凭据也拿不到包。
      */
-    protected function packageUrlFor(int $versionId, ?int $assetId = null): string
+    protected function packageUrlFor(int $versionId, ?int $assetId = null, ?int $entitlementId = null): string
     {
         $ttl = (int) config('deploy_gateways.package_url_ttl_minutes', 10);
 
         $parameters = ['versionId' => $versionId];
+        if ($entitlementId) {
+            $parameters['entitlement_id'] = $entitlementId;
+        }
 
         // 钉住资产：下载端点据此只发这一份，而不是按当时的排序临时挑。
         if ($assetId !== null) {
@@ -447,6 +452,10 @@ class DeployTaskService
      */
     public function dispatch(DeployTask $task): void
     {
+        if (! $this->eligibleTask($task)) {
+            $this->failWith($task, 'ENTITLEMENT_INVALID', '当前设备、版本或授权已失效。');
+            return;
+        }
         $gateway = $this->gateways->gateway();
 
         // 设备**未绑定**(从未登记,或已被用户解绑):等它上线是等不到的 —— 这条路只可能是
@@ -557,6 +566,11 @@ class DeployTaskService
                 return null;
             }
 
+            if (! $this->eligibleTask($task)) {
+                $this->failWith($task, 'ENTITLEMENT_INVALID', '重新连接时设备、版本或授权已失效。');
+                return null;
+            }
+
             if (! $this->transition($task, 'dispatching')) {
                 return null;
             }
@@ -632,6 +646,7 @@ class DeployTaskService
             ? $this->packageUrlFor(
                 (int) $task->skill_version_id,
                 $task->package_asset_id ? (int) $task->package_asset_id : null,
+                $task->entitlement_id ? (int) $task->entitlement_id : null,
             )
             : null;
 
@@ -879,7 +894,9 @@ class DeployTaskService
 
             if ($task->operation === DeployTask::OP_INSTALL && ! $task->isDryRun()) {
                 $this->markEntitlementActivated($task);
-                $this->notifier->deliveryCompleted($task);
+                if ($this->eligibleTask($task)) {
+                    $this->notifier->deliveryCompleted($task);
+                }
             } elseif ($task->operation === DeployTask::OP_RECLAIM) {
                 $this->markEntitlementExpired($task);
                 $this->notifier->trialExpired($task);
@@ -1055,13 +1072,38 @@ class DeployTaskService
      * 条件更新（`where status = expiring`）：回收任务可能对一条早已被撤销/已终态的
      * 授权迟到回报，此时不该把它**从别的状态**改写成 expired。命中 0 行即视为"不由本次回收收尾"。
      */
+    private function eligibleTask(DeployTask $task): bool
+    {
+        if (! $task->entitlement_id) {
+            return true;
+        }
+        $op = (int) $task->operation;
+        if (! in_array($op, [DeployTask::OP_INSTALL, DeployTask::OP_ENABLE, DeployTask::OP_EXECUTE, DeployTask::OP_RECLAIM], true)) {
+            return true;
+        }
+        $e = SkillEntitlement::find($task->entitlement_id);
+        if (! $e || (int) $e->product_id !== (int) $task->skill_id || ! $e->permitsDevice($task->did)
+            || ($e->skill_version_id && (int) $e->skill_version_id !== (int) $task->skill_version_id)) {
+            return false;
+        }
+        if ($op === DeployTask::OP_RECLAIM) {
+            return $e->isTrial() && $e->status === SkillEntitlement::STATUS_EXPIRING;
+        }
+
+        return $e->isUsable() && $e->isOrderPaid()
+            && ! app(KillSwitchService::class)->isBlockedFor((int) $e->product_id, 'new');
+    }
+
     protected function markEntitlementActivated(DeployTask $task): void
     {
         if (! $task->entitlement_id) {
             return;
         }
 
-        $entitlement = SkillEntitlement::find($task->entitlement_id);
+        $entitlement = SkillEntitlement::lockForUpdate()->find($task->entitlement_id);
+        if (! $this->eligibleTask($task)) {
+            return;
+        }
         if (! $entitlement || ! in_array($entitlement->status, [SkillEntitlement::STATUS_GRANTED, SkillEntitlement::STATUS_PENDING_BIND], true)) {
             return;
         }
@@ -1069,6 +1111,10 @@ class DeployTaskService
         $meta = is_array($entitlement->meta) ? $entitlement->meta : [];
         $meta['installed_at'] = now()->toDateTimeString();
         $meta['installed_by'] = 'agent';
+        $meta['installation'] = [
+            'task_no' => $task->task_no, 'version_id' => $task->skill_version_id,
+            'asset_id' => $task->package_asset_id, 'hash' => $task->signed_payload['signed']['package_sha256'] ?? null,
+        ];
         $meta['installed_did'] = $task->did;
         $meta['installed_device_confirmed'] = true;
 

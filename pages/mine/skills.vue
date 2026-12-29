@@ -73,7 +73,10 @@
 						</view>
 
 						<!-- 未指派设备 -->
-						<view v-if="!s.device_id" class="bind-area">
+						<view v-if="!s.usable" class="bind-area">
+							<text>{{ s.payment_pending ? '待核实订单收款，暂不能交付' : '当前授权不可使用，请核实设备或联系售后' }}</text>
+						</view>
+						<view v-else-if="!s.device_id" class="bind-area">
 							<text class="bind-tip">选择一台名下机器人设备进行指派：</text>
 							<view v-if="devices.length" class="bind-options">
 								<text v-for="d in devices" :key="d.id" class="bind-btn" @tap="assign(s, d)">
@@ -96,7 +99,7 @@
 						</view>
 
 						<!-- 远程执行与紧急停止 E-Stop（仅已安装且支持 Agent 通道） -->
-						<view v-if="canOperate(s)" class="exec-panel">
+						<view v-if="s.usable && canOperate(s)" class="exec-panel">
 							<view class="exec-head">
 								<text class="exec-title">物理运行与设备运维</text>
 								<text v-if="execMap[s.id]" class="exec-st sm-mono">执行态：{{ execMap[s.id].status }}</text>
@@ -118,7 +121,7 @@
 						</view>
 
 						<!-- 交付物清单 -->
-						<view v-if="assetsOf(s.id).length" class="assets">
+						<view v-if="s.usable && assetsOf(s.id).length" class="assets">
 							<view v-for="a in assetsOf(s.id)" :key="a.id" class="asset-item">
 								<view class="asset-info">
 									<text class="asset-name">{{ a.file_name || carrierLabel(a.carrier_type) }}</text>
@@ -129,7 +132,7 @@
 							</view>
 						</view>
 
-						<view v-if="guideOf(s.id)" class="guide-box">
+						<view v-if="s.usable && guideOf(s.id)" class="guide-box">
 							<text class="guide-title">人工安装指引</text>
 							<text class="guide-body">{{ guideOf(s.id) }}</text>
 						</view>
@@ -139,10 +142,31 @@
 							<view v-else class="btn-outline full" @tap="confirmInstall(s)">人工通道：确认已安装至设备</view>
 						</view>
 
+						<view v-if="s.installation_source" class="guide-box">
+							<text>{{ s.installation_source === 'user_reported' ? '安装由本人自报，未经设备复核' : '安装来源为设备回执' }}</text>
+						</view>
+						<view v-if="s.acceptance" class="guide-box">
+							<text class="guide-title">订单 #{{ s.acceptance.subject.order_id }} · 验收{{ resultLabels[s.acceptance.status] }}</text>
+							<view v-for="(criterion, n) in s.acceptance.criteria" :key="n" class="accept-item">
+								<text>{{ n + 1 }}. {{ criterion }}</text>
+								<view v-for="(report, r) in s.acceptance.reports" :key="r">
+									<text>{{ report.at }} · {{ resultLabels[report.items[n].result] }} · {{ report.items[n].evidence }}</text>
+								</view>
+								<view v-if="s.canReport">
+									<picker :range="resultChoices" @change="setResult(s, n, $event)">
+										<text class="download-btn">{{ resultLabels[s.answers[n].result] || '请选择验收结果' }}</text>
+									</picker>
+									<textarea v-model="s.answers[n].evidence" maxlength="500" auto-height placeholder="填写实测记录或证据编号" />
+								</view>
+							</view>
+							<text>验收记录不会自动触发退款或结算。</text>
+							<view v-if="s.canReport" class="btn-outline full" @tap="submitAcceptance(s)">提交逐项验收</view>
+						</view>
+
 						<!-- 评价 / 售后 / 举报底栏 -->
 						<view class="card-foot">
-							<text v-if="!s.trial" class="foot-link primary" @tap="openReviewModal(s)">评价技能</text>
-							<text class="foot-link" @tap="openAfterSaleModal(s)">申请售后/退款</text>
+							<text v-if="!s.payment_pending && !s.trial" class="foot-link primary" @tap="openReviewModal(s)">评价技能</text>
+							<text v-if="!s.payment_pending && !s.trial" class="foot-link" @tap="openAfterSaleModal(s)">申请售后/退款</text>
 							<text class="foot-link muted" @tap="reportSkill(s)">举报违规</text>
 						</view>
 					</view>
@@ -301,6 +325,8 @@ export default {
 		return {
 			OP,
 			loggedIn: false,
+			resultChoices: ['通过', '待整改', '拒收'],
+			resultLabels: { pending: '待验收', pass: '通过', rectify: '待整改', reject: '拒收' },
 			loading: true,
 			loadError: '',
 			filterKey: 'all',
@@ -331,8 +357,8 @@ export default {
 	computed: {
 		filteredSkills() {
 			const list = this.skills || []
-			if (this.filterKey === 'usable') return list.filter(s => ['granted', 'active'].includes(s.status) && !s.trial)
-			if (this.filterKey === 'unbound') return list.filter(s => !s.device_id && ['granted', 'pending_bind'].includes(s.status))
+			if (this.filterKey === 'usable') return list.filter(s => s.usable && ['granted', 'active'].includes(s.status) && !s.trial)
+			if (this.filterKey === 'unbound') return list.filter(s => s.usable && !s.device_id && ['granted', 'pending_bind'].includes(s.status))
 			if (this.filterKey === 'history') return list.filter(s => s.trial || ['expired', 'revoked', 'expiring'].includes(s.status))
 			return list
 		},
@@ -382,6 +408,8 @@ export default {
 			return `${m}:${ss < 10 ? '0' : ''}${ss}`
 		},
 		statusLabel(s) {
+			if (s.payment_pending) return '待核销'
+			if (!s.usable && !['expired', 'expiring', 'revoked'].includes(s.status)) return '不可用'
 			if (s.trial && !['expired', 'expiring', 'revoked'].includes(s.status)) return '试用中'
 			return STATUS_TEXT[s.status] || s.status
 		},
@@ -394,6 +422,20 @@ export default {
 			if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
 			return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 		},
+		setResult(s, n, event) {
+			s.answers[n].result = ['pass', 'rectify', 'reject'][Number(event.detail.value)]
+		},
+		async submitAcceptance(s) {
+			if (s.answers.some(a => !a.result || !a.evidence.trim())) {
+				return uni.showToast({ title: '请逐项选择结果并填写证据', icon: 'none' })
+			}
+			try {
+				await skillApi.acceptSkill(s.id, { revision: s.acceptance.reports.length, items: s.answers })
+				await this.refresh()
+			} catch (e) {
+				uni.showToast({ title: e.message || '提交失败，请刷新核对', icon: 'none' })
+			}
+		},
 		async refresh() {
 			this.loading = true
 			this.loadError = ''
@@ -401,7 +443,11 @@ export default {
 				skillApi.mine().catch((e) => { this.loadError = (e && e.message) || '加载失败'; return null }),
 				deviceApi.list().catch(() => null),
 			])
-			this.skills = (sk && Array.isArray(sk.data)) ? sk.data : []
+			this.skills = ((sk && Array.isArray(sk.data)) ? sk.data : []).map(s => ({
+				...s,
+				canReport: s.usable && s.acceptance && ['pending', 'rectify'].includes(s.acceptance.status),
+				answers: s.acceptance ? s.acceptance.criteria.map(() => ({ result: '', evidence: '' })) : []
+			}))
 			this.devices = (dv && Array.isArray(dv.data)) ? dv.data : []
 			const rem = {}
 			this.skills.forEach((s) => {
@@ -409,7 +455,7 @@ export default {
 			})
 			this.remaining = rem
 			if (Object.keys(rem).length) this.startTick()
-			this.skills.filter(s => s.device_id).forEach(s => this.loadAssets(s))
+			this.skills.filter(s => s.usable && !s.trial && s.device_id).forEach(s => this.loadAssets(s))
 			this.loading = false
 		},
 		async assign(skill, device) {
@@ -796,4 +842,6 @@ export default {
 .score-row { display: flex; gap: 14rpx; margin-bottom: 12rpx; }
 .score-pill { flex: 1; height: 68rpx; border-radius: 12rpx; background: #F8FAFC; border: 1rpx solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 26rpx; color: #475569; font-weight: 600; }
 .score-pill.active { background: #EEF4FF; border-color: #165DFF; color: #165DFF; }
+.accept-item { margin: 20rpx 0; line-height: 1.8; overflow-wrap: anywhere; }
+.accept-item textarea { width: 100%; margin: 16rpx 0; }
 </style>

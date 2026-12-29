@@ -1,0 +1,34 @@
+{
+  "software_assertions": {
+    "A1": true,
+    "A2": true,
+    "A3": true,
+    "A4": true,
+    "A5": true,
+    "A6": true,
+    "A7": true
+  },
+  "p2_evidence_verified": 18,
+  "manifests": {
+    "scene-p1": 36,
+    "skill-p2": 76,
+    "core-joint": 22
+  },
+  "current_files_verified": 121,
+  "local_only": true,
+  "production_data": "UNTESTED",
+  "hardware": "HARDWARE_UNVERIFIED",
+  "pilot": "BLOCKED",
+  "readiness": {
+    "scheduler": {
+      "state": "unknown"
+    },
+    "consumer": {
+      "state": "unknown"
+    },
+    "calendar": false,
+    "commercial": false,
+    "scanner_configured": false,
+    "verified_robot_candidates": 0
+  }
+}

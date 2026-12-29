@@ -1,0 +1,88 @@
+{
+    "A1": {
+        "blocked": true
+    },
+    "A2": {
+        "after_sale": "approved",
+        "blocked": true,
+        "confirmed": "refunded",
+        "gross_cents": 10000,
+        "fee_cents": 500,
+        "refund_cents": 2000,
+        "net_cents": 7500,
+        "items_net_cents": 7500
+    },
+    "split": {
+        "count": 2,
+        "held": true,
+        "gross": 220,
+        "sum": 209,
+        "fee": [
+            6,
+            5
+        ]
+    },
+    "A3": {
+        "partial": true,
+        "tickets": 2,
+        "initial_maintenance": 2,
+        "after": {
+            "locked_stock": 0,
+            "maintenance_stock": 0,
+            "rentable_stock": 2
+        }
+    },
+    "A4": {
+        "counts": {
+            "total": 1,
+            "scene": 0,
+            "pending": 0,
+            "confirm": 0,
+            "active": 1,
+            "completed": 0,
+            "cancelled": 0
+        },
+        "filter_ids": {
+            "active": [
+                1
+            ],
+            "completed": []
+        },
+        "reversed": true,
+        "cancelled": 1,
+        "remaining": 1
+    },
+    "A5": {
+        "stopped": "VALIDATION_ERROR:每台设备须填写一个不同的真实机身序列号。"
+    },
+    "A6": {
+        "fields": 27,
+        "suggestions": {
+            "city": "上海",
+            "timezone": "Asia\/Shanghai",
+            "starts_at": "2027-01-15T10:00:00+08:00",
+            "task_goal": "2027年1月15日上午10点，上海室内展会，100人，需要2台机器人，预算8000元。",
+            "indoor": true,
+            "audience": 100,
+            "quantity": 2,
+            "budget_yuan": 8000
+        },
+        "confirmed": [],
+        "products": []
+    },
+    "A7": {
+        "verified_by": "seller:7",
+        "evidence_did": null,
+        "status": "verified_match",
+        "checks": {
+            "declaration": "pass",
+            "model": "pass",
+            "firmware": "pass",
+            "asset": "pass",
+            "evidence": "pass",
+            "device": "pass",
+            "capability_snapshot": "pass"
+        },
+        "after_hash_change": "unverified"
+    }
+}

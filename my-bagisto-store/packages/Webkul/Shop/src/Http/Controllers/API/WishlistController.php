@@ -59,10 +59,11 @@ class WishlistController extends APIController
             ]);
         }
 
+        $customerId = auth()->guard('customer')->user()->id;
         $data = [
             'channel_id'  => core()->getCurrentChannel()->id,
             'product_id'  => $product->id,
-            'customer_id' => auth()->guard()->user()->id,
+            'customer_id' => $customerId,
         ];
 
         if (! $this->wishlistRepository->findOneWhere($data)) {
@@ -78,8 +79,9 @@ class WishlistController extends APIController
         }
 
         $this->wishlistRepository->deleteWhere([
+            'channel_id'  => $data['channel_id'],
             'product_id'  => $product->id,
-            'customer_id' => auth()->guard()->user()->id,
+            'customer_id' => $customerId,
         ]);
 
         return new JsonResource([
@@ -160,7 +162,14 @@ class WishlistController extends APIController
         }
 
         return new JsonResource([
-            'data'    => WishlistResource::collection($this->wishlistRepository->get()),
+            'data' => WishlistResource::collection(
+                $this->wishlistRepository
+                    ->where([
+                        'channel_id'  => core()->getCurrentChannel()->id,
+                        'customer_id' => auth()->guard('customer')->user()->id,
+                    ])
+                    ->get()
+            ),
             'message' => trans('shop::app.customers.account.wishlist.removed'),
         ]);
     }

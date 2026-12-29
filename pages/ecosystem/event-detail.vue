@@ -4,7 +4,7 @@
       <template #right>
         <view class="nav-actions">
           <view
-            v-if="event"
+            v-if="event && features.enableEcosystemFavorites"
             class="nav-fav"
             :class="{ on: event.favorited }"
             role="button"
@@ -65,7 +65,7 @@
             </view>
           </view>
 
-          <view class="reg-card">
+          <view v-if="features.enableMyRegistrations || registration.mode !== 'closed'" class="reg-card">
             <text class="reg-title">报名与参与</text>
             <view
               v-if="registration.mode === 'register'"
@@ -116,7 +116,7 @@
                   </text>
                 </text>
               </view>
-              <view class="competition-track-btn" role="button" tabindex="0" @click="openCompetitionTeam(track.id)">
+              <view v-if="features.enableMyRegistrations" class="competition-track-btn" role="button" tabindex="0" @click="openCompetitionTeam(track.id)">
                 {{ hasMyTeam(track) ? '我的队伍' : '组队参赛' }}
               </view>
             </view>
@@ -172,6 +172,14 @@
           </view>
 
           <view v-if="publishedText" class="publish-line sm-mono">公开时间：{{ publishedText }}</view>
+
+          <view class="scene-lead-card" role="button" tabindex="0" @click="goSceneLead">
+            <view class="scene-lead-copy">
+              <text class="scene-lead-title">举办同款科技节赛事或活动暖场？</text>
+              <text class="scene-lead-sub">预约多机型设备调度与场景方案顾问，30 分钟内响应报价</text>
+            </view>
+            <text class="scene-lead-cta">立即预约 ›</text>
+          </view>
         </view>
       </view>
     </state-view>
@@ -183,6 +191,8 @@ import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
 import { eventApi, competitionApi, favoriteApi } from '@/utils/api'
 import { BASE_URL, SSR_BASE_URL } from '@/utils/config'
+import FEATURES from '@/utils/features'
+import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request'
 import { buildSeo, applySeoToDocument } from '@/utils/ecosystem-seo'
 import {
   normalizeEvent,
@@ -219,6 +229,7 @@ export default {
   components: { NavBar, StateView },
   data() {
     return {
+      features: FEATURES,
       eventId: 0,
       event: null,
       competition: null,
@@ -468,6 +479,13 @@ export default {
         fail: () => uni.showToast({ title: '复制失败，请稍后重试', icon: 'none' }),
       })
       // #endif
+    },
+    goSceneLead() {
+      const name = this.event && this.event.name ? String(this.event.name).trim() : ''
+      const text = name
+        ? `希望参照「${name}」采购或租赁活动暖场/科技节机器人设备及全流程现场方案，请顾问联系确认档期与报价。`
+        : '希望咨询科技节赛事或活动暖场机器人租赁与现场方案报价。'
+      openSceneRequest(sceneDraftPayload({ source: 'scene', text, contact: { name: '', phone: '' } }))
     },
   },
 }
@@ -798,5 +816,40 @@ export default {
   font-size: 22rpx;
   color: #64748B;
   margin-top: 4rpx;
+}
+.scene-lead-card {
+  margin-top: 28rpx;
+  padding: 26rpx 28rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, #EEF4FF 0%, #F8FAFC 100%);
+  border: 1rpx solid #DCE5F5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.scene-lead-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.scene-lead-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #0F172A;
+}
+.scene-lead-sub {
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: #475569;
+}
+.scene-lead-cta {
+  flex-shrink: 0;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #165DFF;
+  white-space: nowrap;
 }
 </style>

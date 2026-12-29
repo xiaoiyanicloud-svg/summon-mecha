@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
+
 use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Listeners\SkillDelivery;
 use Webkul\Shop\Models\Device;
@@ -44,9 +47,8 @@ function hardenEntitlement2(Customer $customer, ?Device $device, string $status,
 {
     return SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 900000 + random_int(1, 90000),
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 900000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'skill_version_id' => $versionId,
         'device_id'        => $device?->id,
         'status'           => $status,
@@ -76,9 +78,8 @@ it('D2 · 未交付的授权仍照常推进到 granted(修复未误伤正向路�
     // granted_at 为空 = 尚未交付
     $entitlement = SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 900000 + random_int(1, 90000),
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 900000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'device_id'        => $device->id,
         'status'           => SkillEntitlement::STATUS_PENDING_BIND,
         'delivery_channel' => 'app',
@@ -124,13 +125,16 @@ it('D3 · 交付失败不吞成静默:留 delivery_failed 痕迹且不让调用�
 
     // 指向不存在的通道 —— 这正是配置漂移的真实故障形态
     $orderId = hskillOrder($customer);
-    $itemId = hskillOrderItem($orderId, hskillProductId());
+    $productId = hskillProductId();
+    $itemId = hskillOrderItem($orderId, $productId);
+    DB::table('orders')->where('id', $orderId)->update(['status' => 'processing']);
+    \Tests\Support\SkillPurchase::receipt($orderId);
 
     SkillEntitlement::create([
         'customer_id'      => $customer->id,
         'order_id'         => $orderId,
         'order_item_id'    => $itemId,
-        'product_id'       => hskillProductId(),
+        'product_id'       => $productId,
         'device_id'        => $device->id,
         'status'           => SkillEntitlement::STATUS_PENDING_BIND,
         'delivery_channel' => 'no-such-channel',

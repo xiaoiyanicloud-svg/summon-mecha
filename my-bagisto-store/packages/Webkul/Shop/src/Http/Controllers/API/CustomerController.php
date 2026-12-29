@@ -650,38 +650,53 @@ class CustomerController extends APIController
             $invoicesPending = Invoice::query()->where('customer_id', $cid)->where('status', Invoice::STATUS_APPLIED)->count();
         }
 
-        // 5. 订单各状态计数
+        $guestKey = $this->guestKey($request);
+
+        // 5. 订单各状态计数（本人订单 + 同设备登录前游客单，并复用 MerchantOrder 履约状态单遍分桶，避免重复计数）
         $orderRows = Order::query()
-            ->where('customer_id', $cid)
-            ->select('status', 'order_type', DB::raw('COUNT(*) as cnt'))
-            ->groupBy('status', 'order_type')
+            ->where(function ($q) use ($cid, $guestKey) {
+                $q->where('customer_id', $cid);
+                if ($guestKey) {
+                    $q->orWhere(function ($gq) use ($guestKey) {
+                        $gq->whereNull('customer_id')->where('guest_key', $guestKey);
+                    });
+                }
+            })
+            ->select('id', 'status', 'order_type')
             ->get();
 
-        $ordersStats = ['pending' => 0, 'confirm' => 0, 'active' => 0, 'completed' => 0, 'total' => 0];
-        foreach ($orderRows as $row) {
-            $cnt = (int) $row->cnt;
-            $ordersStats['total'] += $cnt;
-            if ($row->order_type === 'custom') {
-                $ordersStats['completed'] += $cnt;
-            } elseif (in_array($row->status, ['pending', 'pending_payment'], true)) {
-                $ordersStats['pending'] += $cnt;
-            } elseif ($row->status === 'processing') {
-                $ordersStats['confirm'] += $cnt;
-            } elseif (in_array($row->status, ['completed', 'closed'], true)) {
-                $ordersStats['completed'] += $cnt;
-            } elseif (! in_array($row->status, ['canceled', 'fraud'], true)) {
-                $ordersStats['active'] += $cnt;
-            }
-        }
+        $ordersStats = ['pending' => 0, 'confirm' => 0, 'active' => 0, 'completed' => 0, 'cancelled' => 0, 'total' => 0];
+        if ($orderRows->isNotEmpty()) {
+            $orderIds = $orderRows->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $sceneOrderIds = Schema::hasTable('scene_order_links')
+                ? DB::table('scene_order_links')
+                    ->whereIn('order_id', $orderIds)
+                    ->pluck('order_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->flip()
+                    ->all()
+                : [];
+            $merchantStatuses = Schema::hasTable('merchant_orders')
+                ? DB::table('merchant_orders')
+                    ->whereIn('bagisto_order_id', $orderIds)
+                    ->orderBy('id')
+                    ->get(['bagisto_order_id', 'status'])
+                    ->unique('bagisto_order_id')
+                    ->pluck('status', 'bagisto_order_id')
+                    ->all()
+                : [];
 
-        // 叠加商家在租履约单作为“服务中”真实提醒
-        if (Schema::hasTable('merchant_orders')) {
-            $inUseRentals = MerchantOrder::query()
-                ->where('buyer_id', $cid)
-                ->whereIn('status', [MerchantOrder::STATUS_SHIPPED, MerchantOrder::STATUS_IN_USE])
-                ->count();
-            if ($inUseRentals > $ordersStats['active']) {
-                $ordersStats['active'] = $inUseRentals;
+            foreach ($orderRows as $row) {
+                $oid = (int) $row->id;
+                if (isset($sceneOrderIds[$oid])) {
+                    continue;
+                }
+                $ordersStats['total']++;
+                $mStatus = $merchantStatuses[$oid] ?? null;
+                $bucket = OrderController::resolveListStatusBucket((string) $row->status, (string) ($row->order_type ?? ''), $mStatus ? (string) $mStatus : null);
+                if (isset($ordersStats[$bucket])) {
+                    $ordersStats[$bucket]++;
+                }
             }
         }
 
@@ -720,12 +735,12 @@ class CustomerController extends APIController
         $coopUpdates = false;
         $supplierIssuedCode = false;
         if (Schema::hasTable('cooperation_applications')) {
-            $guestKey = trim((string) $request->header('X-Guest-Key', ''));
+            $coopGuestKey = $guestKey ?: trim((string) $request->header('X-Guest-Key', ''));
             $coops = CooperationApplication::query()
-                ->where(function ($q) use ($cid, $guestKey) {
+                ->where(function ($q) use ($cid, $coopGuestKey) {
                     $q->where('customer_id', $cid);
-                    if (strlen($guestKey) >= 6) {
-                        $q->orWhere('guest_key', $guestKey);
+                    if (strlen($coopGuestKey) >= 6) {
+                        $q->orWhere('guest_key', $coopGuestKey);
                     }
                 })
                 ->limit(30)
@@ -765,7 +780,7 @@ class CustomerController extends APIController
                         'pending'    => $ordersStats['pending'],
                         'processing' => $ordersStats['confirm'] + $ordersStats['active'],
                         'completed'  => $ordersStats['completed'],
-                        'canceled'   => 0,
+                        'canceled'   => $ordersStats['cancelled'],
                     ],
                 ],
                 'assets'     => [

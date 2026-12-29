@@ -44,7 +44,7 @@ class SceneRequestService
                 'source' => $data['source'], 'consent_version' => $data['consent_version'],
                 'created_at' => now('UTC'), 'updated_at' => now('UTC'),
             ]);
-            $sourceSnapshot = isset($data['ai_snapshot']) ? $this->aiSnapshot($data['ai_snapshot'], $schema) : null;
+            $sourceSnapshot = isset($data['ai_snapshot']) ? $this->aiSnapshot($data['ai_snapshot'], $schema, $facts) : null;
             $this->writeRevision($id, 1, $data['original_text'], $facts, $schema, $sourceSnapshot);
             app(SceneIntakeClockService::class)->start(SceneWorkflow::requireRow('scene_requests', $id, false));
             DB::table('scene_request_contacts')->insert([
@@ -76,6 +76,7 @@ class SceneRequestService
             }
             $facts = $this->schemas->validate($data['facts'], $schema);
             $next = (int) $row->revision_no + 1;
+            $this->supplyFollowUp($row, 'revised');
             $this->writeRevision($id, $next, $data['original_text'], $facts, $schema, $previous->source_snapshot ? SceneWorkflow::unpack($previous->source_snapshot) : null);
             DB::table('scene_requests')->where('id', $id)->update(['revision_no' => $next, 'row_version' => $expected + 1, 'state' => 'submitted', 'updated_at' => now('UTC')]);
             app(SceneQuoteLifecycleService::class)->invalidate($id, ['draft', 'in_review', 'approved', 'sent', 'accepted', 'returned'],
@@ -121,7 +122,7 @@ class SceneRequestService
             'occurred_at' => 'nullable|date', 'channel' => 'nullable|in:phone,email,in_person,wechat',
         ])->validate();
 
-        return DB::transaction(function () use ($id, $expected, $action, $data, $actor) {
+        return DB::transaction(function () use ($id, $expected, $action, $data, $actor, $input) {
             $row = SceneWorkflow::requireRow('scene_requests', $id);
             SceneWorkflow::version($row, $expected);
             if (in_array($row->state, ['converted', 'closed', 'cancelled'], true)) {
@@ -134,6 +135,16 @@ class SceneRequestService
                 }
                 $patch += ['assignee_id' => $data['assignee_id'], 'state' => $row->state === 'submitted' ? 'triaged' : $row->state];
                 app(SceneIntakeClockService::class)->routed($id, (int) $data['assignee_id']);
+            } elseif ($action === 'supply') {
+                if (! $row->assignee_id) {
+                    throw new SceneWorkflowException('SCENE_ASSIGN_FIRST', '请先分派需求。', 409);
+                }
+                $response = app(SceneSupplyResponse::class)->validate($row, $input);
+                $this->supplyFollowUp($row, $response['decision']);
+                $data = ['note' => SceneWorkflow::json($response)];
+                app(SceneQuoteLifecycleService::class)->invalidate($id, ['draft', 'in_review', 'approved', 'sent', 'accepted', 'returned'],
+                    'supply_updated', 'admin', $actor);
+                $patch['state'] = 'triaged';
             } elseif ($action === 'contact' && ! empty($data['note']) && ! empty($data['occurred_at']) && ! empty($data['channel'])) {
                 $data['occurred_at'] = SceneTime::occurredAt($data['occurred_at']);
                 app(SceneIntakeClockService::class)->contacted($row, $data['occurred_at']);
@@ -142,6 +153,7 @@ class SceneRequestService
                     throw new SceneWorkflowException('SCENE_ACCEPTED_QUOTE_EXISTS', '已有接受的报价，需先处理商务撤销。', 409);
                 }
                 $patch['state'] = 'closed';
+                $this->supplyFollowUp($row, 'closed');
                 DB::table('scene_service_clocks')->where('request_id', $id)->where('state', 'awaiting_contact')->update(['state' => 'stopped', 'updated_at' => now('UTC')]);
                 DB::table('scene_operation_todos')->where('request_id', $id)->where('state', 'open')->whereIn('kind', ['calendar_unconfigured', 'contact_overdue', 'contact_escalation', 'unassigned_request'])->update(['state' => 'resolved', 'resolution_code' => 'request_closed', 'updated_at' => now('UTC')]);
                 app(SceneQuoteLifecycleService::class)->invalidate($id, ['draft', 'in_review', 'approved', 'sent', 'returned'], 'request_closed', 'admin', $actor);
@@ -156,6 +168,19 @@ class SceneRequestService
         }, 3);
     }
 
+    private function supplyFollowUp(object $request, string $decision): void
+    {
+        DB::table('scene_operation_todos')->where('request_id', $request->id)->where('kind', 'supply_follow_up')->where('state', 'open')
+            ->update(['state' => 'resolved', 'resolution_code' => 'supply_'.$decision, 'updated_at' => now('UTC')]);
+        if (in_array($decision, ['declined', 'pending', 'revised'], true) && $request->assignee_id) {
+            DB::table('scene_operation_todos')->insert([
+                'dedupe_key' => 'supply:'.$request->id.':'.$request->row_version, 'kind' => 'supply_follow_up',
+                'request_id' => $request->id, 'assignee_id' => $request->assignee_id, 'state' => 'open',
+                'created_at' => now('UTC'), 'updated_at' => now('UTC'),
+            ]);
+        }
+    }
+
     public function detail(ScenePrincipal $owner, int $id): array
     {
         $row = $owner->request($id);
@@ -163,7 +188,20 @@ class SceneRequestService
         $quotes = DB::table('scene_quotes')->where('request_id', $id)->where('customer_visible', true)->orderByDesc('version')->get();
         $projects = DB::table('scene_projects')->where('request_id', $id)->get(['id', 'project_no', 'state', 'commercial_state', 'payment_state']);
 
+        $decision = app(SceneSupplyResponse::class)->current($row)['decision'] ?? null;
+        $next = match (true) {
+            in_array($row->state, ['closed', 'cancelled'], true) => '需求已结束，如需调整请重新提交。',
+            $row->state === 'converted' => '请查看项目中的现场任务、验收和售后。',
+            ! $row->assignee_id => '已进入人工分派队列，等待负责人接单。',
+            $row->state === 'accepted' => '已确认报价，等待商务复核和资源落实。',
+            $quotes->contains('state', 'sent') => '请核对报价和档期后确认或退回。',
+            $decision === 'declined' => '候选方未能承接，负责人将核实替代方案。',
+            $decision === 'accepted' => '已有承接回执，等待方案及报价复核。',
+            default => '负责人将核实现场条件、设备和可用档期。',
+        };
+
         return $this->summary($row) + [
+            'assigned' => (bool) $row->assignee_id, 'next_step' => $next,
             'original_text' => $revision->original_text, 'facts' => SceneWorkflow::unpack($revision->facts),
             'schema' => SceneWorkflow::unpack($revision->schema_snapshot),
             'source_snapshot' => $revision->source_snapshot ? SceneWorkflow::unpack($revision->source_snapshot) : null,
@@ -190,27 +228,36 @@ class SceneRequestService
         return Validator::make($input, [
             'scene_id' => 'nullable|integer|min:1|max:4294967295', 'scene_revision_id' => 'nullable|integer|min:1',
             'category' => 'nullable|string|max:40', 'original_text' => 'required|string|max:20000',
-            'facts' => 'present|array|max:30', 'source' => 'required|in:home,scene,robot,ai,legacy_custom',
+            'facts' => 'present|array|max:30', 'source' => 'required|in:home,scene,robot,ai,ticket,legacy_custom',
             'consent_version' => 'required|in:scene-contact-v1',
             'contact' => 'required|array:name,phone,company,wechat',
             'contact.name' => 'required|string|max:100', 'contact.phone' => 'required|string|regex:/^\+?[0-9 -]{7,25}$/',
             'contact.company' => 'nullable|string|max:255', 'contact.wechat' => 'nullable|string|max:100',
-            'ai_snapshot' => 'sometimes|array:version,original_text,suggestions,confirmed_keys',
+            'ai_snapshot' => 'sometimes|array:version,original_text,suggestions,confirmed_keys,rejected_keys',
             'ai_snapshot.version' => 'required_with:ai_snapshot|in:scene-ai-draft-v1', 'ai_snapshot.original_text' => 'required_with:ai_snapshot|string|max:20000',
             'ai_snapshot.suggestions' => 'required_with:ai_snapshot|array|max:30', 'ai_snapshot.confirmed_keys' => 'present_with:ai_snapshot|array|max:30',
+            'ai_snapshot.rejected_keys' => 'sometimes|array|max:30', 'ai_snapshot.rejected_keys.*' => 'required|string|distinct|max:80',
             'ai_snapshot.confirmed_keys.*' => 'required|string|distinct|max:80',
         ])->validate();
     }
 
-    private function aiSnapshot(array $snapshot, array $schema): array
+    private function aiSnapshot(array $snapshot, array $schema, array $facts): array
     {
         $suggestions = $this->schemas->validate($snapshot['suggestions'], $schema);
-        if (array_diff($snapshot['confirmed_keys'], array_keys($suggestions))) {
+        $rejected = $snapshot['rejected_keys'] ?? [];
+        $confirmed = $snapshot['confirmed_keys'] ?? [];
+        foreach ($suggestions as $key => $value) {
+            if ($value !== null && ($facts[$key] ?? null) === $value && ! in_array($key, $confirmed, true)) {
+                throw new SceneWorkflowException('SCENE_AI_CONFIRMATION_INVALID', '请先确认或修改建议值。');
+            }
+        }
+        if (array_intersect($confirmed, $rejected) || array_diff([...$confirmed, ...$rejected], array_keys($suggestions))
+            || array_filter($confirmed, fn ($key) => ! isset($facts[$key]) || $facts[$key] !== $suggestions[$key])) {
             throw new SceneWorkflowException('SCENE_AI_CONFIRMATION_INVALID', '确认项必须来自当前待确认草稿。');
         }
 
         return ['version' => $snapshot['version'], 'original_text' => $snapshot['original_text'], 'suggestions' => $suggestions,
-            'confirmed_keys' => $snapshot['confirmed_keys'], 'trust' => 'customer_confirmed_input_only_not_task_evidence'];
+            'confirmed_keys' => $confirmed, 'rejected_keys' => $rejected, 'trust' => 'customer_confirmed_input_only_not_task_evidence'];
     }
 
     private function writeRevision(int $id, int $no, string $text, array $facts, array $schema, ?array $sourceSnapshot = null): void

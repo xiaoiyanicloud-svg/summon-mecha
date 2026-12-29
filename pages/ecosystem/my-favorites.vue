@@ -4,6 +4,7 @@
 
     <view class="tabs">
       <text
+        v-if="features.enableEcosystemFavorites"
         class="tab"
         :class="{ on: tab === 'event' }"
         role="button"
@@ -11,6 +12,7 @@
         @click="switchTab('event')"
       >赛事活动</text>
       <text
+        v-if="features.enableEcosystemFavorites"
         class="tab"
         :class="{ on: tab === 'content' }"
         role="button"
@@ -86,6 +88,7 @@ import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
 import { favoriteApi, wishlistApi } from '@/utils/api'
 import { BASE_URL } from '@/utils/config'
+import FEATURES from '@/utils/features'
 import {
   errorState,
   formatDateShort,
@@ -100,7 +103,8 @@ export default {
   components: { NavBar, StateView },
   data() {
     return {
-      tab: 'event',
+      features: FEATURES,
+      tab: FEATURES.enableEcosystemFavorites ? 'event' : 'product',
       productKind: 'all',
       productKindFilters: [
         { key: 'all', label: '全部' },
@@ -134,7 +138,9 @@ export default {
   },
   onLoad(options) {
     if (options && ['event', 'content', 'product'].includes(options.tab)) {
-      this.tab = options.tab
+      if (options.tab === 'product' || this.features.enableEcosystemFavorites) {
+        this.tab = options.tab
+      }
     }
     this.reload()
   },

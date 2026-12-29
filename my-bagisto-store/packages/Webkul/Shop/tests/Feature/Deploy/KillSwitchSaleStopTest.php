@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
+
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Customer\Models\Customer;
@@ -156,7 +159,7 @@ function s8AttachAsset(int $versionId): int
         'carrier_type'     => SkillAsset::CARRIER_FILE,
         'file_path'        => $path,
         'file_name'        => 'demo.skill',
-        'file_size'        => 11,
+        'file_hash' => hash('sha256', 'SKILL-BYTES'), 'file_size' => 11,
         'created_at'       => now(),
         'updated_at'       => now(),
     ]);
@@ -165,19 +168,9 @@ function s8AttachAsset(int $versionId): int
 /** 造一条"已支付 + 可用"的授权(付费墙与 isUsable 都越过)。 */
 function s8PaidEntitlement(Customer $customer, int $productId, int $versionId): SkillEntitlement
 {
-    $orderId = DB::table('orders')->insertGetId([
-        'increment_id' => 'S8'.uniqid(),
-        'customer_id'  => $customer->id,
-        'status'       => 'processing', // 已支付,越过付费墙
-        'grand_total'  => 100,
-        'created_at'   => now(),
-        'updated_at'   => now(),
-    ]);
-
     return SkillEntitlement::create([
-        'customer_id'      => $customer->id,
-        'order_id'         => $orderId,
-        'order_item_id'    => random_int(1, 2000000000),
+        'customer_id' => $customer->id,
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId),
         'product_id'       => $productId,
         'skill_version_id' => $versionId,
         'status'           => SkillEntitlement::STATUS_ACTIVE,

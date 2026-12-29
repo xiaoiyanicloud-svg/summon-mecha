@@ -938,6 +938,18 @@ class MerchantTenantService
                     ], static fn ($v) => $v !== null));
             }
 
+            $pricing = array_intersect_key($data, array_flip(['price_cents', 'daily_rent_cents', 'deposit_cents']));
+            if ($pricing && Schema::hasTable('merchant_product_skus')) {
+                $standard = MerchantProductSku::where('product_id', $productId)->where('seller_id', $sellerId)
+                    ->orderBy('id')->lockForUpdate()->first();
+                if ($standard) {
+                    foreach (array_keys($pricing) as $key) {
+                        $standard->$key = $ext->$key;
+                    }
+                    $standard->version++;
+                    $standard->save();
+                }
+            }
             if ($ext->review_status === MerchantProductExt::REVIEW_REJECTED) {
                 $ext->review_status = MerchantProductExt::REVIEW_DRAFT;
                 $ext->reject_reason = null;
@@ -1232,7 +1244,7 @@ class MerchantTenantService
                 $ext->review_status = MerchantProductExt::REVIEW_REJECTED;
                 $ext->reject_reason = $reason;
                 $ext->shelf_status = MerchantProductExt::SHELF_OFF;
-                DB::table('product_flat')->where('product_id', $productId)->update(['status' => 0]);
+                $this->syncAvailability($productId, 0);
             } else {
                 $ext->review_status = MerchantProductExt::REVIEW_APPROVED;
                 $ext->reject_reason = null;
@@ -1284,9 +1296,7 @@ class MerchantTenantService
             $ext->version = (int) $ext->version + 1;
             $ext->save();
 
-            DB::table('product_flat')
-                ->where('product_id', $productId)
-                ->update(['status' => 1, 'updated_at' => now()]);
+            $this->syncAvailability($productId, 1);
 
             $this->ops->log(
                 OperationLog::ACTOR_CUSTOMER,
@@ -1321,9 +1331,7 @@ class MerchantTenantService
             $ext->version = (int) $ext->version + 1;
             $ext->save();
 
-            DB::table('product_flat')
-                ->where('product_id', $productId)
-                ->update(['status' => 0, 'updated_at' => now()]);
+            $this->syncAvailability($productId, 0);
 
             $this->ops->log(
                 OperationLog::ACTOR_CUSTOMER,
@@ -1457,6 +1465,8 @@ class MerchantTenantService
             $actionType = (string) ($data['action_type'] ?? 'stocktake');
 
             // 专项动作 1：将可租库存转入维保锁定（maintenance_lock）
+            $reserved = MerchantAfterSalesTicket::where('product_id', $productId)->where('seller_id', $sellerId)
+                ->where('locks_maintenance_stock', true)->where('maintenance_released', false)->count();
             if ($actionType === 'maintenance_lock') {
                 $qty = max(1, (int) ($data['qty'] ?? 1));
                 if ($ext->rentable_stock < $qty) {
@@ -1468,7 +1478,7 @@ class MerchantTenantService
             // 专项动作 2：维保完成释放回可租库存（maintenance_release）
             elseif ($actionType === 'maintenance_release') {
                 $qty = max(1, (int) ($data['qty'] ?? 1));
-                if ($ext->maintenance_stock < $qty) {
+                if ($ext->maintenance_stock - $reserved < $qty) {
                     throw new RuntimeException('INVALID_STATE:当前维保锁定库存不足，无法释放。', 409);
                 }
                 $ext->maintenance_stock -= $qty;
@@ -1479,6 +1489,10 @@ class MerchantTenantService
                 }
                 if (isset($data['rentable_stock'])) {
                     $ext->rentable_stock = max(0, (int) $data['rentable_stock']);
+                }
+                if (($data['rented_locked_qty'] ?? $data['locked_stock'] ?? $ext->locked_stock) != $ext->locked_stock
+                    || ($data['maintenance_qty'] ?? $data['maintenance_stock'] ?? $ext->maintenance_stock) < $reserved) {
+                    throw new RuntimeException('INVALID_STATE:请通过履约和维保工单释放占用。', 409);
                 }
                 if (isset($data['rented_locked_qty']) || isset($data['locked_stock'])) {
                     $ext->locked_stock = max(0, (int) ($data['rented_locked_qty'] ?? $data['locked_stock']));
@@ -1625,6 +1639,7 @@ class MerchantTenantService
             $ext = MerchantProductExt::query()
                 ->with('product')
                 ->where('seller_id', $sellerId)
+                ->where('shop_id', $shop->id)
                 ->where('product_id', $productId)
                 ->lockForUpdate()
                 ->first();
@@ -1644,6 +1659,9 @@ class MerchantTenantService
 
             $rentalDays = max(1, (int) ($data['rental_days'] ?? $ext->min_rent_days ?? 1));
 
+            $terms = MerchantLineTerms::resolve($ext, $fulfillmentType === 'rental', $rentalDays, $qty, $data);
+            MerchantLineTerms::reserve($terms['sku'], $fulfillmentType === 'rental', $qty);
+            $skuCode = $terms['sku']?->sku_code ?? $skuCode;
             if ($fulfillmentType === 'rental') {
                 if ($ext->rentable_stock < $qty) {
                     throw new RuntimeException('INVALID_STATE:当前可租可用库存不足（剩余 '.$ext->rentable_stock.' 台），禁止超租。', 409);
@@ -1651,10 +1669,10 @@ class MerchantTenantService
                 $ext->rentable_stock -= $qty;
                 $ext->locked_stock += $qty;
 
-                $dailyCents = (int) ($ext->daily_rent_cents ?: $ext->price_cents);
+                $dailyCents = $terms['unit'];
                 $unitPriceCents = $dailyCents;
                 $subtotalCents = $dailyCents * $rentalDays * $qty;
-                $depositCents = ((int) $ext->deposit_cents) * $qty;
+                $depositCents = $terms['deposit'] * $qty;
             } else {
                 if ($ext->sellable_stock < $qty) {
                     throw new RuntimeException('INVALID_STATE:当前可售库存不足（剩余 '.$ext->sellable_stock.' 件），禁止超卖。', 409);
@@ -1662,7 +1680,7 @@ class MerchantTenantService
                 $ext->sellable_stock -= $qty;
                 $ext->locked_stock += $qty;
 
-                $unitPriceCents = (int) $ext->price_cents;
+                $unitPriceCents = $terms['unit'];
                 $subtotalCents = $unitPriceCents * $qty;
                 $depositCents = 0;
             }
@@ -1671,21 +1689,19 @@ class MerchantTenantService
             $ext->save();
 
             $orderNo = ($fulfillmentType === 'rental' ? 'RNT-' : 'ORD-').date('Ymd').'-'.strtoupper(Str::random(6));
-            $contractNo = $fulfillmentType === 'rental' ? ('CTR-'.date('Ymd').'-'.strtoupper(Str::random(6))) : null;
-
             $order = MerchantOrder::create([
                 'order_no'             => $orderNo,
                 'seller_id'            => $sellerId,
                 'shop_id'              => $shop->id,
                 'product_id'           => $productId,
-                'sku_id'               => isset($data['sku_id']) ? (int) $data['sku_id'] : null,
-                'rental_plan_id'       => isset($data['rental_plan_id']) ? (int) $data['rental_plan_id'] : null,
+                'sku_id'               => $terms['sku']?->id,
+                'rental_plan_id'       => $terms['plan_id'],
                 'fulfillment_type'     => $fulfillmentType,
                 'product_name'         => $productName,
                 'sku_code'             => $skuCode,
                 'buyer_name'           => trim((string) ($data['buyer_name'] ?? '企业客户')),
-                'buyer_phone'          => trim((string) ($data['buyer_phone'] ?? '13800000000')),
-                'shipping_address'     => trim((string) ($data['shipping_address'] ?? '深圳市南山区科技园交付点')),
+                'buyer_phone'          => trim((string) ($data['buyer_phone'] ?? '')),
+                'shipping_address'     => trim((string) ($data['shipping_address'] ?? '')),
                 'qty'                  => $qty,
                 'rental_days'          => $rentalDays,
                 'rental_start_at'      => $fulfillmentType === 'rental' ? now() : null,
@@ -1697,9 +1713,9 @@ class MerchantTenantService
                 'overdue_fee_cents'    => 0,
                 'refund_deposit_cents' => $depositCents,
                 'status'               => MerchantOrder::STATUS_PENDING_SHIPMENT,
-                'contract_no'          => $contractNo,
-                'contract_status'      => $fulfillmentType === 'rental' ? 'signed' : 'not_required',
-                'contract_signed_at'   => $fulfillmentType === 'rental' ? now() : null,
+                'contract_no'          => null,
+                'contract_status'      => $fulfillmentType === 'rental' ? 'pending' : 'not_required',
+                'contract_signed_at'   => null,
                 'version'              => 1,
             ]);
 
@@ -1763,12 +1779,8 @@ class MerchantTenantService
         $sellerId = $this->resolveSellerId($shopOrSellerId);
         $actorId = $this->resolveCustomerId($actor);
 
-        return DB::transaction(function () use ($sellerId, $actorId, $orderId, $data) {
-            $order = MerchantOrder::query()
-                ->where('seller_id', $sellerId)
-                ->where('id', $orderId)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($shopOrSellerId, $sellerId, $actorId, $orderId, $data) {
+            $order = $this->lockLine($shopOrSellerId, $sellerId, $orderId);
 
             if (! $order) {
                 throw (new ModelNotFoundException)->setModel(MerchantOrder::class, [$orderId]);
@@ -1778,19 +1790,49 @@ class MerchantTenantService
                 throw new RuntimeException('INVALID_STATE:当前订单状态（'.$order->status.'）不允许重复发货。', 409);
             }
 
-            $order->carrier = trim((string) ($data['carrier'] ?? '顺丰大件特快'));
-            $order->tracking_no = trim((string) ($data['tracking_no'] ?? ('SF'.date('YmdHis'))));
-            $order->device_sn = ! empty($data['device_sn']) ? strtoupper(trim((string) $data['device_sn'])) : ('SN-'.strtoupper(Str::random(8)));
+            $serials = preg_split('/[\s,，]+/u', strtoupper(trim($data['device_sn'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
+            if ($order->fulfillment_type === 'rental' || $serials) {
+                if (count(array_unique($serials)) !== count($serials) || count($serials) !== (int) $order->qty) {
+                    throw new RuntimeException('VALIDATION_ERROR:每台设备须填写一个不同的真实机身序列号。', 422);
+                }
+                sort($serials);
+                foreach ($serials as $serial) {
+                    if (! preg_match('/^[A-Z0-9_.:-]{1,64}$/D', $serial)) {
+                        throw new RuntimeException('VALIDATION_ERROR:设备序列号格式错误。', 422);
+                    }
+                }
+            }
+            OrderFunds::assertPaid($order);
+            OrderFunds::settledRefunds($order);
+            foreach ($serials as $serial) {
+                $bindings = Schema::hasTable('device_binding')
+                    ? DB::table('device_binding')->where('sn', $serial)->lockForUpdate()->pluck('id') : collect();
+                if ($bindings->count() > 1 || $serial === strtoupper(trim($data['tracking_no'] ?? ''))) {
+                    throw new RuntimeException('VALIDATION_ERROR:序列号对应多个档案或与运单号相同，请复核。', 422);
+                }
+                app(\Webkul\Shop\Services\Scenes\SceneAssetGuard::class)->forShipment($bindings->first(), (int) $order->product_id);
+                if (! DB::table('merchant_order_devices')->insertOrIgnore([
+                    'binding_id' => $bindings->first(),
+                    'merchant_order_id' => $order->id, 'serial' => $serial, 'occupied_serial' => $serial,
+                    'created_at' => now(), 'updated_at' => now(),
+                ])) {
+                    throw new RuntimeException('INVALID_STATE:设备已出库或在维修。', 409);
+                }
+            }
+            $order->carrier = trim($data['carrier'] ?? '');
+            $order->tracking_no = trim($data['tracking_no'] ?? '');
+            if ($order->tracking_no === '') {
+                throw new RuntimeException('VALIDATION_ERROR:请填写真实物流或自提凭证号。', 422);
+            }
+            $order->device_sn = $serials[0] ?? null;
             $order->shipped_at = now();
-            $order->status = $order->fulfillment_type === 'rental'
-                ? MerchantOrder::STATUS_IN_USE
-                : MerchantOrder::STATUS_SHIPPED;
+            $order->status = MerchantOrder::STATUS_SHIPPED;
             $order->version = (int) $order->version + 1;
             $order->save();
 
             $this->syncBagistoOrderStatus($order->bagisto_order_id ? (int) $order->bagisto_order_id : null);
 
-            $this->ops->log(
+            $this->ops->logOrFail(
                 OperationLog::ACTOR_CUSTOMER,
                 $actorId,
                 'merchant.order.ship',
@@ -1806,23 +1848,47 @@ class MerchantTenantService
             );
 
             return $order;
-        });
+        }, 3);
     }
 
-    /**
-     * 租赁设备归还登记（in_use / shipped -> returned_inspecting）
-     */
+    public function handoverOrder(MerchantShop $shop, int $actor, int $id, string $reference): MerchantOrder
+    {
+        return DB::transaction(function () use ($shop, $actor, $id, $reference) {
+            $order = $this->lockLine($shop, (int) $shop->seller_id, $id);
+            if (! $order) {
+                throw (new ModelNotFoundException)->setModel(MerchantOrder::class, [$id]);
+            }
+            if ($order->handed_over_at && $order->handover_ref === trim($reference)) {
+                return $order;
+            }
+            if ($order->status !== 'shipped' || ! $order->shipped_at || $order->handed_over_at || trim($reference) === '') {
+                throw new RuntimeException('INVALID_STATE:仅已发货且未交接订单可以登记签收凭证。', 409);
+            }
+            OrderFunds::assertPaid($order);
+            OrderFunds::settledRefunds($order);
+            if ($order->fulfillment_type === 'rental') {
+                if (DB::table('merchant_order_devices')->where('merchant_order_id', $id)->count() !== $order->qty) {
+                    throw new RuntimeException('INVALID_STATE:设备分配记录不完整。', 409);
+                }
+                $order->status = 'in_use';
+            }
+            $order->handover_ref = trim($reference);
+            $order->handed_over_at = now();
+            $order->version++;
+            $order->save();
+            $this->ops->logOrFail(OperationLog::ACTOR_CUSTOMER, $actor, 'merchant.order.handover', 'merchant_order', $id);
+
+            return $order;
+        }, 3);
+    }
+
     public function returnOrder(MerchantShop|int $shopOrSellerId, Customer|int $actor, int $orderId, array $data = []): MerchantOrder
     {
         $sellerId = $this->resolveSellerId($shopOrSellerId);
         $actorId = $this->resolveCustomerId($actor);
 
-        return DB::transaction(function () use ($sellerId, $actorId, $orderId, $data) {
-            $order = MerchantOrder::query()
-                ->where('seller_id', $sellerId)
-                ->where('id', $orderId)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($shopOrSellerId, $sellerId, $actorId, $orderId, $data) {
+            $order = $this->lockLine($shopOrSellerId, $sellerId, $orderId);
 
             if (! $order) {
                 throw (new ModelNotFoundException)->setModel(MerchantOrder::class, [$orderId]);
@@ -1832,18 +1898,26 @@ class MerchantTenantService
                 throw new RuntimeException('INVALID_STATE:仅租赁订单支持归还登记流转。', 409);
             }
 
-            if (! in_array($order->status, [MerchantOrder::STATUS_SHIPPED, MerchantOrder::STATUS_IN_USE], true)) {
+            if ($order->status !== MerchantOrder::STATUS_IN_USE) {
                 throw new RuntimeException('INVALID_STATE:当前租赁订单状态（'.$order->status.'）无法登记归还。', 409);
             }
 
-            $order->return_carrier = trim((string) ($data['return_carrier'] ?? '顺丰逆向物流'));
-            $order->return_tracking_no = trim((string) ($data['return_tracking_no'] ?? ('RET'.date('YmdHis'))));
-            $order->returned_at = now();
+            $batch = $this->deviceBatch($order, $data, false);
+            if ($batch->isNotEmpty()) {
+                DB::table('merchant_order_devices')->whereIn('id', $batch->pluck('id'))->update([
+                    'returned_at' => now(), 'return_ref' => $data['return_tracking_no'] ?? null, 'updated_at' => now(),
+                ]);
+            }
+            $order->return_carrier = trim((string) ($data['return_carrier'] ?? ''));
+            $order->return_tracking_no = trim((string) ($data['return_tracking_no'] ?? ''));
+            if (! DB::table('merchant_order_devices')->where('merchant_order_id', $orderId)->whereNull('returned_at')->exists()) {
+                $order->returned_at = now();
+            }
             $order->status = MerchantOrder::STATUS_RETURNED_INSPECTING;
             $order->version = (int) $order->version + 1;
             $order->save();
 
-            $this->ops->log(
+            $this->ops->logOrFail(
                 OperationLog::ACTOR_CUSTOMER,
                 $actorId,
                 'merchant.order.return',
@@ -1857,7 +1931,7 @@ class MerchantTenantService
             );
 
             return $order;
-        });
+        }, 3);
     }
 
     /**
@@ -1868,12 +1942,8 @@ class MerchantTenantService
         $sellerId = $this->resolveSellerId($shopOrSellerId);
         $actorId = $this->resolveCustomerId($actor);
 
-        return DB::transaction(function () use ($sellerId, $actorId, $orderId, $data) {
-            $order = MerchantOrder::query()
-                ->where('seller_id', $sellerId)
-                ->where('id', $orderId)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($shopOrSellerId, $sellerId, $actorId, $orderId, $data) {
+            $order = $this->lockLine($shopOrSellerId, $sellerId, $orderId);
 
             if (! $order) {
                 throw (new ModelNotFoundException)->setModel(MerchantOrder::class, [$orderId]);
@@ -1888,17 +1958,34 @@ class MerchantTenantService
                 throw new RuntimeException('VALIDATION_ERROR:无效的验机结论：'.$result, 422);
             }
 
-            $damageCents = max(0, min((int) $order->deposit_cents, (int) ($data['damage_deduct_cents'] ?? 0)));
-            $overdueCents = max(0, min((int) $order->deposit_cents - $damageCents, (int) ($data['overdue_fee_cents'] ?? 0)));
-            $refundDepositCents = max(0, (int) $order->deposit_cents - $damageCents - $overdueCents);
-
-            $order->inspection_result = $result;
-            $order->inspection_notes = trim((string) ($data['inspection_notes'] ?? ($result === 'passed' ? '整机关节与传感器检测完好' : '存在外观/部件受损')));
-            $order->damage_deduct_cents = $damageCents;
-            $order->overdue_fee_cents = $overdueCents;
+            $devices = $this->deviceBatch($order, $data, true);
+            $qty = $devices->count() ?: (int) $order->qty;
+            $damageCents = (int) ($data['damage_deduct_cents'] ?? 0);
+            $overdueCents = (int) ($data['overdue_fee_cents'] ?? 0);
+            $order->damage_deduct_cents += $damageCents;
+            $order->overdue_fee_cents += $overdueCents;
+            $refundDepositCents = (int) $order->deposit_cents - $order->damage_deduct_cents - $order->overdue_fee_cents;
+            if ($damageCents < 0 || $overdueCents < 0 || $refundDepositCents < 0 || ($result === 'passed' && $damageCents)) {
+                throw new RuntimeException('VALIDATION_ERROR:扣费不符合验机结论或超过可用押金。', 422);
+            }
+            $notes = trim($data['inspection_notes'] ?? '');
+            foreach ($devices as $index => $device) {
+                DB::table('merchant_order_devices')->where('id', $device->id)->update([
+                    'inspected_at' => now(), 'inspection_result' => $result, 'inspection_notes' => $notes,
+                    'damage_cents' => intdiv($damageCents, $qty) + ($index < $damageCents % $qty ? 1 : 0),
+                    'overdue_cents' => intdiv($overdueCents, $qty) + ($index < $overdueCents % $qty ? 1 : 0),
+                    'updated_at' => now(),
+                ]);
+            }
+            $pending = DB::table('merchant_order_devices')->where('merchant_order_id', $orderId)->whereNull('inspected_at')->get();
+            $rank = ['passed' => 1, 'minor_damage' => 2, 'major_damage' => 3];
+            if (($rank[$order->inspection_result] ?? 0) <= $rank[$result]) {
+                $order->inspection_result = $result;
+                $order->inspection_notes = $notes;
+            }
             $order->refund_deposit_cents = $refundDepositCents;
-            $order->status = 'inspected';
-            $order->inspected_at = now();
+            $order->status = $pending->isEmpty() ? 'inspected' : ($pending->whereNotNull('returned_at')->isEmpty() ? 'in_use' : 'returned_inspecting');
+            $order->inspected_at = $pending->isEmpty() ? now() : null;
             $order->version = (int) $order->version + 1;
             $order->save();
 
@@ -1909,34 +1996,36 @@ class MerchantTenantService
                 ->lockForUpdate()
                 ->first();
 
+            if (! $ext || $ext->locked_stock < $qty) {
+                throw new RuntimeException('INVALID_STATE:锁定库存不足，请先核对库存记录。', 409);
+            }
             if ($ext) {
-                $qty = max(1, (int) $order->qty);
                 $ext->locked_stock = max(0, (int) $ext->locked_stock - $qty);
 
+                MerchantLineTerms::release($order, $qty, $result === 'major_damage' ? 'damage' : 'returned');
                 if ($result === 'major_damage') {
-                    // 严重受损：转入维保锁定库存 + 自动创建一条维保工单
+                    // 严重受损：转入维保锁定库存 + 按台创建维保工单
                     $ext->maintenance_stock = (int) $ext->maintenance_stock + $qty;
                     $lockAction = 'maintenance_lock';
 
-                    if (Schema::hasTable('merchant_after_sales_tickets')) {
-                        MerchantAfterSalesTicket::create([
-                            'ticket_no'               => 'MNT-'.date('Ymd').'-'.strtoupper(Str::random(5)),
-                            'seller_id'               => $sellerId,
-                            'shop_id'                 => $order->shop_id,
-                            'merchant_order_id'       => $order->id,
-                            'product_id'              => $order->product_id,
-                            'ticket_type'             => 'maintenance',
-                            'device_sn'               => $order->device_sn,
-                            'requester_name'          => '验机中心自动建单',
-                            'reason'                  => '归还验机判定严重受损（'.$order->inspection_notes.'），需检修合格后释放库存',
-                            'status'                  => MerchantAfterSalesTicket::STATUS_OPEN,
-                            'compensation_cents'      => $damageCents,
-                            'locks_maintenance_stock' => true,
-                            'maintenance_released'    => false,
-                            'version'                 => 1,
+                    // 旧单没有逐台分配记录时仍按数量建立可单独追踪的工单。
+                    for ($i = 0; $i < $qty; $i++) {
+                        $device = $devices->get($i);
+                        $ticket = MerchantAfterSalesTicket::create([
+                            'ticket_no' => 'MNT-'.Str::uuid(), 'seller_id' => $sellerId,
+                            'shop_id' => $order->shop_id, 'merchant_order_id' => $order->id,
+                            'product_id' => $order->product_id, 'ticket_type' => 'maintenance',
+                            'device_sn' => $device?->serial ?? ($i === 0 ? $order->device_sn : null),
+                            'requester_name' => '验机中心', 'reason' => mb_substr('归还验机需检修 '.$order->inspection_notes, 0, 500),
+                            'status' => 'open', 'compensation_cents' => intdiv($damageCents, $qty) + ($i < $damageCents % $qty ? 1 : 0),
+                            'locks_maintenance_stock' => true, 'maintenance_released' => false, 'version' => 1,
                         ]);
+                        if ($device) {
+                            DB::table('merchant_order_devices')->where('id', $device->id)->update(['maintenance_ticket_id' => $ticket->id]);
+                        }
                     }
                 } else {
+                    DB::table('merchant_order_devices')->whereIn('id', $devices->pluck('id'))->update(['occupied_serial' => null]);
                     // 验机通过或轻微磨损：直接释放回可租可用库存
                     $ext->rentable_stock = (int) $ext->rentable_stock + $qty;
                     $lockAction = 'return_release';
@@ -1963,7 +2052,7 @@ class MerchantTenantService
                 }
             }
 
-            $this->ops->log(
+            $this->ops->logOrFail(
                 OperationLog::ACTOR_CUSTOMER,
                 $actorId,
                 'merchant.order.inspect',
@@ -1979,7 +2068,7 @@ class MerchantTenantService
             );
 
             return $order;
-        });
+        }, 3);
     }
 
     /**
@@ -1990,31 +2079,39 @@ class MerchantTenantService
         $sellerId = $this->resolveSellerId($shopOrSellerId);
         $actorId = $this->resolveCustomerId($actor);
 
-        return DB::transaction(function () use ($sellerId, $actorId, $orderId) {
-            $order = MerchantOrder::query()
-                ->where('seller_id', $sellerId)
-                ->where('id', $orderId)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($shopOrSellerId, $sellerId, $actorId, $orderId) {
+            $order = $this->lockLine($shopOrSellerId, $sellerId, $orderId);
 
             if (! $order) {
                 throw (new ModelNotFoundException)->setModel(MerchantOrder::class, [$orderId]);
             }
 
-            if ($order->fulfillment_type === 'rental' && ! $order->inspected_at) {
-                throw new RuntimeException('INVALID_STATE:租赁订单必须先完成归还验机定损后才能完结。', 409);
+            if ($order->status === 'completed') {
+                return $order;
             }
-
-            if ($order->fulfillment_type === 'sale' && $order->status === MerchantOrder::STATUS_SHIPPED) {
-                $ext = MerchantProductExt::query()
-                    ->where('seller_id', $sellerId)
-                    ->where('product_id', $order->product_id)
-                    ->lockForUpdate()
-                    ->first();
-                if ($ext) {
-                    $ext->locked_stock = max(0, (int) $ext->locked_stock - (int) $order->qty);
-                    $ext->save();
+            if (! $order->shipped_at || ! $order->handed_over_at || ! $order->handover_ref) {
+                throw new RuntimeException('INVALID_STATE:须先发货并登记签收凭证。', 409);
+            }
+            OrderFunds::assertPaid($order);
+            OrderFunds::settledRefunds($order);
+            if ($order->fulfillment_type === 'rental') {
+                if ($order->status !== 'inspected' || ! $order->returned_at || ! $order->inspected_at) {
+                    throw new RuntimeException('INVALID_STATE:请先完成归还和验机。', 409);
                 }
+                OrderFunds::assertDepositClosed($order);
+            } elseif ($order->fulfillment_type === 'sale' && $order->status === 'shipped') {
+                $ext = MerchantProductExt::where('seller_id', $sellerId)->where('product_id', $order->product_id)
+                    ->lockForUpdate()->first();
+                if (! $ext || $ext->locked_stock < $order->qty) {
+                    throw new RuntimeException('INVALID_STATE:锁定库存不足。', 409);
+                }
+                MerchantLineTerms::release($order, $order->qty, 'sold');
+                $ext->locked_stock -= $order->qty;
+                $ext->version++;
+                $ext->save();
+                DB::table('merchant_order_devices')->where('merchant_order_id', $orderId)->update(['occupied_serial' => null]);
+            } else {
+                throw new RuntimeException('INVALID_STATE:当前不能完结。', 409);
             }
 
             $order->status = MerchantOrder::STATUS_COMPLETED;
@@ -2024,7 +2121,7 @@ class MerchantTenantService
 
             $this->syncBagistoOrderStatus($order->bagisto_order_id ? (int) $order->bagisto_order_id : null);
 
-            $this->ops->log(
+            $this->ops->logOrFail(
                 OperationLog::ACTOR_CUSTOMER,
                 $actorId,
                 'merchant.order.complete',
@@ -2039,7 +2136,7 @@ class MerchantTenantService
             );
 
             return $order;
-        });
+        }, 3);
     }
 
     /**
@@ -2054,12 +2151,8 @@ class MerchantTenantService
             ? ($data['party'] ?? $data['cancel_party'] ?? 'merchant')
             : 'merchant';
 
-        return DB::transaction(function () use ($sellerId, $actorId, $orderId, $reason, $party) {
-            $order = MerchantOrder::query()
-                ->where('seller_id', $sellerId)
-                ->where('id', $orderId)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($shopOrSellerId, $sellerId, $actorId, $orderId, $reason, $party) {
+            $order = $this->lockLine($shopOrSellerId, $sellerId, $orderId);
 
             if (! $order) {
                 throw (new ModelNotFoundException)->setModel(MerchantOrder::class, [$orderId]);
@@ -2069,6 +2162,19 @@ class MerchantTenantService
                 throw new RuntimeException('INVALID_STATE:仅允许对待发货状态的订单执行取消操作（当前状态：'.$order->status.'）。', 409);
             }
 
+            if ($order->bagisto_order_id) {
+                $parent = DB::table('orders')->find($order->bagisto_order_id);
+                if (! $parent || ! in_array($parent->status, ['pending', 'pending_payment'], true)
+                    || MerchantOrder::where('bagisto_order_id', $parent->id)->count() > 1) {
+                    throw new RuntimeException('INVALID_STATE:已收款或合单请走整单取消或售后流程。', 409);
+                }
+            }
+            if (DB::table('merchant_cash_records')->whereIn('active_key', [
+                'merchant:'.$orderId, 'deposit:'.$orderId, 'order:'.$order->bagisto_order_id,
+            ])->lockForUpdate()->exists()) {
+                throw new RuntimeException('INVALID_STATE:已登记收款，请先处理资金核对。', 409);
+            }
+
             // 释放锁定的库存，原路归还
             $ext = MerchantProductExt::query()
                 ->where('seller_id', $sellerId)
@@ -2076,8 +2182,12 @@ class MerchantTenantService
                 ->lockForUpdate()
                 ->first();
 
+            if (! $ext || $ext->locked_stock < $order->qty) {
+                throw new RuntimeException('INVALID_STATE:锁定库存不足，请先核对库存记录。', 409);
+            }
             if ($ext) {
                 $qty = max(1, (int) $order->qty);
+                MerchantLineTerms::release($order, $qty, 'cancel');
                 $ext->locked_stock = max(0, (int) $ext->locked_stock - $qty);
                 if ($order->fulfillment_type === 'rental') {
                     $ext->rentable_stock = (int) $ext->rentable_stock + $qty;
@@ -2114,7 +2224,7 @@ class MerchantTenantService
 
             $this->syncBagistoOrderStatus($order->bagisto_order_id ? (int) $order->bagisto_order_id : null);
 
-            $this->ops->log(
+            $this->ops->logOrFail(
                 OperationLog::ACTOR_CUSTOMER,
                 $actorId,
                 'merchant.order.cancel',
@@ -2129,7 +2239,7 @@ class MerchantTenantService
             );
 
             return $order;
-        });
+        }, 3);
     }
 
     /**
@@ -2150,7 +2260,7 @@ class MerchantTenantService
             return;
         }
 
-        $siblings = MerchantOrder::query()->where('bagisto_order_id', $bagistoOrderId)->get(['status']);
+        $siblings = MerchantOrder::query()->where('bagisto_order_id', $bagistoOrderId)->orderBy('id')->lockForUpdate()->get(['status']);
         if ($siblings->isEmpty()) {
             return;
         }
@@ -2159,7 +2269,7 @@ class MerchantTenantService
         $active = array_values(array_filter($statuses, fn ($s) => $s !== MerchantOrder::STATUS_CANCELLED));
 
         if ($active === []) {
-            if ($bagistoOrder->status === 'pending') {
+            if (in_array($bagistoOrder->status, ['pending', 'pending_payment'], true)) {
                 $bagistoOrder->status = 'canceled';
                 $bagistoOrder->save();
                 \Illuminate\Support\Facades\Event::dispatch('sales.order.cancel.after', $bagistoOrder);
@@ -2170,7 +2280,7 @@ class MerchantTenantService
 
         $allCompleted = count(array_filter($active, fn ($s) => $s === MerchantOrder::STATUS_COMPLETED)) === count($active);
         if ($allCompleted) {
-            if ($bagistoOrder->status !== 'completed') {
+            if ($bagistoOrder->status === 'processing' && OrderFunds::paid($bagistoOrder)) {
                 $bagistoOrder->status = 'completed';
                 $bagistoOrder->save();
             }
@@ -2178,16 +2288,7 @@ class MerchantTenantService
             return;
         }
 
-        $anyShippedOrInUse = count(array_filter($active, fn ($s) => in_array($s, [
-            MerchantOrder::STATUS_SHIPPED,
-            MerchantOrder::STATUS_IN_USE,
-            MerchantOrder::STATUS_RETURNED_INSPECTING,
-        ], true))) > 0;
-
-        if ($anyShippedOrInUse && $bagistoOrder->status === 'pending') {
-            $bagistoOrder->status = 'processing';
-            $bagistoOrder->save();
-        }
+        // 仅在全部已取消或全部履约完结时同步主单状态；严禁因发货动作把未付款的 pending 主单洗白成 processing。
     }
 
     public function listOrders(MerchantShop|int $shopOrSellerId, array $filters = [], int $perPage = 15): LengthAwarePaginator
@@ -2196,7 +2297,8 @@ class MerchantTenantService
         $timezone = $shopOrSellerId instanceof MerchantShop ? $shopOrSellerId->timezone : 'Asia/Shanghai';
 
         if (Schema::hasTable('merchant_orders')) {
-            $query = MerchantOrder::query()->where('seller_id', $sellerId);
+            $query = MerchantOrder::query()->where('seller_id', $sellerId)
+            ->when($shopOrSellerId instanceof MerchantShop, fn ($q) => $q->where('shop_id', $shopOrSellerId->id));
 
             if (! empty($filters['fulfillment_type'])) {
                 $query->where('fulfillment_type', (string) $filters['fulfillment_type']);
@@ -2258,22 +2360,28 @@ class MerchantTenantService
             $maskedAddress = '—';
         }
 
+        $parent = $o->bagisto_order_id ? DB::table('orders')->find($o->bagisto_order_id) : null;
+        $paid = $o->bagisto_order_id ? ($parent && OrderFunds::paid($parent))
+            : OrderFunds::confirmed('merchant', $o->id, $o->subtotal_cents - $o->discount_cents);
+        $depositPaid = OrderFunds::confirmed('deposit', $o->id, (int) $o->deposit_cents);
+        $depositReturned = OrderFunds::confirmed('deposit_return', $o->id, (int) $o->refund_deposit_cents);
+
         // 履约全链路节点时间线
         $timeline = [
             [
-                'title'  => '订单创建与支付',
+                'title'  => '订单创建',
                 'time'   => $this->formatTimeForShop($o->created_at, $timezone),
                 'status' => 'done',
-                'desc'   => '订单已支付成功，履约类型：' . ($o->fulfillment_type === 'rental' ? '设备租赁' : '整机/配件售卖'),
+                'desc'   => ($paid ? '已核实收款，' : '未核实收款，').'履约类型：' . ($o->fulfillment_type === 'rental' ? '设备租赁' : '整机/配件售卖'),
             ],
         ];
 
         if ($o->fulfillment_type === 'rental') {
             $timeline[] = [
-                'title'  => '电子租赁合同',
+                'title'  => '租赁合同',
                 'time'   => $this->formatTimeForShop($o->contract_signed_at, $timezone),
                 'status' => $o->contract_signed_at ? 'done' : ($o->status === MerchantOrder::STATUS_CANCELLED ? 'cancelled' : 'wait'),
-                'desc'   => $o->contract_signed_at ? ('已签署在线电子合同（' . $o->contract_no . '）') : '等待买家完成在线免押/实名合同签署',
+                'desc'   => $o->contract_signed_at ? ('已登记签约凭证（' . $o->contract_no . '）') : '尚未登记已签合同',
             ];
         }
 
@@ -2282,7 +2390,7 @@ class MerchantTenantService
                 'title'  => '仓库发货与序列号绑定',
                 'time'   => $this->formatTimeForShop($o->shipped_at, $timezone),
                 'status' => 'done',
-                'desc'   => ($o->carrier ?: '顺丰特快') . '（单号：' . $o->tracking_no . '），出库绑定机器 SN：' . ($o->device_sn ?: '未登记'),
+                'desc'   => ($o->carrier ?: '物流或自提') . '（单号：' . $o->tracking_no . '），出库绑定机器 SN：' . ($o->device_sn ?: '未登记'),
             ];
         } else {
             $timeline[] = [
@@ -2293,6 +2401,10 @@ class MerchantTenantService
             ];
         }
 
+        if ($o->handed_over_at) {
+            $timeline[] = ['title' => '交接已确认', 'desc' => $o->handover_ref, 'status' => 'done',
+                'time' => $this->formatTimeForShop($o->handed_over_at, $timezone)];
+        }
         if ($o->fulfillment_type === 'rental') {
             if ($o->returned_at) {
                 $timeline[] = [
@@ -2301,7 +2413,7 @@ class MerchantTenantService
                     'status' => 'done',
                     'desc'   => ($o->return_carrier ?: '回寄物流') . '（单号：' . ($o->return_tracking_no ?: '—') . '）',
                 ];
-            } elseif (in_array($o->status, [MerchantOrder::STATUS_SHIPPED, MerchantOrder::STATUS_IN_USE], true)) {
+            } elseif ($o->status === MerchantOrder::STATUS_IN_USE) {
                 $timeline[] = [
                     'title'  => '在租履约中',
                     'time'   => null,
@@ -2347,13 +2459,16 @@ class MerchantTenantService
                 'title'  => '订单履约完结',
                 'time'   => $this->formatTimeForShop($o->completed_at, $timezone),
                 'status' => 'done',
-                'desc'   => '整单履约完毕，进入结算池，押金原路解冻或退还。',
+                'desc'   => '履约完毕，款项以核销凭证为准。',
             ];
         }
 
         return [
             'id'                      => (int) $o->id,
             'order_id'                => (int) $o->id,
+            'payment_confirmed'       => $paid,
+            'deposit_received_cents'  => $depositPaid ? (int) $o->deposit_cents : 0,
+            'deposit_returned_cents'  => $depositReturned ? (int) $o->refund_deposit_cents : 0,
             'order_no'                => (string) $o->order_no,
             'increment_id'            => (string) $o->order_no,
             'seller_id'               => (int) $o->seller_id,
@@ -2397,6 +2512,10 @@ class MerchantTenantService
             'device_sn'               => $o->device_sn,
             'carrier'                 => $o->carrier,
             'tracking_no'             => $o->tracking_no,
+            'handover_ref'            => $o->handover_ref,
+            'device_progress'         => DB::table('merchant_order_devices')->where('merchant_order_id', $o->id)
+                ->get(['serial', 'returned_at', 'inspected_at', 'inspection_result', 'maintenance_ticket_id'])->all(),
+            'device_serials'          => DB::table('merchant_order_devices')->where('merchant_order_id', $o->id)->pluck('serial')->all(),
             'shipped_at'              => $this->formatTimeForShop($o->shipped_at, $timezone),
             'return_carrier'          => $o->return_carrier,
             'return_tracking_no'      => $o->return_tracking_no,
@@ -2419,7 +2538,8 @@ class MerchantTenantService
     {
         $sellerId = $this->resolveSellerId($shopOrSellerId);
 
-        $query = MerchantAfterSalesTicket::query()->where('seller_id', $sellerId);
+        $query = MerchantAfterSalesTicket::query()->where('seller_id', $sellerId)
+            ->when($shopOrSellerId instanceof MerchantShop, fn ($q) => $q->where('shop_id', $shopOrSellerId->id));
         if (! empty($filters['ticket_type'])) {
             $query->where('ticket_type', (string) $filters['ticket_type']);
         }
@@ -2449,6 +2569,7 @@ class MerchantTenantService
                 'reason'                  => (string) $tk->reason,
                 'status'                  => (string) $tk->status,
                 'resolution_notes'        => $tk->resolution_notes,
+                'refunded_cents'          => OrderFunds::confirmed('refund', $tk->id, (int) $tk->refund_cents) ? (int) $tk->refund_cents : 0,
                 'refund_cents'            => (int) $tk->refund_cents,
                 'refund_yuan'             => number_format($tk->refund_cents / 100, 2, '.', ''),
                 'compensation_cents'      => (int) $tk->compensation_cents,
@@ -2471,10 +2592,18 @@ class MerchantTenantService
         $ext = $this->findOwnedProduct($shop, $productId);
 
         return DB::transaction(function () use ($shop, $sellerId, $actorId, $ext, $data) {
+            $ext = MerchantProductExt::whereKey($ext->id)->lockForUpdate()->firstOrFail();
+            if (! empty($data['merchant_order_id'])) {
+                MerchantOrder::whereKey($data['merchant_order_id'])->where('seller_id', $sellerId)
+                    ->where('shop_id', $shop->id)->where('product_id', $ext->product_id)->lockForUpdate()->firstOrFail();
+            }
             $ticketType = (string) ($data['ticket_type'] ?? 'repair');
             $locksMaintenance = (bool) ($data['locks_maintenance_stock'] ?? ($ticketType === 'maintenance'));
 
-            if ($locksMaintenance && $ext->rentable_stock > 0) {
+            if ($locksMaintenance && $ext->rentable_stock < 1) {
+                throw new RuntimeException('INVALID_STATE:无可用库存可转入维修。', 409);
+            }
+            if ($locksMaintenance) {
                 $ext->rentable_stock -= 1;
                 $ext->maintenance_stock += 1;
                 $ext->version += 1;
@@ -2539,9 +2668,10 @@ class MerchantTenantService
         $sellerId = $this->resolveSellerId($shopOrSellerId);
         $actorId = $this->resolveCustomerId($actor);
 
-        return DB::transaction(function () use ($sellerId, $actorId, $ticketId, $data) {
+        return DB::transaction(function () use ($shopOrSellerId, $sellerId, $actorId, $ticketId, $data) {
             $ticket = MerchantAfterSalesTicket::query()
                 ->where('seller_id', $sellerId)
+                ->when($shopOrSellerId instanceof MerchantShop, fn ($q) => $q->where('shop_id', $shopOrSellerId->id))
                 ->where('id', $ticketId)
                 ->lockForUpdate()
                 ->first();
@@ -2555,6 +2685,16 @@ class MerchantTenantService
                 throw new RuntimeException('VALIDATION_ERROR:不支持的工单目标状态：'.$status, 422);
             }
 
+            if (in_array($ticket->status, ['resolved', 'rejected'], true)) {
+                if ($ticket->status === $status && (int) ($data['refund_cents'] ?? $ticket->refund_cents) === (int) $ticket->refund_cents) {
+                    return $ticket;
+                }
+                throw new RuntimeException('INVALID_STATE:工单已经结案，不能重复变更。', 409);
+            }
+            if ($ticket->locks_maintenance_stock && $status !== 'processing'
+                && ($status !== 'resolved' || ! ($data['release_maintenance_stock'] ?? true))) {
+                throw new RuntimeException('INVALID_STATE:待修设备请保持处理中，修复后再释放库存。', 409);
+            }
             $ticket->status = $status;
             $ticket->resolution_notes = trim((string) ($data['resolution_notes'] ?? '已检修完毕并验证通过'));
             if (isset($data['refund_cents'])) {
@@ -2562,6 +2702,15 @@ class MerchantTenantService
             }
             if (isset($data['compensation_cents'])) {
                 $ticket->compensation_cents = max(0, (int) $data['compensation_cents']);
+            }
+            if ($status === 'resolved' && $ticket->refund_cents > 0) {
+                $line = MerchantOrder::where('seller_id', $sellerId)->where('shop_id', $ticket->shop_id)
+                    ->whereKey($ticket->merchant_order_id)->lockForUpdate()->first();
+                if (! $line) {
+                    throw new RuntimeException('INVALID_STATE:退款须关联原履约单。', 409);
+                }
+                OrderFunds::assertPaid($line, false);
+                OrderFunds::assertRefundLimit($line, $ticket->id, $ticket->refund_cents);
             }
             $ticket->handled_by = $actorId;
 
@@ -2577,7 +2726,14 @@ class MerchantTenantService
                         ->lockForUpdate()
                         ->first();
 
-                    if ($ext && $ext->maintenance_stock > 0) {
+                    if (! $ext || $ext->maintenance_stock < 1) {
+                        throw new RuntimeException('INVALID_STATE:维保库存不足，请核账。', 409);
+                    }
+                    if (DB::table('merchant_order_devices')->where('maintenance_ticket_id', $ticket->id)->exists()) {
+                        MerchantLineTerms::release(MerchantOrder::findOrFail($ticket->merchant_order_id), 1, 'repair');
+                    }
+                    DB::table('merchant_order_devices')->where('maintenance_ticket_id', $ticket->id)->update(['occupied_serial' => null]);
+                    if ($ext->maintenance_stock > 0) {
                         $ext->maintenance_stock -= 1;
                         $ext->rentable_stock += 1;
                         $ext->version += 1;
@@ -2608,6 +2764,30 @@ class MerchantTenantService
 
             $ticket->version = (int) $ticket->version + 1;
             $ticket->save();
+
+            // 同步回写买家侧关联售后单（after_sale），避免商家结单后买家端仍停留在 reviewing
+            if (Schema::hasTable('after_sale')
+                && Schema::hasColumn('merchant_after_sales_tickets', 'after_sale_id')
+                && ! empty($ticket->after_sale_id)) {
+                $mappedStatus = match ($ticket->status) {
+                    MerchantAfterSalesTicket::STATUS_PROCESSING => \Webkul\Shop\Models\AfterSale::STATUS_REVIEWING,
+                    MerchantAfterSalesTicket::STATUS_RESOLVED   => \Webkul\Shop\Models\AfterSale::STATUS_APPROVED,
+                    MerchantAfterSalesTicket::STATUS_REJECTED   => \Webkul\Shop\Models\AfterSale::STATUS_REJECTED,
+                    default                                     => null,
+                };
+                if ($mappedStatus !== null) {
+                    $asUpdates = ['status' => $mappedStatus];
+                    if (Schema::hasColumn('after_sale', 'review_note')) {
+                        $asUpdates['review_note'] = $ticket->resolution_notes;
+                    }
+                    if (in_array($ticket->status, [MerchantAfterSalesTicket::STATUS_RESOLVED, MerchantAfterSalesTicket::STATUS_REJECTED], true)) {
+                        $asUpdates['reviewed_at'] = $ticket->resolved_at ?? now();
+                    }
+                    \Webkul\Shop\Models\AfterSale::query()
+                        ->whereKey((int) $ticket->after_sale_id)
+                        ->update($asUpdates);
+                }
+            }
 
             $this->ops->log(
                 OperationLog::ACTOR_CUSTOMER,
@@ -2642,6 +2822,7 @@ class MerchantTenantService
         return MerchantSettlement::query()
             ->with('items')
             ->where('seller_id', $sellerId)
+                ->when($shopOrSellerId instanceof MerchantShop, fn ($q) => $q->where('shop_id', $shopOrSellerId->id))
             ->orderByDesc('id')
             ->get()
             ->map(fn (MerchantSettlement $s) => [
@@ -2657,6 +2838,7 @@ class MerchantTenantService
                 'platform_fee_yuan'   => number_format($s->platform_fee_cents / 100, 2, '.', ''),
                 'refund_deduct_cents' => (int) $s->refund_deduct_cents,
                 'refund_deduct_yuan'  => number_format($s->refund_deduct_cents / 100, 2, '.', ''),
+                'adjustment_cents'    => (int) DB::table('merchant_settlement_adjustments')->where('settlement_id', $s->id)->sum('amount_cents'),
                 'net_amount_cents'    => (int) $s->net_amount_cents,
                 'net_amount_yuan'     => number_format($s->net_amount_cents / 100, 2, '.', ''),
                 'status'              => (string) $s->status,
@@ -2667,6 +2849,7 @@ class MerchantTenantService
                     'gross_cents'      => (int) $it->gross_cents,
                     'gross_yuan'       => number_format($it->gross_cents / 100, 2, '.', ''),
                     'damage_yuan'      => number_format($it->damage_income_cents / 100, 2, '.', ''),
+                    'refund_yuan'      => number_format($it->refund_cents / 100, 2, '.', ''),
                     'fee_yuan'         => number_format($it->platform_fee_cents / 100, 2, '.', ''),
                     'net_cents'        => (int) $it->net_cents,
                     'net_yuan'         => number_format($it->net_cents / 100, 2, '.', ''),
@@ -2685,6 +2868,7 @@ class MerchantTenantService
                 ->where('seller_id', $sellerId)
                 ->where('status', MerchantOrder::STATUS_COMPLETED)
                 ->where('settled', false)
+                ->where('shop_id', $shop->id)->orderBy('id')
                 ->lockForUpdate()
                 ->get();
 
@@ -2692,17 +2876,42 @@ class MerchantTenantService
                 throw new RuntimeException('INVALID_STATE:当前没有已完结且待结算的订单。', 409);
             }
 
-            $grossCents = (int) $unsettledOrders->sum('subtotal_cents');
-            $damageIncomeCents = (int) $unsettledOrders->sum('damage_deduct_cents') + (int) $unsettledOrders->sum('overdue_fee_cents');
-            $platformFeeCents = (int) round(($grossCents + $damageIncomeCents) * 0.05);
-
-            $refundDeductCents = (int) MerchantAfterSalesTicket::query()
-                ->where('seller_id', $sellerId)
-                ->where('status', MerchantAfterSalesTicket::STATUS_RESOLVED)
-                ->whereIn('merchant_order_id', $unsettledOrders->pluck('id')->all())
-                ->sum('refund_cents');
-
-            $netCents = $grossCents + $damageIncomeCents - $platformFeeCents - $refundDeductCents;
+            $grossCents = $damageIncomeCents = $refundDeductCents = $platformFeeCents = 0;
+            $items = [];
+            $held = null;
+            $unsettledOrders = $unsettledOrders->filter(function ($ord) use (&$held) {
+                try {
+                    OrderFunds::assertFulfilled($ord);
+                    OrderFunds::settledRefunds($ord);
+                    return true;
+                } catch (RuntimeException $error) {
+                    if ($error->getCode() !== 409) {
+                        throw $error;
+                    }
+                    $held = $error;
+                    return false;
+                }
+            });
+            if ($unsettledOrders->isEmpty()) {
+                throw $held;
+            }
+            foreach ($unsettledOrders as $ord) {
+                $refund = OrderFunds::settledRefunds($ord);
+                $gross = (int) $ord->subtotal_cents - (int) $ord->discount_cents;
+                $damage = (int) $ord->damage_deduct_cents + (int) $ord->overdue_fee_cents;
+                $grossCents += $gross;
+                $damageIncomeCents += $damage;
+                $refundDeductCents += $refund;
+                // 累计至当前行的应收服务费减已分配金额，尾差按订单 ID 顺序归行。
+                $fee = intdiv($grossCents + $damageIncomeCents + 10, 20) - $platformFeeCents;
+                $platformFeeCents += $fee;
+                $items[$ord->id] = [
+                    'gross_cents' => $gross, 'damage_income_cents' => $damage,
+                    'platform_fee_cents' => $fee, 'refund_cents' => $refund,
+                    'net_cents' => $gross + $damage - $fee - $refund,
+                ];
+            }
+            $netCents = array_sum(array_column($items, 'net_cents'));
 
             $settlement = MerchantSettlement::create([
                 'settlement_no'       => 'STL-'.date('Ymd').'-'.strtoupper(Str::random(5)),
@@ -2719,20 +2928,10 @@ class MerchantTenantService
             ]);
 
             foreach ($unsettledOrders as $ord) {
-                $itemGross = (int) $ord->subtotal_cents;
-                $itemDamage = (int) $ord->damage_deduct_cents + (int) $ord->overdue_fee_cents;
-                $itemFee = (int) round(($itemGross + $itemDamage) * 0.05);
-
-                MerchantSettlementItem::create([
-                    'settlement_id'       => $settlement->id,
-                    'seller_id'           => $sellerId,
-                    'merchant_order_id'   => $ord->id,
-                    'order_no'            => $ord->order_no,
-                    'fulfillment_type'    => $ord->fulfillment_type,
-                    'gross_cents'         => $itemGross,
-                    'damage_income_cents' => $itemDamage,
-                    'platform_fee_cents'  => $itemFee,
-                    'net_cents'           => $itemGross + $itemDamage - $itemFee,
+                MerchantSettlementItem::create($items[$ord->id] + [
+                    'settlement_id' => $settlement->id, 'seller_id' => $sellerId,
+                    'merchant_order_id' => $ord->id, 'order_no' => $ord->order_no,
+                    'fulfillment_type' => $ord->fulfillment_type,
                 ]);
 
                 $ord->settled = true;
@@ -2762,9 +2961,10 @@ class MerchantTenantService
         $sellerId = $this->resolveSellerId($shopOrSellerId);
         $actorId = $this->resolveCustomerId($actor);
 
-        return DB::transaction(function () use ($sellerId, $actorId, $settlementId) {
+        return DB::transaction(function () use ($shopOrSellerId, $sellerId, $actorId, $settlementId) {
             $settlement = MerchantSettlement::query()
                 ->where('seller_id', $sellerId)
+                ->when($shopOrSellerId instanceof MerchantShop, fn ($q) => $q->where('shop_id', $shopOrSellerId->id))
                 ->where('id', $settlementId)
                 ->lockForUpdate()
                 ->first();
@@ -2773,6 +2973,10 @@ class MerchantTenantService
                 throw (new ModelNotFoundException)->setModel(MerchantSettlement::class, [$settlementId]);
             }
 
+            if ($settlement->status !== 'pending_confirm') {
+                return $settlement->load('items');
+            }
+            OrderFunds::assertBill($settlement);
             $settlement->status = 'confirmed';
             $settlement->confirmed_at = now();
             $settlement->save();
@@ -2835,7 +3039,11 @@ class MerchantTenantService
                     throw (new ModelNotFoundException)->setModel(MerchantInvoice::class, [$invoiceId]);
                 }
 
-                $inv->invoice_code_number = trim((string) ($data['invoice_code_number'] ?? ('INV-CODE-'.date('YmdHis'))));
+                $code = trim((string) ($data['invoice_code_number'] ?? ''));
+                if ($code === '' || $inv->status !== 'applied' || $inv->shop_id != $shop->id) {
+                    throw new RuntimeException('INVALID_STATE:请核对待开票申请与实际票号。', 409);
+                }
+                $inv->invoice_code_number = $code;
                 $inv->status = 'issued';
                 $inv->issued_at = now();
                 $inv->save();
@@ -2925,7 +3133,8 @@ class MerchantTenantService
         $completedCount = 0;
 
         if (Schema::hasTable('merchant_orders')) {
-            $orders = MerchantOrder::query()->where('seller_id', $sellerId)->get();
+            $orders = MerchantOrder::query()->where('seller_id', $sellerId)
+                ->when($shopOrSellerId instanceof MerchantShop, fn ($q) => $q->where('shop_id', $shopOrSellerId->id))->get();
             $ordersTotal = $orders->count();
             $pendingShipmentCount = $orders->where('status', MerchantOrder::STATUS_PENDING_SHIPMENT)->count();
             $returningInspectCount = $orders->where('status', MerchantOrder::STATUS_RETURNED_INSPECTING)->count();
@@ -2934,22 +3143,39 @@ class MerchantTenantService
                     && $o->rental_end_at
                     && $o->rental_end_at->lte(now()->addDays(3));
             })->count();
-            $unsettledCents = (int) $orders
-                ->where('status', MerchantOrder::STATUS_COMPLETED)
-                ->where('settled', false)
-                ->sum(fn (MerchantOrder $o) => (int) round(($o->subtotal_cents + $o->damage_deduct_cents + $o->overdue_fee_cents) * 0.95));
+            $unsettledGross = $unsettledRefunds = 0;
+            foreach ($orders->where('status', 'completed')->where('settled', false) as $line) {
+                try {
+                    OrderFunds::assertFulfilled($line);
+                    $unsettledRefunds += OrderFunds::settledRefunds($line);
+                    $unsettledGross += $line->subtotal_cents - $line->discount_cents + $line->damage_deduct_cents + $line->overdue_fee_cents;
+                } catch (RuntimeException $e) {
+                    if ($e->getCode() !== 409) {
+                        throw $e;
+                    }
+                }
+            }
+            $unsettledCents = $unsettledGross - intdiv($unsettledGross + 10, 20) - $unsettledRefunds;
 
             $cancelledCount = $orders->where('status', MerchantOrder::STATUS_CANCELLED)->count();
             $completedCount = $orders->where('status', MerchantOrder::STATUS_COMPLETED)->count();
             $gmvCents = (int) $orders->sum('subtotal_cents');
-            $netSalesCents = (int) $orders->where('status', '!=', MerchantOrder::STATUS_CANCELLED)->sum('subtotal_cents')
-                + (int) $orders->sum('damage_deduct_cents') + (int) $orders->sum('overdue_fee_cents');
-            $depositInCustodyCents = (int) $orders->whereIn('status', [
-                MerchantOrder::STATUS_PENDING_SHIPMENT,
-                MerchantOrder::STATUS_SHIPPED,
-                MerchantOrder::STATUS_IN_USE,
-                MerchantOrder::STATUS_RETURNED_INSPECTING,
-            ])->sum('deposit_cents');
+            $posted = DB::table('merchant_cash_records')->where('state', 'approved')->whereColumn('recorded_by', '!=', 'reviewed_by')
+                ->whereIn('subject_id', $orders->pluck('id'))->whereIn('kind', ['merchant', 'deposit', 'deduction', 'deposit_return'])
+                ->pluck('amount_cents', 'active_key');
+            $parents = DB::table('orders')->whereIn('id', $orders->pluck('bagisto_order_id')->filter())->get()->keyBy('id');
+            foreach ($orders->where('status', '!=', MerchantOrder::STATUS_CANCELLED) as $line) {
+                $parent = $parents->get($line->bagisto_order_id);
+                $received = (int) $posted->get('deposit:'.$line->id, 0);
+                $returned = (int) $posted->get('deposit_return:'.$line->id, 0);
+                $deducted = (int) $posted->get('deduction:'.$line->id, 0);
+                $depositInCustodyCents += $received - $returned - $deducted;
+                if ($parent ? OrderFunds::paid($parent) : $posted->get('merchant:'.$line->id) == $line->subtotal_cents - $line->discount_cents) {
+                    $netSalesCents += $line->subtotal_cents - $line->discount_cents + $deducted;
+                }
+            }
+            $netSalesCents -= (int) DB::table('merchant_cash_records as c')->join('merchant_after_sales_tickets as t', 't.id', '=', 'c.subject_id')
+                ->where('c.kind', 'refund')->where('c.state', 'approved')->whereIn('t.merchant_order_id', $orders->pluck('id'))->sum('c.amount_cents');
         }
 
         $openTicketsCount = Schema::hasTable('merchant_after_sales_tickets')
@@ -3161,5 +3387,45 @@ class MerchantTenantService
         } while (ProductProxy::modelClass()::query()->where('sku', $sku)->exists());
 
         return $sku;
+    }
+
+    private function syncAvailability(int $productId, int $status): void
+    {
+        DB::table('product_attribute_values')->where('product_id', $productId)
+            ->where('attribute_id', DB::table('attributes')->where('code', 'status')->value('id'))
+            ->update(['boolean_value' => $status]);
+        DB::table('product_flat')->where('product_id', $productId)->update(['status' => $status, 'updated_at' => now()]);
+    }
+
+    /** 未指定 SN 时处理当前批次全部可操作的设备。历史无分配明细的订单仅支持整行处理。 */
+    private function deviceBatch(MerchantOrder $order, array $data, bool $inspection): \Illuminate\Support\Collection
+    {
+        $all = DB::table('merchant_order_devices')->where('merchant_order_id', $order->id)->orderBy('id')->lockForUpdate()->get();
+        $serials = preg_split('/[\s,，]+/u', strtoupper(trim($data['serials'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
+        if ($all->isEmpty() && ! $serials) {
+            return $all;
+        }
+        $eligible = $inspection ? $all->whereNotNull('returned_at')->whereNull('inspected_at') : $all->whereNull('returned_at');
+        $batch = $serials ? $eligible->whereInStrict('serial', $serials) : $eligible;
+        if ($all->count() !== (int) $order->qty || $batch->isEmpty() || ($serials && $batch->count() !== count($serials))) {
+            throw new RuntimeException('INVALID_STATE:存在非本单、已处理或尚未归还的设备，请核对序列号。', 409);
+        }
+
+        return $batch->values();
+    }
+
+    private function lockLine(MerchantShop|int $shop, int $seller, int $id): ?MerchantOrder
+    {
+        $query = MerchantOrder::where('seller_id', $seller)->whereKey($id);
+        if ($shop instanceof MerchantShop) {
+            $query->where('shop_id', $shop->id);
+        }
+        $parent = (clone $query)->value('bagisto_order_id');
+        if ($parent) {
+            DB::table('orders')->where('id', $parent)->lockForUpdate()->first();
+            MerchantOrder::where('bagisto_order_id', $parent)->orderBy('id')->lockForUpdate()->get(['id']);
+        }
+
+        return $query->lockForUpdate()->first();
     }
 }

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
 
 use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Models\Device;
@@ -50,13 +52,11 @@ function legacyDevice(Customer $customer, string $sn): Device
 function grantedEntitlement(Customer $customer, ?Device $device = null): SkillEntitlement
 {
     // ⚠ order_item_id 有唯一键且 NOT NULL —— 不显式给值会全部落到 0 而互相撞车
-    $orderItemId = 900000 + random_int(1, 90000);
 
     return SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 900000 + random_int(1, 90000),
-        'order_item_id'    => $orderItemId,
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 900000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'device_id'        => $device?->id,
         'status'           => SkillEntitlement::STATUS_GRANTED,
         'delivery_channel' => 'app',

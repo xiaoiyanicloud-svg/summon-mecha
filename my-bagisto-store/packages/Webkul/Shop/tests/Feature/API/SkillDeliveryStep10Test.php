@@ -136,7 +136,7 @@ function step10DeliveryProduct(): int
     return $productId;
 }
 
-function step10DeliveryOrder(Customer $customer, string $status = 'pending'): object
+function step10DeliveryOrder(Customer $customer, string $status = 'processing'): object
 {
     $id = DB::table('orders')->insertGetId([
         'increment_id' => 'S10'.step10DeliveryToken(),
@@ -147,6 +147,11 @@ function step10DeliveryOrder(Customer $customer, string $status = 'pending'): ob
         'updated_at'   => now(),
     ]);
 
+    if ($status === 'processing') {
+        \Webkul\Shop\Models\PaymentTransaction::create(['order_id' => $id, 'out_trade_no' => testUniqueNo('PAY'),
+        'transaction_id' => testUniqueNo('TX'), 'gateway' => 'wechat', 'amount' => 200,
+        'status' => 'paid', 'paid_at' => now()]);
+    }
     return OrderProxy::modelClass()::findOrFail($id);
 }
 
@@ -195,7 +200,7 @@ function step10DeliveryProbe(Closure $behavior): Step10DeliveryProbeChannel
 }
 
 it('Step 10 keeps authorization creation on an unpaid order and treats waiting for a device as normal', function () {
-    $order = step10DeliveryOrder(step10DeliveryCustomer());
+    $order = step10DeliveryOrder(step10DeliveryCustomer(), 'pending');
     $itemId = step10DeliveryItem($order, step10DeliveryProduct());
 
     app(SkillDelivery::class)->afterOrderCreated($order);
@@ -204,11 +209,26 @@ it('Step 10 keeps authorization creation on an unpaid order and treats waiting f
 
     expect($order->status)->toBe('pending')
         ->and($entitlement->status)->toBe(SkillEntitlement::STATUS_PENDING_BIND)
-        ->and($entitlement->granted_at)->not->toBeNull()
+        ->and($entitlement->granted_at)->toBeNull()
         ->and($entitlement->license_key)->not->toBeEmpty()
         ->and($entitlement->device_id)->toBeNull()
-        ->and($entitlement->meta['delivery']['ok'] ?? null)->toBeTrue()
+        ->and($entitlement->meta['payment_pending'])->toBeTrue()
+        ->and($entitlement->meta['delivery'] ?? null)->toBeNull()
         ->and($entitlement->meta['delivery_failed'] ?? null)->toBeNull();
+    $license = $entitlement->license_key;
+    DB::table('orders')->where('id', $order->id)->update(['status' => 'processing']);
+    app(SkillDelivery::class)->afterOrderCreated($order->fresh());
+    expect($entitlement->fresh()->granted_at)->toBeNull();
+    \Webkul\Shop\Models\PaymentTransaction::create(['order_id' => $order->id, 'out_trade_no' => testUniqueNo('PAY'),
+        'transaction_id' => testUniqueNo('TX'), 'gateway' => 'wechat', 'amount' => 200,
+        'status' => 'paid', 'paid_at' => now()]);
+    app(SkillDelivery::class)->afterOrderCreated($order->fresh());
+    app(SkillDelivery::class)->afterOrderCreated($order->fresh());
+    $paid = SkillEntitlement::where('order_item_id', $itemId)->sole();
+    expect($paid->license_key)->toBe($license)->and($paid->granted_at)->not->toBeNull()
+        ->and($paid->meta['delivery']['ok'])->toBeTrue()
+        ->and($paid->meta['payment_pending'] ?? false)->toBeFalse();
+
 });
 
 it('Step 10 isolates a first item channel exception and still delivers the second skill', function () {

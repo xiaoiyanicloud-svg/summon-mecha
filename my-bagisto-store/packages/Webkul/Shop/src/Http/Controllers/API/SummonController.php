@@ -57,6 +57,15 @@ class SummonController extends APIController
             return app(SummonAiController::class)->summon($request);
         }
 
+        return $this->ruleSummon($request);
+    }
+
+    /**
+     * rule-v1 确定性规则匹配入口（供 AI 降级直连调用，避免重入 AI 开关引发无限递归）。
+     */
+    public function ruleSummon(Request $request): JsonResponse
+    {
+
         $q = trim((string) $request->input('q', ''));
 
         if ($q === '') {

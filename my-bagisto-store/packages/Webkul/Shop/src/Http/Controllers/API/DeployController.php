@@ -78,13 +78,17 @@ class DeployController extends APIController
                 ->first();
         }
 
-        if ($operation === DeployTask::OP_INSTALL) {
+        if (in_array($operation, [DeployTask::OP_INSTALL, DeployTask::OP_ENABLE, DeployTask::OP_EXECUTE], true)) {
             if ($entitlement) {
                 if (! $entitlement->isUsable()) {
                     return $this->fail(ApiErrorCode::ENTITLEMENT_REVOKED, '该技能授权已失效，无法下发。', 403);
                 }
 
-                if (! $entitlement->isTrial() && ! $entitlement->isOrderPaid()) {
+                if (! $entitlement->permitsDevice($binding->did)
+                    || ($entitlement->skill_version_id && isset($payload['skill_version_id']) && (int) $payload['skill_version_id'] !== (int) $entitlement->skill_version_id)) {
+                    return $this->fail(ApiErrorCode::ENTITLEMENT_REVOKED, '设备或版本与授权不符。', 409);
+                }
+                if (! $entitlement->isOrderPaid()) {
                     return $this->fail(ApiErrorCode::ENTITLEMENT_UNPAID, '订单尚未支付，请完成支付后再下发技能。', 409);
                 }
             } elseif (\Illuminate\Support\Facades\DB::table('products')->where('id', (int) $payload['skill_id'])->exists()) {

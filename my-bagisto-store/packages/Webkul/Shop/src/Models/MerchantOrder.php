@@ -16,6 +16,7 @@ class MerchantOrder extends Model
     protected $table = 'merchant_orders';
 
     protected $fillable = [
+        'discount_cents',
         'order_no',
         'bagisto_order_id',
         'seller_id',
@@ -82,6 +83,7 @@ class MerchantOrder extends Model
         'rental_end_at'        => 'datetime',
         'contract_signed_at'   => 'datetime',
         'shipped_at'           => 'datetime',
+        'handed_over_at'       => 'datetime',
         'returned_at'          => 'datetime',
         'inspected_at'         => 'datetime',
         'completed_at'         => 'datetime',

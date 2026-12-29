@@ -65,6 +65,7 @@ class SceneProposalService
                 throw new SceneWorkflowException('SCENE_ASSESSMENT_MISMATCH', '评估不属于此需求。');
             }
             $this->assessments->assertCurrent($assessment, $request, $channel);
+            app(SceneSupplyResponse::class)->requireAccepted($request);
             $proposal = app(SceneSolutionService::class)->forQuote((int) $data['proposal_id'], $request, $assessment, $data['items']);
             $requestRevision = DB::table('scene_request_revisions')->where('request_id', $requestId)->where('revision_no', $request->revision_no)->first();
             $facts = SceneWorkflow::unpack($requestRevision->facts);
@@ -76,6 +77,7 @@ class SceneProposalService
             $currency = config('scenes.currency', 'CNY');
             $lines = [];
             $codes = [];
+            $robotCount = 0;
             $subtotal = 0;
             $discount = 0;
             $tax = 0;
@@ -102,6 +104,9 @@ class SceneProposalService
                     $discount += $lineDiscount;
                     $tax += $lineTax;
                 }
+                if ($price->kind === 'robot' && $price->charge_type !== 'deposit') {
+                    $robotCount += (int) $item['quantity'];
+                }
                 $codes[] = $price->code;
                 if (count($codes) !== count(array_unique($codes))) {
                     throw new SceneWorkflowException('SCENE_PRICE_CODE_DUPLICATE', '同一费用编码不能以不同价目版本重复计费。');
@@ -112,6 +117,8 @@ class SceneProposalService
                     'discount_minor' => $lineDiscount, 'tax_minor' => $lineTax];
                 $lines[] = ['price_item_id' => $price->id, 'line_no' => $index + 1, 'quantity' => $item['quantity'], 'billing_units' => $item['billing_units'], 'snapshot' => SceneWorkflow::json($snapshot), 'line_minor' => $amount - $lineDiscount + $lineTax];
             }
+            $responses = app(SceneSupplyResponse::class);
+            $responses->checkQuantities($facts, $responses->current($request), $robotCount);
             if (array_diff($policy['required_price_codes'], $codes)) {
                 throw new SceneWorkflowException('SCENE_FEES_INCOMPLETE', '报价缺少商务政策要求的费用项；免费项目也须明确配置价目。');
             }
@@ -313,6 +320,7 @@ class SceneProposalService
 
     public function assertUsable(object $quote, object $request, int $channel): void
     {
+        app(SceneSupplyResponse::class)->requireAccepted($request);
         $this->assertIntegrity($quote);
         if ($quote->state !== 'accepted' && $quote->confirmation_deadline && $quote->confirmation_deadline <= now('UTC')) {
             throw new SceneWorkflowException('SCENE_CONFIRMATION_EXPIRED', '本版商务与资源确认期限已过，请协商新版安排。', 409);

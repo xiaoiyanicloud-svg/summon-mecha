@@ -90,11 +90,27 @@ test('P2 技能售后：强审计失败不留下工单或版本变化', fn () =>
 
 test('P2 D10 原入口回归：试用拒绝、未下发受理、已激活人工审核，重复申请不重复建单', fn () => sc4Sandbox(function () use ($projectId, $owner) {
     $f = sceneSkillAfterSaleFixture($projectId);
+    require_once __DIR__.'/fixtures/scene-concord.php';
+    sceneModelBindings();
     $d10 = app(Webkul\Shop\Services\SkillDelivery\AfterSaleService::class);
     DB::table('skill_entitlements')->where('id', $f['entitlement'])->update(['meta' => '{"trial":true}']);
     same(false, $d10->apply($owner->customerId, $f['entitlement'], 'qa', 'QA 试用退款拒绝')['ok']);
     same(0, Webkul\Shop\Models\AfterSale::count());
     DB::table('skill_entitlements')->where('id', $f['entitlement'])->update(['meta' => '{}', 'status' => 'pending_bind', 'activations' => 0]);
+    // SC4 原始数据只有履约模板。补齐隔离订单关联，实际收款仍走项目双人复核。
+    $project = DB::table('scene_projects')->find($projectId);
+    DB::table('scene_projects')->where('id', $projectId)->update(['commercial_state' => 'confirmed', 'payment_state' => 'unpaid']);
+    DB::table('scene_quotes')->where('id', $project->quote_id)->update(['state' => 'accepted']);
+    $main = DB::table('orders')->insertGetId(['customer_id' => $owner->customerId, 'status' => 'processing']);
+    DB::table('scene_order_links')->insert(['quote_id' => $project->quote_id, 'order_id' => $main, 'project_id' => $projectId, 'created_at' => now()]);
+    same(false, $d10->apply($owner->customerId, $f['entitlement'], 'qa', 'QA 未收款拒绝')['ok']);
+    global $attachmentId;
+    $project = DB::table('scene_projects')->find($projectId);
+    $quote = DB::table('scene_quotes')->find($project->quote_id);
+    $service = app(Webkul\Shop\Services\Scenes\SceneProjectService::class);
+    $receipt = $service->recordCommercial($projectId, $project->row_version, ['kind' => 'payment_receipt',
+        'amount_minor' => $quote->total_minor + $quote->deposit_minor, 'reference' => 'D10-TEST', 'evidence_ids' => [$attachmentId]], 1);
+    $service->reviewCommercial($projectId, $receipt['id'], $receipt['project_row_version'], 2);
     $uninstalled = $d10->apply($owner->customerId, $f['entitlement'], 'qa', 'QA 未下发受理');
     same(true, $uninstalled['ok']);
     same('not_installed', $uninstalled['data']['policy_basis']);

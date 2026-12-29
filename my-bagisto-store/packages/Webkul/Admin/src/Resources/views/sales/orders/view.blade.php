@@ -72,6 +72,10 @@
                 @include('admin::sales.refunds.create')
             @endif
 
+            @if (bouncer()->hasPermission('sales.transactions') && bouncer()->hasPermission('sales.refunds.create'))
+                <a class="secondary-button" href="{{ route('admin.sales.orders.funds', ['subject_id' => $order->id]) }}">线下收支核对</a>
+            @endif
+
             @if (
                 $order->canCancel()
                 && bouncer()->hasPermission('sales.orders.cancel')

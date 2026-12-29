@@ -44,6 +44,14 @@ Route::prefix('sales')->group(function () {
 
         Route::post('cancel/{id}', 'cancel')->name('admin.sales.orders.cancel');
 
+        Route::post('funds/approve-price', 'approvePrice')->name('admin.sales.orders.price');
+        Route::post('funds/contract', 'registerContract')->name('admin.sales.orders.contract');
+        Route::get('funds', 'funds')->name('admin.sales.orders.funds');
+        Route::post('funds', 'confirmOfflinePayment')->name('admin.sales.orders.record');
+        Route::post('funds/{id}/review', 'reviewFunds')->name('admin.sales.orders.review');
+
+        Route::post('confirm-payment/{id}', 'confirmOfflinePayment')->name('admin.sales.orders.confirm_payment');
+
         Route::get('reorder/{id}', 'reorder')->name('admin.sales.orders.reorder');
 
         Route::post('comment/{order_id}', 'comment')->name('admin.sales.orders.comment');

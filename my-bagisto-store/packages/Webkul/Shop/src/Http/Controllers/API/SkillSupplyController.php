@@ -417,7 +417,7 @@ class SkillSupplyController extends APIController
             'agent_version'       => ['nullable', 'string', 'max:32'],
             'carrier_type'        => ['nullable', 'string', 'max:32'],
             'summary'             => ['nullable', 'string', 'max:1000'],
-            'verified_by'         => ['nullable', 'string', 'max:64'],
+            'verified_by'         => ['prohibited'],
             'observed_at'         => ['nullable', 'date'],
         ]);
 
@@ -507,6 +507,11 @@ class SkillSupplyController extends APIController
             }
         }
 
+        if ($asset->isSource() || ($asset->target_model_code && $asset->target_model_code !== $payload['model_code'])
+            || ! preg_match('/^[a-f0-9]{64}$/D', (string) $asset->file_hash)) {
+            return $this->fail(ApiErrorCode::SKILL_COMPATIBILITY_EVIDENCE_INVALID, '产物或目标机型不匹配，请重选。', 422);
+        }
+
         $evidence = SkillCompatibilityEvidence::create([
             'skill_version_id'    => $versionId,
             'product_id'          => $version->product_id,
@@ -523,7 +528,8 @@ class SkillSupplyController extends APIController
             'evidence_type'       => $payload['evidence_type'],
             'result'              => $payload['result'],
             'summary'             => $payload['summary'] ?? null,
-            'verified_by'         => $payload['verified_by'] ?? null,
+            'verified_by'         => 'internal:key',
+            'test_context'        => ['origin' => 'internal'],
             'observed_at'         => $payload['observed_at'] ?? now(),
         ]);
 

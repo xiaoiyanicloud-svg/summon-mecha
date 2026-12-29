@@ -167,8 +167,14 @@ it('支持开发者自检下载已上传技能包、草稿态移除交付物及�
 
     // 2. 登记机型适配验证记录（四级闭环）→ 自动绑定当前 asset_id 与 asset_hash
     post(route('shop.dev.versions.evidence.store', $version->id), [
+        'model_code' => 'Unitree-G1', 'source' => 'device', 'asset_id' => $asset->id + 900000,
+        'evidence_type' => 'install', 'result' => 'match',
+    ])->assertSessionHasErrors('evidence');
+    expect(SkillCompatibilityEvidence::where('skill_version_id', $version->id)->exists())->toBeFalse();
+    post(route('shop.dev.versions.evidence.store', $version->id), [
         'model_code'       => 'Unitree-G1',
         'source'           => SkillCompatibilityEvidence::SOURCE_SIMULATION,
+        'verified_by' => 'platform:1', 'request_no' => 'P2-REQ-1', 'steps' => '打开包并试运行', 'limits' => '仅仿真',
         'evidence_type'    => SkillCompatibilityEvidence::EVIDENCE_RUNTIME,
         'result'           => SkillCompatibilityEvidence::RESULT_MATCH,
         'firmware_version' => '2.1.4',
@@ -177,10 +183,21 @@ it('支持开发者自检下载已上传技能包、草稿态移除交付物及�
     ])->assertRedirect();
 
     $evidence = SkillCompatibilityEvidence::where('skill_version_id', $version->id)->firstOrFail();
-    expect($evidence->asset_id)->toBe($asset->id)
+    expect($evidence->test_context['origin'])->toBe('developer')
+        ->and($evidence->test_context['request_no'])->toBe('P2-REQ-1')
+        ->and($evidence->independent_review)->toBeNull()
+        ->and($evidence->asset_id)->toBe($asset->id)
         ->and($evidence->asset_hash)->toBe($asset->file_hash)
         ->and($evidence->model_code)->toBe('Unitree-G1')
         ->and($evidence->verified_by)->toBe('seller:'.$dev['profile']->seller_id);
+    $legacy = $evidence->replicate();
+    $legacy->forceFill(['test_context' => null, 'source' => 'device', 'evidence_type' => 'install', 'device_did' => null])->save();
+    $this->artisan('skills:evidence-recheck')
+        ->expectsOutputToContain('"id":'.$legacy->id.',"version_id":'.$version->id.',"reasons":["missing_did","unknown_origin","not_reviewed"]')
+        ->assertSuccessful();
+    expect($legacy->fresh()->independent_review)->toBeNull();
+    $legacy->delete();
+
 
     // 详情页与 API 均能看到该适配验证记录及指纹一致性标识
     get(route('shop.dev.skills.show', $dev['productId']))

@@ -1,15 +1,13 @@
 <template>
   <view class="scene-detail-page">
-    <!-- 自定义导航栏 -->
-    <view class="custom-nav">
-      <view class="nav-left" @tap="goBack">
-        <text class="nav-back">‹</text>
-      </view>
-      <text class="nav-title">{{ sceneInfo.name || '场景方案' }}</text>
-      <view class="nav-right" @tap="openService">
-        <SmIcon name="service" size="36rpx" />
-      </view>
-    </view>
+    <!-- 自定义导航栏（安全区 + 胶囊对齐 + 线性返回箭头，无重复顶栏标题） -->
+    <NavBar title="" variant="clean" fallback-tab="/pages/home/index">
+      <template #right>
+        <view class="nav-service-btn" @tap="openService">
+          <SmIcon name="service" size="36rpx" />
+        </view>
+      </template>
+    </NavBar>
 
     <!-- 可滚动内容 -->
     <scroll-view class="page-scroll" scroll-y="true" :show-scrollbar="false">
@@ -326,11 +324,12 @@ import { sceneApi } from '@/utils/api'
 import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request'
 import { BASE_URL } from '@/utils/config'
 import StateView from '@/components/StateView.vue'
+import NavBar from '@/components/NavBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
 import { sceneId, configuredSceneProducts, normalizeSceneImage } from '@/utils/scene-catalog'
 
 export default {
-  components: { StateView, SmIcon },
+  components: { StateView, NavBar, SmIcon },
   data() {
     const now = new Date()
     const y = now.getFullYear()
@@ -379,7 +378,6 @@ export default {
       }
       if (m.minRentDays > 1) rows.push({ name: '最低起租', value: m.minRentDays + ' 天' })
       if (m.maxRentDays > 0) rows.push({ name: '最长租期', value: m.maxRentDays + ' 天' })
-      if (m.rentableStock !== null) rows.push({ name: '可租库存', value: m.rentableStock + ' 台' })
       if (m.depositYuan) rows.push({ name: '参考押金', value: '¥' + m.depositYuan + '/台' })
       if (Array.isArray(m.paramSpecs)) {
         for (const ps of m.paramSpecs) {

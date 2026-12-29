@@ -229,6 +229,8 @@ class SceneProjectService
         $snapshot = SceneWorkflow::unpack($project->snapshot);
         $link = DB::table('scene_order_links')->where('project_id', $id)->first();
         $part = $link ? DB::table('scene_order_parts')->where('quote_id', $link->quote_id)->first() : null;
+        $returned = DB::table('scene_reservations')->where('quote_id', $project->quote_id)
+            ->whereNotNull('returned_at')->pluck('returned_at', 'resource_id');
 
         return ['id' => (int) $project->id, 'project_no' => $project->project_no, 'request_id' => (int) $project->request_id,
             'state' => $project->state, 'row_version' => (int) $project->row_version,
@@ -238,9 +240,9 @@ class SceneProjectService
             'acceptance_template' => $snapshot['acceptance_template'] ?? [],
             'schedule' => $snapshot['schedule'] ?? null,
             'orders' => array_values(array_filter([$link ? ['id' => (int) $link->order_id, 'kind' => 'service'] : null, $part ? ['id' => (int) $part->order_id, 'kind' => 'skill'] : null])),
-            'resources' => array_map(fn ($item) => ['resource_id' => $item['resource']['resource_id'], 'kind' => $item['resource']['kind'],
+            'resources' => array_map(fn ($item) => ['returned_at' => $returned[$item['resource']['resource_id']] ?? null, 'resource_id' => $item['resource']['resource_id'], 'kind' => $item['resource']['kind'],
                 'product_id' => $item['resource']['product_id'], 'occupies_from' => $item['occupies_from'], 'occupies_until' => $item['occupies_until']], $snapshot['resources'] ?? []),
-            'resource_attention' => ! $project->returned && DB::table('scene_operation_todos')->where('request_id', $project->request_id)->where('kind', 'resource_impact')->where('state', 'open')->exists(),
+            'resource_attention' => DB::table('scene_operation_todos')->where('request_id', $project->request_id)->whereIn('kind', ['resource_impact', 'return_damage_review', 'late_return_impact'])->where('state', 'open')->exists(),
             'tasks' => DB::table('scene_project_tasks')->where('project_id', $id)->orderBy('id')->get(['id', 'task_key', 'name', 'state', 'occurred_at'])->all(),
             'acceptances' => DB::table('scene_acceptance_records')->where('project_id', $id)->orderBy('id')->get(['id', 'item_key', 'attempt', 'result', 'method', 'note', 'occurred_at', 'created_at', 'offline_acceptance_id'])->all(),
             'offline_confirmations' => DB::table('scene_offline_acceptances')->where('project_id', $id)->orderByDesc('id')->get(['id', 'state', 'occurred_at', 'created_at', 'reviewed_at'])->all(),
@@ -252,6 +254,7 @@ class SceneProjectService
     {
         $this->flow->enabled('project_actions_enabled');
         $data = Validator::make($input, ['kind' => 'required|in:payment_receipt,refund_due,refund_receipt',
+            'deposit_minor' => 'nullable|integer|min:0|lte:amount_minor',
             'amount_minor' => 'required|integer|min:1|max:1000000000000', 'reference' => 'required|string|max:255',
             'evidence_ids' => 'required|array|min:1|max:30', 'evidence_ids.*' => 'required|integer|distinct|min:1'])->validate();
 
@@ -259,8 +262,21 @@ class SceneProjectService
             $project = SceneWorkflow::requireRow('scene_projects', $projectId);
             SceneWorkflow::version($project, $expected);
             $evidence = $this->attachmentEvidence((int) $project->request_id, $data['evidence_ids']);
+            $deposit = (int) ($data['deposit_minor'] ?? 0);
+            if ($deposit > 0 && ($data['kind'] === 'payment_receipt'
+                || $deposit > (int) SceneWorkflow::requireRow('scene_quotes', $project->quote_id, false)->deposit_minor)) {
+                throw new SceneWorkflowException('SCENE_REFUND_LIMIT', '退押分项仅适用于退款且不得超过报价押金。');
+            }
+            // 与运营报表采用同一规范化口径，在项目行锁内拦截同类回执重入。
+            $reference = mb_strtolower(trim($data['reference']));
+            if ($reference === '' || DB::table('scene_commercial_records')->where('project_id', $projectId)
+                ->where('kind', $data['kind'])->pluck('reference')->contains(fn ($value) => mb_strtolower(trim($value)) === $reference)
+                || ($data['kind'] === 'payment_receipt' && DB::table('scene_quote_commercial')->where('quote_id', $project->quote_id)
+                    ->where('kind', 'offline_receipt')->where('state', 'approved')->where('reference_hash', hash('sha256', $reference))->exists())) {
+                throw new SceneWorkflowException('SCENE_COMMERCIAL_REFERENCE_USED', '项目已使用该凭证或编号无效，请核对原记录。', 409);
+            }
             $id = DB::table('scene_commercial_records')->insertGetId(['project_id' => $projectId, 'kind' => $data['kind'],
-                'amount_minor' => $data['amount_minor'], 'reference' => $data['reference'], 'evidence' => SceneWorkflow::json($evidence),
+                'amount_minor' => $data['amount_minor'], 'deposit_minor' => $deposit, 'reference' => $data['reference'], 'evidence' => SceneWorkflow::json($evidence),
                 'recorded_by' => $actor, 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
             DB::table('scene_projects')->where('id', $projectId)->update(['row_version' => $expected + 1, 'updated_at' => now('UTC')]);
             $this->flow->record('admin', $actor, 'scene_project', $projectId, $expected + 1, 'scene.commercial.recorded', ['record_id' => $id]);
@@ -298,6 +314,18 @@ class SceneProjectService
                 ->sum('price_delta_minor');
             $totalReceivableCap = (int) $quote->total_minor + (int) $quote->deposit_minor + max(0, $appliedChangesDelta);
 
+            if ($record->kind === 'refund_due' || $record->kind === 'refund_receipt') {
+                $depositSum = fn ($kind) => (int) DB::table('scene_commercial_records')->where('project_id', $projectId)
+                    ->where('kind', $kind)->whereNotNull('reviewed_at')->sum('deposit_minor');
+                $depositDue = $depositSum('refund_due');
+                $depositPaid = $depositSum('refund_receipt');
+                $part = (int) $record->deposit_minor;
+                if ($part > $amount || ($record->kind === 'refund_due' && $depositDue + $part > (int) $quote->deposit_minor)
+                    || ($record->kind === 'refund_receipt' && ($depositPaid + $part > $depositDue
+                        || $refunded - $depositPaid + $amount - $part > $due - $depositDue))) {
+                    throw new SceneWorkflowException('SCENE_REFUND_LIMIT', '退押与其他退款分别核对，不能挪用另一项应退额度。');
+                }
+            }
             if ($record->kind === 'payment_receipt') {
                 if ($paid + $amount > $totalReceivableCap) {
                     throw new SceneWorkflowException('SCENE_PAYMENT_LIMIT', '累计复核收款超过冻结报价、押金及已生效变更增额总计。');
@@ -323,6 +351,7 @@ class SceneProjectService
         $this->flow->enabled('project_actions_enabled');
         $data = Validator::make($input, ['occurred_at' => 'required|string|max:40', 'parts_checked' => 'required|accepted',
             'appearance_checked' => 'required|accepted', 'damage_dispute' => 'required|boolean',
+            'resource_ids' => 'sometimes|required|array|min:1|max:100', 'resource_ids.*' => 'required|integer|distinct|min:1',
             'evidence_ids' => 'required|array|min:1|max:30', 'evidence_ids.*' => 'required|integer|distinct|min:1'])->validate();
         $data['occurred_at'] = SceneTime::occurredAt($data['occurred_at']);
 
@@ -339,15 +368,31 @@ class SceneProjectService
             }
             $evidence = $this->attachmentEvidence((int) $project->request_id, $data['evidence_ids']);
             $reservations = DB::table('scene_reservations')->where('quote_id', $project->quote_id)->where('state', 'confirmed')->orderBy('resource_id')->get();
+            $physical = DB::table('scene_resources')->whereIn('id', $reservations->pluck('resource_id'))
+                ->whereIn('kind', ['robot', 'accessory'])->pluck('id')->all();
+            $pending = $reservations->whereIn('resource_id', $physical)->whereNull('returned_at')->pluck('resource_id')->all();
+            // 兼容单台旧客户端。多台必须明示本次核验范围，禁止把最后一次提交当成整单返库。
+            $selected = isset($data['resource_ids']) ? array_map('intval', $data['resource_ids']) : $pending;
+            if ((! isset($data['resource_ids']) && count($physical) > 1) || array_diff($selected, $pending)
+                || ($physical && ! $selected)) {
+                throw new SceneWorkflowException('SCENE_RETURN_RESOURCE_INVALID', '请选本项目尚未返库的实物资源，同批只选状态一致的设备。', 409);
+            }
+            $complete = ! array_diff($pending, $selected);
             foreach ($reservations as $reservation) {
                 $resource = SceneWorkflow::requireRow('scene_resources', (int) $reservation->resource_id);
                 if (! in_array($resource->kind, ['robot', 'accessory'], true)) {
-                    if ($cancelledReturn) {
+                    if ($cancelledReturn && $complete) {
                         DB::table('scene_reservations')->where('id', $reservation->id)->update(['state' => 'released', 'updated_at' => now('UTC')]);
                     }
 
                     continue;
                 }
+                if (! in_array((int) $reservation->resource_id, $selected, true)) {
+                    continue;
+                }
+                DB::table('scene_reservations')->where('id', $reservation->id)->update([
+                    'returned_at' => $data['occurred_at'], 'updated_at' => now('UTC'),
+                ]);
                 // 返库不提前消除运输/维护缓冲，延误影响交由待办处理。
                 $late = $data['occurred_at'] > $reservation->service_ends_at;
                 if ($late || $data['damage_dispute']) {
@@ -357,7 +402,8 @@ class SceneProjectService
                         'state_reason' => $resource->state === 'ready' ? $reason : ($resource->state_reason ? $resource->state_reason.'；'.$reason : $reason),
                         'row_version' => $resource->row_version + 1, 'updated_at' => now('UTC')]);
                     DB::table('scene_operation_todos')->insertOrIgnore(['dedupe_key' => 'return-risk:'.$projectId.':'.$reservation->resource_id,
-                        'request_id' => $project->request_id, 'kind' => $data['damage_dispute'] ? 'return_damage_review' : 'late_return_impact', 'state' => 'open', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
+                        'request_id' => $project->request_id, 'assignee_id' => $actor,
+                        'kind' => $data['damage_dispute'] ? 'return_damage_review' : 'late_return_impact', 'state' => 'open', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
                     foreach (DB::table('scene_reservations')->where('resource_id', $reservation->resource_id)->where('quote_id', '!=', $project->quote_id)
                         ->where('occupies_until', '>', now('UTC'))->where(fn ($q) => $q->where('state', 'confirmed')->orWhere(fn ($held) => $held->where('state', 'held')->where('hold_expires_at', '>', now('UTC'))))->get() as $affected) {
                         $quote = SceneWorkflow::requireRow('scene_quotes', (int) $affected->quote_id, false);
@@ -380,17 +426,18 @@ class SceneProjectService
                 }
             }
             $snapshot = SceneWorkflow::unpack($project->snapshot);
-            $snapshot['return_record'] = ['source' => 'manual', 'occurred_at' => SceneWorkflow::utc($data['occurred_at']), 'recorded_at' => now('UTC')->toIso8601String(),
+            $snapshot['return_record'] = ['resource_ids' => $selected, 'source' => 'manual', 'occurred_at' => SceneWorkflow::utc($data['occurred_at']), 'recorded_at' => now('UTC')->toIso8601String(),
                 'parts_checked' => true, 'appearance_checked' => true, 'damage_dispute' => (bool) $data['damage_dispute'], 'attachments' => $evidence, 'actor_id' => $actor];
-            DB::table('scene_projects')->where('id', $projectId)->update(['returned' => true, 'open_dispute' => (bool) $project->open_dispute || (bool) $data['damage_dispute'],
+            $snapshot['return_records'][] = $snapshot['return_record'];
+            DB::table('scene_projects')->where('id', $projectId)->update(['returned' => $complete, 'open_dispute' => (bool) $project->open_dispute || (bool) $data['damage_dispute'],
                 'snapshot' => SceneWorkflow::json($snapshot), 'row_version' => $expected + 1, 'updated_at' => now('UTC')]);
-            if ($cancelledReturn) {
+            if ($cancelledReturn && $complete) {
                 DB::table('scene_operation_todos')->where('dedupe_key', 'cancellation-return:'.$projectId)->where('state', 'open')
                     ->update(['state' => 'resolved', 'resolution_code' => 'return_recorded_resource_review_required', 'updated_at' => now('UTC')]);
             }
-            $this->flow->record('admin', $actor, 'scene_project', $projectId, $expected + 1, 'scene.project.returned');
+            $this->flow->record('admin', $actor, 'scene_project', $projectId, $expected + 1, 'scene.project.returned', ['resource_ids' => $selected, 'complete' => $complete]);
 
-            return ['id' => $projectId, 'returned' => true, 'row_version' => $expected + 1, 'refund_status' => 'requires_financial_review'];
+            return ['id' => $projectId, 'returned' => $complete, 'row_version' => $expected + 1, 'refund_status' => 'requires_financial_review'];
         }, 3);
     }
 

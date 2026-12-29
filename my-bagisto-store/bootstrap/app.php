@@ -52,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withSchedule(function (Schedule $schedule) {
         $schedule->command('scenes:operations --consume=100 --sweep')
+            ->before(fn () => app(\Webkul\Shop\Services\Scenes\SceneOperationsHeartbeat::class)->tick('scheduler'))
             ->everyMinute()->withoutOverlapping()
             ->when(fn () => (bool) config('scenes.operations_enabled', false));
         // Inspection/ledger scanning is separately opt-in. Execution additionally

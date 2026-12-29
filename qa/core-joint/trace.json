@@ -1,0 +1,465 @@
+{
+    "environment": "sqlite",
+    "tests": [
+        {
+            "name": "发布须独立批准；旧 row_version 冲突；批准内容不可覆盖",
+            "pass": true
+        },
+        {
+            "name": "需求幂等、载荷冲突、跨主体与完整原文；联系方式加密且无客资 outbox",
+            "pass": true
+        },
+        {
+            "name": "具体设备证据通过后评估与服务端定点报价；客户端价格不被读取",
+            "pass": true
+        },
+        {
+            "name": "SC3 独立核验逐台资源与真实服务 SKU；来源与班次不默认完成",
+            "pass": true
+        },
+        {
+            "name": "联合 A · 两台一人、逐台返库、损坏停排、押金及下一笔复用",
+            "pass": true
+        },
+        {
+            "name": "联合 B · 客户自有设备、开发者材料与独立审核、人工交付、整改复验及售后",
+            "pass": true
+        }
+    ],
+    "passed": 6,
+    "failed": 0,
+    "mysql_concurrency_verified": false,
+    "mysql_version": null,
+    "transaction_level": 0,
+    "concurrency_evidence": [],
+    "reported_errors": [],
+    "joint": {
+        "clean_return_control": {
+            "cash_in_minor": 28853,
+            "refund_due_minor": 5000,
+            "refund_paid_minor": 5000,
+            "deposit_minor": 5000,
+            "deposit_due_minor": 5000,
+            "deposit_returned_minor": 5000,
+            "net_cash_minor": 23853,
+            "quote_line_delta_minor": 0,
+            "quote_order_delta_minor": 0,
+            "requires_review": false
+        },
+        "rental": {
+            "project_account": {
+                "cash_in_minor": 28853,
+                "refund_due_minor": 5000,
+                "refund_paid_minor": 5000,
+                "deposit_minor": 5000,
+                "deposit_due_minor": 5000,
+                "deposit_returned_minor": 5000,
+                "net_cash_minor": 23853,
+                "quote_line_delta_minor": 0,
+                "quote_order_delta_minor": 0,
+                "requires_review": true
+            },
+            "metrics": {
+                "funnel": {
+                    "total_requests": 1,
+                    "assigned_requests": 1,
+                    "contacted_requests": 1,
+                    "quoted_requests": 1,
+                    "paid_requests": 1,
+                    "accepted_requests": 1,
+                    "overdue_contact_requests": 0,
+                    "converted_requests": 1,
+                    "conversion_rate": 1
+                },
+                "quality": {
+                    "total_acceptance_attempts": 1,
+                    "first_pass_acceptance_count": 1,
+                    "unique_acceptance_items": 1,
+                    "first_pass_rate": 1,
+                    "rectification_count": 0
+                },
+                "tickets": {
+                    "total_tickets": 0,
+                    "tickets_by_scope": [],
+                    "resolved_tickets": 0,
+                    "total_ticket_refund_minor": 0
+                }
+            },
+            "request": "SR-6217425BC938444CB8178CE87AA322E7",
+            "request_id": 2,
+            "assignee": 1,
+            "contact": "2026-10-20 00:05:00",
+            "created": "2026-10-20 00:00:00",
+            "supply": {
+                "candidate": "上海隔离供应商",
+                "role": "merchant",
+                "decision": "accepted",
+                "mode": "rent",
+                "reason": "已复核供应范围、档期和本次台数，按当次清单重报",
+                "basis": "隔离承接确认",
+                "cost_minor": 5500,
+                "available_from": "2026-10-01",
+                "available_until": "2026-12-31",
+                "device": "P1-ROBOT-10,P1-ROBOT-11",
+                "staff": "SC3-OPERATOR",
+                "transport": "专车",
+                "rehearsal": "开场前",
+                "backup": "人工接替",
+                "revision": 1
+            },
+            "quote": [
+                "c9ba259e-391b-4591-96fc-0197ddd844d4",
+                1,
+                "a89522a925fb14c64c94b1c1612c9854a4e3ea1b1dce7f049a28b5db7a4afdfe",
+                "2026-10-20 00:05:00"
+            ],
+            "project": "2e834b86-b2d0-4289-b40c-d9efbd03b86a",
+            "order": 1,
+            "skill_order": null,
+            "state": "accepted",
+            "tasks": [
+                {
+                    "task_key": "dispatch",
+                    "state": "done",
+                    "occurred_at": "2026-10-31 23:00:00"
+                },
+                {
+                    "task_key": "rehearsal",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 02:00:00"
+                },
+                {
+                    "task_key": "service",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 03:00:00"
+                },
+                {
+                    "task_key": "setup",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 01:00:00"
+                },
+                {
+                    "task_key": "transport",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 00:00:00"
+                }
+            ],
+            "attempts": [
+                {
+                    "result": "pass",
+                    "attempt": 1,
+                    "created_at": "2026-11-01 10:00:00"
+                }
+            ],
+            "records": [
+                {
+                    "kind": "payment_receipt",
+                    "amount_minor": 28853,
+                    "deposit_minor": 0,
+                    "recorded_by": 1,
+                    "reviewed_by": 2,
+                    "reviewed_at": "2026-10-20 00:05:00"
+                },
+                {
+                    "kind": "refund_due",
+                    "amount_minor": 5000,
+                    "deposit_minor": 5000,
+                    "recorded_by": 1,
+                    "reviewed_by": 2,
+                    "reviewed_at": "2026-11-01 12:00:00"
+                },
+                {
+                    "kind": "refund_receipt",
+                    "amount_minor": 5000,
+                    "deposit_minor": 5000,
+                    "recorded_by": 1,
+                    "reviewed_by": 2,
+                    "reviewed_at": "2026-11-01 12:00:00"
+                }
+            ],
+            "funds": {
+                "total_payment_receipt_minor": 28853,
+                "total_refund_due_minor": 5000,
+                "total_refund_receipt_minor": 5000,
+                "pending_refund_due_minor": 0,
+                "net_cash_received_minor": 23853,
+                "duplicate_receipt_records": 0,
+                "conflicting_receipt_records": 0,
+                "legacy_snapshot_payment_minor": 0,
+                "snapshot_payment_mismatch_count": 0,
+                "cash_includes_deposits": true,
+                "requires_reconciliation": false
+            },
+            "deposit_minor": 5000,
+            "costs": "待补",
+            "returns": [
+                {
+                    "resource_id": 1,
+                    "returned_at": "2026-11-01 10:00:00",
+                    "state": "confirmed"
+                },
+                {
+                    "resource_id": 2,
+                    "returned_at": null,
+                    "state": "confirmed"
+                },
+                {
+                    "resource_id": 3,
+                    "returned_at": "2026-11-01 11:55:00",
+                    "state": "confirmed"
+                }
+            ],
+            "todo": {
+                "id": 3,
+                "dedupe_key": "return-risk:1:3",
+                "kind": "return_damage_review",
+                "state": "open",
+                "assignee_id": 2,
+                "row_version": 2
+            },
+            "escalation": {
+                "kind": "todo_assigned",
+                "note": "升级给设备负责人，争议未消除不得重排",
+                "actor_id": 1
+            }
+        },
+        "reuse": {
+            "funnel": {
+                "total_requests": 2,
+                "assigned_requests": 2,
+                "contacted_requests": 2,
+                "quoted_requests": 2,
+                "paid_requests": 1,
+                "accepted_requests": 1,
+                "overdue_contact_requests": 0,
+                "converted_requests": 1,
+                "conversion_rate": 0.5
+            },
+            "request": "SR-65A3949F7EA444BD8B5B1F2B1611193F",
+            "quote": "4a85fad5-3548-4d3a-bf77-a64c3d463b72",
+            "total_minor": 14312,
+            "evidence": 2,
+            "scope": "上海展会中文讲解，仅内部排期复核",
+            "expires": "2026-12-31 00:00:00",
+            "blocked": [
+                "SCENE_RESOURCE_UNAVAILABLE",
+                "SCENE_QUALIFICATION_CHANGED"
+            ],
+            "new_quantity": 1,
+            "reason": "次周改一台，另台损坏停排，按新工期及人员复核；仅预留未成交",
+            "simulated_minutes": {
+                "first_review": 30,
+                "reuse_review": 10,
+                "saved": 20
+            },
+            "measured_minutes": null
+        },
+        "delivery": {
+            "evidence_id": 1,
+            "tester": "seller:7",
+            "reviewer": 2,
+            "did": "TEST-SCENE-DID",
+            "firmware": "1.0",
+            "sdk": "1.0",
+            "task_no": "QA-EXPO-OWN",
+            "version": 1,
+            "asset_id": 1,
+            "request_id": 2,
+            "request_no": "SR-CE121B38ED9C4F50A387170A433ECA1E",
+            "source": "user_reported",
+            "hash": "0c227bc9b83a9fcd124b274a0cb87cad410b8c922ae2447dfd3520110962fed8",
+            "entitlement": 1,
+            "attempts": [
+                {
+                    "customer_id": 1,
+                    "at": "2026-10-20T00:05:00.000000Z",
+                    "items": [
+                        {
+                            "result": "rectify",
+                            "evidence": "脚本次序不符，需整改"
+                        }
+                    ]
+                },
+                {
+                    "customer_id": 1,
+                    "at": "2026-10-20T00:05:00.000000Z",
+                    "items": [
+                        {
+                            "result": "pass",
+                            "evidence": "重新核对现场脚本顺序"
+                        }
+                    ]
+                }
+            ]
+        },
+        "own": {
+            "project_account": {
+                "cash_in_minor": 1891,
+                "refund_due_minor": 100,
+                "refund_paid_minor": 100,
+                "deposit_minor": 0,
+                "deposit_due_minor": 0,
+                "deposit_returned_minor": 0,
+                "net_cash_minor": 1791,
+                "quote_line_delta_minor": 0,
+                "quote_order_delta_minor": 0,
+                "requires_review": false
+            },
+            "metrics": {
+                "funnel": {
+                    "total_requests": 1,
+                    "assigned_requests": 1,
+                    "contacted_requests": 1,
+                    "quoted_requests": 1,
+                    "paid_requests": 1,
+                    "accepted_requests": 1,
+                    "overdue_contact_requests": 0,
+                    "converted_requests": 1,
+                    "conversion_rate": 1
+                },
+                "quality": {
+                    "total_acceptance_attempts": 2,
+                    "first_pass_acceptance_count": 0,
+                    "unique_acceptance_items": 1,
+                    "first_pass_rate": 0,
+                    "rectification_count": 1
+                },
+                "tickets": {
+                    "total_tickets": 2,
+                    "tickets_by_scope": {
+                        "platform_service": 1,
+                        "skill_fault": 1
+                    },
+                    "resolved_tickets": 2,
+                    "total_ticket_refund_minor": 100
+                }
+            },
+            "request": "SR-CE121B38ED9C4F50A387170A433ECA1E",
+            "request_id": 2,
+            "assignee": 1,
+            "contact": "2026-10-20 00:05:00",
+            "created": "2026-10-20 00:00:00",
+            "supply": {
+                "candidate": "开发方 QA7",
+                "role": "developer",
+                "decision": "accepted",
+                "mode": "own",
+                "reason": "已复核供应范围、档期和本次台数，按当次清单重报",
+                "basis": "隔离承接确认",
+                "cost_minor": 50,
+                "available_from": "2026-10-01",
+                "available_until": "2026-12-31",
+                "model": "isolated-test-model",
+                "firmware": "1.0",
+                "interface": "manual SDK 1.0",
+                "skill": "现有展会讲解包",
+                "revision": 1
+            },
+            "quote": [
+                "222531fb-38c1-4626-b19e-c883808475ae",
+                1,
+                "58ccd97f8af784a32ef42a01116fc1299e9dfc1d57864859acdbef8ad3921532",
+                "2026-10-20 00:05:00"
+            ],
+            "project": "23833b0a-b696-4977-bdaa-41abd26d4a12",
+            "order": 1,
+            "skill_order": 2,
+            "state": "accepted",
+            "tasks": [
+                {
+                    "task_key": "dispatch",
+                    "state": "done",
+                    "occurred_at": "2026-10-31 23:00:00"
+                },
+                {
+                    "task_key": "rehearsal",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 02:00:00"
+                },
+                {
+                    "task_key": "service",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 03:00:00"
+                },
+                {
+                    "task_key": "setup",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 01:00:00"
+                },
+                {
+                    "task_key": "transport",
+                    "state": "done",
+                    "occurred_at": "2026-11-01 00:00:00"
+                }
+            ],
+            "attempts": [
+                {
+                    "result": "fail",
+                    "attempt": 1,
+                    "created_at": "2026-11-01 10:00:00"
+                },
+                {
+                    "result": "pass",
+                    "attempt": 2,
+                    "created_at": "2026-11-01 10:00:00"
+                }
+            ],
+            "records": [
+                {
+                    "kind": "payment_receipt",
+                    "amount_minor": 1891,
+                    "deposit_minor": 0,
+                    "recorded_by": 1,
+                    "reviewed_by": 2,
+                    "reviewed_at": "2026-10-20 00:05:00"
+                },
+                {
+                    "kind": "refund_due",
+                    "amount_minor": 100,
+                    "deposit_minor": null,
+                    "recorded_by": 1,
+                    "reviewed_by": 2,
+                    "reviewed_at": "2026-11-01 10:00:00"
+                },
+                {
+                    "kind": "refund_receipt",
+                    "amount_minor": 100,
+                    "deposit_minor": 0,
+                    "recorded_by": 1,
+                    "reviewed_by": 2,
+                    "reviewed_at": "2026-11-01 10:00:00"
+                }
+            ],
+            "funds": {
+                "total_payment_receipt_minor": 1891,
+                "total_refund_due_minor": 100,
+                "total_refund_receipt_minor": 100,
+                "pending_refund_due_minor": 0,
+                "net_cash_received_minor": 1791,
+                "duplicate_receipt_records": 0,
+                "conflicting_receipt_records": 0,
+                "legacy_snapshot_payment_minor": 0,
+                "snapshot_payment_mismatch_count": 0,
+                "cash_includes_deposits": true,
+                "requires_reconciliation": false
+            },
+            "deposit_minor": 0,
+            "costs": "待补",
+            "skill_refund": "rejected",
+            "tickets": [
+                {
+                    "scope": "skill_fault",
+                    "state": "resolved",
+                    "resolution": "已复验，费用转独立技能售后",
+                    "assignee_id": 1
+                },
+                {
+                    "scope": "platform_service",
+                    "state": "resolved",
+                    "resolution": "服务延误协商退还现场服务费 1 元",
+                    "assignee_id": 1
+                }
+            ]
+        }
+    }
+}

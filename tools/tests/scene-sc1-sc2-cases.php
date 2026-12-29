@@ -22,7 +22,7 @@ if (DB::connection()->getConfig('database') !== ':memory:') {
 // 在同一个硬隔离内存库运行既有技能/通知迁移与真实读取服务，不 mock 能力判定。
 foreach (['2026_09_30_000001_create_skill_delivery_tables', '2026_10_13_000001_add_v34_columns_to_skill_versions_and_devices',
     '2026_10_13_000004_create_skill_asset_tables', '2026_10_13_000005_create_ops_tables', '2026_10_14_000002_create_blocklist_developer_tables',
-    '2026_10_18_000001_add_compatibility_to_skill_versions', '2026_10_18_000002_create_skill_compatibility_evidence_table'] as $migration) {
+    '2026_10_18_000001_add_compatibility_to_skill_versions', '2026_10_18_000002_create_skill_compatibility_evidence_table', '2026_12_28_000001_add_skill_evidence_review'] as $migration) {
     (require app()->basePath('packages/Webkul/Shop/src/Database/Migrations/'.$migration.'.php'))->up();
 }
 $schema->table('device_model', function (Illuminate\Database\Schema\Blueprint $t) {
@@ -94,6 +94,7 @@ function sceneSkillFixture(): array
     $sceneTestFiles[] = $path;
     $asset = DB::table('skill_assets')->insertGetId(['skill_version_id' => $version, 'carrier_type' => 'file', 'file_path' => 'skill-scene-test.bin', 'file_name' => 'test.bin', 'file_hash' => hash_file('sha256', $path), 'sort_order' => 0]);
     $evidence = DB::table('skill_compatibility_evidence')->insertGetId(['skill_version_id' => $version, 'product_id' => 12, 'model_code' => 'isolated-test-model', 'asset_id' => $asset, 'asset_hash' => hash_file('sha256', $path), 'source' => 'device', 'evidence_type' => 'install', 'result' => 'match', 'observed_at' => '2026-10-19 00:00:00']);
+    sceneReviewSkillInstallation($evidence);
 
     return ['input' => ['version_id' => $version, 'asset_id' => $asset, 'device_id' => $device], 'evidence_id' => $evidence, 'path' => $path];
 }
@@ -112,13 +113,34 @@ test('技能引用真实兼容性、资产解析与文件字节；人工安装�
     file_put_contents($f['path'], 'TAMPERED');
     error('SCENE_SKILL_QUALIFICATION_INVALID', fn () => $q->skillSnapshot($f['input'], $binding));
 }));
+test('P2 独立复核后 DID、SDK、来源、复核有效期任一变化均停止已验证承诺', fn () => sceneSandbox(function () {
+    $f = sceneSkillFixture();
+    $q = app(Webkul\Shop\Services\Scenes\SceneQualificationService::class);
+    $binding = DB::table('device_binding')->find(10);
+    $proof = DB::table('skill_compatibility_evidence')->where('id', $f['evidence_id']);
+    $original = $proof->first();
+    $review = json_decode($original->independent_review, true);
+    $review['expires_at'] = now()->timestamp;
+    foreach (['device_did' => 'DIFFERENT', 'sdk_version' => '1.1', 'test_context' => null,
+        'independent_review' => json_encode($review), 'verified_by' => 'seller:1'] as $column => $value) {
+        $proof->update([$column => $value]);
+        error('SCENE_SKILL_QUALIFICATION_INVALID', fn () => $q->skillSnapshot($f['input'], $binding));
+        $proof->update([$column => $original->$column]);
+        same('verified_match', $q->skillSnapshot($f['input'], $binding)['compatibility_status']);
+    }
+    same(null, app(Webkul\Shop\Services\SkillDelivery\SkillDeliveryAssetResolver::class)->resolveForVersion(
+        $f['input']['version_id'], 'isolated-test-model', $f['input']['asset_id'], declaredSha256: str_repeat('0', 64)));
+}));
+
 test('技能版本/熔断/下架/登记固件改变立即影响资格；不写授权或下发任务', fn () => sceneSandbox(function () {
     $f = sceneSkillFixture();
     $q = app(Webkul\Shop\Services\Scenes\SceneQualificationService::class);
     $binding = DB::table('device_binding')->find(10);
     $original = $q->skillSnapshot($f['input'], $binding);
     DB::table('devices')->where('id', $f['input']['device_id'])->update(['firmware_version' => '1.1']);
-    same(false, hash_equals($original['device_hash'], $q->skillSnapshot($f['input'], $binding)['device_hash']));
+    error('SCENE_SKILL_QUALIFICATION_INVALID', fn () => $q->skillSnapshot($f['input'], $binding));
+    DB::table('devices')->where('id', $f['input']['device_id'])->update(['firmware_version' => '1.0']);
+    same($original['device_hash'], $q->skillSnapshot($f['input'], $binding)['device_hash']);
     DB::table('skill_blocklist')->insert(['skill_id' => 12, 'action' => 'block_new', 'status' => 'active']);
     error('SCENE_SKILL_QUALIFICATION_INVALID', fn () => $q->skillSnapshot($f['input'], $binding));
     DB::table('skill_blocklist')->delete();
@@ -194,7 +216,7 @@ test('同设备多任务/技能评估进入完整方案与报价，授权数量�
     $quoteInput = quoteFixtureInput($a->id, ['proposal_id' => $solution['id']]);
     $quoteInput['items'][] = ['price_item_id' => $price['id'], 'quantity' => 1, 'billing_units' => 1];
     $quotes = app(Webkul\Shop\Services\Scenes\SceneProposalService::class);
-    $quote = $quotes->draft((int) $f['request']->id, 4, $quoteInput, 1, 1);
+    $quote = $quotes->draft((int) $f['request']->id, sceneReceiptFixture($f['request']->id), $quoteInput, 1, 1);
     $quotes->transition($quote['id'], 1, 'review', 1, 1);
     DB::table('skill_blocklist')->insert(['skill_id' => 12, 'action' => 'block_all', 'status' => 'active']);
     error('SCENE_SKILL_QUALIFICATION_INVALID', fn () => $quotes->transition($quote['id'], 2, 'approve', 2, 1));
@@ -737,6 +759,7 @@ test('新 Admin 表单实际渲染 schema、勘察、BOM、政策和内容审核
     } finally {
         foreach (glob($cache.'/*.php') as $file) {
             unlink($file);
-        }rmdir($cache);
+        }
+        sceneRemoveEmptyViewDirectory($cache);
     }
 }));

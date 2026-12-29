@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
+
 use Illuminate\Support\Facades\DB;
 use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Models\DeployTask;
@@ -125,6 +128,7 @@ it('S-15 · 试用流程产出的授权 delivery_channel=agent，deliver() 返�
     $productId = s15Product(['agent', 'manual']);
     $device = s15PairedDevice($customer);
 
+    \Tests\Support\SkillPurchase::trialPackage($productId);
     $result = app(TrialService::class)->start($customer->id, $productId, $device->id);
 
     expect($result['ok'])->toBeTrue($result['message'] ?? '试用发起失败');

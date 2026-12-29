@@ -349,21 +349,23 @@ class SkillDeliveryCompensator
         if (! in_array($order->status, ['processing', 'completed'], true)) {
             return ['state' => 'blocked', 'reason_code' => 'ORDER_TERMINAL'];
         }
-        $paymentQuery = PaymentTransaction::query()->where('order_id', $order->id)->where('status', PaymentTransaction::STATUS_PAID);
-        if ($current) {
-            $paymentQuery->lockForUpdate();
-        }
-        $payments = $paymentQuery->get();
-        $payment = $payments->first(fn ($payment) => $payment->paid_at !== null
-            && $payment->out_trade_no && $payment->transaction_id
-            && abs((float) $payment->amount - (float) $order->grand_total) < 0.005);
-        if (! $payment) {
-            return ['state' => 'manual', 'reason_code' => 'PAID_TRANSACTION_MISSING'];
-        }
-        try {
-            app(PaymentManager::class)->gateway($payment->gateway);
-        } catch (Throwable $error) {
-            return ['state' => 'manual', 'reason_code' => 'PAYMENT_GATEWAY_UNSAFE'];
+        if (! \Webkul\Shop\Services\Merchant\OrderFunds::confirmed('order', $order->id, (int) round($order->grand_total * 100))) {
+            $paymentQuery = PaymentTransaction::query()->where('order_id', $order->id)->where('status', PaymentTransaction::STATUS_PAID);
+            if ($current) {
+                $paymentQuery->lockForUpdate();
+            }
+            $payments = $paymentQuery->get();
+            $payment = $payments->first(fn ($payment) => $payment->paid_at !== null
+                && $payment->out_trade_no && $payment->transaction_id
+                && abs((float) $payment->amount - (float) $order->grand_total) < 0.005);
+            if (! $payment) {
+                return ['state' => 'manual', 'reason_code' => 'PAID_TRANSACTION_MISSING'];
+            }
+            try {
+                app(PaymentManager::class)->gateway($payment->gateway);
+            } catch (Throwable $error) {
+                return ['state' => 'manual', 'reason_code' => 'PAYMENT_GATEWAY_UNSAFE'];
+            }
         }
         $refundQuery = DB::table('refund_items')->where('order_item_id', $item->id);
         $afterSaleQuery = AfterSale::query()->where(function ($query) use ($entitlement, $item, $order) {
@@ -382,6 +384,9 @@ class SkillDeliveryCompensator
         // refunds and after-sale writers share the preceding order mutex.
         // Current lock reads prevent a pre-lock RR snapshot hiding the intent;
         // future alternate writers must preserve this same protocol.
+        if (! $entitlement->isOrderPaid() || ($entitlement->device_id && ! $entitlement->permitsDevice(null, $current))) {
+            return ['state' => 'manual', 'reason_code' => 'PURCHASE_IDENTITY_MISMATCH'];
+        }
         $blocked = $current
             ? SkillBlocklist::query()->where('skill_id', $entitlement->product_id)
                 ->where('status', SkillBlocklist::STATUS_ACTIVE)->lockForUpdate()->first() !== null

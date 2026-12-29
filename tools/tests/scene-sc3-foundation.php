@@ -61,7 +61,7 @@ function sceneSc3Foundation(): void
     });
     foreach (['2026_09_30_000001_create_skill_delivery_tables', '2026_10_13_000001_add_v34_columns_to_skill_versions_and_devices',
         '2026_10_13_000004_create_skill_asset_tables', '2026_10_13_000005_create_ops_tables', '2026_10_14_000002_create_blocklist_developer_tables',
-        '2026_10_16_000003_add_permissions_to_skill_versions', '2026_10_18_000001_add_compatibility_to_skill_versions', '2026_10_18_000002_create_skill_compatibility_evidence_table'] as $migration) {
+        '2026_10_16_000003_add_permissions_to_skill_versions', '2026_10_18_000001_add_compatibility_to_skill_versions', '2026_10_18_000002_create_skill_compatibility_evidence_table', '2026_12_28_000001_add_skill_evidence_review'] as $migration) {
         (require app()->basePath('packages/Webkul/Shop/src/Database/Migrations/'.$migration.'.php'))->up();
     }
 }
@@ -108,29 +108,8 @@ function sceneSc3Bindings(): void
         }
     });
     $app->singleton(Webkul\Shop\Services\Scenes\SceneOrderWriteContext::class);
-    $app->instance('concord', new class
-    {
-        public function model($contract)
-        {
-            return str_replace('\\Contracts\\', '\\Models\\', $contract);
-        }
-
-        public function getConvention()
-        {
-            return new class
-            {
-                public function modelForProxy($proxy)
-                {
-                    return substr($proxy, 0, -5);
-                }
-
-                public function contractForModel($model)
-                {
-                    return str_replace('\\Models\\', '\\Contracts\\', $model);
-                }
-            };
-        }
-    });
+    require_once __DIR__.'/fixtures/scene-concord.php';
+    sceneModelBindings();
     foreach (glob($app->basePath('packages/Webkul/*/src/Contracts/*.php')) as $file) {
         $package = basename(dirname($file, 3));
         $model = 'Webkul\\'.$package.'\\Models\\'.pathinfo($file, PATHINFO_FILENAME);

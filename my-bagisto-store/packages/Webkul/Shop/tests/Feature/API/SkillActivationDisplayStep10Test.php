@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
 
 use Illuminate\Support\Facades\DB;
 use Webkul\Customer\Models\Customer;
@@ -57,6 +59,7 @@ function step10ActivationFixture(int $used = 0, ?int $limit = 3): array
         'qty_ordered' => 1, 'price' => 100, 'total' => 100,
         'created_at'  => now(), 'updated_at' => now(),
     ]);
+    \Tests\Support\SkillPurchase::receipt($orderId);
     $entitlement = SkillEntitlement::create([
         'customer_id' => $customer->id, 'order_id' => $orderId, 'order_item_id' => $itemId,
         'product_id'  => $productId, 'skill_version_id' => $version->id,

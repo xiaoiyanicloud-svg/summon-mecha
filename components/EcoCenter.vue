@@ -7,7 +7,7 @@
 
       <view class="eco-tabs">
         <text class="eco-tab" :class="{ active: currentTab === 'skill' }" @click="switchTab('skill')">技能市场</text>
-        <text class="eco-tab" :class="{ active: currentTab === 'accessory' }" @click="switchTab('accessory')">配件皮肤</text>
+        <text class="eco-tab" v-if="features.enableAccessoryTab" :class="{ active: currentTab === 'accessory' }" @click="switchTab('accessory')">配件皮肤</text>
         <text class="eco-tab" :class="{ active: currentTab === 'event' }" @click="switchTab('event')">赛事活动</text>
         <text class="eco-tab" :class="{ active: currentTab === 'feed' }" @click="switchTab('feed')">动态资讯</text>
       </view>
@@ -20,7 +20,7 @@
       </view>
 
       <!-- ========== 配件皮肤 ========== -->
-      <view v-show="currentTab === 'accessory'" class="tab-panel">
+      <view v-if="features.enableAccessoryTab" v-show="currentTab === 'accessory'" class="tab-panel">
         <!-- 首页配件只保留关键词搜索，分类和机型筛选留给完整配件目录 -->
         <view class="acc-search">
           <view class="acc-search-icon" aria-hidden="true">
@@ -160,12 +160,14 @@ import { skillDetailUrl } from '@/utils/skill-market'
 import { BASE_URL } from '@/utils/config'
 import { normalizeCatalogImageUrl, catalogFallbackImage } from '@/utils/product-catalog'
 import SmIcon from '@/components/SmIcon.vue'
+import FEATURES from '@/utils/features'
 
 export default {
   name: 'EcoCenter',
   components: { Dongtai, SkillMarket, StateView, SmIcon },
   data() {
     return {
+      features: FEATURES,
       currentTab: 'skill',
       // 赛事预览:只消费 G1-10 公开 DTO;空/错/格式异常分别交给 StateView
       eventList: [],

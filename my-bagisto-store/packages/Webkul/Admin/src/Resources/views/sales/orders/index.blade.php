@@ -10,6 +10,9 @@
         </p>
 
         <div class="flex items-center gap-x-2.5">
+            @if (bouncer()->hasPermission('sales.transactions') && bouncer()->hasPermission('sales.refunds.create'))
+                <a class="secondary-button" href="{{ route('admin.sales.orders.funds') }}">线下收支核对</a>
+            @endif
             <x-admin::datagrid.export src="{{ route('admin.sales.orders.index') }}" />
 
             {!! view_render_event('bagisto.admin.sales.orders.create.before') !!}

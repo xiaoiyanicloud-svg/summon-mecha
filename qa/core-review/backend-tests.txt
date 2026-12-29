@@ -1,0 +1,93 @@
+PASS  Webkul\Shop\Tests\Feature\P0ClosureFixesTest
+  ✓ p0 1 and p0 2 unpaid order cannot ship until admin confirms offline payment                                  2.09s
+  ✓ p0 4 order after sale deduplicates and syncs merchant resolution                                             1.56s
+
+   PASS  Webkul\Shop\Tests\Feature\P1ClosureFixesTest
+  ✓ p1 3 logged in customer can attach guest order to support ticket                                             1.22s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\AfterSaleApprovalRaceTest
+  ✓ it A3 · 同一售后单 approve 两次 → 只退一次款,只落一条退款单、一条留痕                                                                0.24s
+  ✓ it A3 · refund_request.after_sale_id 唯一键:同一售后单不能落第二条退款记录                                                     0.32s
+  ✓ it A3 · 重复申请被拒(同一授权的处理中售后单只能有一张)                                                                             0.23s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\PaymentCallbackHardeningTest
+  ✓ it 订单身份不再来自请求体 order_id:仅带 order_id 的回调不认,订单保持 pending                                                       0.34s
+  ✓ it order_id 与合法 out_trade_no 同时出现时,以 out_trade_no 解析出的订单为准                                                   0.39s
+  ✓ it 篡改金额的回调被拒(409 + AMOUNT_MISMATCH),订单不变、不落流水                                                                0.35s
+  ✓ it 金额相符时放行                                                                                                   0.27s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\PaymentCallbackIdempotencyTest
+  ✓ it M7 · 幂等判定在事务内完成,且对被改的订单行加了写锁(lockForUpdate)                                                               0.35s
+  ✓ it M7 · 同一笔回调重放 3 次:订单只推进一次、流水一行、授权一行、留痕一条                                                                   0.43s
+  ✓ it M7 · 已 completed 的订单不会被回调打回 processing(状态不回退)                                                             0.36s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\PaymentGatewayTest
+  ✓ it 非生产环境：mock 网关照常可解析（守卫不打断本地联调）                                                                             0.19s
+  ✓ it 生产环境：拒绝解析 mock 网关                                                                                         0.24s
+  ✓ it 生产环境：拒绝解析 wechat 网关（它目前也是抛异常的占位，不是"切过去就活"）                                                                0.22s
+  ✓ it 生产环境：注册表里凡未声明 production_safe=true 的网关，逐个都被拒绝                                                             0.18s
+  ✓ it 生产环境：建支付单返回 503，而不是返回一份可自报成功的 mock 参数                                                                     0.24s
+  ✓ it 生产环境：无鉴权回调不得凭 mock_paid=1 把订单翻成已支付                                                                        0.23s
+  ✓ it 商户订单号：生成的号能被自己解析回订单 id（往返一致）                                                                              0.16s
+  ✓ it 商户订单号：解析不出就返回 null，绝不"取结尾数字"猜一个订单 id                                                                      0.26s
+  ✓ it 本地：mock 回调可完成"支付"（守卫没有把联调路径打死）                                                                            0.30s
+  ✓ it 本地：mock 回调不认没有 mock_paid 标记的请求                                                                            0.22s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\PaymentOrderStateSafetyTest
+  ✓ it S10 B1 only payable orders advance and callback does not claim successful skill delivery with ('pending'… 0.44s
+  ✓ it S10 B1 only payable orders advance and callback does not claim successful skill delivery with ('pending_… 0.34s
+  ✓ it S10 B1 late payment preserves blocked order and produces one safe alert and audit per transaction with (… 0.34s
+  ✓ it S10 B1 late payment preserves blocked order and produces one safe alert and audit per transaction with (… 0.38s
+  ✓ it S10 B1 late payment preserves blocked order and produces one safe alert and audit per transaction with (… 0.30s
+  ✓ it S10 B1 late payment preserves blocked order and produces one safe alert and audit per transaction with (… 0.37s
+  ✓ it S10 B1 completed payment replay stays idempotent without late-payment review with ('processing')          0.24s
+  ✓ it S10 B1 completed payment replay stays idempotent without late-payment review with ('completed')           0.23s
+  ✓ it S10 B1 cancellation event and update share a transaction and the order row lock                           0.28s
+  ✓ it S10 B1 cancellation rolls back its order update when a cancellation listener fails                        0.30s
+  ✓ it S10 B1 a payment completed before cancellation cannot be overwritten                                      0.25s
+  ✓ it S10 B1 a payment arriving after cancellation does not resurrect the order                                 0.33s
+  ✓ it S10 B1 cancellation preserves guest identity checks and its response contract                             0.25s
+  ✓ it S10 B1 a logged in customer cannot cancel another customers order                                         0.19s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\PaymentTransactionLedgerTest
+  ✓ it 回调成功即落一行支付流水(含 out_trade_no / transaction_id / 金额 / 渠道)                                                   0.26s
+  ✓ it 重复回调 → 流水只有一行,订单只被推进一次(唯一键幂等)                                                                             0.22s
+  ✓ it 能凭 out_trade_no 反查到订单(对账源)                                                                                0.40s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\RefundAmountTest
+  ✓ it 999 元技能走完售后 → RefundRequest.amount 是 999(不是 0),且落退款单号                                                     0.20s
+  ✓ it 同秒连发两次退款 → 退款单号不同(不撞号)                                                                                    0.27s
+  ✓ it 同一订单条目已退满 → 再来一单售后被拒(累计不得超实付)                                                                             0.21s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\RefundTransactionBoundaryTest
+  ✓ it M7 · 打网关发生在事务**外**,且打款时退款单已落库为「退款中」                                                                       0.25s
+  ✓ it M7 · 网关抛异常:退款单落 failed 而不是凭空消失,授权仍被冻结                                                                     0.27s
+  ✓ it M7 · 审计写不进去时金额不出账(先落账、再动钱)                                                                                0.21s
+  ✓ it M7 · 同一售后单重复审批只产生一条退款单,网关只被调一次                                                                            0.28s
+  ✓ it M7 · 终态回写幂等:重复回执不会把金额再退一次(回调/轮询入口)                                                                        0.23s
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\SkillDownloadPaywallTest
+  ✓ it 未付款（订单 pending）→ 下载被拒 409                                                                                 0.20s
+  ✓ it 支付成功后（订单 processing）→ 付费墙放行（不再 409，走到交付物查找）                                                               0.26s
+  ✓ it isOrderPaid：只有 processing / completed 为真，pending / canceled / 无订单为假                                       0.16s
+
+   PASS  Webkul\Shop\Tests\Feature\CoreOrderProofTest
+  ✓ buyer merchant and cashier share the same order                                                              5.58s
+  ✓ admin finance page                                                                                           0.30s
+  ✓ two unit tiered rental with separate returns and repair                                                      1.22s
+  ✓ scene protocol never enters ordinary payment                                                                 0.26s
+
+   PASS  Webkul\Shop\Tests\Feature\PortalAndMerchantBackendTest
+  ✓ portal backends api returns dynamic registry and permission states                                           0.29s
+  ✓ portal backend click tracking writes immutable operation log                                                 0.24s
+  ✓ unauthorized user cannot bypass route guard via direct url or api                                            0.40s
+  ✓ multi tenant isolation product lifecycle l3 guard and optimistic lock                                        1.54s
+  ✓ web ssr workspace multi shop switching and dev portal coexistence                                            1.10s
+  ✓ l2 l3 l4 deep closed loop skus rental plans orders inspection after sales settlements and invoices           5.99s
+
+   PASS  Webkul\Shop\Tests\Feature\Merchant\MerchantOrderFulfillmentDeepTest
+  ✓ merchant order cancellation releases stock and records audit                                                 0.56s
+  ✓ merchant sales metrics and pii masking timeline                                                              0.34s
+
+  Tests:    63 passed (714 assertions)
+  Duration: 42.25s

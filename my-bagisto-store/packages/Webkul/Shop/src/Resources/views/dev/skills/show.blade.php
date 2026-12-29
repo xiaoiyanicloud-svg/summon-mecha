@@ -418,7 +418,7 @@
                             <tr>
                                 <th>验证机型</th>
                                 <th>固件 / SDK</th>
-                                <th>验证来源</th>
+                                <th>登记主体与测试方式</th>
                                 <th>验证阶段</th>
                                 <th>结论</th>
                                 <th>产物快照一致性</th>
@@ -433,7 +433,7 @@
                                         {{ $ev->firmware_version ?: '—' }}
                                         @if ($ev->sdk_version) / SDK {{ $ev->sdk_version }} @endif
                                     </td>
-                                    <td><span class="badge info">{{ $ev->sourceLabel() }}</span></td>
+                                    <td><span class="badge info">{{ $ev->originLabel() }} · {{ $ev->sourceLabel() }}</span></td>
                                     <td>{{ $ev->evidenceTypeLabel() }}</td>
                                     <td>
                                         <span class="badge {{ $ev->result === 'match' ? 'ok' : ($ev->result === 'mismatch' ? 'danger' : 'warn') }}">
@@ -783,10 +783,24 @@
                             </div>
                             <div>
                                 <label>设备 DID / 仿真环境编号（可选）</label>
-                                <input type="text" name="device_did" maxlength="128" placeholder="如：SIM-G1-001">
+                                <input type="text" name="device_did" maxlength="64" placeholder="如：SIM-G1-001">
                             </div>
                         </div>
 
+                        <label>自测产物（开发者登记仅作参考）</label>
+                        <select name="asset_id" required>
+                            <option value="">请选择准确文件</option>
+                            @foreach ($version->assets as $file)
+                                @if ($file->isFile() && !$file->isSource())
+                                    <option value="{{ $file->id }}">#{{ $file->id }} {{ $file->file_name }} · {{ $file->file_hash }}</option>
+                                @endif
+                            @endforeach
+                        </select>
+                        <input name="request_no" maxlength="80" placeholder="原始需求单号（申请独立复核时必填）">
+                        <input name="development_version" maxlength="64" placeholder="开发版本">
+                        <input name="agent_version" maxlength="32" placeholder="Agent 版本">
+                        <textarea name="steps" maxlength="2000" placeholder="自测步骤和材料索引（复核必填）"></textarea>
+                        <textarea name="limits" maxlength="1000" placeholder="限制和未覆盖条件（复核必填）"></textarea>
                         <label>验证摘要说明（可选）</label>
                         <textarea name="summary" rows="2" maxlength="1000" placeholder="记录关键帧率、关节温度、限位表现或已知限制"></textarea>
                     </div>

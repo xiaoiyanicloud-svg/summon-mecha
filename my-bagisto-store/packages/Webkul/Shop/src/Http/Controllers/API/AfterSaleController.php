@@ -12,6 +12,7 @@ use Webkul\Shop\Models\AfterSale;
 use Webkul\Shop\Models\MerchantAfterSalesTicket;
 use Webkul\Shop\Models\MerchantOrder;
 use Webkul\Shop\Models\OperationLog;
+use Webkul\Shop\Services\Merchant\OrderFunds;
 use Webkul\Shop\Models\RefundRequest;
 use Webkul\Shop\Models\SkillEntitlement;
 use Webkul\Shop\Services\Ops\OperationLogger;
@@ -59,16 +60,28 @@ class AfterSaleController extends APIController
                 ->keyBy('after_sale_id')
             : collect();
 
-        $items = $rows->map(function (AfterSale $a) use ($ordersMap, $entitlementsMap, $refundMap) {
+        $tickets = Schema::hasColumn('merchant_after_sales_tickets', 'after_sale_id')
+            ? MerchantAfterSalesTicket::whereIn('after_sale_id', $rows->pluck('id'))->get()->keyBy('after_sale_id')
+            : collect();
+        $items = $rows->map(function (AfterSale $a) use ($ordersMap, $entitlementsMap, $refundMap, $tickets) {
+            $ticket = $tickets->get($a->id);
             /** @var Order|null $order */
             $order = $a->order_id ? $ordersMap->get($a->order_id) : null;
             /** @var SkillEntitlement|null $ent */
             $ent = $a->entitlement_id ? $entitlementsMap->get($a->entitlement_id) : null;
             $refund = $refundMap->get($a->id);
+            $verified = $ticket && OrderFunds::confirmed('refund', $ticket->id, (int) $ticket->refund_cents);
+            $status = $a->status;
+            if ($ticket?->status === 'resolved') {
+                $status = $ticket->refund_cents ? ($verified ? 'refunded' : 'approved') : 'resolved';
+            }
+            if ($refund?->status === RefundRequest::STATUS_FAILED) {
+                $status = 'refund_failed';
+            }
 
             $domain = ($a->target_domain ?? null) ?: ($a->entitlement_id ? AfterSale::DOMAIN_SKILL : AfterSale::DOMAIN_ORDER);
             $title = $ent?->product?->name
-                ?: ($order && $order->items->isNotEmpty() ? $order->items->pluck('name')->implode('、') : null);
+                ?: $order?->items->firstWhere('id', $a->order_item_id)?->name;
 
             return [
                 'id'              => $a->id,
@@ -81,13 +94,17 @@ class AfterSaleController extends APIController
                 'title'           => $title,
                 'type'            => $a->type,
                 'policy_basis'    => $a->policy_basis,
-                'status'          => $a->status,
+                'status'          => $status,
                 'reason_category' => $a->reason_category,
                 'detail'          => $a->detail,
                 'review_note'     => $a->review_note ?? null,
                 'appeal_detail'   => $a->appeal_detail ?? null,
                 'appealed_at'     => optional($a->appealed_at)->toDateTimeString(),
-                'refund_amount'   => $refund ? (float) $refund->amount : ($order ? (float) $order->grand_total : null),
+                'order_item_id'   => $a->order_item_id,
+                'affected_qty'    => $a->affected_qty,
+                'refund_amount'   => $ticket?->refund_cents > 0 ? $ticket->refund_cents / 100 : ($refund ? (float) $refund->amount : null),
+                'refunded_amount' => $verified
+                    ? $ticket->refund_cents / 100 : ($refund?->status === RefundRequest::STATUS_SUCCESS ? (float) $refund->amount : 0),
                 'can_cancel'      => in_array($a->status, [AfterSale::STATUS_APPLIED, AfterSale::STATUS_REVIEWING], true),
                 'can_appeal'      => $a->status === AfterSale::STATUS_REJECTED && empty($a->appealed_at),
                 'reviewed_at'     => optional($a->reviewed_at)->toDateTimeString(),
@@ -108,12 +125,19 @@ class AfterSaleController extends APIController
                     ->orderByDesc('id')
                     ->get();
 
+                $linkedAfterSaleIds = $rows->pluck('id')->map(fn ($v) => (int) $v)->all();
+
                 foreach ($mTickets as $mt) {
                     $mo = $myMerchantOrders->get($mt->merchant_order_id);
+                    if (! empty($mt->after_sale_id) && in_array((int) $mt->after_sale_id, $linkedAfterSaleIds, true)) {
+                        continue;
+                    }
+                    $paid = $mt->refund_cents > 0 && OrderFunds::confirmed('refund', $mt->id, $mt->refund_cents);
                     $mappedStatus = match ($mt->status) {
                         MerchantAfterSalesTicket::STATUS_OPEN       => AfterSale::STATUS_APPLIED,
                         MerchantAfterSalesTicket::STATUS_PROCESSING => AfterSale::STATUS_REVIEWING,
-                        MerchantAfterSalesTicket::STATUS_RESOLVED   => AfterSale::STATUS_REFUNDED,
+                        MerchantAfterSalesTicket::STATUS_RESOLVED   => $mt->refund_cents > 0
+                            ? ($paid ? AfterSale::STATUS_REFUNDED : AfterSale::STATUS_APPROVED) : 'resolved',
                         MerchantAfterSalesTicket::STATUS_REJECTED   => AfterSale::STATUS_REJECTED,
                         default                                     => $mt->status,
                     };
@@ -136,6 +160,7 @@ class AfterSaleController extends APIController
                         'review_note'     => $mt->resolution_notes,
                         'appeal_detail'   => null,
                         'appealed_at'     => null,
+                        'refunded_amount' => $paid ? $mt->refund_cents / 100 : 0,
                         'refund_amount'   => $mt->refund_cents > 0 ? round($mt->refund_cents / 100, 2) : null,
                         'can_cancel'      => false,
                         'can_appeal'      => false,
@@ -192,39 +217,53 @@ class AfterSaleController extends APIController
     {
         $customer = auth()->guard('customer')->user();
 
-        $afterSale = AfterSale::query()
-            ->where('customer_id', $customer->id)
-            ->where('id', $id)
-            ->first();
+        return DB::transaction(function () use ($customer, $id, $request) {
+            $afterSale = AfterSale::query()
+                ->where('customer_id', $customer->id)
+                ->where('id', $id)
+                ->lockForUpdate()->first();
 
-        if (! $afterSale) {
-            return $this->fail(ApiErrorCode::NOT_FOUND, '售后记录不存在。', 404);
-        }
+            if (! $afterSale) {
+                return $this->fail(ApiErrorCode::NOT_FOUND, '售后记录不存在。', 404);
+            }
 
-        if (! in_array($afterSale->status, [AfterSale::STATUS_APPLIED, AfterSale::STATUS_REVIEWING], true)) {
-            return $this->fail(ApiErrorCode::CONFLICT, '当前状态不可撤回。', 409);
-        }
+            if (! in_array($afterSale->status, [AfterSale::STATUS_APPLIED, AfterSale::STATUS_REVIEWING], true)) {
+                return $this->fail(ApiErrorCode::CONFLICT, '当前状态不可撤回。', 409);
+            }
 
-        $updates = ['status' => AfterSale::STATUS_CANCELLED];
-        if (Schema::hasColumn('after_sale', 'cancelled_at')) {
-            $updates['cancelled_at'] = now();
-        }
-        $afterSale->update($updates);
+            $updates = ['status' => AfterSale::STATUS_CANCELLED];
+            if (Schema::hasColumn('after_sale', 'cancelled_at')) {
+                $updates['cancelled_at'] = now();
+            }
+            $afterSale->update($updates);
 
-        $this->oplog->log(
-            OperationLog::ACTOR_CUSTOMER,
-            $customer->id,
-            'after_sale.cancel',
-            'after_sale',
-            $afterSale->id,
-            [],
-            $request->ip()
-        );
+            if (Schema::hasTable('merchant_after_sales_tickets') && Schema::hasColumn('merchant_after_sales_tickets', 'after_sale_id')) {
+                MerchantAfterSalesTicket::query()
+                    ->where('after_sale_id', $afterSale->id)
+                    ->whereIn('status', [MerchantAfterSalesTicket::STATUS_OPEN, MerchantAfterSalesTicket::STATUS_PROCESSING])
+                    ->update([
+                        'status'           => MerchantAfterSalesTicket::STATUS_REJECTED,
+                        'resolution_notes' => '客户主动撤回售后申请',
+                        'resolved_at'      => now(),
+                        'updated_at'       => now(),
+                    ]);
+            }
 
-        return response()->json([
-            'message' => '售后申请已撤回。',
-            'data'    => ['id' => $afterSale->id, 'status' => $afterSale->status],
-        ]);
+            $this->oplog->log(
+                OperationLog::ACTOR_CUSTOMER,
+                $customer->id,
+                'after_sale.cancel',
+                'after_sale',
+                $afterSale->id,
+                [],
+                $request->ip()
+            );
+
+            return response()->json([
+                'message' => '售后申请已撤回。',
+                'data'    => ['id' => $afterSale->id, 'status' => $afterSale->status],
+            ]);
+        }, 3);
     }
 
     /**
@@ -241,50 +280,64 @@ class AfterSaleController extends APIController
             'appeal_detail.min'      => '申诉说明至少填写 5 个字符。',
         ]);
 
-        $afterSale = AfterSale::query()
-            ->where('customer_id', $customer->id)
-            ->where('id', $id)
-            ->first();
+        return DB::transaction(function () use ($customer, $id, $request, $payload) {
+            $afterSale = AfterSale::query()
+                ->where('customer_id', $customer->id)
+                ->where('id', $id)
+                ->lockForUpdate()->first();
 
-        if (! $afterSale) {
-            return $this->fail(ApiErrorCode::NOT_FOUND, '售后记录不存在。', 404);
-        }
+            if (! $afterSale) {
+                return $this->fail(ApiErrorCode::NOT_FOUND, '售后记录不存在。', 404);
+            }
 
-        if ($afterSale->status !== AfterSale::STATUS_REJECTED) {
-            return $this->fail(ApiErrorCode::CONFLICT, '仅已驳回的售后单可发起复核申诉。', 409);
-        }
+            if ($afterSale->status !== AfterSale::STATUS_REJECTED) {
+                return $this->fail(ApiErrorCode::CONFLICT, '仅已驳回的售后单可发起复核申诉。', 409);
+            }
 
-        if (! empty($afterSale->appealed_at)) {
-            return $this->fail(ApiErrorCode::CONFLICT, '该售后单已发起过复核申诉，如需进一步沟通请联系在线客服。', 409);
-        }
+            if (! empty($afterSale->appealed_at)) {
+                return $this->fail(ApiErrorCode::CONFLICT, '该售后单已发起过复核申诉，如需进一步沟通请联系在线客服。', 409);
+            }
 
-        $updates = ['status' => AfterSale::STATUS_REVIEWING];
-        if (Schema::hasColumn('after_sale', 'appeal_detail')) {
-            $updates['appeal_detail'] = trim((string) $payload['appeal_detail']);
-            $updates['appealed_at'] = now();
-        } else {
-            $updates['detail'] = trim((string) $afterSale->detail."\n【客户复核申诉】".trim((string) $payload['appeal_detail']));
-        }
-        $afterSale->update($updates);
+            $updates = ['status' => AfterSale::STATUS_REVIEWING];
+            if (Schema::hasColumn('after_sale', 'appeal_detail')) {
+                $updates['appeal_detail'] = trim((string) $payload['appeal_detail']);
+                $updates['appealed_at'] = now();
+            } else {
+                $updates['detail'] = trim((string) $afterSale->detail."\n【客户复核申诉】".trim((string) $payload['appeal_detail']));
+            }
+            $afterSale->update($updates);
 
-        $this->oplog->log(
-            OperationLog::ACTOR_CUSTOMER,
-            $customer->id,
-            'after_sale.appeal',
-            'after_sale',
-            $afterSale->id,
-            [],
-            $request->ip()
-        );
+            if (Schema::hasTable('merchant_after_sales_tickets') && Schema::hasColumn('merchant_after_sales_tickets', 'after_sale_id')) {
+                MerchantAfterSalesTicket::query()
+                    ->where('after_sale_id', $afterSale->id)
+                    ->where('status', MerchantAfterSalesTicket::STATUS_REJECTED)
+                    ->update([
+                        'status'           => MerchantAfterSalesTicket::STATUS_PROCESSING,
+                        'resolution_notes' => '客户已发起申诉，待复核',
+                        'resolved_at'      => null,
+                        'updated_at'       => now(),
+                    ]);
+            }
 
-        return response()->json([
-            'message' => '申诉已提交，已转交平台人工复核队列。',
-            'data'    => [
-                'id'         => $afterSale->id,
-                'status'     => $afterSale->status,
-                'can_appeal' => false,
-            ],
-        ]);
+            $this->oplog->log(
+                OperationLog::ACTOR_CUSTOMER,
+                $customer->id,
+                'after_sale.appeal',
+                'after_sale',
+                $afterSale->id,
+                [],
+                $request->ip()
+            );
+
+            return response()->json([
+                'message' => '申诉已提交，已转交平台人工复核队列。',
+                'data'    => [
+                    'id'         => $afterSale->id,
+                    'status'     => $afterSale->status,
+                    'can_appeal' => false,
+                ],
+            ]);
+        }, 3);
     }
 
     /**
@@ -294,6 +347,8 @@ class AfterSaleController extends APIController
     {
         $payload = $request->validate([
             'order_id'        => ['required', 'integer'],
+            'order_item_id'   => ['nullable', 'integer', 'min:1'],
+            'qty'             => ['nullable', 'integer', 'min:1'],
             'type'            => ['nullable', 'string', 'in:refund,return,return_refund,exchange,repair,complaint'],
             'reason_category' => ['required', 'string', 'max:64'],
             'detail'          => ['required', 'string', 'min:4', 'max:2000'],
@@ -304,8 +359,16 @@ class AfterSaleController extends APIController
             'detail.min'               => '问题描述至少 4 个字符。',
         ]);
 
+        $guestKey = $this->guestKey($request);
         $order = Order::query()
-            ->where('customer_id', $customerId)
+            ->where(function ($q) use ($customerId, $guestKey) {
+                $q->where('customer_id', $customerId);
+                if ($guestKey) {
+                    $q->orWhere(function ($gq) use ($guestKey) {
+                        $gq->whereNull('customer_id')->where('guest_key', $guestKey);
+                    });
+                }
+            })
             ->where('id', (int) $payload['order_id'])
             ->with('items')
             ->first();
@@ -325,28 +388,63 @@ class AfterSaleController extends APIController
         return DB::transaction(function () use ($order, $customerId, $payload, $request) {
             $lockedOrder = Order::query()->whereKey($order->id)->lockForUpdate()->first();
 
+            if (! $lockedOrder || in_array($lockedOrder->status, ['canceled', 'fraud'], true)) {
+                return $this->fail(ApiErrorCode::CONFLICT, '订单状态已变化。', 409);
+            }
+            $lines = $lockedOrder->items;
+            $item = isset($payload['order_item_id']) ? $lines->firstWhere('id', $payload['order_item_id'])
+                : ($lines->count() === 1 ? $lines->first() : null);
+            if (! $item || ($payload['qty'] ?? 1) > $item->qty_ordered) {
+                return $this->fail(ApiErrorCode::AFTER_SALE_REJECTED, '请选择本订单中的商品行及有效数量。', 422);
+            }
+            $mOrder = null;
+            if (Schema::hasTable('merchant_orders')) {
+                $matches = MerchantOrder::where('bagisto_order_id', $lockedOrder->id)
+                    ->where('product_id', $item->product_id)->lockForUpdate()->get();
+                if ($matches->count() > 1 || $lines->where('product_id', $item->product_id)->count() > 1) {
+                    return $this->fail(ApiErrorCode::CONFLICT, '历史履约单无法唯一对应，请联系客服分派。', 409);
+                }
+                $mOrder = $matches->first();
+                if ($mOrder?->status === 'cancelled') {
+                    return $this->fail(ApiErrorCode::CONFLICT, '该商品已取消。', 409);
+                }
+            }
+            $serial = strtoupper(trim($payload['device_sn'] ?? ''));
+            if ($serial !== '' && (! $mOrder || ! DB::table('merchant_order_devices')
+                ->where('merchant_order_id', $mOrder->id)->where('serial', $serial)->exists())) {
+                return $this->fail(ApiErrorCode::AFTER_SALE_REJECTED, '设备与所选订单行不符。', 422);
+            }
             $exists = AfterSale::query()
                 ->where('customer_id', $customerId)
                 ->where('order_id', $lockedOrder->id)
-                ->whereIn('status', [AfterSale::STATUS_APPLIED, AfterSale::STATUS_REVIEWING])
+                ->where(fn ($q) => $q->where('order_item_id', $item->id)->orWhereNull('order_item_id'))
+                ->where(function ($q) {
+                    $q->whereIn('status', [AfterSale::STATUS_APPLIED, AfterSale::STATUS_REVIEWING])
+                        ->orWhere(function ($approved) {
+                            $approved->where('status', AfterSale::STATUS_APPROVED)
+                                ->whereNotIn('id', MerchantAfterSalesTicket::whereNotNull('after_sale_id')
+                                    ->where('status', 'resolved')->where('refund_cents', 0)->select('after_sale_id'));
+                        });
+                })
                 ->exists();
 
             if ($exists) {
-                return $this->fail(ApiErrorCode::CONFLICT, '该订单已有处理中的售后单，请勿重复提交。', 409);
+                return $this->fail(ApiErrorCode::CONFLICT, '该商品行已有处理中的售后单，请勿重复提交。', 409);
             }
 
             $rawType = $payload['type'] ?? 'return_refund';
             $type = $rawType === 'return' ? 'return_refund' : $rawType;
-            $firstItem = $order->items->first();
+
 
             $createData = [
                 'order_id'        => $lockedOrder->id,
-                'order_item_id'   => $firstItem?->id,
+                'order_item_id'   => $item->id,
+                'affected_qty'    => $payload['qty'] ?? 1,
                 'entitlement_id'  => null,
                 'customer_id'     => $customerId,
                 'type'            => $type,
                 'reason_category' => trim((string) $payload['reason_category']),
-                'detail'          => trim((string) $payload['detail']),
+                'detail'          => '涉及数量 '.($payload['qty'] ?? 1).' 台 '.trim((string) $payload['detail']),
                 'policy_basis'    => $lockedOrder->order_type === 'rent' ? 'rental_sla' : 'physical_warranty',
                 'status'          => AfterSale::STATUS_REVIEWING,
             ];
@@ -358,33 +456,33 @@ class AfterSaleController extends APIController
 
             // 若该订单已映射至商家履约单，自动联动创建一条商家维保/退换工单
             if (Schema::hasTable('merchant_orders') && Schema::hasTable('merchant_after_sales_tickets')) {
-                $mOrder = MerchantOrder::query()
-                    ->where('bagisto_order_id', $lockedOrder->id)
-                    ->first();
-
                 if ($mOrder) {
                     $mType = match ($type) {
                         'repair'   => 'repair',
                         'exchange' => 'exchange',
                         default    => 'return_refund',
                     };
-                    MerchantAfterSalesTicket::query()->create([
+                    $ticketData = [
                         'ticket_no'               => 'MAS'.now()->format('ymdHis').strtoupper(Str::random(4)),
                         'seller_id'               => $mOrder->seller_id,
                         'shop_id'                 => $mOrder->shop_id,
                         'merchant_order_id'       => $mOrder->id,
                         'product_id'              => $mOrder->product_id,
                         'ticket_type'             => $mType,
-                        'device_sn'               => ! empty($payload['device_sn']) ? trim((string) $payload['device_sn']) : $mOrder->device_sn,
+                        'device_sn'               => $serial ?: ($mOrder->qty === 1 ? $mOrder->device_sn : null),
                         'requester_name'          => trim($lockedOrder->customer_first_name.' '.$lockedOrder->customer_last_name) ?: '客户',
-                        'reason'                  => '['.$payload['reason_category'].'] '.trim((string) $payload['detail']),
+                        'reason'                  => mb_substr('['.$payload['reason_category'].'] '.$createData['detail'], 0, 500),
                         'status'                  => MerchantAfterSalesTicket::STATUS_OPEN,
                         'refund_cents'            => 0,
                         'compensation_cents'      => 0,
                         'locks_maintenance_stock' => false,
                         'maintenance_released'    => false,
                         'version'                 => 1,
-                    ]);
+                    ];
+                    if (Schema::hasColumn('merchant_after_sales_tickets', 'after_sale_id')) {
+                        $ticketData['after_sale_id'] = $afterSale->id;
+                    }
+                    MerchantAfterSalesTicket::query()->create($ticketData);
                 }
             }
 

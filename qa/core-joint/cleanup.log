@@ -1,0 +1,9 @@
+{#7642
+  +"db": "summon_mecha_step10_test"
+  +"port": 33427
+} // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+0 // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+0 // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+0 // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+0 // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+QA loopback 127.0.0.1:33427 temporary instance (62236) stopped

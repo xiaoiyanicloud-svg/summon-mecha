@@ -63,6 +63,8 @@ class SkillController extends APIController
             'data' => $entitlements->map(function (SkillEntitlement $e) use ($bindings) {
                 // 生效版本:授权锁了版本用它,没锁则取该商品当前已发布版本
                 $version = $this->versionOf($e);
+                $paid = $e->isOrderPaid();
+                $usable = $e->canRevealLicense();
                 $binding = $e->device?->binding_id ? $bindings->get($e->device->binding_id) : null;
 
                 return [
@@ -76,7 +78,10 @@ class SkillController extends APIController
                     // 该版本是否声明了 agent 通道 —— 决定「一键下发」按钮是否出现
                     'agent_deliverable' => in_array(SkillAsset::DELIVERY_AGENT, (array) ($version?->delivery_channels ?? []), true),
                     'delivery_channel'  => $e->delivery_channel,
-                    'license_key'       => $e->license_key,
+                    'license_key'       => $usable ? $e->license_key : null,
+                    'payment_pending' => ! $paid && ! $e->isTrial() && $e->isUsable(),
+                    'installation_source' => $e->meta['installed_by'] ?? null,
+                    'acceptance' => $e->meta['acceptance'] ?? null,
                     'device_id'         => $e->device_id,
                     'device_sn'         => $e->device?->sn,
                     'device_paired'     => (bool) ($binding && $binding->source === DeviceBinding::SOURCE_AGENT),
@@ -98,7 +103,7 @@ class SkillController extends APIController
                     'trial_remaining_seconds' => ($e->isTrial() && $e->expires_at && ! $e->expires_at->isPast())
                         ? (int) now()->diffInSeconds($e->expires_at)
                         : 0,
-                    'usable'            => $e->isUsable(),
+                    'usable'            => $usable,
                 ];
             })->values(),
         ]);
@@ -115,6 +120,10 @@ class SkillController extends APIController
             return $this->fail(ApiErrorCode::ENTITLEMENT_NOT_FOUND, '技能授权不存在。', 404);
         }
 
+        if (! $entitlement->isUsable() || ! $entitlement->isOrderPaid() || $entitlement->isTrial()
+            || ($entitlement->device_id && ! $entitlement->permitsDevice())) {
+            return $this->fail(ApiErrorCode::ENTITLEMENT_UNPAID, '当前授权不能领取安装包。', 409);
+        }
         $assets = $this->assetsOf($entitlement);
 
         // S-8 · 熔断提示:block_all 及以上时,该技能的包已停止分发 —— 列表仍展示(权益还在),
@@ -137,7 +146,7 @@ class SkillController extends APIController
                 'file_name'    => $a->file_name,
                 'file_size'    => $a->file_size,
                 'entrypoint'   => $a->entrypoint,
-                'downloadable' => $a->isFileBacked() && $a->existsOnDisk(),
+                'downloadable' => ! $blocked && $this->downloadable($entitlement, $a),
             ])->values(),
         ]);
     }
@@ -163,7 +172,8 @@ class SkillController extends APIController
 
             // Preserve the existing paid-download policy, including trials:
             // no purchase order still means no downloadable package.
-            if (! $entitlement->isOrderPaid()) {
+            if (! $entitlement->isOrderPaid() || $entitlement->isTrial()
+                || ($entitlement->device_id && ! $entitlement->permitsDevice(null, true))) {
                 return $this->fail(ApiErrorCode::ENTITLEMENT_UNPAID, '订单尚未支付,暂不能下载。', 409);
             }
 
@@ -183,7 +193,7 @@ class SkillController extends APIController
                 return $this->fail(ApiErrorCode::SKILL_ASSET_NOT_FOUND, '该交付物不可下载。', 404);
             }
 
-            if (! $asset->fileExists()) {
+            if (! $this->downloadable($entitlement, $asset)) {
                 return $this->fail(ApiErrorCode::SKILL_ASSET_FILE_MISSING, '文件不存在,请联系客服。', 404);
             }
 
@@ -192,6 +202,7 @@ class SkillController extends APIController
             $meta = is_array($entitlement->meta) ? $entitlement->meta : [];
             $meta['last_download_at'] = now()->toDateTimeString();
             $meta['last_download_asset'] = $asset->id;
+            $meta['last_download_hash'] = $asset->file_hash;
             $meta['download_count'] = ($meta['download_count'] ?? 0) + 1;
             $entitlement->meta = $meta;
             $entitlement->save();
@@ -234,6 +245,12 @@ class SkillController extends APIController
                 return $this->fail(ApiErrorCode::ENTITLEMENT_REVOKED, '该技能授权已失效。', 403);
             }
 
+            if (! $entitlement->isOrderPaid() || $entitlement->isTrial()) {
+                return $this->fail(ApiErrorCode::ENTITLEMENT_UNPAID, '请先核实订单收款或使用在线试用通道。', 409);
+            }
+            if (app(KillSwitchService::class)->isBlockedFor((int) $entitlement->product_id, 'new', current: true)) {
+                return $this->fail(ApiErrorCode::SKILL_BLOCKED, '该技能已暂停新增安装。', 409);
+            }
             $payload = $request->validate(['device_id' => ['required', 'integer']]);
 
             $device = Device::query()->where('customer_id', $customer->id)
@@ -249,17 +266,22 @@ class SkillController extends APIController
             $binding = $resolved['binding']
                 ? DeviceBinding::query()->whereKey($resolved['binding']->id)->lockForUpdate()->first()
                 : null;
-            if ($binding && (($binding->owner_customer_id !== null && (int) $binding->owner_customer_id !== (int) $customer->id)
+            if ($binding && ((int) $binding->owner_customer_id !== (int) $customer->id
+                || (int) $binding->devices_id !== (int) $device->id
                 || $binding->bind_status !== DeviceBinding::BIND_STATUS_BOUND)) {
                 return $this->fail(ApiErrorCode::DEVICE_NOT_FOUND, '设备不存在或不属于你。', 404);
             }
 
             // Merge into the latest locked row; never replace concurrent download
             // statistics or the compensation ledger with a pre-lock snapshot.
+            if ($entitlement->device_id && ((int) $entitlement->device_id !== (int) $device->id || ! $entitlement->permitsDevice(null, true))) {
+                return $this->fail(ApiErrorCode::DEVICE_NOT_FOUND, '授权已绑定其他设备或确权信息已变更。', 409);
+            }
             $entitlement->device_id = $device->id;
             $meta = (array) $entitlement->meta;
             if ($binding) {
                 $meta['bound_did'] = $binding->did;
+                $meta['bound_at'] = $binding->getRawOriginal('bound_at');
             }
             $entitlement->meta = $meta;
             $entitlement->save();
@@ -325,6 +347,18 @@ class SkillController extends APIController
      * ⚠ 这是自报,不是验证。将来接入厂家通道后,active 应由设备侧回执产生,
      *   这个接口会退化成"手工补录"的兜底。
      */
+    public function acceptance(Request $request, int $entitlementId, \Webkul\Shop\Services\SkillDelivery\SkillAcceptance $service): JsonResponse
+    {
+        $customer = auth()->guard('customer')->user();
+
+        return $this->withLockedOwnedEntitlement($entitlementId, $customer->id, function ($e) use ($service, $request) {
+            if (! $e) {
+                return $this->fail(ApiErrorCode::ENTITLEMENT_NOT_FOUND, '技能授权不存在。', 404);
+            }
+            return response()->json(['data' => $service->report($e, $request->all())]);
+        });
+    }
+
     public function confirmInstall(int $entitlementId): JsonResponse
     {
         $customer = auth()->guard('customer')->user();
@@ -336,6 +370,12 @@ class SkillController extends APIController
             if (! $entitlement->isUsable()) {
                 return $this->fail(ApiErrorCode::ENTITLEMENT_REVOKED, '该技能授权已失效。', 403);
             }
+            if (! $entitlement->isOrderPaid() || $entitlement->isTrial()) {
+                return $this->fail(ApiErrorCode::ENTITLEMENT_UNPAID, '请先核实订单收款或使用在线试用通道。', 409);
+            }
+            if (app(KillSwitchService::class)->isBlockedFor((int) $entitlement->product_id, 'new', current: true)) {
+                return $this->fail(ApiErrorCode::SKILL_BLOCKED, '该技能已暂停新增安装。', 409);
+            }
             $device = $entitlement->device_id
                 ? Device::query()->whereKey($entitlement->device_id)->where('customer_id', $customer->id)
                     ->where('bind_status', Device::STATUS_BOUND)->lockForUpdate()->first()
@@ -346,6 +386,9 @@ class SkillController extends APIController
 
             // The row lock makes the idempotency and activation limit checks
             // atomic with status, metadata and the installation fact below.
+            if (! $entitlement->permitsDevice(null, true)) {
+                return $this->fail(ApiErrorCode::DEVICE_NOT_FOUND, '设备已换绑，请重新核实授权。', 409);
+            }
             if ($entitlement->status === SkillEntitlement::STATUS_ACTIVE) {
                 $meta = (array) $entitlement->meta;
 
@@ -375,7 +418,8 @@ class SkillController extends APIController
             $binding = $resolved['binding']
                 ? DeviceBinding::query()->whereKey($resolved['binding']->id)->lockForUpdate()->first()
                 : null;
-            if ($binding && (($binding->owner_customer_id !== null && (int) $binding->owner_customer_id !== (int) $customer->id)
+            if ($binding && ((int) $binding->owner_customer_id !== (int) $customer->id
+                || (int) $binding->devices_id !== (int) $device->id
                 || $binding->bind_status !== DeviceBinding::BIND_STATUS_BOUND)) {
                 return $this->fail(ApiErrorCode::DEVICE_NOT_FOUND, '设备不存在或不属于你。', 404);
             }
@@ -383,8 +427,14 @@ class SkillController extends APIController
             $meta = (array) $entitlement->meta;
             $meta['installed_at'] = now()->toDateTimeString();
             $meta['installed_by'] = 'user_reported';
+            $meta['installation'] = [
+                'customer_id' => $customer->id, 'device_id' => $device->id,
+                'version_id' => $entitlement->skill_version_id, 'version' => $entitlement->version?->version,
+                'asset_id' => $meta['last_download_asset'] ?? null, 'hash' => $meta['last_download_hash'] ?? null,
+            ];
             if ($binding) {
                 $meta['installed_did'] = $binding->did;
+                $meta['bound_at'] = $binding->getRawOriginal('bound_at');
             }
             $meta['installed_device_confirmed'] = (bool) $binding;
             $entitlement->status = SkillEntitlement::STATUS_ACTIVE;
@@ -549,6 +599,16 @@ class SkillController extends APIController
             ->first();
     }
 
+    private function downloadable(SkillEntitlement $e, SkillAsset $asset): bool
+    {
+        $model = $e->device?->model_code;
+        return $asset->isFile() && ! $asset->isSource()
+            && (! $asset->target_model_code || $asset->target_model_code === $model)
+            && app(\Webkul\Shop\Services\SkillDelivery\SkillDeliveryAssetResolver::class)
+                ->resolveForVersion((int) $asset->skill_version_id, $model, (int) $asset->id)
+            && \Webkul\Shop\Services\SkillDelivery\SkillEvidenceReview::bytesMatch($asset);
+    }
+
     protected function assetsOf(SkillEntitlement $entitlement)
     {
         return $this->versionOf($entitlement)?->assets()->get() ?? collect();
@@ -568,23 +628,9 @@ class SkillController extends APIController
             return $this->fail(ApiErrorCode::ENTITLEMENT_REVOKED, '技能授权未激活或已过期，无法执行。', 403);
         }
 
-        $nonce = $request->input('nonce');
-        $cacheKey = ! empty($nonce) ? "skill_exec_nonce:{$entitlement->id}:{$nonce}" : null;
-        if ($cacheKey) {
-            $cachedExecId = \Illuminate\Support\Facades\Cache::get($cacheKey);
-            if ($cachedExecId) {
-                $existing = SkillExecution::where('execution_id', $cachedExecId)->first();
-                if ($existing) {
-                    return $this->ok([
-                        'execution_id' => $existing->execution_id,
-                        'status'       => $existing->status,
-                        'task_no'      => $existing->deployTask?->task_no,
-                        'idempotent'   => true,
-                    ], '幂等返回已有执行记录。')->setStatusCode(200);
-                }
-            }
+        if (! $entitlement->isOrderPaid()) {
+            return $this->fail(ApiErrorCode::ENTITLEMENT_UNPAID, '当前授权缺少有效收款或试用记录。', 409);
         }
-
         if (! $entitlement->device) {
             return $this->fail(ApiErrorCode::DEVICE_BINDING_MISSING, '设备真相源缺失，请重新绑定设备。', 404);
         }
@@ -600,6 +646,26 @@ class SkillController extends APIController
         // 熔断闸：执行前校验
         if (app(KillSwitchService::class)->isBlocked($entitlement->product_id, DeployTask::OP_EXECUTE)) {
             return $this->fail(ApiErrorCode::SKILL_BLOCKED, '该技能已被熔断禁用，禁止启动新执行。', 403);
+        }
+
+        if (! $entitlement->permitsDevice($binding->did)) {
+            return $this->fail(ApiErrorCode::DEVICE_BINDING_MISSING, '设备已换绑。', 409);
+        }
+        $nonce = $request->input('nonce');
+        $cacheKey = ! empty($nonce) ? "skill_exec_nonce:{$entitlement->id}:{$nonce}" : null;
+        if ($cacheKey) {
+            $cachedExecId = \Illuminate\Support\Facades\Cache::get($cacheKey);
+            if ($cachedExecId) {
+                $existing = SkillExecution::where('execution_id', $cachedExecId)->first();
+                if ($existing) {
+                    return $this->ok([
+                        'execution_id' => $existing->execution_id,
+                        'status'       => $existing->status,
+                        'task_no'      => $existing->deployTask?->task_no,
+                        'idempotent'   => true,
+                    ], '幂等返回已有执行记录。')->setStatusCode(200);
+                }
+            }
         }
 
         $params = $request->input('params', []);

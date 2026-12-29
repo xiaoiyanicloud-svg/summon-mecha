@@ -76,7 +76,8 @@ class DesiredStateService
         $desired = [];
 
         foreach ($entitlements as $entitlement) {
-            if (! $entitlement->isOrderPaid()) {
+            if (! $entitlement->isOrderPaid() || ! $entitlement->permitsDevice($binding->did)
+                || app(KillSwitchService::class)->isBlockedFor((int) $entitlement->product_id, 'new')) {
                 continue;
             }
 

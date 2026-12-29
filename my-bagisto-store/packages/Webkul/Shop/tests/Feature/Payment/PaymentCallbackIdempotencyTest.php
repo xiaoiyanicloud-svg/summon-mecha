@@ -103,6 +103,14 @@ function m7SkillProduct(): int
         ->where('category_translations.slug', 'skill')
         ->value('categories.id');
 
+    // 独立交易测试库可为空目录，分类随当前用例回滚。
+    if (! $categoryId) {
+        $categoryId = DB::table('categories')->insertGetId(['status' => 1]);
+        DB::table('category_translations')->insert([
+            'category_id' => $categoryId, 'name' => '测试技能', 'slug' => 'skill',
+            'url_path' => 'skill', 'locale' => app()->getLocale(),
+        ]);
+    }
     $productId = DB::table('products')->insertGetId([
         'sku'                 => 'M7-SKU-'.uniqid(),
         'type'                => 'simple',

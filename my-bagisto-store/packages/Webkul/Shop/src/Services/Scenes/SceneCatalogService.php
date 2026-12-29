@@ -83,7 +83,9 @@ class SceneCatalogService
             $c = SceneWorkflow::unpack($r->content);
 
             return ['id'            => $scene->id, 'name' => $c['name'], 'category' => $c['category'], 'description' => $c['description'],
-                'banner'            => $c['banner'] ?? null, 'tags' => $c['tags'], 'sort' => $scene->sort, 'is_hot' => (bool) $scene->is_hot,
+                'banner'            => $c['banner'] ?? null, 'tags' => $c['tags'],
+                'robots'            => array_values(array_unique(array_filter(array_map('intval', (array) ($c['robots'] ?? [])), fn ($id) => $id > 0))),
+                'sort'              => $scene->sort, 'is_hot' => (bool) $scene->is_hot,
                 'icon'              => $scene->icon, 'bg_color' => $scene->bg_color, 'consult_count' => null, 'consult_count_source' => 'not_published',
                 'scene_revision_id' => (int) $r->id, 'public_seq' => (int) $scene->public_seq, 'offer_mode' => $c['offer_mode'] ?? 'consultation'];
         }
@@ -98,6 +100,7 @@ class SceneCatalogService
             'icon'        => $scene->icon,
             'bg_color'    => $scene->bg_color,
             'tags'        => $scene->tags ?? [],
+            'robots'      => array_values(array_unique(array_filter(array_map('intval', (array) ($scene->robots ?? [])), fn ($id) => $id > 0))),
             'is_hot'      => (bool) $scene->is_hot,
             // 旧字段可人工编辑，不作为实际咨询人数公开。
             'consult_count'        => null,

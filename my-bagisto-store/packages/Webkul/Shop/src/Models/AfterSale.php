@@ -46,6 +46,7 @@ class AfterSale extends Model
         'target_domain',
         'order_id',
         'order_item_id',
+        'affected_qty',
         'entitlement_id',
         'customer_id',
         'type',

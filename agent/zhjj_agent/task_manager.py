@@ -1288,6 +1288,8 @@ class TaskManager:
             execution_id=execution_id,
             skill_id=skill_id,
             plan_digest=plan_digest,
+            skill_version_id=signed.get("skill_version_id"),
+            entitlement_id=signed.get("entitlement_id"),
             params=params,
         )
         if ok:

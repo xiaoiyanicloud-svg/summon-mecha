@@ -1,20 +1,34 @@
 <template>
-  <view class="scene-page"><view class="scene-nav"><text @tap="back">‹ 返回</text><text class="title">需求详情</text><text @tap="list">需求列表</text></view>
+  <view class="scene-page">
+    <NavBar title="需求详情" variant="clean" />
     <StateView v-if="loading || error" :loading="loading" :error="error" @retry="load" />
     <view v-if="error && canClaim" class="body"><button class="primary" :disabled="busy" @tap="claim">使用本机原凭证认领到当前账号</button></view>
     <view v-if="pendingCommands.length" class="body"><view class="card"><text class="section">操作回执待确认</text><text class="muted">上次请求可能已送达。原内容和提交标识已保留，重试前请勿重复修改。</text><button v-for="pending in pendingCommands" :key="pending.slot" class="secondary divider" :disabled="busy" @tap="retryPending(pending)">按原内容重试{{ pendingLabel(pending.slot) }}</button></view></view>
     <view v-if="record && !error && !loading" class="body">
-      <view class="hero"><text class="heading">{{ status(record.state) }}</text><text>{{ record.request_no }}</text><text>需求第 {{ record.revision_no }} 次修订</text></view>
-      <view class="card"><text class="section">需求原文</text><text class="original">{{ record.original_text }}</text><text class="muted">{{ record.updated_at }}</text></view>
-      <SceneAttachments :key="scope + ':' + id" :request-id="id" :files="record.attachments || []" @changed="load" />
-      <view class="card"><text class="section">现场信息</text><view v-for="field in record.schema.fields" :key="field.key" class="row"><text>{{ field.label }}</text><text>{{ fieldValue(field,record.facts[field.key]) }}</text></view></view>
-      <view v-if="record.service_clock" class="card"><text class="section">受理响应</text><text>{{ record.service_clock.notice }}</text><text v-if="record.service_clock.due_at">首次联系截止：{{ record.service_clock.due_at }} UTC · {{ record.service_clock.timezone }}</text><text v-if="record.service_clock.contacted_at">实际联系：{{ record.service_clock.contacted_at }} UTC</text></view>
-      <view v-if="!['converted','closed','cancelled'].includes(record.state)" class="card"><text class="section">补充或修正需求</text><text class="muted">保存将形成新修订，已有评估、报价和临时预留需重新确认。</text><textarea v-model="supplementText" maxlength="20000" class="description" />
-        <button v-if="record.schema.version < 2 && !upgradeSchema" class="secondary" :disabled="busy" @tap="prepareUpgrade">补充新版专业信息</button><text v-if="upgradeSchema" class="notice">已载入新版字段。提交后才会形成第 2 版表单修订，未知项保留待核实。</text>
-        <SceneFactsForm :schema="editingSchema" :facts="supplementFacts" prefix="supplement-" @change="supplementFacts = $event" />
-        <button class="secondary divider" :disabled="busy || pendingCommands.length > 0" @tap="supplement">提交新修订</button>
+      <view class="hero">
+        <text class="heading">{{ status(record.state) }}</text>
+        <text>{{ record.request_no }}</text>
+        <text>需求第 {{ record.revision_no }} 次修订 · {{ record.assigned ? '已分派' : '未分派' }}</text>
+        <text>{{ record.next_step }}</text>
       </view>
-      <view class="card"><text class="section">正式报价</text><text v-if="!record.quotes.length" class="muted">尚未收到正式报价</text>
+      <view class="card"><text class="section">需求原文</text><text class="original">{{ record.original_text }}</text><text class="muted">{{ record.updated_at }}</text></view>
+      <SceneAttachments v-if="capabilities.attachments || (record.attachments && record.attachments.length)" :key="scope + ':' + id" :request-id="id" :files="record.attachments || []" @changed="load" />
+      <view v-if="visibleFactsFields.length" class="card"><text class="section">补充条件</text><view v-for="field in visibleFactsFields" :key="field.key" class="row"><text>{{ field.label }}</text><text>{{ fieldValue(field,record.facts[field.key]) }}</text></view></view>
+      <view v-if="record.service_clock" class="card"><text class="section">受理响应</text><text>{{ record.service_clock.notice }}</text><text v-if="record.service_clock.due_at">首次联系截止：{{ record.service_clock.due_at }} UTC · {{ record.service_clock.timezone }}</text><text v-if="record.service_clock.contacted_at">实际联系：{{ record.service_clock.contacted_at }} UTC</text></view>
+      <view v-if="!['converted','closed','cancelled'].includes(record.state)" class="card">
+        <view class="fold-head" @tap="showSupplement = !showSupplement">
+          <text class="section" style="margin-bottom:0;">补充或修正需求</text>
+          <text class="state">{{ showSupplement ? '收起 ▴' : '展开修改 ▾' }}</text>
+        </view>
+        <template v-if="showSupplement">
+          <text class="muted" style="margin-top:10rpx;">保存将形成新修订，顾问将按最新内容评估报价。</text>
+          <textarea v-model="supplementText" maxlength="20000" class="description" />
+          <button v-if="capabilities.quotes && record.schema.version < 2 && !upgradeSchema" class="secondary" :disabled="busy" @tap="prepareUpgrade">补充新版专业信息</button><text v-if="upgradeSchema" class="notice">已载入新版字段。提交后才会形成第 2 版表单修订，未知项保留待核实。</text>
+          <SceneFactsForm :schema="editingSchema" :facts="supplementFacts" prefix="supplement-" @change="supplementFacts = $event" />
+          <button class="secondary divider" :disabled="busy || pendingCommands.length > 0" @tap="supplement">提交新修订</button>
+        </template>
+      </view>
+      <view v-if="capabilities.quotes || record.quotes.length" class="card"><text class="section">正式报价</text><text v-if="!record.quotes.length" class="muted">尚未收到正式报价</text>
         <view v-if="record.quotes.length >= 2" class="divider"><text class="section">比较已发送版本</text><label>原版本<picker :range="quoteLabels" :value="leftIndex" @change="selectCompare('leftIndex',$event)"><view class="picker">第 {{ record.quotes[leftIndex].version }} 版 ›</view></picker></label><label>对比版本<picker :range="quoteLabels" :value="rightIndex" @change="selectCompare('rightIndex',$event)"><view class="picker">第 {{ record.quotes[rightIndex].version }} 版 ›</view></picker></label><button class="secondary divider" :disabled="comparing || leftIndex === rightIndex" @tap="compareQuotes">{{ comparing ? '正在比较' : '查看差异' }}</button><text v-if="comparisonError" role="alert" class="notice">{{ comparisonError }}</text>
           <view v-if="comparison"><text class="muted">第 {{ comparison.left.version }} 版 → 第 {{ comparison.right.version }} 版</text><text v-if="comparison.same_currency">服务总额变化 {{ signedMoney(comparison.amount_deltas.total_minor) }} {{ comparison.right.currency }}；押金变化 {{ signedMoney(comparison.amount_deltas.deposit_minor) }}</text><text v-else>报价币种不同，不直接计算金额差。</text><text v-for="key in ['terms','request_revision','schedule','items','proposal']" :key="key">{{ compareLabel(key) }}：{{ comparison.changes[key] ? '有变化，请逐项核对两版详情' : '一致' }}</text><text class="muted">历史版本仅供查看；接受操作始终核验当前有效报价。</text></view>
         </view>
@@ -30,12 +44,14 @@
           <text v-if="quote.customer_rejection" class="notice">本次拒绝原因：{{ quote.customer_rejection.reason }}</text>
         </view>
       </view>
-      <view class="card"><text class="section">交付项目</text><text v-if="!record.projects.length" class="muted">暂无已确认项目</text><view v-for="project in record.projects" :key="project.id" class="divider" @tap="openProject(project.id)"><text>{{ project.project_no }}</text><text class="link">{{ status(project.state) }} · 查看交付和验收 ›</text><text class="muted">款项 {{ status(project.payment_state) }} · 商务 {{ status(project.commercial_state) }}</text></view></view>
-      <view class="card"><text class="section">公开处理进展</text><view v-for="activity in record.activities" :key="activity.id" class="row"><text>{{ activityLabel(activity.kind) }}</text><text class="muted">{{ activity.occurred_at }}</text></view></view>
+      <view v-if="capabilities.projects || record.projects.length" class="card"><text class="section">交付项目</text><text v-if="!record.projects.length" class="muted">暂无已确认项目</text><view v-for="project in record.projects" :key="project.id" class="divider" @tap="openProject(project.id)"><text>{{ project.project_no }}</text><text class="link">{{ status(project.state) }} · 查看交付和验收 ›</text><text class="muted">款项 {{ status(project.payment_state) }} · 商务 {{ status(project.commercial_state) }}</text></view></view>
+      <view class="card"><text class="section">处理进展</text><view v-for="activity in record.activities" :key="activity.id" class="row"><text>{{ activityLabel(activity.kind) }}</text><text class="muted">{{ activity.occurred_at }}</text></view></view>
+      <view class="actions"><button class="secondary" @tap="list">我的需求</button><button class="primary" @tap="goHome">返回首页</button></view>
     </view>
   </view>
 </template>
 <script>
+import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
 import SceneFactsForm from '@/components/SceneFactsForm.vue'
 import SceneAttachments from '@/components/SceneAttachments.vue'
@@ -43,9 +59,19 @@ import { normalizeSceneFacts, sceneFactLabel } from '@/utils/scene-fields'
 import { sceneWorkflowApi } from '@/utils/api'
 import { sceneAccountScope, sceneLocalState, sceneGuestAccess, submitSceneCommand, scenePendingCommands, sceneStatusLabel } from '@/utils/scene-request'
 export default {
-  components: { StateView, SceneFactsForm, SceneAttachments },
-  computed: { quoteLabels() { return this.record ? this.record.quotes.map(q => '第 ' + q.version + ' 版') : [] }, editingSchema() { return this.upgradeSchema || this.record.schema } },
-  data() { return { id: 0, record: null, upgradeSchema: null, loading: false, error: '', busy: false, scope: '', generation: 0, canClaim: false, consents: {}, supplementText: '', supplementFacts: {}, rejectionReasons: {}, pendingCommands: [], leftIndex: 1, rightIndex: 0, comparison: null, comparing: false, comparisonError: '', compareGeneration: 0 } },
+  components: { NavBar, StateView, SceneFactsForm, SceneAttachments },
+  computed: {
+    quoteLabels() { return this.record ? this.record.quotes.map(q => '第 ' + q.version + ' 版') : [] },
+    editingSchema() { return this.upgradeSchema || this.record.schema },
+    visibleFactsFields() {
+      if (!this.record || !this.record.schema || !Array.isArray(this.record.schema.fields)) return []
+      return this.record.schema.fields.filter(f => {
+        const v = this.record.facts && this.record.facts[f.key]
+        return v !== null && v !== undefined && v !== ''
+      })
+    },
+  },
+  data() { return { id: 0, record: null, capabilities: {}, showSupplement: false, upgradeSchema: null, loading: false, error: '', busy: false, scope: '', generation: 0, canClaim: false, consents: {}, supplementText: '', supplementFacts: {}, rejectionReasons: {}, pendingCommands: [], leftIndex: 1, rightIndex: 0, comparison: null, comparing: false, comparisonError: '', compareGeneration: 0 } },
   onLoad(options) { this.id = Number(options.id) },
   onShow() { if (this.scope !== sceneAccountScope()) { this.record = null; this.supplementText = ''; this.supplementFacts = {}; this.consents = {}; this.rejectionReasons = {}; this.comparison = null; this.comparisonError = ''; this.comparing = false; this.compareGeneration++ }; this.scope = sceneAccountScope(); this.load() },
   onUnload() { this.generation++ },
@@ -57,7 +83,7 @@ export default {
       try { const r=await sceneWorkflowApi.schema(this.record.schema.category); if (scope!==sceneAccountScope() || generation!==this.generation) return; this.upgradeSchema=r.data; const keys=new Set(r.data.fields.map(f=>f.key)); this.supplementFacts=Object.fromEntries(Object.entries(this.supplementFacts).filter(([key])=>keys.has(key))) }
       catch(e) { if (scope===sceneAccountScope()) uni.showToast({title:e.message||'新版表单加载失败',icon:'none'}) }
     },
-    status: sceneStatusLabel, back() { uni.navigateBack() }, list() { uni.navigateTo({ url: '/pages/scene/requests' }) }, openProject(id) { uni.navigateTo({ url: '/pages/scene/project?id=' + id }) },
+    status: sceneStatusLabel, back() { uni.navigateBack() }, goHome() { uni.switchTab({ url: '/pages/home/index' }) }, list() { uni.navigateTo({ url: '/pages/scene/requests' }) }, openProject(id) { uni.navigateTo({ url: '/pages/scene/project?id=' + id }) },
     openConfirmation(id) { uni.navigateTo({ url: '/pages/scene/confirm?quoteId=' + id }) },
     money(value) { return (Number(value) / 100).toFixed(2) }, factLabel(v) { return v === true ? '是' : (v === false ? '否' : (v === null || v === undefined || v === '' ? '待补充' : String(v))) },
     activityLabel(kind) { return ({ submitted: '需求已提交', supplemented: '需求已补充' })[kind] || '服务进展已更新' },
@@ -84,9 +110,13 @@ export default {
       this.pendingCommands = scenePendingCommands('request:' + this.id + ':'); this.comparison = null; this.comparisonError = ''; this.comparing = false; this.compareGeneration++
       try {
         if (!Number.isSafeInteger(this.id) || this.id < 1) throw new Error('需求编号无效')
-        const response = await sceneWorkflowApi.detail(this.id, sceneLocalState().access)
+        const [response, caps] = await Promise.all([
+          sceneWorkflowApi.detail(this.id, sceneLocalState().access),
+          sceneWorkflowApi.capabilities().catch(() => ({ data: {} })),
+        ])
         if (version !== this.generation || scope !== sceneAccountScope()) return
         if (!response.data || !response.data.schema || !Array.isArray(response.data.quotes)) throw new Error('需求详情暂不可用')
+        this.capabilities = (caps && caps.data) || {}
         this.record = response.data; this.upgradeSchema = null; this.supplementText = response.data.original_text; this.supplementFacts = { ...response.data.facts }
         this.leftIndex = this.record.quotes.length >= 2 ? 1 : 0; this.rightIndex = 0
       } catch (e) { if (version === this.generation && scope === sceneAccountScope()) { this.record = null; this.error = e.message || '加载失败' } }
@@ -131,4 +161,4 @@ export default {
   }
 }
 </script>
-<style scoped>@import './scene.css';.original{display:block;white-space:pre-wrap;word-break:break-all;line-height:1.8;font-size:28rpx;margin:16rpx 0}.price{font-size:38rpx;font-weight:600;color:#102F6E}.description{height:240rpx}.picker{padding:18rpx;background:#f5f7fb;border-radius:12rpx}.consent{padding:24rpx 0;color:#165DFF;font-size:25rpx;line-height:1.8}.row text{flex:1;word-break:break-all}</style>
+<style scoped>@import './scene.css';.original{display:block;white-space:pre-wrap;word-break:break-all;line-height:1.8;font-size:28rpx;margin:16rpx 0}.price{font-size:38rpx;font-weight:600;color:#102F6E}.description{height:240rpx}.picker{padding:18rpx;background:#f5f7fb;border-radius:12rpx}.consent{padding:24rpx 0;color:#165DFF;font-size:25rpx;line-height:1.8}.fold-head{display:flex;align-items:center;justify-content:space-between}.row text{flex:1;word-break:break-all}</style>

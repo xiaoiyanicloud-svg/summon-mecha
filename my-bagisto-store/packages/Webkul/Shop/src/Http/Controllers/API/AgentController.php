@@ -606,6 +606,7 @@ class AgentController extends APIController
         $payload = $request->validate([
             'did'              => ['required', 'string', 'max:64'],
             'skill_id'         => ['required', 'integer', 'min:1'],
+            'entitlement_id' => ['nullable', 'integer', 'min:1'],
             'skill_version_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
@@ -626,6 +627,7 @@ class AgentController extends APIController
             $binding,
             (int) $payload['skill_id'],
             isset($payload['skill_version_id']) ? (int) $payload['skill_version_id'] : null,
+            isset($payload['entitlement_id']) ? (int) $payload['entitlement_id'] : null,
         );
 
         return $this->ok($result, $result['allowed'] ? '授权有效。' : '授权不可用。');

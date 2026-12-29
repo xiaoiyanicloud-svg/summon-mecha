@@ -33,7 +33,8 @@ class SkillDeliveryAssetResolver
                 ->whereKey($assetId)
                 ->first();
 
-            if (! $asset || ! $asset->isFile()) {
+            if (! $asset || ! $asset->isFile() || $asset->isSource()
+                || ($declaredSha256 !== null && ! hash_equals($declaredSha256, (string) $asset->file_hash))) {
                 return null;
             }
 
@@ -72,7 +73,8 @@ class SkillDeliveryAssetResolver
             }
 
             if ($assets->count() === 1) {
-                return $assets->first();
+                $selected = $assets->first();
+                return $declaredSha256 === null || hash_equals($declaredSha256, (string) $selected->file_hash) ? $selected : null;
             }
 
             if ($assets->count() > 1) {
@@ -94,7 +96,8 @@ class SkillDeliveryAssetResolver
             ->values();
 
         if ($built->count() === 1) {
-            return $built->first();
+            $selected = $built->first();
+            return $declaredSha256 === null || hash_equals($declaredSha256, (string) $selected->file_hash) ? $selected : null;
         }
 
         if ($built->count() > 1) {
@@ -127,7 +130,8 @@ class SkillDeliveryAssetResolver
         })->values();
 
         if ($eligibleFiles->count() === 1) {
-            return $eligibleFiles->first();
+            $selected = $eligibleFiles->first();
+            return $declaredSha256 === null || hash_equals($declaredSha256, (string) $selected->file_hash) ? $selected : null;
         }
 
         // 6. 哈希匹配

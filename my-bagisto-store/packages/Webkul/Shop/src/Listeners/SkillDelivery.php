@@ -228,6 +228,21 @@ class SkillDelivery
 
         // Payment/event replay is not another initial attempt. Existing device,
         // version, license and retry budget remain authoritative.
+        $entitlement->setRelation('order', $order)->setRelation('orderItem', $item);
+        if (! $entitlement->isUsable() || ! $entitlement->isOrderPaid()) {
+            if ($created) {
+                $entitlement->update(['expires_at' => null, 'meta' => ['payment_pending' => true]]);
+            }
+            return;
+        }
+        if (! empty($meta['payment_pending'])) {
+            unset($meta['payment_pending']);
+            $entitlement->meta = $meta;
+            $days = $entitlement->version?->valid_days;
+            $entitlement->expires_at = $days ? now()->addDays($days) : null;
+            $entitlement->save();
+        }
+
         if ($entitlement->granted_at || $entitlement->status === SkillEntitlement::STATUS_ACTIVE
             || ($meta['delivery']['ok'] ?? null) === true
             || $this->compensator->hasFailureState($entitlement)) {

@@ -250,8 +250,7 @@ import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request';
 				uni.switchTab({ url: '/pages/robot/index' });
 			},
 			onCustom() {
-				this.customForm = { identity: 'enterprise', name: '', phone: '', wechat: '', company: '', demand: '' };
-				this.showCustomModal = true;
+				uni.navigateTo({ url: '/pages/scene/request?source=home' });
 			},
 			selectIdentity(type) {
 				this.customForm.identity = type;

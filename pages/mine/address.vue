@@ -186,7 +186,11 @@ export default {
 		loadAddresses() {
 			this.errorMsg = ''
 			if (!this.isLoggedIn) {
-				const cached = uni.getStorageSync(LOCAL_ADDR_KEY)
+				const raw = uni.getStorageSync(LOCAL_ADDR_KEY)
+				let cached = raw
+				if (typeof raw === 'string' && raw) {
+					try { cached = JSON.parse(raw) } catch (_) { cached = [] }
+				}
 				this.list = Array.isArray(cached) ? cached : []
 				return
 			}

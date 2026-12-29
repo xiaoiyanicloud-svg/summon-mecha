@@ -431,6 +431,8 @@ Route::group(['prefix' => 'api'], function () {
         Route::put('entitlements/{entitlementId}/bind', 'bindDevice')->name('shop.api.skills.bind');
 
         // 兜底通道终点:用户自报"已装到机器上"。平台无法验证,见控制器注释。
+        Route::post('entitlements/{entitlementId}/acceptance', 'acceptance')->name('shop.api.skills.acceptance');
+
         Route::post('entitlements/{entitlementId}/confirm-install', 'confirmInstall')->name('shop.api.skills.confirm-install');
 
         // 技能执行生命周期（OP_EXECUTE / OP_CANCEL_EXECUTION）
@@ -759,6 +761,7 @@ Route::group(['prefix' => 'api'], function () {
         Route::post('orders', 'storeOrder')->middleware('throttle:write')->name('shop.api.merchant.orders.store');
         Route::get('rental-orders', 'rentalOrders')->name('shop.api.merchant.rental-orders.index');
         Route::post('orders/{id}/ship', 'shipOrder')->whereNumber('id')->middleware('throttle:write')->name('shop.api.merchant.orders.ship');
+        Route::post('orders/{id}/handover', 'handoverOrder')->whereNumber('id')->middleware('throttle:write')->name('shop.api.merchant.orders.handover');
         Route::post('orders/{id}/return', 'returnOrder')->whereNumber('id')->middleware('throttle:write')->name('shop.api.merchant.orders.return');
         Route::post('orders/{id}/inspect', 'inspectOrder')->whereNumber('id')->middleware('throttle:write')->name('shop.api.merchant.orders.inspect');
         Route::post('orders/{id}/complete', 'completeOrder')->whereNumber('id')->middleware('throttle:write')->name('shop.api.merchant.orders.complete');

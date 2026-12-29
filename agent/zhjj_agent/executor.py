@@ -63,7 +63,9 @@ class SkillExecutor:
         plan_digest: Optional[str] = None,
         params: Optional[Dict[str, Any]] = None,
         resource_name: str = "motion_control",
-        lease_duration: int = 60
+        lease_duration: int = 60,
+        skill_version_id: Optional[int] = None,
+        entitlement_id: Optional[int] = None,
     ) -> Tuple[bool, str, Optional[str]]:
         """启动技能执行。
         必须通过：
@@ -79,11 +81,16 @@ class SkillExecutor:
 
         # 0.5 A5 fail-closed：授权回源必须在任何副作用之前。设备离线数天后仍按旧指令
         #     执行，是"试用回收被拔线绕过"的唯一入口。
-        if entitlement_check_required():
+        if entitlement_id is not None or entitlement_check_required():
             if self.entitlement_guard is None:
                 return False, EXEC_FAILED, "ENTITLEMENT_GUARD_UNAVAILABLE"
 
-            allowed, reason, _source = self.entitlement_guard.check(skill_id)
+            if entitlement_id is not None:
+                allowed, reason, _source = self.entitlement_guard.authorize_execution(
+                    skill_id, skill_version_id, entitlement_id
+                )
+            else:
+                allowed, reason, _source = self.entitlement_guard.check(skill_id, skill_version_id)
             if not allowed:
                 return False, EXEC_FAILED, f"ENTITLEMENT_{reason}"
 

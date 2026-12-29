@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 use Webkul\Product\Models\ProductProxy;
-use Webkul\Sales\Models\Order;
+use Webkul\Shop\Services\SkillDelivery\SkillEligibility;
 use Webkul\Sales\Models\OrderItemProxy;
 use Webkul\Sales\Models\OrderProxy;
 
@@ -148,11 +148,11 @@ class SkillEntitlement extends Model
      */
     public function isUsable(): bool
     {
-        if (in_array($this->status, [self::STATUS_REVOKED, self::STATUS_EXPIRED, self::STATUS_EXPIRING], true)) {
+        if ($this->revoked_at || ! in_array($this->status, [self::STATUS_GRANTED, self::STATUS_PENDING_BIND, self::STATUS_ACTIVE], true)) {
             return false;
         }
 
-        return ! ($this->expires_at && $this->expires_at->isPast());
+        return ! ($this->expires_at && $this->expires_at->lte(now()));
     }
 
     /**
@@ -169,29 +169,26 @@ class SkillEntitlement extends Model
     }
 
     /**
-     * 来源订单是否已支付(processing / completed)。
-     *
-     * ⚠ 授权是在**建单**时就落库的(见 Listeners/SkillDelivery,挂 checkout.order.save.after),
-     *   但交付物(技能包)的付费墙必须以**支付成功**为准 —— 否则"建单未付"即可下包
-     *   (等价于把付费墙挂在建单而不是支付成功)。
-     *
-     * order_id 为空、或订单纯为 pending(未支付)/canceled/closed 的,一律按**未支付**处理:
-     *   宁可拒绝,也不放行。这是下载前的硬闸,与 isUsable() 正交(后者管撤销/过期)。
+     * 订单行须有核销凭证，零元技能与场景订单按各自规则核实。
+     * 限时试用不走订单，只有服务端创建的有效 Agent 试用可继续使用。
      */
     public function isOrderPaid(): bool
     {
-        $order = $this->order;
-
-        if (! $order) {
-            return false;
-        }
-
-        return in_array($order->status, [Order::STATUS_PROCESSING, Order::STATUS_COMPLETED], true);
+        return app(SkillEligibility::class)->funded($this);
     }
 
-    /**
-     * 还能再激活几次;NULL 表示不限。
-     */
+    public function permitsDevice(?string $did = null, bool $current = false): bool
+    {
+        return app(SkillEligibility::class)->device($this, $did, $current);
+    }
+
+    public function canRevealLicense(): bool
+    {
+        return $this->isUsable() && $this->isOrderPaid()
+            && (! $this->device_id || $this->permitsDevice())
+            && ! app(\Webkul\Shop\Services\Deploy\KillSwitchService::class)->isBlockedFor((int) $this->product_id, 'download');
+    }
+
     public function remainingActivations(): ?int
     {
         if ($this->max_activations === null) {

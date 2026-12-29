@@ -106,6 +106,7 @@ foreach (['customers', 'products', 'orders', 'admins', 'device_model', 'device_b
             $t->boolean('status')->default(true);
         }
         if ($table === 'device_binding') {
+            $t->string('sn')->nullable();
             $t->string('bind_status');
             $t->unsignedInteger('owner_customer_id');
             $t->string('did')->nullable();
@@ -143,6 +144,12 @@ if (defined('SCENE_SC3_MODE')) {
     sceneSc3Foundation();
     sceneSc3Bindings();
 }
+$schema->create('merchant_order_devices', function (Blueprint $t) {
+    $t->increments('id');
+    $t->unsignedInteger('binding_id')->nullable();
+    $t->string('occupied_serial')->nullable()->unique();
+    $t->unsignedInteger('maintenance_ticket_id')->nullable();
+});
 $schema->create('operation_log', function (Blueprint $t) {
     $t->bigIncrements('id');
     $t->string('actor_type');
@@ -160,7 +167,8 @@ foreach (glob($base.'/packages/Webkul/Shop/src/Database/Migrations/*scenes_table
 $sceneMigrations = array_values(array_filter(array_merge(
     glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_20_10000*.php'),
     glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_21_10000*.php'),
-    glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_22_10000*.php')
+    glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_22_10000*.php'),
+    glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_12_29_10001*.php')
 ), fn ($file) => str_contains(basename($file), 'scene')));
 foreach ($sceneMigrations as $migration) {
     (require $migration)->up();
@@ -169,7 +177,7 @@ DB::table('customers')->insert([['id' => 1], ['id' => 2]]);
 DB::table('admins')->insert([['id' => 1, 'name' => '编制'], ['id' => 2, 'name' => '审核']]);
 DB::table('products')->insert([['id' => 11, 'type' => 'simple']]);
 DB::table('device_model')->insert(['id' => 1, 'model_code' => 'isolated-test-model']);
-DB::table('device_binding')->insert(['id' => 10, 'bind_status' => 'bound', 'owner_customer_id' => 1, 'did' => 'TEST-SCENE-DID', 'model_id' => 1, 'meta' => '{}']);
+DB::table('device_binding')->insert(['id' => 10, 'bind_status' => 'bound', 'owner_customer_id' => 1, 'sn' => 'P1-ROBOT-10', 'did' => 'TEST-SCENE-DID', 'model_id' => 1, 'meta' => '{}']);
 DB::table('channels')->insert(['id' => 1, 'code' => 'default']);
 DB::table('product_flat')->insert(['product_id' => 11, 'channel' => 'default', 'status' => 1, 'visible_individually' => 1]);
 DB::table('product_channels')->insert(['product_id' => 11, 'channel_id' => 1]);
@@ -214,7 +222,7 @@ function test(string $name, callable $fn): void
         $fn();
         $tests[] = ['name' => $name, 'pass' => true];
     } catch (Throwable $e) {
-        $tests[] = ['name' => $name, 'pass' => false, 'error' => $e->getMessage(), 'line' => $e->getFile().':'.$e->getLine()];
+        $tests[] = ['name' => $name, 'pass' => false, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'line' => $e->getFile().':'.$e->getLine()];
     }
 }
 function sceneSandbox(callable $fn): void
@@ -227,6 +235,46 @@ function sceneSandbox(callable $fn): void
         DB::rollBack($level);
     }
 }
+// Windows 的文件索引器可能短暂持有刚删除的编译产物，最终仍须验证目录已清理。
+function sceneRemoveEmptyViewDirectory(string $path): void
+{
+    for ($i = 0; $i < 20; $i++) {
+        if (@rmdir($path)) {
+            return;
+        }
+        usleep(50000);
+        clearstatcache(true, $path);
+    }
+    throw new RuntimeException('测试缓存未清理：'.implode(', ', scandir($path)));
+}
+
+function sceneReviewSkillInstallation(int $evidence): void
+{
+    DB::table('skill_compatibility_evidence')->where('id', $evidence)->update([
+        'device_did' => 'TEST-SCENE-DID', 'firmware_version' => '1.0', 'sdk_version' => '1.0',
+        'verified_by' => 'internal:key', 'test_context' => '{"origin":"internal"}',
+    ]);
+    app(Webkul\Shop\Services\SkillDelivery\SkillEvidenceReview::class)->approve($evidence, 2, [
+        'task_no' => 'QA-ONLY', 'scope' => '隔离安装验证', 'reference' => '测试夹具，无真机事实',
+        'expires_at' => '2026-12-30 00:00:00', 'distribution_confirmed' => true, 'independent_install' => true,
+    ]);
+}
+
+function sceneReceiptFixture(int $id): int
+{
+    $requests = app(Webkul\Shop\Services\Scenes\SceneRequestService::class);
+    $version = DB::table('scene_requests')->find($id)->row_version;
+    $requests->operate($id, $version, 'assign', ['assignee_id' => 1], 2);
+    $row = $requests->operate($id, $version + 1, 'supply', [
+        'candidate' => '隔离商家', 'decision' => 'accepted', 'role' => 'merchant', 'mode' => 'rent',
+        'reason' => '已核实当前任务与档期', 'basis' => '隔离任务依据', 'cost_minor' => 5500,
+        'available_from' => '2026-10-01', 'available_until' => '2026-12-31',
+        'device' => 'P1-ROBOT-10', 'staff' => '隔离人员', 'transport' => '专车', 'rehearsal' => '前一日', 'backup' => '备用方案',
+    ], 1);
+
+    return $row['row_version'];
+}
+
 function verifiedResourceFixture($supply, array $input, int $actor): array
 {
     $r = $supply->resource($input + ['identity_reference' => $input['resource_no']], $actor);
@@ -341,6 +389,7 @@ test('具体设备证据通过后评估与服务端定点报价；客户端价�
             'acceptance' => [['key' => 'greeting', 'label' => '完成冻结迎宾脚本', 'required' => true]]], 1, 1);
     $solutionId = $solution['id'];
     app(Webkul\Shop\Services\Scenes\SceneSolutionService::class)->decide($solutionId, 1, 'approve', '已复核范围、BOM 与验收标准', 2, 1);
+    sceneReceiptFixture($requestId);
     $r = DB::table('scene_requests')->find($requestId);
     $q = $proposals->draft($requestId, (int) $r->row_version, ['assessment_id' => $a['id'], 'proposal_id' => $solutionId, 'items' => [['price_item_id' => $p['id'], 'quantity' => 1, 'billing_units' => 1], ['price_item_id' => $t['id'], 'quantity' => 1, 'billing_units' => 1]], 'discount_bps' => 1000, 'expires_at' => '2026-10-30 00:00:00', 'schedule' => array_intersect_key($facts, array_flip(['starts_at', 'ends_at', 'timezone'])) + ['buffer_before_minutes' => 60, 'buffer_after_minutes' => 60]], 1, 1);
     $quoteId = $q['id'];
@@ -535,6 +584,7 @@ test('半开区间、缓冲、时区与 DST 非法时间明确拒绝', function 
     same('2026-11-01 03:30:00', $s['occupies_until']);
     error('SCENE_LOCAL_TIME_INVALID', fn () => SceneTime::schedule(['starts_at' => '2026-03-08T02:30:00-05:00', 'ends_at' => '2026-03-08T04:00:00-04:00', 'timezone' => 'America/New_York', 'buffer_before_minutes' => 0, 'buffer_after_minutes' => 0]));
 });
+require __DIR__.'/scene-p1-cases.php';
 test('逐台 BOM 预留、活跃冲突拒绝、过期即时可用；不证明 MySQL 并发', function () use ($supply, &$resourceId, $quoteId) {
     $r = verifiedResourceFixture($supply, ['resource_no' => 'TEST-ROBOT-1', 'kind' => 'robot', 'product_id' => 11, 'binding_id' => 10, 'external_reference' => '独立夹具', 'city' => '上海', 'timezone' => 'Asia/Shanghai', 'verification_expires_at' => '2026-12-31 00:00:00'], 2);
     $resourceId = $r['id'];
@@ -835,5 +885,5 @@ $failed = count(array_filter($tests, fn ($t) => ! $t['pass']));
 echo json_encode(['environment' => defined('SCENE_SC3_MODE') ? SCENE_SC3_MODE : 'isolated SQLite :memory:', 'tests' => $tests, 'passed' => count($tests) - $failed, 'failed' => $failed,
     'mysql_concurrency_verified' => defined('SCENE_SC3_MODE') && SCENE_SC3_MODE === 'mysql' && ! $failed,
     'mysql_version' => defined('SCENE_SC3_MODE') && SCENE_SC3_MODE === 'mysql' ? DB::selectOne('SELECT VERSION() AS version')->version : null,
-    'transaction_level' => DB::transactionLevel(), 'concurrency_evidence' => $GLOBALS['sc3RaceEvidence'] ?? [], 'reported_errors' => $GLOBALS['sc3Reported'] ?? []], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT).PHP_EOL;
+    'transaction_level' => DB::transactionLevel(), 'concurrency_evidence' => $GLOBALS['sc3RaceEvidence'] ?? [], 'reported_errors' => $GLOBALS['sc3Reported'] ?? []] + (isset($GLOBALS['joint']) ? ['joint' => $GLOBALS['joint']] : []), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT).PHP_EOL;
 exit($failed ? 1 : 0);

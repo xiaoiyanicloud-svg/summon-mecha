@@ -18,12 +18,12 @@
 		<template v-else>
 			<view class="domain-tabs">
 				<view class="d-tab" :class="{ active: domainTab === 'all' }" @tap="domainTab = 'all'">全部记录</view>
-				<view class="d-tab" :class="{ active: domainTab === 'skill' }" @tap="domainTab = 'skill'">买断技能售后</view>
+				<view class="d-tab" v-if="features.enableSkillAfterSales" :class="{ active: domainTab === 'skill' }" @tap="domainTab = 'skill'">买断技能售后</view>
 				<view class="d-tab" :class="{ active: domainTab === 'order' }" @tap="domainTab = 'order'">租售与配件维保</view>
 			</view>
 
 			<scroll-view class="scroll-content" scroll-y>
-				<view class="incident-entry" @tap="goIncidentReport">
+				<view class="incident-entry" v-if="features.enableIncidents" @tap="goIncidentReport">
 					<view class="ie-icon"><SmIcon name="shield-lock" :size="40" /></view>
 					<view class="ie-main">
 						<text class="ie-title">物理安全事故专门报案通道</text>
@@ -68,8 +68,8 @@
 								<text class="rv">{{ policyText(a.policy_basis) }}</text>
 							</view>
 							<view v-if="a.refund_amount !== null && a.refund_amount !== undefined" class="row">
-								<text class="rk">核定退款额</text>
-								<text class="rv sm-mono">¥{{ a.refund_amount }}</text>
+								<text class="rk">应退 / 实退</text>
+								<text class="rv sm-mono">¥{{ a.refund_amount }} / ¥{{ a.refunded_amount || 0 }}</text>
 							</view>
 							<view v-if="a.detail" class="row block">
 								<text class="rk">问题描述</text>
@@ -116,7 +116,10 @@
 					</picker>
 					<view v-else class="empty-tip">当前暂无可申请售后的租售或配件订单（技能售后请前往「我的技能」发起）</view>
 
-					<text class="field-lbl">服务诉求类型</text>
+					<text class="field-lbl">涉及数量</text>
+                    <input v-model="orderModal.qty" type="number" placeholder="涉及数量" />
+                    <input v-model="orderModal.device_sn" placeholder="设备序列号（可选）" />
+                    <text class="field-lbl">服务诉求类型</text>
 					<view class="chip-row">
 						<text
 							v-for="t in orderTypes"
@@ -174,13 +177,16 @@ import StateView from '@/components/StateView.vue'
 import SmIcon from '@/components/SmIcon.vue'
 import { skillApi, orderApi } from '@/utils/api'
 import { TOKEN_KEY } from '@/utils/config'
+import FEATURES from '@/utils/features'
 
 const STATUS_TEXT = {
 	applied: '待受理',
 	reviewing: '人工审核中',
 	approved: '审核通过 · 处理中',
 	rejected: '未通过',
-	refunded: '已完成退款/结单',
+	refunded: '已退款',
+	resolved: '已结单',
+	refund_failed: '退款失败 · 待处理',
 	cancelled: '申请人已撤回',
 }
 
@@ -213,6 +219,7 @@ export default {
 	components: { NavBar, StateView, SmIcon },
 	data() {
 		return {
+			features: FEATURES,
 			loggedIn: false,
 			domainTab: 'all',
 			loading: true,
@@ -222,7 +229,7 @@ export default {
 			eligibleOrders: [],
 			orderModal: {
 				visible: false,
-				order_id: '',
+				order_id: '', order_item_id: '', qty: 1, device_sn: '',
 				type: 'repair',
 				reason_category: 'hardware_fault',
 				detail: '',
@@ -244,15 +251,18 @@ export default {
 	},
 	computed: {
 		filteredList() {
-			if (this.domainTab === 'all') return this.list
-			return this.list.filter(x => (x.target_domain || 'skill') === this.domainTab)
+			const base = this.features.enableSkillAfterSales
+				? this.list
+				: this.list.filter(x => (x.target_domain || 'skill') === 'order')
+			if (this.domainTab === 'all') return base
+			return base.filter(x => (x.target_domain || 'skill') === this.domainTab)
 		},
 		orderPickerLabels() {
-			return this.eligibleOrders.map(o => `#${o.increment_id || o.id} · ${(o.items && o.items[0] && o.items[0].name) || '订单'} · ¥${o.grand_total}`)
+			return this.eligibleOrders.map(o => '#' + (o.increment_id || o.id) + ' · ' + o.item.name + ' × ' + o.item.qty_ordered)
 		},
 		pickedOrderLabel() {
-			const hit = this.eligibleOrders.find(o => o.id === this.orderModal.order_id)
-			return hit ? `#${hit.increment_id || hit.id} · ¥${hit.grand_total}` : ''
+			const index = this.eligibleOrders.findIndex(o => o.item.id === this.orderModal.order_item_id)
+			return this.orderPickerLabels[index] || ''
 		},
 	},
 	onLoad(q) {
@@ -275,7 +285,7 @@ export default {
 		goIncidentReport() { uni.navigateTo({ url: '/pages/mine/incidents' }) },
 		itemTitle(a) {
 			if (a.target_domain === 'order') {
-				return a.ticket_no ? `维保单 ${a.ticket_no}` : `订单 #${a.order_id || '—'}`
+				return a.title || (a.ticket_no ? `维保单 ${a.ticket_no}` : `订单 #${a.order_id || '—'}`)
 			}
 			return this.skillNames[a.entitlement_id] || `技能授权 #${a.entitlement_id || '—'}`
 		},
@@ -299,25 +309,39 @@ export default {
 			this.loading = false
 		},
 		async openOrderApply(preselectOrderId = 0) {
+			const preId = (typeof preselectOrderId === 'number' || (typeof preselectOrderId === 'string' && /^\d+$/.test(preselectOrderId)))
+				? Math.max(0, parseInt(preselectOrderId, 10) || 0)
+				: 0
 			this.orderModal = {
 				visible: true,
-				order_id: preselectOrderId || '',
+				order_id: '', order_item_id: '', qty: 1, device_sn: '',
 				type: 'repair',
 				reason_category: 'hardware_fault',
 				detail: '',
 			}
 			try {
-				const res = await orderApi.getOrders({ limit: 50 })
-				const rows = (res && Array.isArray(res.data)) ? res.data : []
-				this.eligibleOrders = rows.filter(o => !['canceled', 'closed'].includes(o.status))
-				if (!this.orderModal.order_id && this.eligibleOrders.length) {
-					this.orderModal.order_id = this.eligibleOrders[0].id
-				}
+				const [mineRes, guestRes] = await Promise.all([
+					orderApi.getOrders({ limit: 50 }).catch(() => ({ data: [] })),
+					orderApi.getGuestOrders({ limit: 50 }).catch(() => ({ data: [] })),
+				])
+				const combined = [
+					...((mineRes && Array.isArray(mineRes.data)) ? mineRes.data : []),
+					...((guestRes && Array.isArray(guestRes.data)) ? guestRes.data : []),
+				]
+				const seen = new Set()
+				this.eligibleOrders = combined.filter((o) => {
+					const id = Number(o && o.id)
+					if (!id || seen.has(id)) return false
+					seen.add(id)
+					return !['canceled', 'closed'].includes(o.status) && o.order_type !== 'skill'
+				}).reduce((all, order) => all.concat((order.items || []).map(item => ({ ...order, item }))), [])
+				const options = this.eligibleOrders.filter(o => !preId || Number(o.id) === preId)
+				if (options.length === 1) this.onPickOrder({ detail: { value: this.eligibleOrders.indexOf(options[0]) } })
 			} catch (_) {}
 		},
 		onPickOrder(e) {
 			const hit = this.eligibleOrders[Number(e.detail.value)]
-			if (hit) this.orderModal.order_id = hit.id
+			if (hit) Object.assign(this.orderModal, { order_id: hit.id, order_item_id: hit.item.id, qty: 1, device_sn: '' })
 		},
 		async submitOrderAfterSale() {
 			const f = this.orderModal
@@ -325,7 +349,7 @@ export default {
 			if (!String(f.detail || '').trim()) { uni.showToast({ title: '请填写故障或退换说明', icon: 'none' }); return }
 			try {
 				const res = await skillApi.applyAfterSale({
-					order_id: f.order_id,
+					order_id: f.order_id, order_item_id: f.order_item_id, qty: Number(f.qty), device_sn: f.device_sn,
 					type: f.type,
 					reason_category: f.reason_category,
 					detail: f.detail.trim(),

@@ -296,10 +296,12 @@ class PortalAndMerchantBackendTest extends TestCase
         // ── 乐观锁并发冲突测试：使用旧版本号更新库存返回 409 CONFLICT ──
         $currentVersion = (int) MerchantProductExt::query()->where('product_id', $productIdA)->value('version');
 
+        $this->actingAs($userA, 'customer')->putJson("/api/merchant/inventory/{$productIdA}", [
+            'rented_locked_qty' => 2, 'version' => $currentVersion,
+        ])->assertStatus(409);
         $invOk = $this->actingAs($userA, 'customer')
             ->putJson("/api/merchant/inventory/{$productIdA}", [
                 'rentable_stock'    => 8,
-                'rented_locked_qty' => 2,
                 'version'           => $currentVersion,
                 'reason'            => '新到货 2 台 G1',
             ]);
@@ -579,7 +581,7 @@ class PortalAndMerchantBackendTest extends TestCase
             ]);
         $orderRes->assertOk()
             ->assertJsonPath('data.status', 'pending_shipment')
-            ->assertJsonPath('data.contract_status', 'signed')
+            ->assertJsonPath('data.contract_status', 'pending')
             ->assertJsonPath('data.total_amount_cents', 500000)
             ->assertJsonPath('data.deposit_cents', 200000);
         $orderId = (int) $orderRes->json('data.id');
@@ -590,6 +592,20 @@ class PortalAndMerchantBackendTest extends TestCase
             ->assertJsonPath('data.rentable_stock', 11)
             ->assertJsonPath('data.rented_locked_qty', 1);
 
+        $cash = function (string $kind, int $amount, ?int $subject = null) use ($orderId) {
+            $funds = app(\Webkul\Shop\Services\Merchant\OrderFunds::class);
+            $data = ['payment_ref' => "TEST-$kind-$orderId", 'occurred_at' => now(), 'amount_cents' => $amount];
+            $id = $funds->record($kind, $subject ?? $orderId, $data, 11);
+            $this->assertSame($id, $funds->record($kind, $subject ?? $orderId, $data, 11));
+            $funds->review($id, true, 12);
+            $funds->review($id, true, 12);
+        };
+        $this->postJson("/api/merchant/orders/{$orderId}/ship", [
+            'carrier' => 'SF', 'tracking_no' => 'SF99887766', 'device_sn' => 'SN-G1-2026-088',
+        ])->assertStatus(409);
+        $cash('merchant', 500000);
+        $cash('deposit', 200000);
+
         // 发货并绑定机器序列号 SN
         $this->actingAs($owner, 'customer')
             ->postJson("/api/merchant/orders/{$orderId}/ship", [
@@ -598,8 +614,10 @@ class PortalAndMerchantBackendTest extends TestCase
                 'device_sn'   => 'SN-G1-2026-088',
             ])
             ->assertOk()
-            ->assertJsonPath('data.status', 'in_use')
+            ->assertJsonPath('data.status', 'shipped')
             ->assertJsonPath('data.device_sn', 'SN-G1-2026-088');
+        $this->postJson("/api/merchant/orders/{$orderId}/handover", ['handover_ref' => 'RECEIPT-88'])
+            ->assertOk()->assertJsonPath('data.status', 'in_use');
 
         // 登记客户归还
         $this->actingAs($owner, 'customer')
@@ -654,6 +672,12 @@ class PortalAndMerchantBackendTest extends TestCase
             ->getJson("/api/merchant/products/{$productId}")
             ->assertJsonPath('data.rentable_stock', 12)
             ->assertJsonPath('data.maintenance_qty', 0);
+
+        $this->postJson("/api/merchant/orders/{$orderId}/complete")->assertStatus(409);
+        $cash('deduction', 30000);
+        $this->postJson("/api/merchant/orders/{$orderId}/complete")->assertStatus(409);
+        $cash('deposit_return', 170000);
+        $this->postJson("/api/merchant/orders/{$orderId}/complete")->assertOk();
 
         // 完结订单，进入待结算池
         $this->actingAs($owner, 'customer')

@@ -100,7 +100,7 @@
 					<view class="btn-group" v-else-if="item.type === 'skill' && item.status !== 'cancelled'">
 						<view class="btn-outline" @click.stop="viewDetail(item)">查看详情</view>
 						<view class="btn-outline" @click.stop="contactService(item)">联系客服</view>
-						<view class="btn-primary" @click.stop="goSkills()">去使用</view>
+						<view v-if="features.enableDeviceCockpit" class="btn-primary" @click.stop="goSkills()">去使用</view>
 					</view>
 					<view class="btn-group" v-else>
 						<view class="btn-outline" @click.stop="viewDetail(item)">查看详情</view>
@@ -127,6 +127,7 @@
 	import StateView from '@/components/StateView.vue';
 	import SmIcon from '@/components/SmIcon.vue';
 	import { orderApi } from '@/utils/api';
+	import FEATURES from '@/utils/features';
 	import { sceneStatusLabel } from '@/utils/scene-request';
 
 	export default {
@@ -137,6 +138,7 @@
 		},
 		data() {
 			return {
+				features: FEATURES,
 				currentStatus: 'all',
 				loading: true,
 				loadingMore: false,
@@ -186,8 +188,16 @@
 			}
 		},
 		methods: {
-			switchStatus(status) { this.currentStatus = status },
-			filterByStatus(status) { this.currentStatus = status },
+			switchStatus(status) {
+				if (this.currentStatus === status) return
+				this.currentStatus = status
+				this.loadOrders(false)
+			},
+			filterByStatus(status) {
+				if (this.currentStatus === status) return
+				this.currentStatus = status
+				this.loadOrders(false)
+			},
 
 			sumServerCounts(guestRes, mineRes) {
 				const keys = ['total', 'scene', 'pending', 'confirm', 'active', 'completed', 'cancelled']
@@ -248,14 +258,15 @@
 				let batchOrders = []
 				let fetchErr = null
 
+				const statusParam = this.currentStatus && this.currentStatus !== 'all' ? this.currentStatus : ''
 				try {
 					if (!append || this.guestHasMore) {
-						guestRes = await orderApi.getGuestOrders({ page: nextGuestPage })
+						guestRes = await orderApi.getGuestOrders({ page: nextGuestPage, ...(statusParam ? { status: statusParam } : {}) })
 						const gList = (guestRes && Array.isArray(guestRes.data)) ? guestRes.data : []
 						batchOrders = batchOrders.concat(gList.map(o => this.mapApiOrder(o)))
 					}
 					if (hasToken && (!append || this.mineHasMore)) {
-						mineRes = await orderApi.getOrders({ page: nextMinePage })
+						mineRes = await orderApi.getOrders({ page: nextMinePage, ...(statusParam ? { status: statusParam } : {}) })
 						const mList = (mineRes && Array.isArray(mineRes.data)) ? mineRes.data : []
 						batchOrders = batchOrders.concat(mList.map(o => this.mapApiOrder(o)))
 					}
@@ -310,7 +321,6 @@
 				// 拉取失败时**不**把空数组写进缓存 —— 否则一次网络抖动会清掉订单缓存,
 				// 订单详情页(读 orderList 兜底)也跟着查不到单。
 				uni.setStorageSync('orderList', merged)
-				uni.removeStorageSync('orderNeedRefresh')
 			},
 
 			// 后端订单 → 前端卡片字段
@@ -339,7 +349,10 @@
 					: (textMap[status] || '处理中')
 
 				if (!o.scene_workflow && o.order_type !== 'custom' && o.status === 'processing' && fulfillmentStatus) {
-					if (fulfillmentStatus === 'shipped') {
+					if (['partial', 'inspected'].includes(fulfillmentStatus)) {
+						status = 'active'
+						statusText = fulfillmentStatus === 'partial' ? '部分履约' : '已验机待完结'
+					} else if (fulfillmentStatus === 'shipped') {
 						status = 'active'
 						statusText = '已发货 · 服务中'
 					} else if (fulfillmentStatus === 'in_use') {
@@ -493,12 +506,11 @@
 							: orderApi.cancelOrder(item.id)
 						req
 							.then((r) => {
-								if (r && r.success === false) {
-									uni.showToast({ title: r.message || '取消失败', icon: 'none' })
+								if (!r || r.success !== true) {
+									uni.showToast({ title: (r && r.message) || '取消失败', icon: 'none' })
 									return
 								}
 								uni.showToast({ title: (r && r.message) || '订单已取消', icon: 'success' })
-								uni.setStorageSync('orderNeedRefresh', Date.now())
 								this.orders = this.orders.map(o => Number(o.id) === Number(item.id)
 									? { ...o, status: 'cancelled', statusText: '已取消', statusClass: 'cancelled' }
 									: o)
@@ -516,6 +528,10 @@
 				})
 			},
 			goSkills() {
+				if (!this.features.enableDeviceCockpit) {
+					uni.showToast({ title: '技能控制台暂未开放，请联系客服协助交付', icon: 'none' })
+					return
+				}
 				uni.navigateTo({ url: '/pages/mine/skills' })
 			},
 			contactService(item) {
@@ -547,6 +563,11 @@
 					uni.navigateTo({ url: `/pages/home/jineng?skillId=${item.productId}&productId=${item.productId}` })
 					return
 				}
+				const now = new Date()
+				const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+				const validStart = item.startDate && item.startDate >= todayStr ? item.startDate : ''
+				const validEnd = validStart && item.endDate && item.endDate >= validStart ? item.endDate : ''
+
 				const sr = item.sceneRental
 				if ((sr && sr.scene_id && Array.isArray(item.rawItems) && item.rawItems.length) || ((item.type === 'rent' || item.type === 'plan') && Array.isArray(item.rawItems) && item.rawItems.length > 1)) {
 					const rentDays = Math.max(1, Number((sr && sr.rent_days) || item.rentDays) || 1)
@@ -577,8 +598,8 @@
 							quantity: item.quantity,
 							rentDays,
 							rentPeriod: `${rentDays}天`,
-							startDate: item.startDate || (sr && sr.start_date) || '',
-							endDate: item.endDate || (sr && sr.end_date) || '',
+							startDate: validStart,
+							endDate: validEnd,
 							amount: mappedItems[0].price,
 							type: 'rent',
 							items: mappedItems,
@@ -592,17 +613,39 @@
 					uni.showToast({ title: '该订单未关联可再次下单的商品', icon: 'none' })
 					return
 				}
+				const firstRawItem = Array.isArray(item.rawItems) ? item.rawItems[0] : null
+				const firstMeta = (firstRawItem && firstRawItem.additional && (firstRawItem.additional.scene_rental || firstRawItem.additional.rental)) || {}
+				const rawQty = Math.max(1, Number(firstRawItem && firstRawItem.qty_ordered) || Number(item.quantity) || 1)
+				const fallbackTotal = parseFloat(String(item.amount || '0').replace(/,/g, '')) || 0
+				let unitAmount = Number(firstMeta.unit_daily_rent_yuan || firstMeta.daily_price) || 0
+				if (!unitAmount && firstRawItem && firstRawItem.price != null) {
+					const lineUnit = Number(firstRawItem.price) || 0
+					unitAmount = (item.type === 'rent' && item.rentDays > 0)
+						? Math.round((lineUnit / item.rentDays) * 100) / 100
+						: lineUnit
+				}
+				if (!unitAmount) {
+					const denom = rawQty * (item.type === 'rent' && item.rentDays > 0 ? item.rentDays : 1)
+					unitAmount = Math.round((fallbackTotal / Math.max(1, denom)) * 100) / 100
+				}
+				const minRentDays = Math.max(1, Number(firstMeta.min_rent_days || (sr && sr.min_rent_days)) || 1)
+				const maxRentDays = Math.max(0, Number(firstMeta.max_rent_days || (sr && sr.max_rent_days)) || 0)
+				const resolvedRentDays = item.type === 'rent' ? Math.max(minRentDays, Number(item.rentDays) || 1) : 1
 				const params = {
 					robotName: item.name,
 					productId: pid,
 					scene: item.scene,
-					quantity: item.quantity,
+					quantity: rawQty,
 					duration: item.duration,
-					amount: item.amount,
+					amount: String(unitAmount),
 					type: item.type,
-					rentPeriod: item.rentDays ? `${item.rentDays}天` : (item.duration || ''),
-					startDate: item.startDate || '',
-					endDate: item.endDate || '',
+					rentDays: resolvedRentDays,
+					rentPeriod: item.type === 'rent' ? `${resolvedRentDays}天` : (item.rentDays ? `${item.rentDays}天` : (item.duration || '')),
+					minRentDays,
+					maxRentDays,
+					depositYuan: Math.max(0, Number(firstMeta.deposit_yuan || (sr && sr.deposit_yuan)) || 0),
+					startDate: validStart,
+					endDate: validEnd,
 					productType: item.productType || '',
 				}
 				uni.navigateTo({

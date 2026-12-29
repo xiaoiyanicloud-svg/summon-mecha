@@ -12,7 +12,7 @@
 						class="search-input"
 						type="text"
 						confirm-type="search"
-						placeholder="搜索常见问题，如：下发、离线、发票"
+						:placeholder="searchPlaceholder"
 						placeholder-class="search-placeholder"
 						maxlength="40"
 					/>
@@ -46,9 +46,9 @@
 					</view>
 				</view>
 
-				<!-- 自助服务五宫格 -->
+				<!-- 自助服务宫格 -->
 				<view v-if="!hasKeyword" class="surface quick-panel">
-					<view class="quick-grid">
+					<view class="quick-grid" :style="{ gridTemplateColumns: 'repeat(' + quickTools.length + ', 1fr)' }">
 						<view
 							v-for="tool in quickTools"
 							:key="tool.label"
@@ -299,6 +299,7 @@ import SmIcon from '@/components/SmIcon.vue'
 import StateView from '@/components/StateView.vue'
 import { ticketApi, orderApi, deviceApi } from '@/utils/api'
 import { TOKEN_KEY } from '@/utils/config'
+import FEATURES from '@/utils/features'
 import {
 	CATEGORY_OPTIONS,
 	FAQ_ITEMS,
@@ -309,12 +310,35 @@ import {
 } from '@/utils/customer-service'
 
 const SEEN_KEY = 'customer_service_seen_tickets_v1'
+const TAB_BAR_PATHS = ['/pages/home/index', '/pages/robot/index', '/pages/ai/index', '/pages/order/index', '/pages/mine/index']
+const SEALED_COCKPIT_PATHS = ['/pages/mine/deploy', '/pages/mine/devices', '/pages/mine/skills']
+
+const OPEN_RENTAL_FAQS = [
+	{
+		category: 'delivery',
+		question: '多机型租赁或活动定制如何预约与报价？',
+		answer: '提交您的活动时间、城市、预算及拟用机型需求，交付顾问将在 30 分钟内回电确认档期、运力与一价全包报价。',
+		actionLabel: '预约方案与报价',
+		actionUrl: '/pages/scene/request?source=ticket',
+		prompt: '我想预约机器人租赁或定制活动方案，请顾问联系确认报价与档期。',
+	},
+	{
+		category: 'device',
+		question: '租期内设备突发故障或需要维修换机怎么办？',
+		answer: '请在「退换售后」中选择对应订单提交故障说明或联系人工客服，服务团队将安排远程排障或备用机调度。',
+		actionLabel: '前往退换售后',
+		actionUrl: '/pages/mine/after-sales',
+		prompt: '租赁设备使用中出现异常，请协助安排排查或售后处理。',
+	},
+]
 
 const QUICK_TOOLS = [
-	{ label: '订单查询', icon: 'order-all', url: '/pages/order/index', auth: true },
-	{ label: '下发记录', icon: 'bolt', url: '/pages/mine/deploy', auth: true },
+	{ label: '订单查询', icon: 'order-all', url: '/pages/order/index', auth: false },
+	...(FEATURES.enableDeviceCockpit ? [{ label: '下发记录', icon: 'bolt', url: '/pages/mine/deploy', auth: true }] : []),
 	{ label: '退换售后', icon: 'after-sales', url: '/pages/mine/after-sales', auth: true },
-	{ label: '我的设备', icon: 'devices', url: '/pages/mine/devices', auth: true },
+	...(FEATURES.enableDeviceCockpit
+		? [{ label: '我的设备', icon: 'devices', url: '/pages/mine/devices', auth: true }]
+		: [{ label: '方案定制', icon: 'hub-cube', url: '/pages/scene/request?source=ticket', auth: false }]),
 	{ label: '发票服务', icon: 'invoice', url: '/pages/mine/invoices', auth: true },
 ]
 
@@ -342,7 +366,9 @@ export default {
 			list: [],
 			replyPromise: REPLY_PROMISE,
 			serviceHours: SERVICE_HOURS,
-			faqItems: FAQ_ITEMS,
+			faqItems: FEATURES.enableDeviceCockpit
+				? FAQ_ITEMS
+				: [...OPEN_RENTAL_FAQS, ...FAQ_ITEMS.filter(item => !SEALED_COCKPIT_PATHS.includes(item.actionUrl))],
 			topics: CATEGORY_OPTIONS,
 			quickTools: QUICK_TOOLS,
 			productContext: null,
@@ -351,6 +377,11 @@ export default {
 		}
 	},
 	computed: {
+		searchPlaceholder() {
+			return FEATURES.enableDeviceCockpit
+				? '搜索常见问题，如：下发、离线、发票'
+				: '搜索常见问题，如：租赁、报价、发票'
+		},
 		isOnline() {
 			return !!this.online
 		},
@@ -499,21 +530,32 @@ export default {
 		goLogin() {
 			uni.switchTab({ url: '/pages/mine/index' })
 		},
+		openUrl(url) {
+			if (!url) return
+			const clean = String(url).split('?')[0]
+			if (TAB_BAR_PATHS.includes(clean)) {
+				uni.switchTab({ url: clean })
+			} else {
+				uni.navigateTo({ url })
+			}
+		},
 		openTool(tool) {
 			if (!tool || !tool.url) return
 			if (tool.auth && !this.loggedIn) {
 				this.goLogin()
 				return
 			}
-			uni.navigateTo({ url: tool.url })
+			this.openUrl(tool.url)
 		},
 		openFaqAction(item) {
 			if (!item || !item.actionUrl) return
-			if (!this.loggedIn) {
+			const clean = String(item.actionUrl).split('?')[0]
+			const requiresAuth = !TAB_BAR_PATHS.includes(clean) && !clean.startsWith('/pages/scene/')
+			if (requiresAuth && !this.loggedIn) {
 				this.goLogin()
 				return
 			}
-			uni.navigateTo({ url: item.actionUrl })
+			this.openUrl(item.actionUrl)
 		},
 		toggleFaq(index) {
 			this.openFaqIndex = this.openFaqIndex === index ? -1 : index
@@ -688,14 +730,30 @@ export default {
 		async refresh() {
 			this.loading = true
 			this.loadError = ''
-			orderApi.getOrders({ limit: 20 }).then((r) => {
-				const raw = r && r.data
-				this.myOrders = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : [])
+			Promise.all([
+				orderApi.getOrders({ limit: 20 }).catch(() => ({ data: [] })),
+				orderApi.getGuestOrders({ limit: 20 }).catch(() => ({ data: [] })),
+			]).then(([mineRes, guestRes]) => {
+				const extract = (r) => {
+					const raw = r && r.data
+					return Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : [])
+				}
+				const seen = new Set()
+				this.myOrders = [...extract(mineRes), ...extract(guestRes)].filter((o) => {
+					const id = Number(o && o.id)
+					if (!id || seen.has(id)) return false
+					seen.add(id)
+					return true
+				})
 			}).catch(() => {})
-			deviceApi.list().then((r) => {
-				const raw = r && r.data
-				this.myDevices = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : [])
-			}).catch(() => {})
+			if (FEATURES.enableDeviceCockpit) {
+				deviceApi.list().then((r) => {
+					const raw = r && r.data
+					this.myDevices = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : [])
+				}).catch(() => {})
+			} else {
+				this.myDevices = []
+			}
 			try {
 				const res = await ticketApi.list()
 				const raw = res && res.data

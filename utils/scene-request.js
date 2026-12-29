@@ -21,10 +21,31 @@ export function sceneGuestReceipts() {
   const state = uni.getStorageSync('scene_request_v1:guest')
   return state && Array.isArray(state.receipts) ? state.receipts : []
 }
+export async function claimGuestSceneRequests() {
+  const token = uni.getStorageSync(TOKEN_KEY)
+  const access = sceneGuestAccess()
+  const receipts = sceneGuestReceipts()
+  if (!token || !access || !receipts.length) return
+  const results = await Promise.allSettled(
+    receipts.filter(r => r && r.id).map(r => sceneWorkflowApi.claim(r.id, access))
+  )
+  const remaining = receipts.filter((_, idx) => results[idx] && results[idx].status !== 'fulfilled')
+  const state = uni.getStorageSync('scene_request_v1:guest')
+  if (state && typeof state === 'object') {
+    uni.setStorageSync('scene_request_v1:guest', { ...state, receipts: remaining })
+  }
+}
 export function clearSceneDraft(slot) {
   const state = sceneLocalState(); delete state.pending[slot]; save(state, sceneAccountScope())
 }
 export function openSceneRequest(payload) {
+  const prior = sceneLocalState().pending.form
+  if (payload.source === 'ai' && prior?.state === 'local_only' && prior.payload.source === 'ai') {
+    const previous = prior.payload
+    if (payload.original_text === previous.original_text || payload.original_text.startsWith(previous.original_text + '\n')) {
+      payload = { ...previous, original_text: payload.original_text }
+    }
+  }
   try { saveSceneDraft('form', payload) }
   catch (error) {
     uni.showToast({ title: error.message, icon: 'none' })
@@ -175,10 +196,11 @@ export async function openSceneAttachment(id,attachmentId,mime='application/pdf'
     else uni.openDocument({filePath:file.filePath,showMenu:false,...callbacks})
   })
 }
-export function sceneDraftPayload({ source, sceneId, revisionId, category, text, facts = {}, contact }) {
+export function sceneDraftPayload({ source, sceneId, revisionId, category, text, facts = {}, contact = {} }) {
+  const safeContact = contact && typeof contact === 'object' ? contact : {}
   return { source, scene_id: sceneId || null, scene_revision_id: revisionId || null, category: category || 'enterprise',
     original_text: text || '希望沟通机器人场景服务，请联系我进一步确认需求。', facts,
-    contact: { name: contact.name, phone: contact.phone, company: contact.company || '', wechat: contact.wechat || '' },
+    contact: { name: safeContact.name || '', phone: safeContact.phone || '', company: safeContact.company || '', wechat: safeContact.wechat || '' },
     consent_version: 'scene-contact-v1' }
 }
 export function sceneStatusLabel(state) {

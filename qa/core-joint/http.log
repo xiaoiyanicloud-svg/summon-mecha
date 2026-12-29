@@ -1,0 +1,17 @@
+
+   PASS  Webkul\Shop\Tests\Feature\SceneJointHttpTest
+  ✓ admin returns only selected equipment and reviews the same project                                           1.44s  
+
+   PASS  Webkul\Shop\Tests\Feature\SceneP1HttpTest
+  ✓ guest confirmed revision admin assignment and visible next step                                              0.41s  
+  ✓ admin request page renders the current response form                                                         0.39s  
+
+   PASS  Webkul\Shop\Tests\Feature\CoreOrderProofTest
+  ✓ buyer merchant and cashier share the same order                                                              4.60s  
+  ✓ admin finance page                                                                                           0.24s  
+  ✓ two unit tiered rental with separate returns and repair                                                      0.88s  
+  ✓ scene protocol never enters ordinary payment                                                                 0.23s  
+
+  Tests:    7 passed (195 assertions)
+  Duration: 9.21s
+

@@ -35,7 +35,7 @@ class SkillCompatibilityEvidence extends Model
     ];
 
     public const SOURCE_LABELS = [
-        self::SOURCE_DEVICE     => '真机上报',
+        self::SOURCE_DEVICE     => '真机测试',
         self::SOURCE_SIMULATION => '仿真环境',
         self::SOURCE_STATIC     => '静态分析',
         self::SOURCE_MANUAL     => '人工核验',
@@ -96,9 +96,12 @@ class SkillCompatibilityEvidence extends Model
         'summary',
         'verified_by',
         'observed_at',
+        'test_context',
     ];
 
     protected $casts = [
+        'test_context' => 'array',
+        'independent_review' => 'array',
         'skill_version_id' => 'integer',
         'product_id'       => 'integer',
         'asset_id'         => 'integer',
@@ -113,6 +116,15 @@ class SkillCompatibilityEvidence extends Model
     public function asset(): BelongsTo
     {
         return $this->belongsTo(SkillAsset::class, 'asset_id');
+    }
+
+    public function originLabel(): string
+    {
+        return match ($this->test_context['origin'] ?? null) {
+            'developer' => '开发者自测',
+            'internal' => '内部登记',
+            default => '历史材料待重核',
+        };
     }
 
     public function sourceLabel(): string

@@ -110,8 +110,9 @@ class AiAnalyticsIngestService
     private function sanitizeProperties(array $properties): array
     {
         $safe = [];
+        $limit = max(1, (int) config('ai_analytics.max_properties', 20));
 
-        foreach (array_slice($properties, 0, 20, true) as $key => $value) {
+        foreach (array_slice($properties, 0, $limit, true) as $key => $value) {
             $key = mb_substr((string) $key, 0, 64);
 
             if (is_string($value)) {

@@ -1,0 +1,21 @@
+{#7599
+  +"db": "summon_mecha_step10_test"
+  +"port": 33427
+} // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+false // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+0 // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+
+  Migration name ...................................................................................... Batch / Status  
+  2026_12_29_100010_add_scene_reservation_return_time ........................................................ Pending  
+
+
+   INFO  Running migrations.  
+
+  2026_12_29_100010_add_scene_reservation_return_time ................................................... 57.72ms DONE
+
+
+  Migration name ...................................................................................... Batch / Status  
+  2026_12_29_100010_add_scene_reservation_return_time ....................................................... [15] Ran  
+
+true // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1
+0 // vendor\psy\psysh\src\ExecutionClosure.php(40) : eval()'d code:1

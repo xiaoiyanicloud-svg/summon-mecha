@@ -9,6 +9,7 @@ class MerchantSettlementItem extends Model
     protected $table = 'merchant_settlement_items';
 
     protected $fillable = [
+        'refund_cents',
         'settlement_id',
         'seller_id',
         'merchant_order_id',

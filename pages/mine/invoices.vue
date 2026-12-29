@@ -58,7 +58,7 @@
 					v-else-if="invoices.length === 0"
 					icon="invoice"
 					title="暂无开票登记记录"
-					hint="支付完成的租售、配件与技能订单均可申请普通发票或增值税专用发票"
+					hint="支付完成的整机租售与配件订单均可申请普通发票或增值税专用发票"
 					action-text="申请开票登记"
 					@action="openApplyModal"
 				/>
@@ -347,6 +347,7 @@ export default {
 			invoices: [],
 			headers: [],
 			paidOrders: [],
+			preselectOrderId: 0,
 			showApplyModal: false,
 			submitting: false,
 			applyForm: {
@@ -392,16 +393,28 @@ export default {
 			return this.paidOrders.map(o => `#${o.increment_id || o.id} · ¥${o.grand_total}`)
 		},
 		pickedOrderText() {
-			const hit = this.paidOrders.find(o => o.id === this.applyForm.order_id)
+			const hit = this.paidOrders.find(o => Number(o.id) === Number(this.applyForm.order_id))
 			return hit ? `#${hit.increment_id || hit.id} · ¥${hit.grand_total}` : ''
 		},
 		headerPickerLabels() {
 			return this.headers.map(h => `${h.title}（${h.invoice_kind === 'special' ? '专票' : '普票'}）`)
 		},
 	},
+	onLoad(options) {
+		const id = Number(options && (options.orderId || options.order_id)) || 0
+		if (id > 0) this.preselectOrderId = id
+	},
 	onShow() {
 		this.isLoggedIn = !!uni.getStorageSync(TOKEN_KEY)
-		if (this.isLoggedIn) this.loadAll()
+		if (this.isLoggedIn) {
+			this.loadAll().then(() => {
+				if (this.preselectOrderId) {
+					const targetId = this.preselectOrderId
+					this.preselectOrderId = 0
+					this.openApplyModal(targetId)
+				}
+			})
+		}
 	},
 	methods: {
 		goMine() {
@@ -410,7 +423,7 @@ export default {
 		loadAll() {
 			this.loading = true
 			this.errorMsg = ''
-			Promise.all([
+			return Promise.all([
 				invoiceApi.list(),
 				invoiceApi.headers().catch(() => ({ data: [] })),
 			])
@@ -426,22 +439,37 @@ export default {
 				})
 		},
 		loadPaidOrders() {
-			orderApi.getOrders({ limit: 50 })
-				.then((res) => {
-					const rows = Array.isArray(res && res.data) ? res.data : []
+			Promise.all([
+				orderApi.getOrders({ limit: 50 }).catch(() => ({ data: [] })),
+				orderApi.getGuestOrders({ limit: 50 }).catch(() => ({ data: [] })),
+			])
+				.then(([mineRes, guestRes]) => {
+					const combined = [
+						...(Array.isArray(mineRes && mineRes.data) ? mineRes.data : []),
+						...(Array.isArray(guestRes && guestRes.data) ? guestRes.data : []),
+					]
+					const seen = new Set()
 					const invoicedOrderIds = new Set(this.invoices.map(i => Number(i.order_id)))
-					this.paidOrders = rows.filter(o => !['pending', 'pending_payment', 'canceled', 'closed'].includes(o.status) && !invoicedOrderIds.has(Number(o.id)))
+					this.paidOrders = combined.filter((o) => {
+						const id = Number(o && o.id)
+						if (!id || seen.has(id)) return false
+						seen.add(id)
+						return !['pending', 'pending_payment', 'canceled', 'closed'].includes(o.status) && !invoicedOrderIds.has(id)
+					})
 					if (!this.applyForm.order_id && this.paidOrders.length) {
 						this.applyForm.order_id = this.paidOrders[0].id
 					}
 				})
 				.catch(() => {})
 		},
-		openApplyModal() {
+		openApplyModal(preselectOrderId = 0) {
+			const preId = (typeof preselectOrderId === 'number' || (typeof preselectOrderId === 'string' && /^\d+$/.test(preselectOrderId)))
+				? Math.max(0, parseInt(preselectOrderId, 10) || 0)
+				: 0
 			const customer = uni.getStorageSync(CUSTOMER_KEY) || {}
 			const def = this.headers.find(h => h.is_default) || this.headers[0]
 			this.applyForm = {
-				order_id: '',
+				order_id: preId > 0 ? preId : '',
 				invoice_kind: def ? def.invoice_kind : 'ordinary',
 				type: def ? def.type : (customer.company_name ? 'company' : 'personal'),
 				title: def ? def.title : (customer.company_name || customer.name || ''),

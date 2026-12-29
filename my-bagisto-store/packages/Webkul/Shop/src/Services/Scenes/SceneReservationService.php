@@ -155,6 +155,12 @@ class SceneReservationService
         $selected = [];
         $actual = [];
         // 先锁全部父行，再查询任意预留；统一升序避免多资源反向锁序。
+        $bindingIds = DB::table('scene_resources')->whereIn('id', $ids)->where('kind', 'robot')->orderBy('binding_id')->pluck('binding_id');
+        $serials = [];
+        foreach ($bindingIds as $bindingId) {
+            $serials[] = app(SceneAssetGuard::class)->forScene((int) $bindingId);
+        }
+        sort($serials, SORT_STRING);
         $parents = array_map(fn ($id) => SceneWorkflow::requireRow('scene_resources', (int) $id), $ids);
         foreach ($parents as $r) {
             $interval = $this->resources->interval($r, $schedule, $facts['city'] ?? '');
@@ -162,7 +168,7 @@ class SceneReservationService
                 ->join('scene_order_links as link', 'link.quote_id', '=', 'reservation.quote_id')
                 ->join('scene_projects as project', 'project.id', '=', 'link.project_id')
                 ->where('reservation.resource_id', $r->id)->where('reservation.state', 'confirmed')->where('reservation.occupies_until', '<=', now('UTC'))
-                ->where('project.returned', false)->whereNotIn('project.state', ['cancelled'])->lockForUpdate()->first(['reservation.id'])) {
+                ->whereNull('reservation.returned_at')->where('project.returned', false)->whereNotIn('project.state', ['cancelled'])->lockForUpdate()->first(['reservation.id'])) {
                 throw new SceneWorkflowException('SCENE_RESOURCE_RETURN_PENDING', '资源已超过原返还时限且未核实返库，须先处理晚归与后续档期影响。', 409);
             }
             if ($r->kind === 'robot' && ! in_array((int) $r->binding_id, $bindings, true)) {
@@ -185,6 +191,12 @@ class SceneReservationService
         ksort($actual);
         if ($needs !== $actual) {
             throw new SceneWorkflowException('SCENE_RESOURCE_BOM_MISMATCH', '资源逐台数量与报价 BOM 不一致。');
+        }
+
+        $responses = app(SceneSupplyResponse::class);
+        $response = $responses->current($request);
+        if (($response['mode'] ?? null) === 'rent' && $responses->serials($response) !== $serials) {
+            throw new SceneWorkflowException('SCENE_SUPPLY_ASSET_CHANGED', '承接回执与预留实机不一致，请重新核实承接和报价。', 409);
         }
 
         return $selected;

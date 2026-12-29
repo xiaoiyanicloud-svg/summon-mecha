@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
+
 use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Models\Device;
 use Webkul\Shop\Models\SkillEntitlement;
@@ -53,9 +56,8 @@ function d7Entitlement(Customer $customer, string $status): SkillEntitlement
     // ⚠ order_item_id 有唯一键且 NOT NULL —— 不显式给值会全部落到 0 而互相撞车
     return SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 900000 + random_int(1, 90000),
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 900000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'status'           => $status,
         'delivery_channel' => D7_UNKNOWN_CHANNEL,
         'granted_at'       => now(),
@@ -97,9 +99,8 @@ it('D7 · bindDevice 成功路径:delivery 照旧回传,信封不变', function 
 
     $entitlement = SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 900000 + random_int(1, 90000),
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 900000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'status'           => SkillEntitlement::STATUS_GRANTED,
         'delivery_channel' => 'app',
         'granted_at'       => now(),
@@ -122,9 +123,8 @@ it('D7 · 登记设备时认领授权,一条通道坏了不拖垮整批,也不�
 
     $okEntitlement = SkillEntitlement::create([
         'customer_id'      => $customer->id,
-        'order_id'         => 900000 + random_int(1, 90000),
-        'order_item_id'    => 900000 + random_int(1, 90000),
-        'product_id'       => 900000 + random_int(1, 9999),
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId = 900000 + random_int(1, 9999)),
+        'product_id' => $productId,
         'status'           => SkillEntitlement::STATUS_PENDING_BIND,
         'delivery_channel' => 'app',
         'granted_at'       => now(),

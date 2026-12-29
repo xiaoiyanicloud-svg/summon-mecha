@@ -1,0 +1,18 @@
+h5 0 Compiler version: 5.07（vue3）
+Compiling...
+SC3 load original platform plugins: h5
+​Browserslist: browsers data (caniuse-lite) is 11 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme​
+
+欢迎将web站点部署到uniCloud前端网页托管平台，高速、免费、安全、省心，详见：https://uniapp.dcloud.io/uniCloud/hosting
+SC3 complete uni-app build: h5
+
+mp-weixin 0 Compiling...
+SC3 load original platform plugins: mp-weixin
+​Browserslist: browsers data (caniuse-lite) is 11 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme​
+SC3 complete uni-app build: mp-weixin
+
+证据目录 D:\main\.claude\sc3-builds\1798466938298

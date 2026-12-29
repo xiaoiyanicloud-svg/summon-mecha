@@ -126,6 +126,7 @@ export const skillApi = {
   // 不涉及任何外部系统,所以用「指派」而不是「绑定」
   assignDevice: (entitlementId, deviceId) => http.put(`/api/skills/entitlements/${entitlementId}/bind`, { device_id: deviceId }, { loading: true, loadingText: '指派中...' }),
   // 兜底通道:用户自报"已装到机器上"。平台无法验证安装结果,只能由用户确认
+  acceptSkill: (id, data) => http.post(`/api/skills/entitlements/${id}/acceptance`, data, { loading: true }),
   confirmInstall: (entitlementId) => http.post(`/api/skills/entitlements/${entitlementId}/confirm-install`, {}, { loading: true, loadingText: '提交中...' }),
   // 下载是二进制流,不能走 request.js 的 JSON 封装 —— 由调用方用 uni.downloadFile 自行处理
 

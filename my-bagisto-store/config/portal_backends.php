@@ -146,7 +146,7 @@ return [
             'icon'            => 'terminal',
             'route_url'       => '/dev',
             'permissions'     => ['portal.developer.access'],
-            'enabled'         => true,
+            'enabled'         => (bool) env('PORTAL_DEVELOPER_SKILL_ENABLED', true),
             'disabled_reason' => '尚未开通开发者技能后台权限',
             'sort'            => 20,
         ],

@@ -1,14 +1,7 @@
 <template>
   <view class="checkout-page">
     <!-- ===== 顶部导航 ===== -->
-    <view class="sub-nav">
-      <view class="nav-back" @tap="goBack">
-        <text class="back-icon">‹</text>
-        <text class="back-text">返回</text>
-      </view>
-      <text class="nav-title">确认订单</text>
-      <view class="nav-placeholder"></view>
-    </view>
+    <NavBar title="确认订单" variant="clean" />
 
     <scroll-view class="checkout-scroll" scroll-y="true" show-scrollbar="false">
       <!-- ===== 场景租用上下文提示 ===== -->
@@ -117,6 +110,10 @@
           <text class="step-num">{{ qty }}</text>
           <view class="step-btn" @tap="increaseQty">＋</view>
         </view>
+      </view>
+
+      <view class="info-card" v-if="!multiItems.length && ['rent', 'buy'].includes(product.type) && !product.sceneId">
+        <input v-model.trim="approvalRef" maxlength="80" placeholder="已有议价审批编号可在此填写（选填）" />
       </view>
 
       <!-- ===== 收货信息（与「我的-地址管理」互通 addressList 存储） ===== -->
@@ -272,15 +269,19 @@
 </template>
 
 <script>
+import { sceneAccountScope, sceneCommandKey } from '@/utils/scene-request'
 import { tobOrderApi, addressApi, paymentApi } from '@/utils/api'
 import { serverToLocal, localToServerPayload } from '@/utils/address'
 import { TOKEN_KEY } from '@/utils/config'
+import FEATURES from '@/utils/features'
+import NavBar from '@/components/NavBar.vue'
 import SmIcon from '@/components/SmIcon.vue'
 
 export default {
-  components: { SmIcon },
+  components: { NavBar, SmIcon },
   data() {
     return {
+      features: FEATURES,
       product: {
         id: 0,
         name: '',
@@ -292,6 +293,7 @@ export default {
       },
       qty: 1,
       submitting: false,
+      approvalRef: '',
       // B-18:技能单优惠码(提交时由后端校验折抵;仅在技能单展示该输入)
       couponCode: '',
       // 多机合单(标准多机租用):items 非空时走多商品模式,全场共用租期
@@ -409,6 +411,7 @@ export default {
       bg: q.bg ? decodeURIComponent(q.bg) : '#F0F4FA',
       scene: q.scene ? decodeURIComponent(q.scene) : '',
       type: q.type || 'buy',
+      skuId: Number(q.sku_id) || null, planId: Number(q.rental_plan_id) || null,
       sku: q.sku ? decodeURIComponent(q.sku) : '',
       image: q.image ? decodeURIComponent(q.image) : '',
       from: q.from || '',
@@ -488,6 +491,9 @@ export default {
       this.product.image = reorderData.image || this.product.image
       this.product.productType = reorderData.productType || this.product.productType
       this.product.rentPeriod = reorderData.rentPeriod || this.product.rentPeriod
+      if (reorderData.minRentDays != null) this.product.minRentDays = Math.max(1, Number(reorderData.minRentDays) || 1)
+      if (reorderData.maxRentDays != null) this.product.maxRentDays = Math.max(0, Number(reorderData.maxRentDays) || 0)
+      if (reorderData.depositYuan != null) this.product.depositYuan = Math.max(0, Number(reorderData.depositYuan) || 0)
       this.product.startDate = reorderData.startDate || this.product.startDate
       if (this.product.startDate && this.product.rentPeriod) {
         this.product.endDate = reorderData.endDate || this.addDays(this.product.startDate, parseInt(this.product.rentPeriod, 10) || 0)
@@ -500,6 +506,11 @@ export default {
           deposit_yuan: Math.max(0, Number(it.deposit_yuan || it.depositYuan) || 0),
         }))
         this.rentDays = Math.max(1, parseInt(reorderData.rentDays || reorderData.rent_days || this.product.rentPeriod, 10) || 1)
+      } else if (this.product.type === 'rent') {
+        const parsedDays = parseInt(reorderData.rentDays || reorderData.rent_days || this.product.rentPeriod, 10) || 1
+        const boundedDays = Math.max(this.product.minRentDays || 1, parsedDays)
+        this.rentDays = this.product.maxRentDays > 0 ? Math.min(this.product.maxRentDays, boundedDays) : boundedDays
+        this.product.rentPeriod = `${this.rentDays}天`
       }
       if (reorderData.quantity) this.qty = Number(reorderData.quantity) || this.qty
     }
@@ -703,8 +714,9 @@ export default {
       if (!f.detail.trim()) { uni.showToast({ title: '请输入详细地址', icon: 'none' }); return }
 
       // 已登录:走后台接口(真实新增/更新)
-      if (uni.getStorageSync('token')) {
-        const payload = localToServerPayload({ ...f, name: f.name.trim(), phone: f.phone.trim() }, '')
+      if (uni.getStorageSync(TOKEN_KEY)) {
+        const customer = uni.getStorageSync('customer') || {}
+        const payload = localToServerPayload({ ...f, name: f.name.trim(), phone: f.phone.trim() }, customer.email || '')
         const req = this.editingAddrId !== null
           ? addressApi.updateAddress(this.editingAddrId, payload)
           : addressApi.createAddress(payload)
@@ -740,7 +752,7 @@ export default {
         payload.id = Date.now() + Math.floor(Math.random() * 1000)
         list.unshift(payload)
       }
-      uni.setStorageSync('addressList', JSON.stringify(list))
+      uni.setStorageSync('addressList', list)
       this.addressList = list
       this.showAddrForm = false
       this.editingAddrId = null
@@ -754,9 +766,20 @@ export default {
         success: (res) => {
           if (!res.confirm) return
           const id = this.editingAddrId
+          if (uni.getStorageSync(TOKEN_KEY) && id && !String(id).startsWith('local_')) {
+            addressApi.deleteAddress(id)
+              .then(() => {
+                this.showAddrForm = false
+                this.editingAddrId = null
+                uni.showToast({ title: '已删除', icon: 'success' })
+                this.loadAddressList()
+              })
+              .catch((err) => uni.showToast({ title: (err && err.message) || '删除失败', icon: 'none' }))
+            return
+          }
           let list = this.readAddressList().filter(a => a.id !== id)
           if (!list.find(a => a.isDefault) && list.length) list[0].isDefault = true
-          uni.setStorageSync('addressList', JSON.stringify(list))
+          uni.setStorageSync('addressList', list)
           this.addressList = list
           this.showAddrForm = false
           this.editingAddrId = null
@@ -787,7 +810,7 @@ export default {
         detail,
         isDefault: list.length === 0,
       })
-      uni.setStorageSync('addressList', JSON.stringify(list))
+      uni.setStorageSync('addressList', list)
     },
 
     // ================ 提交订单（完整购买路径） ================
@@ -841,6 +864,9 @@ export default {
         const payload = {
           product_id: this.product.id || 0,
           sku: this.product.sku || '',
+          sku_id: this.product.skuId || null, rental_plan_id: this.product.planId || null,
+          approval_ref: this.approvalRef || null,
+          confirm_price: true,
           name: v.name,
           product_name: this.product.name,
           price: parseFloat(String(this.product.price).replace(/,/g, '')) || 0,
@@ -873,6 +899,7 @@ export default {
         if (this.multiItems.length) {
           payload.items = this.multiItems.map(it => ({
             product_id: it.product_id || it.bagistoId || it.id,
+            sku_id: it.sku_id || null, rental_plan_id: it.rental_plan_id || null,
             qty: Math.max(1, Number(it.qty) || 1),
             price: parseFloat(String(it.price).replace(/,/g, '')) || 0,
             rent_days: this.rentDays,
@@ -882,35 +909,42 @@ export default {
           delete payload.price
           delete payload.qty
         }
-        const res = await tobOrderApi.create(payload)
+        // 只保存请求号。若上次请求结果未知，由服务端核对内容并返回原单。
+        const slot = 'checkout_pending_v1:' + sceneAccountScope()
+        payload.submission_key = uni.getStorageSync(slot) || sceneCommandKey()
+        uni.setStorageSync(slot, payload.submission_key)
+        let res
+        try {
+          res = await tobOrderApi.create(payload)
+        } catch (e) {
+          if (e.statusCode >= 400 && e.statusCode < 500) uni.removeStorageSync(slot)
+          if (e.code === 'PRICE_CHANGED' && e.data) {
+            const target = payload.items
+              ? this.multiItems.find(it => Number(it.product_id || it.bagistoId || it.id) === Number(e.data.product_id))
+              : this.product
+            if (target) target.price = String(e.data.unit_price)
+            uni.hideLoading()
+            this.submitting = false
+            uni.showModal({ title: '价格已更新', content: e.message, showCancel: false })
+            return
+          }
+          throw e
+        }
         if (!res || res.success !== true || !res.order_id) throw new Error((res && res.message) || '服务端尚未确认创建订单，请重试')
+        uni.removeStorageSync(slot)
         this.syncAddressToMine()
         uni.hideLoading()
-        this.submitting = false
         // 游客订单由 guest-orders 通用接口列表展示(真实数据);不再本地记一条,避免与真实单重复
         // 请求失败时不创建本地意向单。
-        uni.setStorageSync('orderNeedRefresh', Date.now())
 
-        // 技能下单成功 ≠ 技能可用:后端已自动开通授权,但用户还要选一台设备去启用、
-        // 之后才能下载技能包。所以技能单不能像其它类型一样丢回订单列表了事 ——
-        // 直接把用户送到「我的技能」,那里有绑定设备和下载的完整入口。
         if (this.product.type === 'skill') {
-          // v3.4:技能单发起支付(支付资质未就绪时后端走 mock 网关,如实提示,不伪造结果)
-          await this.payOrder(res && res.order_id)
-          // B-18:用了券就把折抵金额说出来(后端实算值,不是前端自己猜的)
-          const couponDiscount = (res && Number(res.discount)) || 0
-          uni.showToast({
-            title: couponDiscount > 0 ? `技能已开通（已优惠 ¥${couponDiscount}）` : '技能已开通',
-            icon: 'success',
-          })
-          setTimeout(() => {
-            uni.redirectTo({ url: '/pages/mine/skills' })
-          }, 800)
+          await this.payOrder(res.order_id)
+          uni.switchTab({ url: '/pages/order/index' })
           return
         }
 
         uni.showToast({ title: (res && res.success) ? '下单成功' : '订单已提交', icon: 'success' })
-        setTimeout(() => { uni.switchTab({ url: '/pages/order/index' }) }, 800)
+        setTimeout(() => { uni.switchTab({ url: '/pages/order/index', complete: () => { this.submitting = false } }) }, 800)
       } catch (e) {
         // 未获服务端确认时保留当前表单，不能制造本地成功订单。
         uni.hideLoading(); this.submitting = false
@@ -926,6 +960,10 @@ export default {
         const res = await paymentApi.create(orderId)
         const params = (res && res.data && res.data.params) || {}
         if (params.mock) {
+          if (!this.features.enableMockPay) {
+            uni.showToast({ title: '在线支付审核中，请在订单页联系客服对公/扫码付款', icon: 'none' })
+            return
+          }
           const outTradeNo = (res && res.data && res.data.out_trade_no) || ''
           const amount = (res && res.data && res.data.amount) || this.productTotal
           if (outTradeNo) {

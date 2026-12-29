@@ -315,8 +315,13 @@ class SkillController extends Controller
             'firmware_version' => ['nullable', 'string', 'max:64'],
             'sdk_version'      => ['nullable', 'string', 'max:64'],
             'agent_version'    => ['nullable', 'string', 'max:64'],
-            'device_did'       => ['nullable', 'string', 'max:128'],
-            'asset_id'         => ['nullable', 'integer'],
+            'device_did'       => ['nullable', 'string', 'max:64'],
+            'asset_id'         => ['nullable', 'integer', 'min:1'],
+            'asset_hash'       => ['nullable', 'string', 'size:64'],
+            'request_no'       => ['nullable', 'string', 'max:80'],
+            'development_version' => ['nullable', 'string', 'max:64'],
+            'steps'            => ['nullable', 'string', 'max:2000'],
+            'limits'           => ['nullable', 'string', 'max:1000'],
             'summary'          => ['nullable', 'string', 'max:1000'],
         ]);
 

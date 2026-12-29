@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -295,6 +297,10 @@ it('全链路闭环：开发者上传标准 .skill → L0/L2 审核上架 → �
 
     expect(DB::table('orders')->where('id', $orderId)->value('status'))->toBe('processing');
 
+    // 模拟回调只能验证状态流转。无独立收款记录时仍须拒绝领取。
+    getJson(route('shop.api.skills.download', [$entitlement->id, $fileAsset->id]))->assertStatus(409);
+    \Tests\Support\SkillPurchase::receipt($orderId);
+
     // 支付完成后：C 端买家可正常下载 .skill 包，且字节哈希与落盘文件一致
     $dlRes = get(route('shop.api.skills.download', [
         'entitlementId' => $entitlement->id,
@@ -326,6 +332,10 @@ it('全链路闭环：开发者上传标准 .skill → L0/L2 审核上架 → �
         ->and($cmd['package_url'])->not->toBeEmpty();
 
     // Agent 凭签名 URL + 设备身份头下载技能包字节流
+    expect($cmd['package_url'])->toContain('entitlement_id='.$entitlement->id);
+    DB::table('order_items')->where('id', $entitlement->order_item_id)->update(['qty_refunded' => 1]);
+    getJson($cmd['package_url'], $agentHeaders)->assertStatus(403);
+    DB::table('order_items')->where('id', $entitlement->order_item_id)->update(['qty_refunded' => 0]);
     $pkgRes = get($cmd['package_url'], $agentHeaders)->assertOk();
     $pkgBytes = $pkgRes->streamedContent();
     expect(hash('sha256', $pkgBytes))->toBe($cmd['package_sha256']);
@@ -467,7 +477,9 @@ PY);
     postJson(route('shop.api.agent.event'), $signEvent($taskNo, 'evt_e2e_done', 'done'), $agentHeaders)->assertOk();
 
     // 验证任务完成、InstallRecord 落为 installed、SkillEntitlement 自动激活为 active
-    expect(DeployTask::where('task_no', $taskNo)->value('status'))->toBe('success')
+    expect($entitlement->fresh()->meta['installation']['hash'])->toBe($fileAsset->file_hash)
+        ->and($entitlement->fresh()->meta['installation']['task_no'])->toBe($taskNo)
+        ->and(DeployTask::where('task_no', $taskNo)->value('status'))->toBe('success')
         ->and(InstallRecord::where('did', $did)->where('skill_version_id', $version->id)->value('status'))->toBe('installed')
         ->and($entitlement->fresh()->status)->toBe(SkillEntitlement::STATUS_ACTIVE)
         ->and($entitlement->fresh()->activations)->toBe(1);

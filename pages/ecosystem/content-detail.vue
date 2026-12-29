@@ -4,7 +4,7 @@
       <template #right>
         <view class="nav-actions">
           <view
-            v-if="post"
+            v-if="post && features.enableEcosystemFavorites"
             class="nav-fav"
             :class="{ on: post.favorited }"
             role="button"
@@ -105,6 +105,7 @@ import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
 import { contentApi, favoriteApi } from '@/utils/api'
 import { BASE_URL, SSR_BASE_URL } from '@/utils/config'
+import FEATURES from '@/utils/features'
 import { buildSeo, applySeoToDocument } from '@/utils/ecosystem-seo'
 import {
   normalizeContent,
@@ -135,6 +136,7 @@ export default {
   components: { NavBar, StateView },
   data() {
     return {
+      features: FEATURES,
       slug: '',
       post: null,
       loading: false,

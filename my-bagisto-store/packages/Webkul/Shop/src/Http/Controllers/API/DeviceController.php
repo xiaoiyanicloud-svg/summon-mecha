@@ -511,7 +511,9 @@ class DeviceController extends APIController
                         ->where('product_id', $identity->product_id)->lockForUpdate()->first();
                     // A competing registration may already have claimed it.
                     if (! $entitlement || $entitlement->device_id !== null
-                        || $entitlement->status !== SkillEntitlement::STATUS_PENDING_BIND || ! $entitlement->isUsable()) {
+                        || $entitlement->status !== SkillEntitlement::STATUS_PENDING_BIND || ! $entitlement->isUsable()
+                        || ! $entitlement->isOrderPaid()
+                        || app(\Webkul\Shop\Services\Deploy\KillSwitchService::class)->isBlockedFor((int) $entitlement->product_id, 'new', true)) {
                         return ['claimed' => 0, 'failed' => 0];
                     }
                     $currentDevice = Device::query()->whereKey($device->id)->where('customer_id', $customerId)
@@ -645,8 +647,8 @@ class DeviceController extends APIController
                 'id'          => $e->id,
                 'product_id'  => $e->product_id,
                 'name'        => $e->product?->name,
-                'status'      => $e->status,
-                'license_key' => $e->license_key,
+                'status'      => $e->isUsable() && ! $e->isOrderPaid() ? 'payment_pending' : $e->status,
+                'license_key' => $e->canRevealLicense() ? $e->license_key : null,
                 'granted_at'  => optional($e->granted_at)->toDateTimeString(),
                 'expires_at'  => optional($e->expires_at)->toDateTimeString(),
             ])->values(),

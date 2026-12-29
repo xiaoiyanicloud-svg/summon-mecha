@@ -88,9 +88,18 @@ class InvoiceController extends APIController
             }
         }
 
+        $guestKey = $this->guestKey($request);
+
         $order = Order::query()
-            ->where('customer_id', $customer->id)
             ->where('id', $payload['order_id'])
+            ->where(function ($q) use ($customer, $guestKey) {
+                $q->where('customer_id', $customer->id);
+                if ($guestKey) {
+                    $q->orWhere(function ($gq) use ($guestKey) {
+                        $gq->whereNull('customer_id')->where('guest_key', $guestKey);
+                    });
+                }
+            })
             ->first();
 
         if (! $order) {

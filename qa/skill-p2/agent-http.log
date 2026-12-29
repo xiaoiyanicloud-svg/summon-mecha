@@ -1,0 +1,16 @@
+[Tue Dec 29 03:16:58 2026] PHP 8.4.24 Development Server (http://127.0.0.1:59065) started
+[Tue Dec 29 03:16:58 2026] 127.0.0.1:59069 Accepted
+[Tue Dec 29 03:16:58 2026] 127.0.0.1:59069 Closed without sending a request; it was probably just an unused speculative preconnection
+[Tue Dec 29 03:16:58 2026] 127.0.0.1:59069 Closing
+[Tue Dec 29 03:16:58 2026] 127.0.0.1:59070 Accepted
+[Tue Dec 29 03:16:59 2026] 127.0.0.1:59070 Closing
+[Tue Dec 29 03:16:59 2026] 127.0.0.1:59072 Accepted
+[Tue Dec 29 03:17:00 2026] 127.0.0.1:59072 Closing
+[Tue Dec 29 03:17:00 2026] 127.0.0.1:59074 Accepted
+[Tue Dec 29 03:17:00 2026] 127.0.0.1:59074 Closing
+[Tue Dec 29 03:17:00 2026] 127.0.0.1:59076 Accepted
+[Tue Dec 29 03:17:01 2026] 127.0.0.1:59076 Closing
+19 101 (True, 'OK', 'platform')
+20 101 (False, 'VERSION_MISMATCH', 'platform')
+19 102 (False, 'EXPIRED', 'platform')
+19 103 (False, 'REVOKED', 'platform')

@@ -1,0 +1,5 @@
+before {"scheduler":{"state":"unknown"},"consumer":{"state":"unknown"},"calendar":false,"commercial":false,"scanner_configured":false,"verified_robot_candidates":0}
+paused backlog=1 todos=0
+restart + redelivery: 1 todo, 1 receipt
+OUTBOX_SCHEMA_UNSUPPORTED => admin replay ok, 1 todo
+after {"scheduler":{"state":"recent","last_utc":"2026-12-28T14:07:32+00:00","age_seconds":2},"consumer":{"state":"recent","last_utc":"2026-12-28T14:07:33+00:00","age_seconds":1},"calendar":false,"commercial":false,"scanner_configured":false,"verified_robot_candidates":0}

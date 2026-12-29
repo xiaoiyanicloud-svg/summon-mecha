@@ -74,6 +74,7 @@ import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
 import { notificationApi } from '@/utils/api'
 import { TOKEN_KEY } from '@/utils/config'
+import FEATURES from '@/utils/features'
 
 const TAB_PAGES = ['/pages/home/index', '/pages/robot/index', '/pages/ai/index', '/pages/order/index', '/pages/mine/index']
 
@@ -167,6 +168,13 @@ export default {
 			}
 			if (n.target_url) {
 				const base = n.target_url.split('?')[0]
+				const isSealedCockpit = ['/pages/mine/skills', '/pages/mine/devices', '/pages/mine/deploy'].includes(base) && !FEATURES.enableDeviceCockpit
+				const isSealedIncident = ['/pages/mine/incidents', '/pages/mine/incident-detail'].includes(base) && !FEATURES.enableIncidents
+				const isSealedReg = base === '/pages/ecosystem/my-registrations' && !FEATURES.enableMyRegistrations
+				if (isSealedCockpit || isSealedIncident || isSealedReg) {
+					uni.showToast({ title: '该功能模块暂未开放，详情请查看消息正文', icon: 'none' })
+					return
+				}
 				if (TAB_PAGES.includes(base)) {
 					uni.switchTab({ url: base })
 				} else {

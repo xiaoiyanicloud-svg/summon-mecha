@@ -22,6 +22,25 @@
 
 ## 变更记录
 
+### [小召埋点 422 洪泛根治] 2026-11-29 · 一条未登记事件不再拖死整条埋点队列
+
+- 问题：
+  - 控制台持续刷 `POST /api/ai/events 422 (Unprocessable Content)`，与当前页面无关（在机器人分类页也在报）；
+  - 根因：`pages/ai/index.vue` 的「转人工客服」发 `ai_human_service_click`，但 `config/ai_analytics.php` 的 `allowed_events` 白名单里没有这个事件名，整批被 `Validator` 判 422；
+  - 放大器：`utils/ai-analytics.js` 任何失败都保留整批并 8 秒后重试，校验错误重发结果不变 → 坏的队头永远发不出去，后面所有合法事件一起阻塞（毒丸），客户端队列只进不出；
+  - 潜在同类问题：前端先截 20 个属性再补 `app_version` / `platform`，实际可达 22 个，真传满时同样整批 422。
+- 调整：
+  - `config/ai_analytics.php`：补登 `ai_human_service_click`，新增 `max_properties => 20` 作为前后端同一口径；
+  - `AiAnalyticsController::store`：收窄为两级语义 —— 只有信封非法（`events` 非数组/空/超 20 条）才 422；单条事件非法（未登记事件名、`event_id` 形状不对、缺 `occurred_at`）只丢该条、其余照常入库，返回 `{success, accepted, rejected}`，并以 5 分钟去重方式写 `ai_analytics.rejected_events` warning，避免漂移静默；
+  - `AiAnalyticsIngestService::sanitizeProperties`：属性上限改读 `max_properties`，消除硬编码 20 与配置脱节；
+  - `utils/ai-analytics.js`：区分永久失败（4xx，408/429 除外，直接丢批继续发下一批）与可重试失败（断网/超时/5xx/429，退避 8s 重试）；单条事件最多重试 3 次后淘汰；属性总数（含系统字段）封顶 20；单批处理加上限保护，杜绝死循环；
+  - 新增 `AiAnalyticsContractTest`：扫描 `pages/`、`components/`、`utils/` 里所有 `trackAiEvent('...')` 字面量，断言全部落在后端白名单内，把「前后端事件名漂移」挡在 CI；
+  - `AiAnalyticsTest`：原「未登记事件名被拒绝（422）」用例改为「只丢该条、同批合法事件入库」，另补信封非法 422、属性超限只裁剪两例；`docs/ai-full-closeout-evidence.md` 同步接口语义与验证证据。
+- 验证：
+  - `php artisan test`（AiAnalyticsTest + AiAnalyticsContractTest）8 passed / 44 assertions；AiConversationSyncTest + SummonAiConfigX5Test 7 passed / 30 assertions；
+  - 实机复现：未知事件名 `POST /api/ai/events` 返回 `200 {accepted:0,rejected:1}`，`ai_human_service_click` 返回 `200 {accepted:1,rejected:0}`（探针行已清理）；
+  - `php artisan ecosystem:contract-check` 通过；改动前文件已备份至 `.claude/backup/ai-analytics-422-20261129/`。
+
 ### [后台邀请码创建与在跟进人员指派闭环] 2026-11-01 · 合作申请受理台支持在跟进人员指派、专属邀请码一键签发及开发者邀请码自定义扩展
 - 问题：
   - 后台运营在受理生态合作/供应链入驻申请时，无法填写并指派专属的「在跟进人员（商务顾问 / 对接负责人）」，无法按跟进人员筛选申请单，C 端申请人也无法在跟进中阶段看到明确的对接顾问姓名；

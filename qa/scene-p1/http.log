@@ -1,0 +1,14 @@
+
+   PASS  Webkul\Shop\Tests\Feature\SceneP1HttpTest
+  ✓ guest confirmed revision admin assignment and visible next step                                              1.67s  
+  ✓ admin request page renders the current response form                                                         0.58s  
+
+   PASS  Webkul\Shop\Tests\Feature\CoreOrderProofTest
+  ✓ buyer merchant and cashier share the same order                                                              6.73s  
+  ✓ admin finance page                                                                                           0.44s  
+  ✓ two unit tiered rental with separate returns and repair                                                      1.63s  
+  ✓ scene protocol never enters ordinary payment                                                                 0.24s  
+
+  Tests:    6 passed (171 assertions)
+  Duration: 12.77s
+

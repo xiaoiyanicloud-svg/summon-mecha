@@ -426,9 +426,18 @@ class SummonAiController extends APIController
 
                     // ⚠ 价格必须走 getTypeInstance()->getMinimalPrice():
                     // $product->min_price 属性在这个上下文里是空的(实测全为"未标价")。
-                    // 与 ProductResource 的取价方式保持一致。
+                    // 若商户租赁商品主表价为 0，回退 merchant_product_exts.daily_rent_cents。
                     try {
-                        $price = core()->formatPrice($product->getTypeInstance()->getMinimalPrice());
+                        $minimalPrice = (float) $product->getTypeInstance()->getMinimalPrice();
+                        if ($minimalPrice <= 0 && $slug === 'rent' && \Illuminate\Support\Facades\Schema::hasTable('merchant_product_exts')) {
+                            $dailyCents = (int) \Illuminate\Support\Facades\DB::table('merchant_product_exts')
+                                ->where('product_id', $id)
+                                ->value('daily_rent_cents');
+                            if ($dailyCents > 0) {
+                                $minimalPrice = $dailyCents / 100;
+                            }
+                        }
+                        $price = core()->formatPrice($minimalPrice);
                     } catch (\Throwable) {
                         $price = '';
                     }
@@ -775,7 +784,7 @@ class SummonAiController extends APIController
      */
     private function fallback(Request $request, string $why): JsonResponse
     {
-        $res  = app(SummonController::class)->summon($request);
+        $res  = app(SummonController::class)->ruleSummon($request);
         $body = $res->getData(true);
         $body['engine']   = 'rule-v1-fallback';
         $body['ai_error'] = $why;

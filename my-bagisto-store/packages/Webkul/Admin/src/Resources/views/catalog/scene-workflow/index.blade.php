@@ -4,7 +4,8 @@
         <h1 class="text-xl font-bold">场景服务工作台</h1>
         <a class="text-blue-600" href="{{ route('admin.catalog.scene-workflow.resources') }}">资源班次核验与交易 SKU 映射</a>
         <p>需求 {{ $metrics['requests'] }} · 已接受报价 {{ $metrics['accepted_quotes'] }} · 项目 {{ $metrics['confirmed_projects'] }} · 待办 {{ $metrics['open_todos'] }}。接受报价不表示已确认交付或收款。</p>
-        <p>订单转换待事务验收。{{ $metrics['sla_status']==='calendar_approved'?'当前已批准工作日历，新需求将冻结受理时限。':'工作日历尚未批准，当前不提供响应时限承诺。' }}</p>
+        <p>按需求去重 · 实际联系 {{ $metrics['funnel']['contacted_requests'] }} · 已发报价 {{ $metrics['funnel']['quoted_requests'] }} · 足额收款 {{ $metrics['funnel']['paid_requests'] }} · 项目已验收 {{ $metrics['funnel']['accepted_requests'] }}</p>
+        <p>{{ $metrics['sla_status']==='calendar_approved'?'当前已批准工作日历，新需求将冻结受理时限。':'工作日历尚未批准，当前不提供响应时限承诺。' }}</p>
         <nav class="flex gap-4">@if (bouncer()->hasPermission('catalog.scene-workflow.policy_view'))<a class="text-blue-600" href="{{ route('admin.catalog.scene-workflow.configuration') }}">服务条款、资料保留与工作日历</a>@endif @if (bouncer()->hasPermission('catalog.scene-workflow.evidence_view'))<a class="text-blue-600" href="{{ route('admin.catalog.scene-workflow.evidence') }}">内容与具体设备任务证据审核</a>@endif</nav>
         @if ($errors->any())<div role="alert" class="rounded border border-red-400 p-4">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
         <section class="rounded border p-4">

@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
+
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Webkul\Customer\Models\Customer;
@@ -59,6 +62,7 @@ function b3Product(array $channels = ['agent', 'manual']): int
         'updated_at'        => now(),
     ]);
 
+    \Tests\Support\SkillPurchase::trialPackage($productId);
     return $productId;
 }
 
@@ -309,3 +313,55 @@ it('B-3 · dry-run 只统计、不写库', function () {
     expect($e->fresh()->status)->toBe(SkillEntitlement::STATUS_ACTIVE)
         ->and(DeployTask::query()->where('entitlement_id', $e->id)->count())->toBe(0);
 });
+
+it('P2 在 1199 秒放行，1200 秒立刻拒绝，重复扫描与回执只回收一次', function () {
+    $this->travelTo(now()->startOfSecond());
+    try {
+        $customer = b3Customer();
+        $productId = b3Product(['agent']);
+        $device = b3PairedDevice($customer);
+        $binding = DeviceBinding::findOrFail($device->binding_id);
+        $trial = app(\Webkul\Shop\Services\SkillDelivery\TrialService::class);
+        $gate = app(\Webkul\Shop\Services\Deploy\AgentEntitlementService::class);
+        $e = $trial->start($customer->id, $productId, $device->id)['entitlement'];
+        $this->travelTo($e->granted_at->copy()->addSeconds(1199));
+        expect($gate->check($binding, $productId)['allowed'])->toBeTrue()
+            ->and($trial->reclaimDue()['tasks'])->toBe(0);
+        $binding->update(['owner_customer_id' => b3Customer()->id]);
+        expect($gate->check($binding, $productId)['allowed'])->toBeFalse();
+        $binding->update(['owner_customer_id' => $customer->id, 'last_online_at' => now()->subHour()]);
+        $this->travelTo($e->granted_at->copy()->addSeconds(1200));
+        expect($gate->check($binding, $productId)['reason'])->toBe('EXPIRED')
+            ->and($trial->reclaimDue()['tasks'])->toBe(1)
+            ->and($trial->reclaimDue()['tasks'])->toBe(0);
+        $task = DeployTask::where('entitlement_id', $e->id)->where('operation', DeployTask::OP_RECLAIM)->sole();
+        expect($e->fresh()->status)->toBe('expiring');
+        $binding->update(['last_online_at' => now()]);
+        $service = app(DeployTaskService::class);
+        // A stale install may be first in the offline queue. It cannot run after expiry.
+        $install = DeployTask::where('entitlement_id', $e->id)->where('operation', DeployTask::OP_INSTALL)->sole();
+        expect($install->isDryRun())->toBeFalse()->and($install->package_asset_id)->not->toBeNull()
+            ->and($task->status)->toBe('pending_online');
+        expect($service->claimNextCommand($binding->did, DeployTask::PROTOCOL_V2))->toBeNull();
+        expect($service->claimNextCommand($binding->did, DeployTask::PROTOCOL_V2)?->task_no)->toBe($task->task_no);
+        $service->onEvent($task->task_no, 'done');
+        $service->onEvent($task->task_no, 'done');
+        expect($e->fresh()->status)->toBe('expired')
+            ->and($gate->check($binding, $productId)['allowed'])->toBeFalse();
+    } finally {
+        $this->travelBack();
+    }
+});
+
+it('P2 无文件或损坏文件不能开通试用或消耗试用期', function (bool $missing) {
+    $customer = b3Customer();
+    $device = b3PairedDevice($customer);
+    $productId = b3Product(['agent']);
+    $asset = \Webkul\Shop\Models\SkillAsset::where('skill_version_id', b3VersionId($productId))->sole();
+    $disk = \Illuminate\Support\Facades\Storage::disk('p2_trial');
+    $missing ? $disk->delete($asset->file_path) : $disk->put($asset->file_path, 'broken');
+    actingAs($customer, 'customer');
+    postJson(route('shop.api.skills.trial', $productId), ['device_id' => $device->id])->assertStatus(409);
+    expect(SkillEntitlement::where('customer_id', $customer->id)->count())->toBe(0)
+        ->and(DeployTask::where('skill_id', $productId)->count())->toBe(0);
+})->with([true, false]);

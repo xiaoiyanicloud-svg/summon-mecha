@@ -111,7 +111,16 @@ it('M1 · 超大租期被拒', function () {
 
 it('M1 · 技能单不接受客户端改价(走服务端目录价)', function () {
     $customer = hr3Customer();
-    $productId = hr3Product('skill');
+    $seed = hr3Product('skill');
+    $category = \Webkul\Category\Models\Category::findOrFail(DB::table('product_categories')->where('product_id', $seed)->value('category_id'));
+    $product = (new \Webkul\Faker\Helpers\Product)->getSimpleProductFactory()->hasAttached($category)->create();
+    $productId = $product->id;
+    app(\Webkul\Product\Repositories\ProductRepository::class)->update([
+        'price' => 199, 'locale' => app()->getLocale(), 'channel' => core()->getCurrentChannel()->code,
+    ], $productId, ['price']);
+    \Illuminate\Support\Facades\Event::dispatch('catalog.product.update.after', $product->fresh());
+    \Webkul\Shop\Models\SkillVersion::create(['product_id' => $productId, 'version' => '1.0.0',
+        'status' => 'published', 'channel' => 'stable', 'delivery_channels' => ['manual'], 'released_at' => now()]);
 
     actingAs($customer, 'customer');
 
@@ -124,8 +133,7 @@ it('M1 · 技能单不接受客户端改价(走服务端目录价)', function ()
 
     $res->assertOk();
 
-    // 客户端 0.01 被忽略:服务端价(此夹具无价属性 → 0)不可能是 0.01
-    expect((float) $res->json('grand_total'))->not->toBe(0.01);
+    expect((float) $res->json('grand_total'))->toBe(199.0);
 });
 
 // ───────────────────────────── M4 ─────────────────────────────

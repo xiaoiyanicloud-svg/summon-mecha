@@ -269,16 +269,19 @@ try {
         same(6, (int) $res['row_version']);
     }));
 
-    test('SC5-06 预检脚本全量 9 份增量迁移与表结构完整性纳管', fn () => sc5Sandbox(function () {
+    test('SC5-06 预检脚本全量 11 份增量迁移与表结构完整性纳管', fn () => sc5Sandbox(function () {
         $base = dirname(__DIR__, 2).'/my-bagisto-store';
         $migrations = array_values(array_filter(array_merge(
             glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_20_10000*.php'),
             glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_21_10000*.php'),
-            glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_22_10000*.php')
+            glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_10_22_10000*.php'),
+            glob($base.'/packages/Webkul/Shop/src/Database/Migrations/2026_12_29_10001*.php')
         ), fn ($file) => str_contains(basename($file), 'scene')));
 
-        // 必须包含全部 9 份增量迁移
-        same(9, count($migrations));
+        // 必须包含全部 11 份增量迁移
+        same(11, count($migrations));
+        same(true, Schema::hasColumn('scene_commercial_records', 'deposit_minor'));
+        same(true, Schema::hasColumn('scene_reservations', 'returned_at'));
         $filenames = array_map(fn ($f) => basename($f), $migrations);
         same(true, in_array('2026_10_22_100009_complete_scene_delivery_and_after_sales.php', $filenames, true));
 

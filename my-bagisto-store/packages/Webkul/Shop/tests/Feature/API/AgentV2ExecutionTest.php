@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/../../Support/SkillPurchase.php';
+
 
 use Illuminate\Support\Facades\DB;
 use Webkul\Customer\Models\Customer;
@@ -627,7 +629,9 @@ it('客户侧能够发起技能执行与取消，流转为 OP 7/8 任务', funct
         'license_mode' => 'per_device',
     ]);
 
+    $binding->update(['devices_id' => $device->id]);
     $entitlement = SkillEntitlement::create([
+        ...\Tests\Support\SkillPurchase::create($customer->id, $productId),
         'customer_id'      => $customer->id,
         'device_id'        => $device->id,
         'product_id'       => $productId,

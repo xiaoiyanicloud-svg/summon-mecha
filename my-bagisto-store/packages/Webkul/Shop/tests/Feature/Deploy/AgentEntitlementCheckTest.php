@@ -17,17 +17,19 @@ use function Pest\Laravel\postJson;
 function a5Binding(bool $withDevice = true): DeviceBinding
 {
     $deviceId = null;
+    $owner = \Webkul\Customer\Models\Customer::factory()->create()->id;
 
     if ($withDevice) {
         $deviceId = Device::create([
             'sn'          => 'A5-DEV-'.uniqid(),
-            'model_code'  => 'mock',
+            'customer_id' => $owner, 'model_code'  => 'mock',
             'bind_status' => 'bound',
             'bound_at'    => now(),
         ])->id;
     }
 
-    return DeviceBinding::create([
+    $binding = DeviceBinding::create([
+        'owner_customer_id' => $owner,
         'did'         => 'did_a5_'.uniqid(),
         'sn'          => 'A5-SN-'.uniqid(),
         'source'      => DeviceBinding::SOURCE_AGENT,
@@ -35,19 +37,30 @@ function a5Binding(bool $withDevice = true): DeviceBinding
         'bound_at'    => now(),
         'devices_id'  => $deviceId,
     ]);
+    Device::whereKey($deviceId)->update(['binding_id' => $binding->id]);
+    return $binding;
 }
 
 function a5Entitlement(DeviceBinding $binding, array $overrides = []): SkillEntitlement
 {
     $order = Order::factory()->create([
+        'customer_id' => $binding->owner_customer_id, 'grand_total' => 100, 'grand_total_refunded' => 0,
         'status' => $overrides['order_status'] ?? Order::STATUS_PROCESSING,
     ]);
 
     unset($overrides['order_status']);
 
+    $orderId = $order->id;
+    $productId = 901;
+    $itemId = DB::table('order_items')->insertGetId(['order_id' => $orderId, 'product_id' => $productId,
+        'type' => 'simple', 'name' => 'P2', 'sku' => uniqid(), 'qty_ordered' => 1, 'price' => 100, 'total' => 100]);
+    \Webkul\Shop\Models\PaymentTransaction::create(['order_id' => $orderId, 'out_trade_no' => testUniqueNo('PAY'),
+        'transaction_id' => testUniqueNo('TX'), 'gateway' => 'wechat', 'amount' => 100,
+        'status' => 'paid', 'paid_at' => now()]);
     return SkillEntitlement::create(array_merge([
+        'customer_id' => $binding->owner_customer_id, 'meta' => ['bound_did' => $binding->did],
         'order_id'         => $order->id,
-        'order_item_id'    => null,
+        'order_item_id'    => $itemId,
         'product_id'       => 901,
         'skill_version_id' => null,
         'device_id'        => $binding->devices_id,
@@ -171,4 +184,15 @@ it('A5-E-08 设备不存在 → 404，而不是"未授权"', function () {
     ], a5Headers())
         ->assertStatus(404)
         ->assertJsonPath('code', 'DEVICE_NOT_REGISTERED');
+});
+
+it('P2 exact entitlement cannot be substituted by a different valid purchase', function () {
+    $binding = a5Binding();
+    $e = a5Entitlement($binding);
+    $other = a5Entitlement($binding);
+    $e->update(['revoked_at' => now()]);
+    a5Check($binding, ['entitlement_id' => $e->id])->assertOk()->assertJsonPath('data.allowed', false);
+    a5Check($binding, ['entitlement_id' => $other->id])->assertOk()->assertJsonPath('data.allowed', true);
+    $binding->update(['owner_customer_id' => $binding->owner_customer_id + 1]);
+    a5Check($binding, ['entitlement_id' => $other->id])->assertOk()->assertJsonPath('data.allowed', false);
 });

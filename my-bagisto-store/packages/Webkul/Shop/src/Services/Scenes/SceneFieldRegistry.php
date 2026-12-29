@@ -36,6 +36,23 @@ class SceneFieldRegistry
             }
         }
 
-        return array_merge($fields, $specific);
+        $intake = [
+            $number('quantity', '默认设备数量', '台', 1000, 1, 'integer'),
+            $number('duration_days', '活动天数', '天', 365, 1, 'integer'),
+            $text('daily_quantities', '分日台数（例：第2天2台）', 500),
+            $number('budget_yuan', '预算上限（元，非报价）', '元', 999999999, 1, 'integer'),
+            $bool('own_device', '是否自带设备'), $text('acceptor', '验收负责人', 100),
+            $text('target_model', '目标机型', 160),
+            $number('skill_product_id', '预约技能商品 ID', '', 4294967295, 1, 'integer'),
+            $number('skill_version_id', '意向技能版本 ID', '', 4294967295, 1, 'integer'),
+        ];
+        if ($category !== 'business_event') {
+            $intake[] = $number('sessions', '计划服务场次', '场', 1000, 1, 'integer');
+        }
+        foreach ($intake as &$optional) {
+            $optional['assess_required'] = false;
+        }
+
+        return array_merge($fields, $specific, $intake);
     }
 }

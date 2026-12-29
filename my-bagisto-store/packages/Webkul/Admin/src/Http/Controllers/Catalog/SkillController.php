@@ -78,7 +78,7 @@ class SkillController extends Controller
             return redirect()->route('admin.catalog.skills.index');
         }
 
-        $versions = SkillVersion::with('assets')
+        $versions = SkillVersion::with(['assets', 'compatibilityEvidence'])
             ->where('product_id', $productId)
             ->orderByDesc('id')
             ->get();
@@ -93,6 +93,22 @@ class SkillController extends Controller
     /**
      * 新建版本(草稿)。
      */
+    public function assignAcceptance(Request $request, int $versionId, \Webkul\Shop\Services\SkillDelivery\SkillAcceptance $service)
+    {
+        abort_unless(bouncer()->hasPermission('catalog.skills.manage'), 403);
+        $service->assign($versionId, (int) auth('admin')->id(), $request->all());
+
+        return $request->expectsJson() ? response()->json(['success' => true]) : back()->with('success', '已向该授权的购买人发送验收任务。');
+    }
+
+    public function reviewInstallation(Request $request, int $id, \Webkul\Shop\Services\SkillDelivery\SkillEvidenceReview $review)
+    {
+        abort_unless(bouncer()->hasPermission('catalog.skills.manage'), 403);
+        $review->approve($id, (int) auth('admin')->id(), $request->all());
+
+        return $request->expectsJson() ? response()->json(['success' => true]) : back()->with('success', '已记录本次独立安装复核。');
+    }
+
     public function storeVersion(Request $request, int $productId)
     {
         $data = $request->validate([

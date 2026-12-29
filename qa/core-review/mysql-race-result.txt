@@ -1,0 +1,3 @@
+PASS pay + cancel, stock remains locked
+PASS ship + finish, no handover
+PASS double completion, one stock release and audit

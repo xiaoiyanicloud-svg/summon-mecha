@@ -74,7 +74,7 @@
 			</view>
 
 			<!-- 开发者技能工作台卡片 -->
-			<view class="workbench-card">
+			<view class="workbench-card" v-if="features.enableDevPortal">
 				<view class="wb-header">
 					<view class="wb-title-left">
 						<view class="wb-icon"><SmIcon name="hub-terminal" :size="44" /></view>
@@ -119,7 +119,7 @@
 			</view>
 
 			<!-- 扩展工作台列表 -->
-			<view v-for="ext in extraBackends" :key="ext.key" class="workbench-card compact">
+			<view v-if="features.enableDevPortal" v-for="ext in extraBackends" :key="ext.key" class="workbench-card compact">
 				<view class="wb-header">
 					<view class="wb-title-left">
 						<view class="wb-icon"><SmIcon name="hub-cube" :size="40" /></view>
@@ -148,11 +148,13 @@ import StateView from '@/components/StateView.vue'
 import SmIcon from '@/components/SmIcon.vue'
 import { portalApi } from '@/utils/api'
 import { TOKEN_KEY, BASE_URL } from '@/utils/config'
+import FEATURES from '@/utils/features'
 
 export default {
 	components: { NavBar, StateView, SmIcon },
 	data() {
 		return {
+			features: FEATURES,
 			isLoggedIn: false,
 			loading: false,
 			errorMsg: '',
@@ -212,8 +214,8 @@ export default {
 					// #endif
 					// #ifndef H5
 					uni.setClipboardData({
-						data: fallback,
-						success: () => uni.showToast({ title: '工作台地址已复制，请在电脑浏览器打开', icon: 'none' }),
+						data: target,
+						success: () => uni.showToast({ title: '免登工作台链接已复制，请尽快在电脑浏览器打开', icon: 'none' }),
 					})
 					// #endif
 				})

@@ -160,3 +160,60 @@ test('文件选择组件遵守 H5 和微信不同 API/type/后缀协议',async()
     else{assert.equal(options.type,'file');assert.equal(options.extension[0],'pdf')}
   }
 })
+
+async function pageMethods(context, path, start, end) {
+  const vue = await readFile(new URL('../../pages/' + path + '.vue', import.meta.url), 'utf8')
+  const from = vue.indexOf(start)
+  const until = vue.indexOf(end, from)
+  assert.ok(from > 0 && until > from)
+  return vm.runInContext('({' + vue.slice(from, until) + '})', context)
+}
+
+test('P1 小召连续修改带入表单，拒绝预算后编辑、保存、恢复并保留原话', async () => {
+  const { context: c, storage } = harness({ aiDraft: async () => ({ data: { suggested_fields: [
+    { key: 'city', value: '上海' }, { key: 'budget_yuan', value: 8000 }, { key: 'daily_quantities', value: '第2天2台' }
+  ] } }) })
+  const fields = await readFile(new URL('../../utils/scene-fields.js', import.meta.url), 'utf8')
+  vm.runInContext(fields.replace(/^export /gm, ''), c)
+  const ai = await pageMethods(c, 'ai/index', '    requestText(prompt,', '    openCustomPlan(')
+  ai.messages = ['无关问题', '上海展会两天，预算八千', '第二天改成两台'].map(text => ({ role: 'user', text }))
+  const text = ai.requestText('第二天改成两台')
+  assert.equal(text, '上海展会两天，预算八千\n第二天改成两台')
+  const page = await pageMethods(c, 'scene/request', '    composedText() {', '    saveDraft() {')
+  Object.assign(page, { source: 'ai', category: 'enterprise', selectedTags: [], generation: 1,
+    schema: { fields: ['city','budget_yuan','daily_quantities'].map(key => ({ key, type: key === 'budget_yuan' ? 'integer' : 'text' })) },
+    form: { original_text: text, facts: {}, contact: payload.contact } })
+  await page.loadAiDraft(1, c.sceneAccountScope())
+  assert.deepEqual(Object.keys(page.payload().facts), [])
+  assert.ok(page.questions.includes('哪天几点结束？'))
+  for (const field of page.aiFields) page.confirmAiField(field)
+  page.rejectAiField(page.aiFields[1])
+  assert.equal(page.payload().facts.budget_yuan, undefined)
+  page.updateFacts({ ...page.form.facts, budget_yuan: '7500' })
+  c.saveSceneDraft('form', page.payload())
+  const draft = storage.get('scene_request_v1:guest').pending.form.payload
+  assert.equal(draft.ai_snapshot.original_text, text)
+  assert.deepEqual(draft.ai_snapshot.rejected_keys, ['budget_yuan'])
+  assert.deepEqual(draft.facts, { city: '上海', daily_quantities: '第2天2台', budget_yuan: 7500 })
+  Object.assign(page, { form: draft, aiSnapshot: draft.ai_snapshot, aiFields: [] })
+  page.refreshFields()
+  assert.equal(page.aiFields.length, 3)
+  c.openSceneRequest(c.sceneDraftPayload({ source: 'ai', text: text + '\n再加一场' }))
+  const followUp = storage.get('scene_request_v1:guest').pending.form.payload
+  assert.equal(followUp.facts.budget_yuan, 7500)
+  assert.equal(followUp.facts.city, '上海')
+  assert.equal(followUp.original_text, text + '\n再加一场')
+  assert.deepEqual(page.aiSnapshot.confirmed_keys, ['city','daily_quantities'])
+})
+
+test('P1 技能预约使用实际商品、版本与目标机型，未选版本不虚构', async () => {
+  const { context: c, storage } = harness()
+  const page = await pageMethods(c, 'home/jineng', 'requestSkillCustomization() {', 'async handleBuy()')
+  Object.assign(page, { productId: '42', currentVersion: { id: 6 }, targetModel: ' G1 EDU ', devices: [], skillInfo: { name: '迎宾' } })
+  page.requestSkillCustomization()
+  const facts = () => storage.get('scene_request_v1:guest').pending.form.payload.facts
+  assert.deepEqual(facts(), { skill_product_id: 42, skill_version_id: 6, target_model: 'G1 EDU' })
+  page.currentVersion = null
+  page.requestSkillCustomization()
+  assert.equal(facts().skill_version_id, undefined)
+})

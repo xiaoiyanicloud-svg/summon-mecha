@@ -16,6 +16,7 @@ use Webkul\Customer\Repositories\CustomerGroupRepository;
 use Webkul\Sales\Repositories\OrderCommentRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
+use Webkul\Shop\Services\Merchant\OrderFunds;
 
 class OrderController extends Controller
 {
@@ -153,6 +154,122 @@ class OrderController extends Controller
         return redirect()->route('admin.sales.orders.create', $cart->id);
     }
 
+    private function cashier(): int
+    {
+        $actor = (int) auth()->guard('admin')->id();
+        abort_unless($actor && bouncer()->hasPermission('sales.transactions')
+            && bouncer()->hasPermission('sales.refunds.create'), 403);
+
+        return $actor;
+    }
+
+    public function funds()
+    {
+        $actor = $this->cashier();
+        $records = DB::table('merchant_cash_records')->orderByRaw("state = 'pending' DESC")->latest('id')->paginate(30);
+
+        return view('admin::sales.orders.funds', ['records' => $records, 'actor' => $actor, 'labels' => OrderFunds::LABELS]);
+    }
+
+    public function approvePrice()
+    {
+        $actor = $this->cashier();
+        $data = request()->validate([
+            'approval_ref' => 'required|string|max:80|unique:merchant_price_approvals',
+            'customer_id' => 'required|integer|exists:customers,id',
+            'sku_id' => 'required|integer|exists:merchant_product_skus,id',
+            'mode' => 'required|in:buy,rent',
+            'qty' => 'required|integer|between:1,999',
+            'days' => 'required|integer|between:1,3650',
+            'unit_cents' => 'required|integer|between:1,1000000000',
+            'expires_at' => 'required|date|after:now',
+        ]);
+        $version = DB::transaction(function () use ($data, $actor) {
+            $sku = DB::table('merchant_product_skus')->where('id', $data['sku_id'])->where('status', 'active')->lockForUpdate()->firstOrFail();
+            $data['expires_at'] = \Illuminate\Support\Carbon::parse($data['expires_at'])->setTimezone(config('app.timezone'))->toDateTimeString();
+            if ($data['mode'] === 'buy') {
+                $data['days'] = 1;
+            }
+
+            return DB::table('merchant_price_approvals')->insertGetId($data + [
+                'approved_by' => $actor, 'product_id' => $sku->product_id, 'created_at' => now(),
+            ]);
+        });
+
+        return request()->expectsJson() ? response()->json(['version' => $version])
+            : back()->with('success', "已登记议价审批版本 #{$version}，客户可用审批编号确认。");
+    }
+
+    public function registerContract()
+    {
+        $actor = $this->cashier();
+        $data = request()->validate([
+            'line_id' => 'required|integer|min:1', 'contract_no' => 'required|string|max:64',
+            'signed_at' => 'required|date|before_or_equal:now',
+        ]);
+        DB::transaction(function () use ($data, $actor) {
+            $line = \Webkul\Shop\Models\MerchantOrder::whereKey($data['line_id'])->lockForUpdate()->firstOrFail();
+            if ($line->fulfillment_type !== 'rental' || $line->status === 'cancelled' || $line->contract_signed_at) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['contract_no' => '请核对租赁单或原签约记录。']);
+            }
+            $line->contract_status = 'signed';
+            $line->contract_signed_at = \Illuminate\Support\Carbon::parse($data['signed_at'])->setTimezone(config('app.timezone'));
+            $line->contract_no = $data['contract_no'];
+            $line->save();
+            app(\Webkul\Shop\Services\Ops\OperationLogger::class)->logOrFail('admin', $actor, 'contract.record', 'merchant_order', $line->id);
+        });
+
+        return request()->expectsJson() ? response()->json(['success' => true]) : back()->with('success', '已登记签约，收款另行核对。');
+    }
+
+    public function confirmOfflinePayment(?int $id = null)
+    {
+        $actor = $this->cashier();
+        if ($id !== null) {
+            request()->merge(['subject_id' => $id, 'kind' => 'order']);
+        }
+        $data = request()->validate([
+            'kind' => ['required', \Illuminate\Validation\Rule::in(array_keys(OrderFunds::LABELS))],
+            'subject_id' => 'required|integer|min:1',
+            'payment_ref' => 'required|string|max:120',
+            'amount_cents' => 'required|integer|min:1',
+            'occurred_at' => 'required|date|before_or_equal:now',
+        ]);
+        $data['occurred_at'] = \Illuminate\Support\Carbon::parse($data['occurred_at'])->setTimezone(config('app.timezone'))->toDateTimeString();
+
+        return $this->cashResult(fn () => app(OrderFunds::class)->record($data['kind'], $data['subject_id'], $data, $actor));
+    }
+
+    public function reviewFunds(int $id)
+    {
+        $actor = $this->cashier();
+        request()->validate(['decision' => 'required|in:approve,reject']);
+
+        return $this->cashResult(function () use ($actor, $id) {
+            app(OrderFunds::class)->review($id, request('decision') === 'approve', $actor);
+
+            return $id;
+        });
+    }
+
+    private function cashResult(\Closure $action)
+    {
+        try {
+            $id = $action();
+        } catch (\RuntimeException $e) {
+            if ($e->getCode() !== 409) {
+                throw $e;
+            }
+            throw \Illuminate\Validation\ValidationException::withMessages(['payment_ref' => $e->getMessage()]);
+        }
+        $record = DB::table('merchant_cash_records')->find($id);
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true, 'data' => ['id' => $id, 'state' => $record->state]]);
+        }
+
+        return redirect()->route('admin.sales.orders.funds')->with('success', "凭证 #{$id} 已处理，请核对列表状态。");
+    }
+
     /**
      * Cancel action for the specified resource.
      *
@@ -160,7 +277,17 @@ class OrderController extends Controller
      */
     public function cancel(int $id)
     {
-        $result = $this->orderRepository->cancel($id);
+        $result = DB::transaction(function () use ($id) {
+            DB::table('orders')->where('id', $id)->lockForUpdate()->firstOrFail();
+            if (DB::table('merchant_orders')->where('bagisto_order_id', $id)->exists()
+                || DB::table('merchant_cash_records')->where('active_key', 'order:'.$id)->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'order' => '该订单已关联商家履约或线下流水，请通过买家取消或履约售后流程处理。',
+                ]);
+            }
+
+            return $this->orderRepository->cancel($id);
+        }, 3);
 
         if ($result) {
             session()->flash('success', trans('admin::app.sales.orders.view.cancel-success'));

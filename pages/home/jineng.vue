@@ -1,7 +1,7 @@
 <template>
 	<view class="page-container">
-		<!-- 1. 顶部导航 -->
-		<nav-bar title="技能详情" variant="sticky">
+		<!-- 1. 顶部导航（安全区 + 胶囊对齐，无多余顶栏标题） -->
+		<nav-bar title="" variant="clean">
 			<template #right>
 				<view class="icon-share" @click="handleShare">↗</view>
 			</template>
@@ -58,7 +58,8 @@
 			</view>
 			<view v-show="currentTab === 1" class="content-panel">
 				<view class="comment-item" v-for="(item, idx) in skillInfo.comments" :key="idx">
-					<image class="comment-avatar" :src="item.avatar" mode="aspectFill"></image>
+					<image v-if="item.avatar" class="comment-avatar" :src="item.avatar" mode="aspectFill"></image>
+					<view v-else class="comment-avatar comment-avatar-placeholder">{{ (item.nick || '用').slice(0, 1) }}</view>
 					<view class="comment-body">
 						<text class="comment-nick">{{ item.nick }}</text>
 						<text class="comment-text">{{ item.content }}</text>
@@ -81,7 +82,7 @@
 		</view>
 
 		<!-- 5.5 兼容性校验(v3.4) -->
-		<view class="compat-box">
+		<view class="compat-box" v-if="features.enableSkillBuyAndTrial">
 			<text class="compat-title">兼容性校验</text>
 			<view class="compat-devices" v-if="devices.length">
 				<text
@@ -89,7 +90,7 @@
 					:key="d.id"
 					class="compat-device"
 					:class="{ on: pickedDeviceId === d.id }"
-					@click="pickedDeviceId = d.id"
+					@click="pickedDeviceId = d.id; compat = null"
 				>{{ d.sn }}</text>
 			</view>
 			<text v-else-if="deviceLoginRequired" class="compat-tip" @click="loginForDevices">登录后可选择已绑定设备，点此前往登录</text>
@@ -99,8 +100,10 @@
 			<view class="compat-btn" @click="checkCompat">{{ compatLoading ? '校验中…' : '检查能否安装' }}</view>
 
 			<view v-if="compat" class="compat-result" :class="{ ok: compat.compatible }">
-				<text class="compat-verdict">{{ compat.compatible ? '兼容' : '不兼容' }}</text>
+				<text class="compat-verdict">{{ compat.adaptation_label || '尚未验证' }}</text>
 				<text class="compat-reason">{{ compat.reason }}</text>
+				<text class="compat-note">{{ compat.review_level || '未复核' }} · {{ compat.verification_subject || '无有效验证主体' }}</text>
+				<text class="compat-note" v-for="gap in (compat.evidence_gaps || [])" :key="gap">{{ gap }}</text>
 				<text v-if="compat.channels && compat.channels.length" class="compat-channels">可用通道：{{ compat.channels.join(' / ') }}</text>
 				<text v-for="(n, i) in (compat.notes || [])" :key="i" class="compat-note">· {{ n }}</text>
 			</view>
@@ -121,7 +124,7 @@
 		</view>
 
 		<!-- 5.65 版本历史 + 通道标识(B-16) -->
-		<view class="version-box" v-if="versions.length">
+		<view class="version-box" v-if="features.enableSkillBuyAndTrial && versions.length">
 			<view class="version-head">
 				<text class="version-title">版本历史</text>
 				<text class="chan-badge" v-if="currentVersion" :class="'chan-' + (currentVersion.channel || 'stable')">
@@ -146,7 +149,7 @@
 
 		<!-- 5.7 举报入口(B-7):技能下发到真实机器后,这是用户能按的最后一个刹车。
 		     后端不要求持有该技能 —— 举报对象恰恰不该是我买的东西,所以未购买也能举报。 -->
-		<view class="report-entry" v-if="productId" @click="reportSkill">
+		<view class="report-entry" v-if="features.enableSkillBuyAndTrial && productId" @click="reportSkill">
 			<text class="report-link">举报该技能</text>
 		</view>
 
@@ -156,11 +159,16 @@
 				<SmIcon name="service" size="40rpx" />
 				<text class="service-label">客服</text>
 			</view>
-			<view class="footer-actions">
+			<view class="footer-actions" v-if="features.enableSkillBuyAndTrial">
 				<button class="btn-price" @click="handlePrice">￥{{ skillInfo.price }}</button>
 				<!-- 试用(B-3 · D4):仅当所选设备命中 agent 在线通道时出现。人工通道 20 分钟后收不回来,不给试用 -->
 				<button v-if="trialAvailable" class="btn-trial" @click="startTrial">试用20分钟</button>
 				<button class="btn-buy" @click="handleBuy">立即开通</button>
+			</view>
+			<view class="footer-actions" v-else>
+				<button class="btn-price" @click="handlePrice">参考价 ￥{{ skillInfo.price }}</button>
+				<input v-model="targetModel" maxlength="160" placeholder="目标机型（可选，例 G1 EDU）" />
+				<button class="btn-buy" @click="requestSkillCustomization">预约技能定制</button>
 			</view>
 		</view>
 
@@ -192,6 +200,8 @@
 	import { normalizeRichHtml, htmlToPlainText } from '@/utils/rich-html'
 	import { submitSkillReport } from '@/utils/report'
 	import { BASE_URL, TOKEN_KEY } from '@/utils/config'
+	import FEATURES from '@/utils/features'
+	import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request'
 	import { normalizeCatalogImageUrl, catalogFallbackImage } from '@/utils/product-catalog'
 	import NavBar from '@/components/NavBar.vue'
 	import SmLoading from '@/components/SmLoading.vue'
@@ -200,6 +210,7 @@
 		components: { NavBar, SmLoading, SmIcon },
 		data() {
 			return {
+				features: FEATURES,
 				currentTab: 0,
 				skillId: '',
 				productId: null,
@@ -213,7 +224,7 @@
 				devices: [],
 				deviceLoadError: '',
 				deviceLoginRequired: false,
-				pickedDeviceId: '',
+				pickedDeviceId: '', targetModel: '',
 				compat: null,
 				compatLoading: false,
 				// 风险告知(B-5):分档文案 + high 风险逐条勾选留痕
@@ -249,10 +260,12 @@
 			this.skillId = options.productId || options.skillId || ''
 			this.productId = options.productId || null
 			this.loadSkillData(this.skillId)
-			this.loadDevices()
+			if (this.features.enableSkillBuyAndTrial) {
+				this.loadDevices()
+			}
 		},
 		onUnload() { this.detailSequence++; this.reviewSequence++; this.riskSequence++ },
-		onShow() { if (this.deviceLoginRequired && uni.getStorageSync(TOKEN_KEY)) this.loadDevices() },
+		onShow() { if (this.features.enableSkillBuyAndTrial && this.deviceLoginRequired && uni.getStorageSync(TOKEN_KEY)) this.loadDevices() },
 		computed: {
 			// 试用按钮(B-3):必须已选设备、兼容、且命中 agent 在线通道。
 			// 判定口径与后端一致(后端还会再校验一遍,前端只是不展示注定被拒的按钮)。
@@ -388,7 +401,9 @@
 				if (!this.productId) { uni.showToast({ title: '技能信息加载中', icon: 'none' }); return }
 				this.compatLoading = true
 				try {
-					const res = await skillApi.compatibility(this.productId, this.pickedDeviceId)
+					const id = this.pickedDeviceId, pid = this.productId
+					const res = await skillApi.compatibility(pid, id)
+					if (id !== this.pickedDeviceId || pid !== this.productId) return
 					this.compat = (res && res.data) || null
 				} catch (e) {
 					uni.showToast({ title: (e && e.message) || '校验失败', icon: 'none' })
@@ -455,11 +470,25 @@
 				uni.navigateTo({ url: '/pages/mine/tickets' })
 			},
 			handlePrice() {
+				const modeHint = this.features.enableSkillBuyAndTrial
+					? '（一次买断）\n点击「立即开通」即可购买并确认订单。'
+					: '（选装/定制参考价）\n点击「预约技能定制」提交您的场景与机型需求，交付顾问将为您提供定制与部署报价。'
 				uni.showModal({
-					title: '价格',
-					content: `「${this.skillInfo.name}」价格：￥${this.skillInfo.price}（一次买断）\n点击「立即开通」即可购买并确认订单。`,
+					title: '价格说明',
+					content: `「${this.skillInfo.name}」参考价：￥${this.skillInfo.price}${modeHint}`,
 					showCancel: false
 				})
+			},
+			requestSkillCustomization() {
+				const device = this.devices.find(d => d.id === this.pickedDeviceId)
+				const model = this.targetModel.trim() || device?.model_code || device?.model_name
+				const skillName = (this.skillInfo && this.skillInfo.name) || '技能能力'
+				openSceneRequest(sceneDraftPayload({
+					source: 'robot',
+					facts: { skill_product_id: Number(this.productId), ...(this.currentVersion ? { skill_version_id: Number(this.currentVersion.id) } : {}), ...(model ? { target_model: model } : {}) },
+					text: `需要定制或随整机租赁选装技能【${skillName}】，请顾问联系确认适配机型、语音/动作编排与报价。`,
+					contact: { name: '', phone: '' },
+				}))
 			},
 			async handleBuy() {
 				if (this.detailLoading || this.loadError || !this.currentVersion || this.buyChecking) return
@@ -640,6 +669,7 @@
 	.comment-item { display: flex; align-items: flex-start; padding: 20rpx 0; border-bottom: 1rpx solid $line; }
 	.comment-item:last-child { border-bottom: none; }
 	.comment-avatar { width: 60rpx; height: 60rpx; margin-right: 18rpx; flex-shrink: 0; border-radius: 50%; background: $line; }
+	.comment-avatar-placeholder { display: flex; align-items: center; justify-content: center; background: $primary-bg; color: $primary; font-size: 26rpx; font-weight: 600; }
 	.comment-body { flex: 1; display: flex; flex-direction: column; }
 	.comment-nick { margin-bottom: 6rpx; font-size: 24rpx; color: $text-3; }
 	.comment-text { font-size: 28rpx; color: $text-1; line-height: 1.6; }

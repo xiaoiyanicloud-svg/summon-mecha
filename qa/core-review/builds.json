@@ -1,0 +1,36 @@
+{
+  "compiler": "5.07.2026040719.2754",
+  "node": "D:\\HBuilderX\\plugins\\node\\node.exe",
+  "platforms": [
+    {
+      "name": "h5",
+      "exit": 0,
+      "file_count": 218,
+      "order_pages": [
+        "assets/pages-mine-after-sales.C5Ow1XST.js",
+        "assets/pages-order-checkout.C_EgtA_H.js",
+        "assets/pages-order-index.BN_U5fCw.js",
+        "assets/pages-order-order-detail.BM0WMcZQ.js"
+      ],
+      "missing": []
+    },
+    {
+      "name": "mp-weixin",
+      "exit": 0,
+      "file_count": 358,
+      "order_pages": [
+        "pages/mine/after-sales.js",
+        "pages/order/checkout.js",
+        "pages/order/index.js",
+        "pages/order/order-detail.js"
+      ],
+      "missing": []
+    }
+  ],
+  "source_hashes": {
+    "pages/mine/after-sales.vue": "f8c5a47f450e0ed004ca0c3bd38570fb15701ec6bd7cdb39f5bd173af7bcb82e",
+    "pages/order/checkout.vue": "4846e88c820532151002fdfdf40a075699c0c640cbae5975ba34c6a9a8c4d4bf",
+    "pages/order/index.vue": "563ef25cd60885e8a22728e5df99b9a2a44af00a0e5b4a378cf9744a8c34b494",
+    "pages/order/order-detail.vue": "f770c1a1b338550912355ee6c7100318ec054891defca81b378c498014ac8856"
+  }
+}

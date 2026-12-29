@@ -47,6 +47,9 @@ class SceneWorkflowController extends Controller
         $prices = DB::table('scene_price_items')->whereNull('revoked_at')->where('valid_until', '>', now())->orderBy('code')->get();
         $resources = DB::table('scene_resources')->where('state', 'ready')->orderBy('id')->get();
         $projects = DB::table('scene_projects')->where('request_id', $id)->get();
+        $returnable = DB::table('scene_reservations as r')->join('scene_resources as asset', 'asset.id', '=', 'r.resource_id')
+            ->whereIn('r.quote_id', $projects->pluck('quote_id'))->where('r.state', 'confirmed')->whereNull('r.returned_at')
+            ->whereIn('asset.kind', ['robot', 'accessory'])->get(['r.quote_id', 'asset.id', 'asset.resource_no']);
         $projectChanges = DB::table('scene_project_changes')->whereIn('project_id', $projects->pluck('id'))->orderByDesc('id')->get();
         $offlineConfirmations = collect();
         if (bouncer()->hasPermission('catalog.scene-workflow.acceptance_record') || bouncer()->hasPermission('catalog.scene-workflow.acceptance_review')) {
@@ -72,7 +75,7 @@ class SceneWorkflowController extends Controller
         $quoteCommercial = (bouncer()->hasPermission('catalog.scene-workflow.finance') || bouncer()->hasPermission('catalog.scene-workflow.finance_review'))
             ? DB::table('scene_quote_commercial')->whereIn('quote_id', $quotes->pluck('id'))->orderByDesc('id')->get() : collect();
 
-        return view('admin::catalog.scene-workflow.show', compact('record', 'revision', 'facts', 'schema', 'activities', 'assessments', 'quotes', 'decisions', 'prices', 'resources', 'projects', 'tasks', 'attachments', 'admins', 'commercial', 'tickets', 'offlineConfirmations', 'surveys', 'solutions', 'clock', 'attachmentRecords', 'holds', 'reservations', 'quoteCommercial', 'projectChanges'));
+        return view('admin::catalog.scene-workflow.show', compact('record', 'revision', 'facts', 'schema', 'activities', 'assessments', 'quotes', 'decisions', 'prices', 'resources', 'projects', 'returnable', 'tasks', 'attachments', 'admins', 'commercial', 'tickets', 'offlineConfirmations', 'surveys', 'solutions', 'clock', 'attachmentRecords', 'holds', 'reservations', 'quoteCommercial', 'projectChanges'));
     }
 
     public function contact(int $id)

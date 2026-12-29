@@ -1,0 +1,100 @@
+{
+    "database_driver": "mysql",
+    "missing_tables": [],
+    "features": {
+        "publication_v2": false,
+        "requests_enabled": true,
+        "quotes_enabled": false,
+        "reservations_enabled": false,
+        "project_actions_enabled": false,
+        "operations_enabled": false,
+        "order_conversion_enabled": false
+    },
+    "order_conversion": "disabled",
+    "delivery": [],
+    "readiness": {
+        "scheduler": {
+            "state": "unknown"
+        },
+        "consumer": {
+            "state": "unknown"
+        },
+        "calendar": false,
+        "commercial": false,
+        "scanner_configured": false,
+        "verified_robot_candidates": 0
+    },
+    "metrics": {
+        "requests": 0,
+        "accepted_quotes": 0,
+        "confirmed_projects": 0,
+        "open_todos": 0,
+        "outbox_pending": 0,
+        "outbox_failed": 0,
+        "worker_status": "requires_process_verification",
+        "sla_status": "calendar_not_configured",
+        "funnel": {
+            "total_requests": 0,
+            "assigned_requests": 0,
+            "contacted_requests": 0,
+            "overdue_contact_requests": 0,
+            "converted_requests": 0,
+            "conversion_rate": 0
+        },
+        "quotes": {
+            "total_quotes": 0,
+            "accepted_quotes": 0,
+            "quote_acceptance_rate": 0,
+            "total_accepted_minor": 0,
+            "avg_quote_minor": 0
+        },
+        "delivery": {
+            "confirmed_projects": 0,
+            "projects_by_state": [],
+            "paused_incident_projects": 0,
+            "total_tasks": 0,
+            "completed_tasks": 0,
+            "task_completion_rate": 0
+        },
+        "quality": {
+            "total_acceptance_attempts": 0,
+            "first_pass_acceptance_count": 0,
+            "unique_acceptance_items": 0,
+            "first_pass_rate": 0,
+            "rectification_count": 0
+        },
+        "financial": {
+            "total_payment_receipt_minor": 0,
+            "total_refund_due_minor": 0,
+            "total_refund_receipt_minor": 0,
+            "pending_refund_due_minor": 0,
+            "net_cash_received_minor": 0,
+            "duplicate_receipt_records": 0,
+            "conflicting_receipt_records": 0,
+            "legacy_snapshot_payment_minor": 0,
+            "snapshot_payment_mismatch_count": 0,
+            "cash_includes_deposits": true,
+            "requires_reconciliation": false
+        },
+        "resources": {
+            "total_resources": 0,
+            "resources_by_state": [],
+            "active_reservations": 0
+        },
+        "tickets": {
+            "total_tickets": 0,
+            "tickets_by_scope": [],
+            "resolved_tickets": 0,
+            "total_ticket_refund_minor": 0
+        },
+        "definitions": {
+            "requests": "非测试且非旧线索适配的独立需求数",
+            "accepted_quotes": "客户接受事实，非订单成交或收款",
+            "confirmed_projects": "已建立项目，非验收或收款",
+            "conversion_rate": "已转换项目数 \/ 独立真实需求总数",
+            "first_pass_rate": "按 project_id + item_key 去重：初验通过项数 \/ 已有验收事实的独立项目验收项数；复验通过不算初验通过",
+            "financial": "整数分；已独立复核的报价收款与项目收款按同类凭证去重，冻结快照不重复叠加；收款含押金，不等于收入。已核准应退、待复核应退、实际退款分别汇总；净现金仅减实退，差异标记待核账",
+            "clean_data": "严格排除 is_test=true 与 source=legacy_custom 记录"
+        }
+    }
+}

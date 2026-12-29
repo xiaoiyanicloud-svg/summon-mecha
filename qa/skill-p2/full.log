@@ -1,0 +1,326 @@
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\DeliveryHardeningD234Test
+  ✓ it D2 · 已 active 的授权再跑一次 deliver() 不回退为 granted                                                              0.54s  
+  ✓ it D2 · 未交付的授权仍照常推进到 granted(修复未误伤正向路径)                                                                      0.15s  
+  ✓ it D4 · 自报安装落一行 install_record,且设备已装列表可见                                                                     0.27s  
+  ✓ it D3 · 交付失败不吞成静默:留 delivery_failed 痕迹且不让调用方炸                                                                0.23s  
+  ✓ it D3 · legacy redeliver 只检查现有授权且不绕过付款补偿守卫                                                                   0.18s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\DeliveryGuardD7Test
+  ✓ it D7 · 前置:这个通道确实是未注册的(否则下面的用例测不到东西)                                                                         0.13s  
+  ✓ it D7 · bindDevice 遇到未注册通道:200 + SKILL_DELIVERY_FAILED,不是 500                                                0.20s  
+  ✓ it D7 · bindDevice 成功路径:delivery 照旧回传,信封不变                                                                   0.19s  
+  ✓ it D7 · 登记设备时认领授权,一条通道坏了不拖垮整批,也不把登记打成 500                                                                    0.25s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\ShopAuditTrailX4Test
+  ✓ it X4 · 用户报案写 operation_log(actor=customer)                                                                  0.19s  
+  ✓ it X4 · 设备登记 / 改机型 / 解绑 各写一条留痕                                                                               0.20s  
+  ✓ it X4 · 技能绑定设备写留痕                                                                                            0.21s  
+  ✓ it X4 · 自报安装写留痕                                                                                              0.20s  
+  ✓ it X4 · 技能包下载写留痕(不记明文路径之外的东西)                                                                                0.23s  
+  ✓ it X4 · 订单自助取消写留痕                                                                                            0.35s  
+  ✓ it X4 · 下单写留痕(游客下单 actor_id 为 null 也要留痕)                                                                     0.96s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\HardeningRound4Test
+  ✓ it X2 · ValidationException → 422 且带 code + errors                                                           0.22s  
+  ✓ it X2 · ModelNotFoundException → 404 且不泄漏类名                                                                  0.13s  
+  ✓ it X2 · AuthenticationException → 401                                                                        0.14s  
+  ✓ it X2 · 未捕获异常 → 500,生产模式隐藏细节                                                                                 0.14s  
+  ✓ it X2 · HTTP 异常(404)继续 fall-through,不被压成 500                                                                 0.14s  
+  ✓ it X3 · 敏感路由都挂了对应限流档位                                                                                        2.00s  
+  ✓ it X3 · 登录连续失败达阈值后锁定(慢速撞库防线)                                                                                 1.28s  
+  ✓ it X3 · ai 档限流生效(超过额度返回 429 信封)                                                                              4.14s  
+  ✓ it X3 · write 档限流生效(公开写入口 tob-order)                                                                         0.16s  
+  ✓ it M8 · 支付回调写 operation_log(带金额与交易号)                                                                         0.19s  
+  ✓ it M8 · 售后审批写 operation_log(金额类,带操作者)                                                                        0.19s  
+  ✓ it M8 · 订单取消撤销授权写 operation_log(与发放对称)                                                                       0.13s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\HardeningRound3Test
+  ✓ it M1 · 负数成交价被拒(无下限的老洞)                                                                                      0.19s  
+  ✓ it M1 · 超大租期被拒                                                                                               0.22s  
+  ✓ it M1 · 技能单不接受客户端改价(走服务端目录价)                                                                                 0.91s  
+  ✓ it M4 · 取消订单对称撤销技能授权(不留双花)                                                                                   0.30s  
+  ✓ it D6 · 技能分类缺失时告警(不再静默停发)                                                                                    0.15s  
+  ✓ it D8 · 技能组路由挂了节流中间件                                                                                         0.24s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\MinePlatformOverhaulTest
+  ✓ it 账户中心 · 个人企业资料修改、改密、找回密码、驾驶舱聚合与 PIPL 注销守卫闭环                                                                0.33s  
+  ✓ it 发票与抬头簿 · 支持增值税专票四要素校验、抬头簿增删改与开票自动落库                                                                       0.25s  
+  ✓ it 统一售后与维保 · 支持租售配件订单报修、待处理撤回及技能驳回后 D10 二次复核申诉                                                               0.23s  
+  ✓ it 通知、机型目录、订单时间轴、事故脱敏回显与合规备案接口正常返回                                                                           0.32s  
+  ✓ it ToB 合作资质私密盘上传、供应链邀请码门户分流、申请撤回及单次 SSO 免登票据全链路                                                              0.36s  
+  ✓ it 客服工单 · 支持携带本人交易订单卡与设备卡发起会话，并拦截越权关联他人订单                                                                    0.21s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Deploy\KillSwitchSaleStopTest
+  ✓ it S-8 · 熔断后:市场搜索搜不到该技能(查询层排除)                                                                               0.23s  
+  ✓ it S-8 · 熔断后:详情**明确报错**(SKILL_BLOCKED),不是静默 404                                                              0.23s  
+  ✓ it S-8 · 熔断后:下单被拦(最早入口),且不产生新的 skill_entitlement                                                             0.22s  
+  ✓ it S-8 · 兜底:SkillDelivery 在创建授权处 fail-closed(下单源不止一条)                                                        0.25s  
+  ✓ it S-8 · block_new 下:已授权用户的 download **仍可**(只停新增)                                                            0.27s  
+  ✓ it S-8 · block_all 下:已授权用户的 download 被拒,assets 给出明确提示                                                        0.27s  
+  ✓ it S-8 · lift 后:市场恢复可见、下载恢复                                                                                  0.37s  
+  ✓ it S-8 · 只影响目标技能:另一个未熔断技能的市场可见性与下载不受影响                                                                       0.36s  
+  ✓ it S-8 · engage 记下该技能真实的已售/已装/已下载数,并落入 operation_log                                                         0.23s  
+  ✓ it S-8 · 熔断后:首页聚合 /api/tob-catalog 的技能段不含该技能;买/租段不受影响                                                        1.48s  
+  ✓ it S-8 · 未熔断时:首页聚合技能段仍含该技能（反向对照，防过滤写宽把技能段清空）                                                                 0.63s  
+  ✓ it S-8 · 熔断后:GET /api/products?category_id=技能分类 不含该技能;非技能分类不受影响                                              1.05s  
+  ✓ it S-8 · 熔断后:GET /api/products/{id} 打开被熔断技能 → 409 SKILL_BLOCKED（不静默 404）                                     0.53s  
+  ✓ it S-8 · 未熔断时:GET /api/products 技能分类列表与详情都正常可见（反向对照）                                                         0.72s  
+  ✓ it S-8 · 后台查询路径不受影响:不带 exclude_ids 的 getAll 仍返回被熔断技能                                                         0.45s  
+  ✓ it S-8 · 熔断后:小召 AI 的技能库(fetchCatalog)不含被熔断技能;机型库不受影响                                                         0.71s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillReviewTest
+  ✓ it A1 · 买过的技能 → 评价落表，机审通过后显式可见                                                                               0.22s  
+  ✓ it A1 · 没买过该技能 → 422 SKILL_NOT_OWNED，不落表                                                                     0.15s  
+  ✓ it A1 · 一人一技能一条：第二次 → 422 REVIEW_ALREADY_EXISTS，仍只有一条                                                        0.19s  
+  ✓ it A1 · 正文（或标题）命中违禁词 → 落表但不可见，扫描留痕为 block                                                                    0.19s  
+  ✓ it A1 · 扫描器没跑成（词表缺失）→ 落 pending，不能当成"通过"                                                                     0.17s  
+  ✓ it A1 · 评分/标题/正文越界 → 422，不落表                                                                                 0.17s  
+  ✓ it A1 · 附件上限：最多 3 张、单张 ≤5MB、只收图片；带图转人工复核                                                                     0.25s  
+  ✓ it A1 · 未登录 → 401，不落表                                                                                        0.21s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillDeliveryCompensationStep10Test
+  ✓ it keeps both execution gates fail closed without consuming a budget                                         0.16s  
+  ✓ it records one durable cycle and preserves unrelated meta across repeated exceptions                         0.16s  
+  ✓ it records a safe channel key for unknown channel diagnostics                                                0.17s  
+  ✓ it re-inspects terminal paid orders and shares the callback alert dedup key                                  0.18s  
+  ✓ it inspects without writing or calling the delivery channel                                                  0.32s  
+  ✓ it requires a matching paid transaction rather than only processing status                                   0.18s  
+  ✓ it does not accept a payment with the wrong amount                                                           0.17s  
+  ✓ it waits for payment and refuses terminal orders without charging an attempt with ('pending', 'WAITING_PAYM… 0.16s  
+  ✓ it waits for payment and refuses terminal orders without charging an attempt with ('pending_payment', 'WAIT… 0.16s  
+  ✓ it waits for payment and refuses terminal orders without charging an attempt with ('canceled', 'ORDER_TERMI… 0.17s  
+  ✓ it waits for payment and refuses terminal orders without charging an attempt with ('closed', 'ORDER_TERMINA… 0.17s  
+  ✓ it waits for payment and refuses terminal orders without charging an attempt with ('fraud', 'ORDER_TERMINAL… 0.16s  
+  ✓ it refuses every after-sale history including a rejected request without restoring frozen rights with ('app… 0.18s  
+  ✓ it refuses every after-sale history including a rejected request without restoring frozen rights with ('rev… 0.17s  
+  ✓ it refuses every after-sale history including a rejected request without restoring frozen rights with ('app… 0.18s  
+  ✓ it refuses every after-sale history including a rejected request without restoring frozen rights with ('ref… 0.17s  
+  ✓ it refuses every after-sale history including a rejected request without restoring frozen rights with ('rej… 0.17s  
+  ✓ it blocks native item refunds and cancellations with ('qty_refunded')                                        0.14s  
+  ✓ it blocks native item refunds and cancellations with ('qty_canceled')                                        0.15s  
+  ✓ it never reopens revoked expired or expiring entitlements with ('revoked')                                   0.15s  
+  ✓ it never reopens revoked expired or expiring entitlements with ('expired')                                   0.16s  
+  ✓ it never reopens revoked expired or expiring entitlements with ('expiring')                                  0.15s  
+  ✓ it honors the kill switch rather than recovering blocked app rights                                          0.17s  
+  ✓ it leaves agent trial and non-exception business failures out of the automatic scope                         0.14s  
+  ✓ it recovers app pending_bind once while preserving license expiry and counters                               0.22s  
+  ✓ it shares a maximum of three attempts across repeated entry points and persistent failures                   0.29s  
+  ✓ it reconciles a saved app grant after diagnostic failure without redelivery or consuming another attempt an… 0.25s  
+  ✓ it records ok=false as manual rather than silently clearing the technical failure                            0.19s  
+  ✓ it rejects duplicate execution during a live lease and keeps consumed crash attempts                         0.20s  
+  ✓ it marks one dispatch until expiry even when afterCommit is held by the test transaction                     0.20s  
+  ✓ it never manufactures an entitlement during inspection of a missing ID                                       0.11s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillDeliveryStep10Test
+  ✓ it Step 10 keeps authorization creation on an unpaid order and treats waiting for a device as normal         0.25s  
+  ✓ it Step 10 isolates a first item channel exception and still delivers the second skill                       0.23s  
+  ✓ it Step 10 isolates a failure before authorization creation instead of abandoning later items                0.25s  
+  ✓ it Step 10 records an explicit false delivery result as failure without marking delivery complete            0.18s  
+  ✓ it Step 10 does not turn a duplicate order event into another initial attempt or erase its prior failure     0.23s  
+  ✓ it Step 10 skips already delivered items and preserves current purchased rights on duplicate order events w… 0.17s  
+  ✓ it Step 10 skips already delivered items and preserves current purchased rights on duplicate order events w… 0.19s  
+  ✓ it Step 10 app channel itself does not overwrite a delivered active entitlement with an old context device   0.15s  
+  ✓ it Step 10 preserves unrelated metadata written while the channel runs instead of replacing it from an old…  0.19s  
+  ✓ it Step 10 leaves an explicit failure for an unregistered channel without claiming successful delivery       0.18s  
+  ✓ it Step 10 binds an entitlement with an exhausted failure cycle without attempting delivery or replacing it… 0.23s  
+  ✓ it Step 10 reports a false channel result after binding as delivery failure while preserving the binding     0.20s  
+  ✓ it Step 10 records unknown-channel binding failures without dropping unrelated metadata                      0.22s  
+  ✓ it Step 10 device registration may claim a failed entitlement but cannot restart its failure cycle           0.28s  
+  ✓ it Step 10 device registration skips an expired pending entitlement while claiming another usable item       0.28s  
+  ✓ it Step 10 installation confirmation cannot turn an unresolved delivery failure into an active entitlement   0.21s  
+  ✓ it Step 10 installation confirmation preserves other metadata and stays idempotent after recording installa… 0.24s  
+  ✓ it Step 10 rolls back activation and installation metadata when writing the installation fact fails          0.23s  
+  ✓ it Step 10 allows confirmation after successful compensation while retaining the completed retry history     0.27s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillDownloadStep10Test
+  ✓ it Step 10 streams the private package and changes only download statistics                                  0.24s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('revoked', 403, 'E… 0.21s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('expired', 403, 'E… 0.20s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('unpaid', 409, 'EN… 0.20s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('closed', 409, 'EN… 0.20s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('trial without ord… 0.19s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('missing asset', 4… 0.22s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('non-file asset',…  0.21s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('missing file', 40… 0.21s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('another version',… 0.22s  
+  ✓ it Step 10 rejects invalid downloads without changing metadata or activation usage with ('another customer'… 0.20s  
+  ✓ it Step 10 preserves download kill-switch strength semantics with ('block_new', false)                       0.20s  
+  ✓ it Step 10 preserves download kill-switch strength semantics with ('block_all', true)                        0.21s  
+  ✓ it Step 10 preserves download kill-switch strength semantics with ('force_uninstall', true)                  0.21s  
+  ✓ it Step 10 preserves download kill-switch strength semantics with ('force_rollback', true)                   0.22s  
+  ✓ it P2 checks actual payment, customer report, per-item acceptance, replay, rectification and refund with ('… 0.97s  
+  ✓ it P2 checks actual payment, customer report, per-item acceptance, replay, rectification and refund with ('… 0.81s  
+  ✓ it P2 HTTP 内部登记到管理员复核再到客户查验，换包失效                                                                             0.41s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\TrialFlowB3Test
+  ✓ it B-3 · 发起试用 → 落一条 meta.trial 的 20 分钟授权，并直接下发                                                               0.24s  
+  ✓ it B-3 · 人工通道技能 → 试用被拒（TRIAL_CHANNEL_UNSUPPORTED），不落授权                                                       0.18s  
+  ✓ it B-3 · 7 天冷却内重复试用 → TRIAL_LIMIT_REACHED                                                                    0.24s  
+  ✓ it B-3 · 已买断该技能 → TRIAL_ALREADY_OWNED（不重复发临时授权）                                                              0.18s  
+  ✓ it B-3 · 设备不属于本人 → 404 DEVICE_NOT_FOUND                                                                      0.19s  
+  ✓ it B-3 · 设备未确权（只有自报登记）→ DEVICE_BINDING_MISSING                                                               0.19s  
+  ✓ it B-3 · 回收 job：到期试用 → expiring + 一条 operation=6 回收任务                                                        0.19s  
+  ✓ it B-3 · 回收成功（设备回报）→ 授权落 expired                                                                             0.22s  
+  ✓ it B-3 · 从未装到设备（无 device）→ 无需回收，直接终态 expired                                                                 0.15s  
+  ✓ it B-3 · 回收 job 只碰试用：到期的**买断**授权（带订单号）原样不动                                                                   0.17s  
+  ✓ it B-3 · dry-run 只统计、不写库                                                                                     0.18s  
+  ✓ it P2 在 1199 秒放行，1200 秒立刻拒绝，重复扫描与回执只回收一次                                                                     0.27s  
+  ✓ it P2 无文件或损坏文件不能开通试用或消耗试用期 with (true)                                                                       0.21s  
+  ✓ it P2 无文件或损坏文件不能开通试用或消耗试用期 with (false)                                                                      0.19s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Deploy\AgentEntitlementCheckTest
+  ✓ it A5-E-01 有效且已支付的授权 → allowed=true，返回授权信息                                                                   0.21s  
+  ✓ it A5-E-02 已吊销 → allowed=false / REVOKED                                                                     0.20s  
+  ✓ it A5-E-03 已过期 → allowed=false / EXPIRED                                                                     0.17s  
+  ✓ it A5-E-04 订单未支付 → allowed=false / NOT_PAID                                                                  0.15s  
+  ✓ it A5-E-05 指定版本与授权版本不符 → VERSION_MISMATCH；授权版本为空（跟随最新）则放行                                                    0.25s  
+  ✓ it A5-E-06 设备未绑定到 devices 行 → DEVICE_NOT_BOUND（不能证明归属）                                                       0.15s  
+  ✓ it A5-E-07 没有该技能的授权 → NO_ENTITLEMENT                                                                         0.15s  
+  ✓ it A5-E-08 设备不存在 → 404，而不是"未授权"                                                                              0.14s  
+  ✓ it P2 exact entitlement cannot be substituted by a different valid purchase                                  0.20s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Deploy\SkillDeliveryRevocationTest
+  ✓ it B7 · approved + build_key/source_digest/profile 全对齐 → 返回该产物                                               0.14s  
+  ✓ it B7 · 撤销后 fail-closed（即使 build_key/profile 仍匹配）                                                            0.14s  
+  ✓ it B7 · release 的 build_key 与产物不一致 → 拒绝（旧快照 / 被替换）                                                           0.14s  
+  ✓ it B7 · release 的 source_digest 与产物不一致 → 拒绝（旧 generation）                                                    0.12s  
+  ✓ it B7 · profile 摘要过期 → 拒绝                                                                                    0.13s  
+  ✓ it B7 · source 资产绝不能作为可交付成品                                                                                  0.13s  
+  ✓ it B7 · 跨机型请求 → 拒绝                                                                                           0.13s  
+  ✓ it B7 · 无 release 的产物 → 拒绝                                                                                   0.12s  
+  ✓ it B7 · 旧 generation 仍按旧快照交付，新 generation 未审核则拒绝                                                             0.14s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Dev\DeveloperPortalDeepClosedLoopTest
+  ✓ it 支持创建带完整三级参数的版本并在草稿态更新配置，审核中或已发布态返回 409 拒绝修改                                                               0.74s  
+  ✓ it 支持开发者自检下载已上传技能包、草稿态移除交付物及登记机型适配验证证据（自动钉住产物 SHA-256）                                                       0.65s  
+  ✓ it 通知中心一键全部标记已读仅作用于本人开发者收件箱，不触碰买家通知或他人通知                                                                     0.82s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillMarketClosureStep12Test
+  ✓ it 聚合与分类商品列表在分页前排除没有发布版本的技能，正常硬件保留                                                                           1.42s  
+  ✓ it 详情和版本直链拒绝草稿技能，不影响硬件详情                                                                                     0.68s  
+  ✓ it 类别被移除的历史技能不能绕过购买资格，旧买断下载策略由原测试继续覆盖                                                                        0.38s  
+  ✓ it 上架到归档后，从聚合搜索详情购买同时消失                                                                                      0.68s  
+  ✓ it 技能伪装成其它订单类型被拒绝且不建单 with ('buy')                                                                           0.37s  
+  ✓ it 技能伪装成其它订单类型被拒绝且不建单 with ('rent')                                                                          0.37s  
+  ✓ it 技能伪装成其它订单类型被拒绝且不建单 with ('accessory')                                                                     0.36s  
+  ✓ it 技能伪装成其它订单类型被拒绝且不建单 with ('plan')                                                                          0.34s  
+  ✓ it 技能伪装成其它订单类型被拒绝且不建单 with ('custom')                                                                        0.35s  
+  ✓ it 游客改写订单类型也不能购买技能                                                                                           0.35s  
+  ✓ it 真实已发布技能保持能够下单并按服务端目录价计价                                                                                   0.72s  
+  ✓ it 混入不可售技能的多商品单整体拒绝，不产生半张订单                                                                                  0.54s  
+  ✓ it 购物车加入时也校验技能发布资格                                                                                           0.36s  
+  ✓ it 已加入购物车的技能撤回发布后，最终结账再次拒绝且不建单                                                                               0.57s  
+  ✓ it 分页连续返回真实技能，末页不再显示加载更多                                                                                     0.55s  
+  ✓ it 筛选元数据不将仅展示机型当作可交付机型推荐                                                                                     0.15s  
+  ✓ it 当前购买判断读取本事务刚更新的版本状态                                                                                       0.34s  
+  ✓ it 不可公开或价格缺失的发布技能不能被展示成免费供给或继续购买 with dataset "hidden"                                                       0.40s  
+  ✓ it 不可公开或价格缺失的发布技能不能被展示成免费供给或继续购买 with dataset "disabled"                                                     0.40s  
+  ✓ it 不可公开或价格缺失的发布技能不能被展示成免费供给或继续购买 with dataset "missing-price"                                                0.39s  
+  ✓ it 不可公开或价格缺失的发布技能不能被展示成免费供给或继续购买 with dataset "negative-price"                                               0.40s  
+  ✓ it 真实零元技能保持免费而不是被当作价格缺失                                                                                      1.05s  
+  ✓ it 回退到旧发布版后，超过二十条归档历史也不能挤掉当前可购买版本                                                                            0.40s  
+  ✓ it P2 HTTP 重提同单、未核销屏蔽授权、双人核销后同一订单行只发放一次                                                                      0.97s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Payment\SkillDownloadPaywallTest
+  ✓ it 未付款（订单 pending）→ 下载被拒 409                                                                                 0.19s  
+  ✓ it 支付成功后（订单 processing）→ 付费墙放行（不再 409，走到交付物查找）                                                               0.17s  
+  ✓ it isOrderPaid：只有 processing / completed 为真，pending / canceled / 无订单为假                                       0.18s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Deploy\AgentDesiredStateTest
+  ✓ it A4-D-01 有效授权 + 已发布版本 → desired 含该技能，actual 为空 → drift.missing                                             0.23s  
+  ✓ it A4-D-02 实际已装同一版本 → 无 drift                                                                                0.20s  
+  ✓ it A4-D-03 实际版本落后 → version_mismatch；实际多出的技能 → extra（不自动卸载）                                                  0.23s  
+  ✓ it A4-D-04 未支付 / 未发布版本的授权不进入 desired                                                                         0.22s  
+  ✓ it A4-D-05 auto_converge 默认关闭：只报告，不建任务                                                                       0.19s  
+  ✓ it A4-D-06 auto_converge 打开：仅对有 agent 通道 + 有包哈希的缺失项建任务，且幂等                                                   0.26s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\EntitlementIndexD5Test
+  ✓ it D5 · 迁移三个索引都在表上                                                                                           0.13s  
+  ✓ it D5 · 唯一键建在 license_key 单列上,且是唯一索引                                                                         0.11s  
+  ✓ it D5 · order_id / expires_at 是普通索引(不是唯一键)                                                                   0.12s  
+  ✓ it D5 · 重复的 license_key 被数据库拒绝                                                                               0.12s  
+  ✓ it D5 · 多行 NULL license_key 可以共存(未下发的授权不被约束挡住)                                                               0.12s  
+  ✓ it D5 · 空串不算 NULL —— 它会被唯一键挡住(所以代码里必须写 null 而不是空串)                                                           0.11s  
+  ✓ it D5 · 迁移文件已登记(migrate:status 里不是 Pending)                                                                  0.14s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillDeliveryAuditRotationStep10Test
+  ✓ it rotates every issue category past the first 100 and revisits failures without treating cache as sent sta… 0.42s  
+  ✓ it rotates every issue category past the first 100 and revisits failures without treating cache as sent sta… 0.30s  
+  ✓ it rotates every issue category past the first 100 and revisits failures without treating cache as sent sta… 0.39s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\ConfirmInstallIdempotencyTest
+  ✓ it 连发两次 confirm-install → activations 只 +1(幂等)                                                               0.21s  
+  ✓ it 第二次调用返回幂等标记,且状态不变                                                                                         0.21s  
+  ✓ it max_activations=1 且已用满 → 第二次安装被拒 409,状态不变                                                                 0.19s  
+  ✓ it max_activations 未超限时放行并读到上限之内                                                                             0.20s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillBindingSourceTest
+  ✓ it bindDevice：历史设备（无 binding）在这里自愈 —— 补建 binding 并回填 devices.binding_id                                      0.20s  
+  ✓ it bindDevice：binding 归属他人时拒绝（哪怕 devices 表说是你的）                                                              0.17s  
+  ✓ it confirmInstall：记录 did 与确权状态，并同样触发自愈                                                                       0.21s  
+  ✓ it mine：如实透出设备真相源（binding / registration_only）                                                               0.20s  
+  ✓ it 兼容性校验是只读的：GET 不会偷偷补建 binding，但会如实提示未确权                                                                    0.17s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillActivationDisplayStep10Test
+  ✓ it Step 10 lists activation usage from the entitlement and clamps finite remaining usage with dataset "fini… 0.22s  
+  ✓ it Step 10 lists activation usage from the entitlement and clamps finite remaining usage with dataset "unli… 0.21s  
+  ✓ it Step 10 lists activation usage from the entitlement and clamps finite remaining usage with dataset "zero… 0.21s  
+  ✓ it Step 10 lists activation usage from the entitlement and clamps finite remaining usage with dataset "exha… 0.24s  
+  ✓ it Step 10 lists activation usage from the entitlement and clamps finite remaining usage with dataset "hist… 0.20s  
+  ✓ it Step 10 keeps other customers activation records out of the mine response                                 0.20s  
+  ✓ it Step 10 refreshes activation usage after install and preserves unlimited semantics with dataset "finite"  0.24s  
+  ✓ it Step 10 refreshes activation usage after install and preserves unlimited semantics with dataset "unlimit… 0.28s  
+  ✓ it Step 10 enforces the displayed limit and leaves active confirmation idempotent                            0.27s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\SkillDeliveryWriterLocksStep10Test
+  ✓ it approves and settles in the shared row lock order while keeping the gateway outside its preparation tran… 0.17s  
+  ✓ it native refunds lock the real order before item writes without changing entitlement policy                 0.22s  
+  ✓ it settles a refund after locking order item entitlement and after-sale before the refund row                0.15s  
+  ✓ it rejects an item outside the locked native order and rolls back the refund header                          0.15s  
+  ✓ it locks the real product for engage and lift and dispatches force work after its short transaction          0.16s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Deploy\SkillFullChainEndToEndTest
+  ✓ it PackageInspector：app/composite 技能允许合规 .py/.sh 脚本，但拦截高危破坏指令与 motion 脚本夹带                                   0.13s  
+  ✓ it 全链路闭环：开发者上传标准 .skill → L0/L2 审核上架 → 买家下单/未付拦截/模拟支付/下载 → Agent 验签下载落盘解压与启停卸载                               2.43s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\Deploy\KillSwitchScopeTest
+  ✓ it S-5 · 在线设备的卸载任务立即进入可被拉取的状态(不是 pending_online)                                                             0.19s  
+  ✓ it S-5 · 离线设备的卸载任务落 pending_online,统计离线 +1、在线不加                                                              0.14s  
+  ✓ it S-5 · 人工通道安装的设备计为"无法自动卸载",且不建 agent 卸载任务                                                                  0.14s  
+  ✓ it S-5 · C 端自报安装 → install_record.channel 与该授权的 delivery_channel 一致                                          0.23s  
+  ✓ it S-5 · 历史 channel=null 的行:跑熔断后仍是 null(不冒充人工通道)                                                             0.13s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\API\AgentV2ExecutionTest
+  ✓ it 旧 Agent 轮询时过滤掉 OP_EXECUTE(7) 与 OP_CANCEL_EXECUTION(8)                                                     0.18s  
+  ✓ it OP_EXECUTE 执行成功仅更新 SkillExecution 状态，绝不污染 InstallRecord                                                   0.14s  
+  ✓ it POST api/agent/evt 对执行事实幂等入账，并拒绝同键异载荷                                                                     0.27s  
+  ✓ it POST api/agent/evt 拒绝没有停止证据的执行成功                                                                          0.17s  
+  ✓ it 取消请求不是物理停止，UNKNOWN 终态不被迟到成功静默改写                                                                           0.22s  
+  ✓ it POST api/agent/ack 支持端云双向事件确认                                                                             0.16s  
+  ✓ it POST api/agent/reconcile 端侧安装事实与云端记录准确对账                                                                  0.19s  
+  ✓ it 旧 event_seq 不得覆盖新 event_seq                                                                               0.19s  
+  ✓ it 客户侧能够发起技能执行与取消，流转为 OP 7/8 任务                                                                              0.24s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\SkillDelivery\AgentChannelS15Test
+  ✓ it S-15 · 注册表能解析 agent 通道，keys() 含 agent（不再抛）                                                                0.12s  
+  ✓ it S-15 · 试用流程产出的授权 delivery_channel=agent，deliver() 返回 ok（有下发任务）                                            0.18s  
+  ✓ it S-15 · 没有下发任务的 agent 授权 → deliver() 返回 fail（不许假装成功）                                                       0.15s  
+  ✓ it S-15 · 只有回收任务的 agent 授权 → 仍判 fail（回收不是交付）                                                                 0.13s  
+  ✓ it S-15 · revoke() 把授权置 revoked，且重复调用不炸                                                                      0.14s  
+  ✓ it S-15 · label() 显示「Agent 下发」，不再回退成裸 key                                                                    0.11s  
+
+   PASS  Packages\Webkul\Shop\tests\Feature\SkillAudit\SupplyChainFieldsTest
+  ✓ it 开发者提审 → manifest 声明的 delivery_channels / risk_level / pricing_mode 落库（原先恒 NULL）                           0.53s  
+  ✓ it 端到端：开发者技能声明了 agent 通道 → C 端试用接口不再以「未声明通道」拒绝                                                               0.82s  
+  ✓ it 对照：包只声明 manual 通道 → 试用仍被拒（证明这条闸门没被本次改动拆掉）                                                                 0.81s  
+  ✓ it 风险告知：落库的 risk_level=medium 能让 RiskDisclosureService 给出中风险分级文案                                             0.73s  
+  ✓ it 提审的 manifest 没声明这些字段时 → 不把已有值写成 NULL（旧声明被保留）                                                              0.48s  
+  ✓ it 文件类交付物在盘上不存在 → 发布被拒（ASSET_FILE_MISSING），版本仍 in_review、商品不可售、市场搜不到                                         0.55s  
+  ✓ it 文件缺失的报错要说清是哪个交付物的哪个文件（运营据此重传）                                                                             0.51s  
+  ✓ it 只有非文件类交付物（cloud_config）的版本仍可发布 —— 没有误伤不落盘的载体                                                              0.81s  
+  ✓ it 运营后台通道：文件缺失同样被拦，闪出「交付物文件」语义并留在商品编辑页（不是"审核没过"）                                                             0.53s  
+
+  Tests:    264 passed (1610 assertions)
+  Duration: 82.90s
+

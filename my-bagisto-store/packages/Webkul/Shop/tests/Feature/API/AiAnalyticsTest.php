@@ -74,17 +74,60 @@ it('AI-EVENT · event_id 去重，重复上报不会重复计数', function () {
     expect(AiAnalyticsEvent::query()->count())->toBe(1);
 });
 
-it('AI-EVENT · 未登记事件名被拒绝', function () {
+it('AI-EVENT · 未登记事件名被丢弃，同批合法事件照常入库', function () {
     postJson(route('shop.api.ai.events.store'), [
         'events' => [[
             'event_id'    => 'evt-invalid-1',
             'event_name'  => 'raw_prompt_capture',
             'occurred_at' => now()->toIso8601String(),
+        ], [
+            'event_id'    => 'evt-valid-1',
+            'event_name'  => 'ai_human_service_click',
+            'occurred_at' => now()->toIso8601String(),
+            'properties'  => ['source' => 'ai'],
         ]],
-    ])->assertStatus(422)
+    ])->assertOk()
+        ->assertJsonPath('accepted', 1)
+        ->assertJsonPath('rejected', 1);
+
+    expect(AiAnalyticsEvent::query()->count())->toBe(1)
+        ->and(AiAnalyticsEvent::query()->first()->event_name)->toBe('ai_human_service_click');
+});
+
+it('AI-EVENT · 信封非法（空批/超批）仍按请求本身非法拒绝', function () {
+    postJson(route('shop.api.ai.events.store'), ['events' => []])
+        ->assertStatus(422)
         ->assertJsonPath('code', 'VALIDATION_ERROR');
 
+    postJson(route('shop.api.ai.events.store'), [
+        'events' => array_fill(0, 21, [
+            'event_id'    => 'evt-overflow',
+            'event_name'  => 'ai_page_view',
+            'occurred_at' => now()->toIso8601String(),
+        ]),
+    ])->assertStatus(422);
+
     expect(DB::table('ai_analytics_events')->count())->toBe(0);
+});
+
+it('AI-EVENT · 属性超过上限只裁剪不整批拒绝', function () {
+    $properties = [];
+    foreach (range(1, 30) as $index) {
+        $properties['k'.$index] = 'v'.$index;
+    }
+
+    postJson(route('shop.api.ai.events.store'), [
+        'events' => [[
+            'event_id'    => 'evt-props-1',
+            'event_name'  => 'ai_page_view',
+            'occurred_at' => now()->toIso8601String(),
+            'properties'  => $properties,
+        ]],
+    ])->assertOk()->assertJsonPath('accepted', 1);
+
+    $stored = AiAnalyticsEvent::query()->first();
+    expect($stored->properties)->toBeArray()
+        ->and(count($stored->properties))->toBeLessThanOrEqual(20);
 });
 
 it('AI-EVENT · 报表输出计数与核心漏斗', function () {

@@ -14,6 +14,26 @@ use function Pest\Laravel\postJson;
 
 function s12MarketProduct(?string $versionStatus = 'published', string $slug = 'skill')
 {
+    $categoryId = DB::table('category_translations')->where('slug', $slug)->value('category_id');
+
+    if (! $categoryId) {
+        $categoryId = DB::table('categories')->insertGetId([
+            'status'     => 1,
+            '_lft'       => 1,
+            '_rgt'       => 2,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('category_translations')->insert([
+            'category_id' => $categoryId,
+            'locale_id'   => DB::table('locales')->value('id') ?: 1,
+            'locale'      => 'en',
+            'name'        => 'Step 10 skill',
+            'slug'        => $slug,
+        ]);
+    }
+
     $category = Category::whereHas('translations', fn ($q) => $q->where('slug', $slug))->firstOrFail();
     $product = (new ProductFaker)->getSimpleProductFactory()->hasAttached($category)->create();
     if ($versionStatus !== null) {
@@ -175,7 +195,10 @@ it('真实零元技能保持免费而不是被当作价格缺失', function () {
     $detail = getJson(route('shop.api.products.show', $product->id))->assertOk();
     expect((float) $detail->json('data.prices.final.price'))->toBe(0.0);
     $this->actingAs(s12Customer(), 'customer');
-    postJson(route('shop.api.tob-order.store'), s12OrderPayload($product->id))->assertOk()->assertJsonPath('success', true)->assertJsonPath('grand_total', 0);
+    $result = postJson(route('shop.api.tob-order.store'), s12OrderPayload($product->id))->assertOk()
+        ->assertJsonPath('success', true)->assertJsonPath('grand_total', 0);
+    $e = \Webkul\Shop\Models\SkillEntitlement::where('order_id', $result->json('order_id'))->sole();
+    expect($e->isOrderPaid())->toBeTrue()->and($e->granted_at)->not->toBeNull();
 });
 
 it('回退到旧发布版后，超过二十条归档历史也不能挤掉当前可购买版本', function () {
@@ -187,4 +210,41 @@ it('回退到旧发布版后，超过二十条归档历史也不能挤掉当前�
     }
     $response = getJson(route('shop.api.skill-catalog.versions', $product->id))->assertOk()->assertJsonPath('current_version_id', $current->id);
     expect(collect($response->json('data'))->pluck('id')->all())->toContain($current->id);
+});
+
+it('P2 HTTP 重提同单、未核销屏蔽授权、双人核销后同一订单行只发放一次', function () {
+    config(['app.currency' => 'CNY']);
+    DB::table('currencies')->insertOrIgnore(['code' => 'CNY', 'name' => 'Yuan', 'symbol' => '¥']);
+    $product = s12MarketProduct();
+    $customer = s12Customer();
+    $this->actingAs($customer, 'customer');
+    $payload = s12OrderPayload($product->id) + ['submission_key' => 'QA-P2-'.bin2hex(random_bytes(10))];
+    $create = route('shop.api.tob-order.store');
+    $receipt = postJson($create, $payload)->assertOk();
+    $id = $receipt->json('order_id');
+    postJson($create, $payload)->assertOk()->assertJsonPath('order_id', $id);
+    postJson($create, array_replace($payload, ['qty' => 2]))->assertStatus(409);
+    $e = \Webkul\Shop\Models\SkillEntitlement::where('order_id', $id)->sole();
+    $detail = route('shop.api.customers.orders.show', $id);
+    expect($e->granted_at)->toBeNull()->and($e->isOrderPaid())->toBeFalse();
+    getJson($detail)->assertOk()->assertJsonPath('data.items.0.skill_status', 'payment_pending')
+        ->assertJsonPath('data.items.0.license_key', null);
+    expect(DB::table('orders')->find($id)->order_currency_code)->toBe('CNY');
+    $actor = \Webkul\User\Models\Admin::factory()->create(['role_id' => 1, 'status' => 1]);
+    $other = \Webkul\User\Models\Admin::factory()->create(['role_id' => 1, 'status' => 1]);
+    $this->actingAs($actor, 'admin');
+    $data = ['kind' => 'order', 'subject_id' => $id, 'amount_cents' => (int) round($receipt->json('grand_total') * 100),
+        'payment_ref' => testUniqueNo('OFF'), 'occurred_at' => now()->subMinute()->toDateTimeString()];
+    $record = postJson(route('admin.sales.orders.record'), $data)->assertOk()->assertJsonPath('data.state', 'pending');
+    $review = route('admin.sales.orders.review', $record->json('data.id'));
+    postJson($review, ['decision' => 'approve'])->assertStatus(422);
+    expect($e->fresh()->granted_at)->toBeNull();
+    $this->actingAs($other, 'admin');
+    postJson($review, ['decision' => 'approve'])->assertOk()->assertJsonPath('data.state', 'approved');
+    postJson($review, ['decision' => 'approve'])->assertOk();
+    $paid = \Webkul\Shop\Models\SkillEntitlement::where('order_id', $id)->sole();
+    expect($paid->id)->toBe($e->id)->and($paid->granted_at)->not->toBeNull()->and($paid->isOrderPaid())->toBeTrue();
+    $this->actingAs($customer, 'customer');
+    getJson($detail)->assertOk()->assertJsonPath('data.items.0.license_key', $paid->license_key);
+    getJson(route('shop.api.skills.mine'))->assertOk()->assertJsonPath('data.0.usable', true);
 });

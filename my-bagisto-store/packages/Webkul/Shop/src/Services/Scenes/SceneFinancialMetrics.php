@@ -7,6 +7,44 @@ use Illuminate\Support\Facades\DB;
 /** 运营收款口径：报价凭证为原始事实，项目快照为副本，项目后收款为新增事实。 */
 class SceneFinancialMetrics
 {
+    /** 项目收退核对，不推算商户应付、成本或实际打款。 */
+    public function projectAccount(object $project): array
+    {
+        $quote = SceneWorkflow::requireRow('scene_quotes', $project->quote_id, false);
+        $cash = $this->summarize([$quote->id], [$project]);
+        $lines = DB::table('scene_quote_items')->where('quote_id', $quote->id)->orderBy('line_no')->get();
+        $link = DB::table('scene_order_links')->where('project_id', $project->id)->first();
+        $orders = DB::table('scene_order_parts')->where('quote_id', $quote->id)->pluck('order_id');
+        if ($link) {
+            $orders->push($link->order_id);
+        }
+        $orderTotal = (int) round(DB::table('orders')->whereIn('id', $orders)->sum('grand_total') * 100);
+        $total = (int) $quote->total_minor + (int) $quote->deposit_minor;
+        $delta = $total - (int) $lines->sum('line_minor');
+        $records = DB::table('scene_commercial_records')->where('project_id', $project->id)
+            ->whereIn('kind', ['refund_due', 'refund_receipt'])->get();
+        $verified = $records->filter(fn ($r) => $r->reviewed_at && $r->reviewed_by && $r->reviewed_by !== $r->recorded_by);
+        $unknown = $quote->deposit_minor && $verified->contains(fn ($r) => $r->deposit_minor === null);
+        $due = $verified->where('kind', 'refund_due')->sum('deposit_minor');
+        $returned = $verified->where('kind', 'refund_receipt')->sum('deposit_minor');
+        $pending = $cash['total_refund_due_minor'] - $cash['total_refund_receipt_minor'];
+        $hold = ! $link || $delta || $orderTotal !== $total || $cash['requires_reconciliation']
+            || $cash['duplicate_receipt_records'] || $cash['total_payment_receipt_minor'] !== $total
+            || $project->payment_state !== 'offline_verified' || $project->state !== 'accepted' || $project->open_dispute
+            || $unknown || $pending || $verified->count() !== $records->count() || $returned !== (int) $quote->deposit_minor
+            || $due !== $returned || DB::table('scene_reservations')->where('quote_id', $quote->id)
+                ->whereNull('returned_at')->where('state', 'confirmed')->whereIn('resource_id',
+                    DB::table('scene_resources')->select('id')->whereIn('kind', ['robot', 'accessory']))->exists()
+            || DB::table('scene_service_tickets')->where('project_id', $project->id)->where('state', '!=', 'resolved')->exists();
+        return [
+            'cash_in_minor' => $cash['total_payment_receipt_minor'], 'refund_due_minor' => $cash['total_refund_due_minor'],
+            'refund_paid_minor' => $cash['total_refund_receipt_minor'], 'deposit_minor' => (int) $quote->deposit_minor,
+            'deposit_due_minor' => $unknown ? null : (int) $due, 'deposit_returned_minor' => $unknown ? null : (int) $returned,
+            'net_cash_minor' => $cash['net_cash_received_minor'], 'quote_line_delta_minor' => $delta,
+            'quote_order_delta_minor' => $total - $orderTotal, 'requires_review' => $hold,
+        ];
+    }
+
     public function summarize(array $quoteIds, array $projects): array
     {
         $amounts = ['payment_receipt' => 0, 'refund_due' => 0, 'refund_receipt' => 0, 'pending_refund_due' => 0];

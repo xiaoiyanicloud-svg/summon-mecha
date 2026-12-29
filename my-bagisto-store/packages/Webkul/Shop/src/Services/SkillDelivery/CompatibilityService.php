@@ -20,8 +20,7 @@ use Webkul\Shop\Models\SkillVersion;
  *   compatible        交付通道层面"装得上":技能声明通道 ∩ 机型可用通道(∩ 设备在线状态仅提示)。
  *                     它只说明**这条路能走**,不说明这份产物在该机型上被验证过。
  *   adaptation_status 适配证据层面"验证到哪一步":
- *                     verified_match        真机上报 + 安装验证 + 匹配,且证据钉住的产物/机型
- *                                           与**当前要交付的那一份**一致;
+ *                     verified_match        当前设备、环境和文件通过有效期内的平台独立安装复核。
  *                     needs_confirmation    只有仿真/静态/人工类证据(或真机的非安装类验证);
  *                     mismatch              存在明确冲突(机型不在声明范围、固件低于下限、
  *                                           当前产物有"不匹配"结论);
@@ -43,7 +42,7 @@ class CompatibilityService
     public const STATUS_UNVERIFIED = 'unverified';
 
     public const STATUS_LABELS = [
-        self::STATUS_VERIFIED           => '本机型已通过安装验证',
+        self::STATUS_VERIFIED           => '此设备与当前包已独立复核安装',
         self::STATUS_NEEDS_CONFIRMATION => '有参考资料,尚需本机确认',
         self::STATUS_MISMATCH           => '与已声明/已记录条件冲突',
         self::STATUS_UNVERIFIED         => '尚未验证',
@@ -163,18 +162,20 @@ class CompatibilityService
 
         $notes = array_values(array_unique(array_merge($notes, $adaptation['notes'])));
 
-        $compatible = $channels !== [];
+        $compatible = $channels !== [] && $adaptation['status'] !== self::STATUS_MISMATCH;
 
         return [
             // ── 交付通道:装不装得上 ──
             'compatible' => $compatible,
             'reason'     => $compatible
-                ? '兼容。'
-                : '无可用通道(该技能声明的交付方式与你的机型不匹配)。',
+                ? '存在交付通道，具体适配结论见下方。'
+                : '交付通道不可用或适配条件存在冲突。',
             'channels'   => $channels,
             'notes'      => $notes,
             'model'      => $modelCode,
             // ── 适配证据:验证到哪一步(与上面那个结论正交) ──
+            'review_level' => $adaptation['review_level'],
+            'verification_subject' => $adaptation['verification_subject'],
             'adaptation_status' => $adaptation['status'],
             'adaptation_label'  => self::STATUS_LABELS[$adaptation['status']],
             'checks'            => $adaptation['checks'],
@@ -200,6 +201,7 @@ class CompatibilityService
         $gaps = [];
         $notes = [];
 
+        $reviewed = false;
         $status = self::STATUS_UNVERIFIED;
 
         // ── 1) 清单声明 ──
@@ -389,9 +391,8 @@ class CompatibilityService
                 }
             } else {
                 $conflict = $pinned->first(fn (SkillCompatibilityEvidence $e) => $e->result === SkillCompatibilityEvidence::RESULT_MISMATCH);
-                $verified = $pinned->first(fn (SkillCompatibilityEvidence $e) => $e->source === SkillCompatibilityEvidence::SOURCE_DEVICE
-                    && $e->evidence_type === SkillCompatibilityEvidence::EVIDENCE_INSTALL
-                    && $e->result === SkillCompatibilityEvidence::RESULT_MATCH);
+                $verified = $declaredEntry && $asset ? $pinned->first(fn ($e) => app(SkillEvidenceReview::class)
+                    ->valid($e, $version, $asset, $binding, $modelCode, $firmware, $snapshot)) : null;
                 $matched = $pinned->first(fn (SkillCompatibilityEvidence $e) => $e->result === SkillCompatibilityEvidence::RESULT_MATCH);
 
                 if ($conflict) {
@@ -408,7 +409,7 @@ class CompatibilityService
                         'evidence',
                         '适配证据',
                         'pass',
-                        '真机安装验证通过(上报来源不可被平台独立核验)。',
+                        '平台独立复核了当前设备与产物的安装证据，任务运行和客户验收另计。',
                     );
 
                     // 设备未确权时,不能把"这个机型组合验证过"说成"你这台已验证"。
@@ -423,7 +424,8 @@ class CompatibilityService
                         $checks[] = $this->entry('device', '设备确权', 'pass', '设备已确权。');
 
                         if ($status !== self::STATUS_MISMATCH) {
-                            $status = self::STATUS_VERIFIED;
+                            $reviewed = true;
+                        $status = self::STATUS_VERIFIED;
                         }
                     }
                 } elseif ($matched) {
@@ -433,7 +435,7 @@ class CompatibilityService
                         'warn',
                         "仅有{$matched->sourceLabel()}·{$matched->evidenceTypeLabel()}结论,不足以认定真机安装验证。",
                     );
-                    $gaps[] = '缺少"真机上报 + 安装验证 + 匹配"这一级证据。';
+                    $gaps[] = '缺少当前设备、环境和产物的有效独立复核。';
 
                     if ($status !== self::STATUS_MISMATCH) {
                         $status = self::STATUS_NEEDS_CONFIRMATION;
@@ -476,6 +478,8 @@ class CompatibilityService
             'checks'         => $checks,
             'gaps'           => array_values(array_unique($gaps)),
             'notes'          => array_values(array_unique($notes)),
+            'review_level' => $reviewed ? '独立安装复核' : '未通过独立安装复核',
+            'verification_subject' => $reviewed ? '平台复核人员' : ($matched ?? null)?->originLabel(),
             'evidence_count' => $evidenceCount,
         ];
     }

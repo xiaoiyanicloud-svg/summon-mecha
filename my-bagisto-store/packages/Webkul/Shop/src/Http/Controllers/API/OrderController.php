@@ -93,8 +93,6 @@ class OrderController extends APIController
     {
         $perPage = max(1, min(50, (int) $request->query('limit', $request->query('per_page', 20))));
         $page = max(1, (int) $request->query('page', 1));
-        $counts = $this->computeScopeCounts(clone $scopeQuery);
-
         $listQuery = (clone $scopeQuery)->with(['items']);
         $q = trim((string) $request->query('q', ''));
         if ($q !== '') {
@@ -113,8 +111,11 @@ class OrderController extends APIController
             });
         }
 
+        $buckets = $this->scopeBuckets((clone $listQuery)->withoutEagerLoads());
+        $counts = array_replace($this->emptyStatusCounts(), array_count_values($buckets));
+        $counts['total'] = count($buckets);
         $statusFilter = trim((string) $request->query('status', ''));
-        $this->applyListStatusFilter($listQuery, $statusFilter);
+        $this->applyListStatusFilter($listQuery, $statusFilter, $buckets);
 
         $orders = $listQuery
             ->orderByDesc('created_at')
@@ -159,9 +160,20 @@ class OrderController extends APIController
     protected function computeScopeCounts(Builder $scopeQuery): array
     {
         $counts = $this->emptyStatusCounts();
+        foreach ($this->scopeBuckets($scopeQuery) as $bucket) {
+            $counts['total']++;
+            $counts[$bucket]++;
+        }
+
+        return $counts;
+    }
+
+    private function scopeBuckets(Builder $scopeQuery): array
+    {
+        $buckets = [];
         $rows = $scopeQuery->select('id', 'status', 'order_type')->get();
         if ($rows->isEmpty()) {
-            return $counts;
+            return [];
         }
 
         $orderIds = $rows->pluck('id')->map(fn ($id) => (int) $id)->all();
@@ -176,24 +188,22 @@ class OrderController extends APIController
                 ->all();
         }
 
-        foreach ($rows as $row) {
-            $counts['total']++;
-            $oid = (int) $row->id;
-            if (isset($sceneOrderIds[$oid])) {
-                $counts['scene']++;
-                continue;
-            }
-            $mStatus = $merchantSummaries[$oid]->status ?? null;
-            $bucket = $this->resolveListStatusBucket((string) $row->status, (string) ($row->order_type ?? ''), $mStatus);
-            if (isset($counts[$bucket])) {
-                $counts[$bucket]++;
+        if (Schema::hasTable('scene_order_parts')) {
+            foreach (DB::table('scene_order_parts')->whereIn('order_id', $orderIds)->pluck('order_id') as $id) {
+                $sceneOrderIds[$id] = true;
             }
         }
+        foreach ($rows as $row) {
+            $id = (int) $row->id;
+            $buckets[$id] = isset($sceneOrderIds[$id]) ? 'scene' : self::resolveListStatusBucket(
+                $row->status, (string) $row->order_type, $merchantSummaries[$id]->status ?? null
+            );
+        }
 
-        return $counts;
+        return $buckets;
     }
 
-    protected function resolveListStatusBucket(string $orderStatus, string $orderType, ?string $merchantStatus): string
+    public static function resolveListStatusBucket(string $orderStatus, string $orderType, ?string $merchantStatus): string
     {
         if ($orderType === 'custom') {
             return 'completed';
@@ -203,7 +213,7 @@ class OrderController extends APIController
         }
         if ($orderStatus === 'processing') {
             if ($merchantStatus !== null) {
-                if (in_array($merchantStatus, ['shipped', 'in_use', 'returning', 'returned', 'returned_inspecting'], true)) {
+                if (in_array($merchantStatus, ['partial', 'inspected', 'shipped', 'in_use', 'returning', 'returned', 'returned_inspecting'], true)) {
                     return 'active';
                 }
                 if ($merchantStatus === 'completed') {
@@ -226,98 +236,12 @@ class OrderController extends APIController
         return 'active';
     }
 
-    protected function applyListStatusFilter(Builder $query, string $status): void
+    protected function applyListStatusFilter(Builder $query, string $status, ?array $buckets = null): void
     {
-        if ($status === '' || $status === 'all') {
-            return;
-        }
-        $hasSceneLinks = Schema::hasTable('scene_order_links');
-        $hasMerchant = Schema::hasTable('merchant_orders');
-
-        if ($status === 'scene') {
-            if ($hasSceneLinks) {
-                $query->whereExists(function ($sq) {
-                    $sq->select(DB::raw(1))
-                        ->from('scene_order_links')
-                        ->whereColumn('scene_order_links.order_id', 'orders.id');
-                });
-            } else {
-                $query->whereRaw('1 = 0');
-            }
-
-            return;
-        }
-
-        if ($hasSceneLinks) {
-            $query->whereNotExists(function ($sq) {
-                $sq->select(DB::raw(1))
-                    ->from('scene_order_links')
-                    ->whereColumn('scene_order_links.order_id', 'orders.id');
-            });
-        }
-
-        if ($status === 'pending') {
-            $query->whereIn('status', ['pending', 'pending_payment'])
-                ->where(fn ($q) => $q->whereNull('order_type')->orWhere('order_type', '!=', 'custom'));
-        } elseif ($status === 'completed') {
-            $query->where(function ($q) use ($hasMerchant) {
-                $q->where('order_type', 'custom')
-                    ->orWhereIn('status', ['completed', 'closed']);
-                if ($hasMerchant) {
-                    $q->orWhere(function ($mq) {
-                        $mq->where('status', 'processing')
-                            ->whereExists(function ($ex) {
-                                $ex->select(DB::raw(1))
-                                    ->from('merchant_orders')
-                                    ->whereColumn('merchant_orders.bagisto_order_id', 'orders.id')
-                                    ->where('merchant_orders.status', 'completed');
-                            });
-                    });
-                }
-            });
-        } elseif ($status === 'cancelled') {
-            $query->where(function ($q) use ($hasMerchant) {
-                $q->whereIn('status', ['canceled', 'fraud'])
-                    ->where(fn ($qt) => $qt->whereNull('order_type')->orWhere('order_type', '!=', 'custom'));
-                if ($hasMerchant) {
-                    $q->orWhere(function ($mq) {
-                        $mq->where('status', 'processing')
-                            ->whereExists(function ($ex) {
-                                $ex->select(DB::raw(1))
-                                    ->from('merchant_orders')
-                                    ->whereColumn('merchant_orders.bagisto_order_id', 'orders.id')
-                                    ->where('merchant_orders.status', 'cancelled');
-                            });
-                    });
-                }
-            });
-        } elseif ($status === 'active') {
-            $query->where(function ($q) use ($hasMerchant) {
-                $q->whereNotIn('status', ['pending', 'pending_payment', 'processing', 'completed', 'closed', 'canceled', 'fraud'])
-                    ->where(fn ($qt) => $qt->whereNull('order_type')->orWhere('order_type', '!=', 'custom'));
-                if ($hasMerchant) {
-                    $q->orWhere(function ($mq) {
-                        $mq->where('status', 'processing')
-                            ->whereExists(function ($ex) {
-                                $ex->select(DB::raw(1))
-                                    ->from('merchant_orders')
-                                    ->whereColumn('merchant_orders.bagisto_order_id', 'orders.id')
-                                    ->whereIn('merchant_orders.status', ['shipped', 'in_use', 'returning', 'returned', 'returned_inspecting']);
-                            });
-                    });
-                }
-            });
-        } elseif (in_array($status, ['confirm', 'processing'], true)) {
-            $query->where('status', 'processing')
-                ->where(fn ($qt) => $qt->whereNull('order_type')->orWhere('order_type', '!=', 'custom'));
-            if ($hasMerchant) {
-                $query->whereNotExists(function ($ex) {
-                    $ex->select(DB::raw(1))
-                        ->from('merchant_orders')
-                        ->whereColumn('merchant_orders.bagisto_order_id', 'orders.id')
-                        ->whereIn('merchant_orders.status', ['shipped', 'in_use', 'returning', 'returned', 'returned_inspecting', 'completed', 'cancelled']);
-                });
-            }
+        $status = $status === 'processing' ? 'confirm' : $status;
+        if ($status !== 'total' && array_key_exists($status, $this->emptyStatusCounts())) {
+            $buckets ??= $this->scopeBuckets(clone $query);
+            $query->whereIntegerInRaw('orders.id', array_keys($buckets, $status, true));
         }
     }
 
@@ -333,11 +257,14 @@ class OrderController extends APIController
             ->get(['bagisto_order_id', 'order_no', 'status', 'carrier', 'tracking_no', 'device_sn']);
 
         $map = [];
-        foreach ($rows as $row) {
-            $oid = (int) $row->bagisto_order_id;
-            if (! isset($map[$oid])) {
-                $map[$oid] = $row;
+        foreach ($rows->groupBy('bagisto_order_id') as $oid => $children) {
+            if ($children->count() === 1) {
+                $map[$oid] = $children->first();
+                continue;
             }
+            $active = $children->pluck('status')->reject(fn ($state) => $state === 'cancelled')->unique();
+            $state = $active->isEmpty() ? 'cancelled' : ($active->count() === 1 ? $active->first() : 'partial');
+            $map[$oid] = (object) ['status' => $state];
         }
 
         return $map;
@@ -448,6 +375,7 @@ class OrderController extends APIController
             : ($this->preloadMerchantSummaries([(int) $order->id])[(int) $order->id] ?? null);
 
         $fulfillmentLabels = [
+            'partial' => '部分履约', 'inspected' => '已验机待完结',
             'pending_shipment'    => '待发货',
             'shipped'             => '已发货',
             'in_use'              => '租赁履约中',
@@ -457,6 +385,12 @@ class OrderController extends APIController
             'completed'           => '履约已完结',
             'cancelled'           => '已取消',
         ];
+        $data['payment_mode'] = $data['scene_workflow'] ? 'scene'
+            : (! config('payment_gateways.gateways.'.config('payment_gateways.default', 'mock').'.production_safe', false) ? 'offline' : 'online');
+        $data['payment_confirmed'] = $withDetails && Schema::hasTable('merchant_cash_records')
+            && \Webkul\Shop\Services\Merchant\OrderFunds::paid($order);
+        $data['payment_reviewing'] = $withDetails && \Illuminate\Support\Facades\Schema::hasTable('merchant_cash_records')
+            && DB::table('merchant_cash_records')->where('active_key', 'order:'.$order->id)->where('state', 'pending')->exists();
         $data['fulfillment_status'] = $merchantSummary->status ?? null;
         $data['fulfillment_status_label'] = $merchantSummary && $merchantSummary->status
             ? ($fulfillmentLabels[$merchantSummary->status] ?? $merchantSummary->status)
@@ -479,6 +413,8 @@ class OrderController extends APIController
 
         $data['items'] = $order->items->map(function ($item) use ($entitlements) {
             $entitlement = $entitlements->get($item->id);
+            $funded = $entitlement && $entitlement->isOrderPaid();
+            $allowed = $entitlement?->canRevealLicense();
 
             return [
                 'id' => $item->id,
@@ -495,9 +431,10 @@ class OrderController extends APIController
                 // 下单瞬间的快照(技能单才有,其余类型为 null)
                 'additional' => $item->additional,
                 // 授权侧的真实状态
-                'license_key' => $entitlement?->license_key,
+                'license_key' => $allowed ? $entitlement->license_key : null,
                 'device_sn' => $entitlement?->device?->sn,
-                'skill_status' => $entitlement?->status,
+                'skill_status' => $entitlement && $entitlement->isUsable() && ! $allowed
+                    ? ($funded ? 'blocked' : 'payment_pending') : $entitlement?->status,
             ];
         })->values();
 
@@ -520,7 +457,24 @@ class OrderController extends APIController
                     ->where('bagisto_order_id', $order->id)
                     ->orderBy('id')
                     ->get();
-                if ($mOrders->isNotEmpty()) {
+                $units = Schema::hasTable('merchant_order_devices')
+                    ? DB::table('merchant_order_devices')->whereIn('merchant_order_id', $mOrders->pluck('id'))
+                        ->get(['merchant_order_id', 'serial', 'returned_at', 'inspection_result'])->groupBy('merchant_order_id')
+                    : collect();
+                $data['fulfillment_lines'] = $mOrders->map(fn ($line) => [
+                    'order_no' => $line->order_no, 'product_id' => $line->product_id,
+                    'status' => $line->status, 'devices' => $units->get($line->id, collect())->values(),
+                    'handed_over_at' => $line->handed_over_at ?? null,
+                ])->values();
+                if ($mOrders->count() > 1) {
+                    $data['fulfillment'] = ['status' => $merchantSummary->status];
+                    $data['timeline'] = $mOrders->map(fn ($line) => [
+                        'title' => $line->order_no.' · '.($fulfillmentLabels[$line->status] ?? $line->status)
+                            .($line->tracking_no ? ' · '.$line->tracking_no : ''),
+                        'time' => (string) $line->updated_at, 'done' => true,
+                    ])->all();
+                    $data['timeline'][count($data['timeline']) - 1]['isLast'] = true;
+                } elseif ($mOrders->isNotEmpty()) {
                     $firstM = $mOrders->first();
                     $data['fulfillment'] = [
                         'merchant_order_no' => $firstM->order_no,
@@ -547,6 +501,9 @@ class OrderController extends APIController
                         }
                         $timeline[] = ['title' => $shipDesc, 'time' => (string) $firstM->shipped_at, 'done' => true];
                     }
+                    if (! empty($firstM->handed_over_at)) {
+                        $timeline[] = ['title' => '商家已登记交接凭证', 'time' => (string) $firstM->handed_over_at, 'done' => true];
+                    }
                     if ($firstM->returned_at) {
                         $timeline[] = ['title' => '设备已登记归还待验机', 'time' => (string) $firstM->returned_at, 'done' => true];
                     }
@@ -571,7 +528,7 @@ class OrderController extends APIController
                 ];
                 if (in_array($order->status, [Order::STATUS_PROCESSING, Order::STATUS_COMPLETED, Order::STATUS_CLOSED], true)) {
                     $timeline[] = [
-                        'title' => $order->order_type === 'skill' ? '款项确认并已发放技能授权' : '订单已确认进入处理',
+                        'title' => $order->order_type === 'skill' ? '技能订单状态已更新，请核对各项授权' : '订单已确认进入处理',
                         'time'  => $order->updated_at ? $order->updated_at->format('Y-m-d H:i:s') : $order->created_at->format('Y-m-d H:i:s'),
                         'done'  => true,
                     ];
@@ -642,11 +599,15 @@ class OrderController extends APIController
                 return ['order' => $order, 'canceled' => false];
             }
 
+            if (\Illuminate\Support\Facades\Schema::hasTable('merchant_cash_records')
+                && DB::table('merchant_cash_records')->where('active_key', 'order:'.$id)->lockForUpdate()->exists()) {
+                return ['order' => $order, 'canceled' => false];
+            }
             // 同步锁检商家履约单：若商家已出库则禁止单方取消；若待发货则同步取消并原路释放锁定库存
             if (\Illuminate\Support\Facades\Schema::hasTable('merchant_orders')) {
                 $mOrders = \Webkul\Shop\Models\MerchantOrder::query()
                     ->where('bagisto_order_id', $order->id)
-                    ->lockForUpdate()
+                    ->orderBy('id')->lockForUpdate()
                     ->get();
 
                 foreach ($mOrders as $mOrder) {
@@ -659,6 +620,9 @@ class OrderController extends APIController
                 }
 
                 $hasExtTable = \Illuminate\Support\Facades\Schema::hasTable('merchant_product_exts');
+                if (! $hasExtTable && $mOrders->isNotEmpty()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['order' => '库存表缺失，暂无法取消。']);
+                }
                 $hasLockLedger = \Illuminate\Support\Facades\Schema::hasTable('merchant_inventory_locks');
 
                 foreach ($mOrders as $mOrder) {
@@ -671,8 +635,12 @@ class OrderController extends APIController
                             ->where('product_id', $mOrder->product_id)
                             ->lockForUpdate()
                             ->first();
+                        if (! $ext || $ext->locked_stock < $mOrder->qty) {
+                            throw \Illuminate\Validation\ValidationException::withMessages(['order' => '锁定库存异常，已撤销本次操作，请联系客服。']);
+                        }
                         if ($ext) {
                             $qty = max(1, (int) $mOrder->qty);
+                            \Webkul\Shop\Services\Merchant\MerchantLineTerms::release($mOrder, $qty, 'cancel');
                             $nextLocked = max(0, (int) ($ext->locked_stock ?? 0) - $qty);
                             $nextRentable = $mOrder->fulfillment_type === 'rental'
                                 ? ((int) ($ext->rentable_stock ?? 0) + $qty)
@@ -724,7 +692,7 @@ class OrderController extends APIController
             \Illuminate\Support\Facades\Event::dispatch('sales.order.cancel.after', $order);
 
             return ['order' => $order, 'canceled' => true];
-        });
+        }, 3);
 
         $order = $outcome['order'];
 

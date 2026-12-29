@@ -1,7 +1,7 @@
 <template>
   <view class="rental-page">
     <!-- ===== 顶部搜索栏（四个搜索框统一置于四个主 Tab 上方） ===== -->
-    <view class="top-search-header" v-if="!customPlanMode">
+    <view class="top-search-header" :style="topSearchSafeStyle" v-if="!customPlanMode">
       <view class="search-bar" v-show="currentTab === 'tob'">
         <SearchInput v-model="searchQ" placeholder="搜索机器人" round />
       </view>
@@ -345,6 +345,31 @@
             </view>
           </view>
 
+          <!-- 租售详情反向关联场景方案（仅展示后台真实配置了当前机型或其兄弟租/买机型的场景） -->
+          <view class="detail-scene-card" v-if="(actionType === 'rent' || actionType === 'buy') && matchedDetailScenes.length">
+            <view class="detail-scene-head">
+              <text class="detail-scene-title">适用场景方案</text>
+              <text class="detail-scene-sub">可多机配搭或方案定制</text>
+            </view>
+            <view
+              class="detail-scene-item"
+              :class="{ first: sIdx === 0, last: sIdx === matchedDetailScenes.length - 1 }"
+              v-for="(sc, sIdx) in matchedDetailScenes"
+              :key="sc.id"
+              @tap="goSceneDetail(sc)"
+            >
+              <image class="detail-scene-thumb" :src="sceneImage(sc)" mode="aspectFill" @error="sceneImageFailed(sc)" />
+              <view class="detail-scene-info">
+                <text class="detail-scene-name">{{ sc.name }}</text>
+                <text class="detail-scene-desc" v-if="sc.desc">{{ sc.desc }}</text>
+                <view class="detail-scene-tags" v-else-if="sc.tags && sc.tags.length">
+                  <text class="detail-scene-tag" v-for="t in sc.tags.slice(0, 2)" :key="t">{{ t }}</text>
+                </view>
+              </view>
+              <text class="detail-scene-cta">看方案 ›</text>
+            </view>
+          </view>
+
           <!-- 配件定制：只给报价入口，不显示固定总价 -->
           <view class="quote-note" v-if="actionType === 'accessory' && selectedProduct.quoteRequired">
             <text class="quote-title">定制款需先报价</text>
@@ -405,14 +430,17 @@
           </view>
           <view class="detail-section-card">
             <view class="detail-tabs">
-              <view class="detail-tab" :class="{ active: detailTab === 'desc' || !effectiveFaqList.length }" @tap="detailTab = 'desc'">
+              <view class="detail-tab" :class="{ active: detailTab === 'desc' || (!effectiveFaqList.length && detailTab !== 'reviews') }" @tap="detailTab = 'desc'">
                 <text class="detail-tab-text">商品详情</text>
               </view>
               <view v-if="effectiveFaqList.length" class="detail-tab" :class="{ active: detailTab === 'faq' }" @tap="detailTab = 'faq'">
                 <text class="detail-tab-text">常见问题</text>
               </view>
+              <view class="detail-tab" :class="{ active: detailTab === 'reviews' }" @tap="detailTab = 'reviews'">
+                <text class="detail-tab-text">用户评价{{ productReviews.length ? ` (${productReviews.length})` : '' }}</text>
+              </view>
             </view>
-            <view class="tab-content" v-show="detailTab === 'desc' || !effectiveFaqList.length">
+            <view class="tab-content" v-show="detailTab === 'desc' || (!effectiveFaqList.length && detailTab !== 'reviews')">
               <view class="rich-text">
                 <!-- 连接后台商品描述(富文本);无则显示轻量引导 -->
                 <rich-text v-if="selectedProduct.bagistoDescription" class="rich-html" :nodes="selectedProduct.bagistoDescription"></rich-text>
@@ -436,6 +464,23 @@
               </view>
               <view class="faq-help-row" role="button" tabindex="0" @tap="callService">
                 <text class="faq-help-text">还有其他疑问？联系在线客服 ›</text>
+              </view>
+            </view>
+            <view class="tab-content" v-show="detailTab === 'reviews'">
+              <view v-if="reviewsLoading" class="rich-empty-wrap">
+                <text class="rich-text-empty">评价加载中…</text>
+              </view>
+              <view v-else-if="!productReviews.length" class="rich-empty-wrap">
+                <text class="rich-text-empty">暂无用户评价，下单完成后可在订单详情提交评价</text>
+              </view>
+              <view v-else class="review-list">
+                <view class="review-item" v-for="(rv, idx) in productReviews" :key="rv.id || idx">
+                  <view class="review-head">
+                    <text class="review-author">{{ rv.name || '认证用户' }}</text>
+                    <text class="review-stars">{{ '★'.repeat(Math.max(1, Math.min(5, Number(rv.rating) || 5))) }}</text>
+                  </view>
+                  <text class="review-comment">{{ rv.comment || rv.title || '' }}</text>
+                </view>
               </view>
             </view>
           </view>
@@ -691,7 +736,7 @@
         <view class="em-close" @tap="closeEnterpriseModal">✕</view>
         <view class="em-header">
           <text class="em-title">企业部署咨询</text>
-          <text class="em-subtitle">{{ enterpriseForm.mode === 'rent' ? '批量租用享专属优惠，专家1小时内为您定制方案' : '批量采购享阶梯折扣，专家1小时内为您定制方案' }}</text>
+          <text class="em-subtitle">{{ enterpriseForm.mode === 'rent' ? '批量租用享专属优惠，提交后可查看受理进度' : '批量采购享阶梯折扣，提交后可查看受理进度' }}</text>
         </view>
         <scroll-view class="em-body" scroll-y="true" :enhanced="true" :show-scrollbar="false">
           <!-- 意向类型 -->
@@ -751,9 +796,10 @@ import { skillDetailUrl } from '@/utils/skill-market'
 import Peijian from '@/components/jiqi/peijian.vue'
 import SearchInput from '@/components/SearchInput.vue'
 import StateView from '@/components/StateView.vue'
-import { productApi, categoryApi, brandApi, catalogApi, accessoryCatalogApi, wishlistApi } from '@/utils/api'
+import { productApi, categoryApi, brandApi, catalogApi, accessoryCatalogApi, wishlistApi, reviewApi } from '@/utils/api'
 import { openSceneRequest, sceneDraftPayload } from '@/utils/scene-request'
 import { sceneProducts, categoryMap, loadBackendScenes } from '@/components/jiqi/changjing-data.js'
+import { sceneId } from '@/utils/scene-catalog'
 import { normalizeProductPricing, pickBaseImage, pickGalleryImages, catalogFallbackImage } from '@/utils/product-catalog'
 import { BASE_URL, TOKEN_KEY } from '@/utils/config'
 import SmIcon from '@/components/SmIcon.vue'
@@ -941,6 +987,9 @@ export default {
       wishlistLoading: false,
       // 适配机型(技能/配件详情页):来自 GET /api/products/{id}/related
       relatedProducts: [],
+      productReviews: [],
+      reviewsLoading: false,
+      _reviewSeq: 0,
       // ===== 租用弹窗（价格/商品/数量/产品类型/服务时间/确认） =====
       showRentModal: false,
       rentForm: { productTypeIndex: 0, daysIndex: 0, qty: 1, startDate: '' },
@@ -1114,6 +1163,24 @@ export default {
       if (this.currentSceneCategory === 'all') return '全部场景'
       return categoryMap[this.currentSceneCategory]?.label || ''
     },
+    topSearchSafeStyle() {
+      try {
+        const sys = typeof uni.getSystemInfoSync === 'function' ? uni.getSystemInfoSync() : {}
+        const statusBar = Number(sys.statusBarHeight || 0)
+        // #ifdef MP-WEIXIN
+        if (typeof uni.getMenuButtonBoundingClientRect === 'function') {
+          const cap = uni.getMenuButtonBoundingClientRect()
+          if (cap && cap.bottom) {
+            return { paddingTop: `${Math.max(statusBar + 8, cap.bottom + 8)}px` }
+          }
+        }
+        // #endif
+        if (statusBar > 0) {
+          return { paddingTop: `${statusBar + 12}px` }
+        }
+      } catch (_) {}
+      return {}
+    },
     // 详情轮播：优先使用商品图片，否则回退占位
     detailImageList() {
       const p = this.selectedProduct
@@ -1208,25 +1275,18 @@ export default {
       if (!p) return ''
       const rm = p.raasMeta || null
       if (this.actionType === 'rent') {
+        const hasStartInStrip = this.highlightSpecs.some(h => h.label === '起租')
         const parts = []
         const minD = this.selectedProductMinDays
         const maxD = this.selectedProductMaxDays
-        if (minD > 1 || (rm && rm.min_rent_days)) parts.push(`最低 ${minD} 天起租`)
-        if (maxD > 0) parts.push(`最长 ${maxD} 天`)
-        if (p.rentableStock !== null && p.rentableStock !== undefined) {
-          parts.push(p.rentableStock > 0 ? `可租 ${p.rentableStock} 台` : '当前暂无可租库存')
-        }
-        if (!parts.length) return '支持 1 天起灵活下单或批量预约'
+        if (!hasStartInStrip && (minD > 1 || (rm && rm.min_rent_days))) parts.push(`最低 ${minD} 天起租`)
+        if (maxD > 0) parts.push(`最长可租 ${maxD} 天`)
+        if (!parts.length && !hasStartInStrip) return '支持 1 天起灵活下单或批量预约'
         return parts.join(' · ')
       }
       if (this.actionType === 'buy') {
-        const parts = []
-        if (rm && rm.sellable_stock != null) {
-          parts.push(Number(rm.sellable_stock) > 0 ? `现货 ${rm.sellable_stock} 台` : '需确认排期')
-        }
-        if (p.brandName) parts.push(`${p.brandName} 原厂/授权交付`)
-        else parts.push('支持原厂或授权商户质保')
-        return parts.join(' · ')
+        if (p.brandName) return `${p.brandName} 原厂/授权交付`
+        return '支持原厂或授权商户质保'
       }
       return ''
     },
@@ -1268,11 +1328,6 @@ export default {
       if (p.typeLabel) fallback.push({ label: '形态', value: p.typeLabel })
       if (this.actionType === 'rent') {
         fallback.push({ label: '起租', value: `${this.selectedProductMinDays} 天起` })
-        if (p.rentableStock !== null && p.rentableStock !== undefined) {
-          fallback.push({ label: '库存', value: `${p.rentableStock} 台` })
-        }
-      } else if (p.raasMeta && p.raasMeta.sellable_stock != null) {
-        fallback.push({ label: '库存', value: `${p.raasMeta.sellable_stock} 台` })
       }
       for (const item of fallback) {
         if (hw.length >= 4) break
@@ -1281,11 +1336,12 @@ export default {
       return hw.slice(0, 4)
     },
     displaySpecsSummary() {
-      const skipSummary = new Set(['最低起租天数', '最长租期上限', '租期方案', '平台机型库兼容', '兼容机型', '支持指令通道', '交付方式', '参考押金'])
+      const skipSummary = new Set(['品牌', '机器人形态', '最低起租天数', '最长租期上限', '租期方案', '平台机型库兼容', '兼容机型', '支持指令通道', '交付方式', '参考押金', '适配机型'])
       const highlightLabels = new Set(this.highlightSpecs.map(h => h.label))
-      const distinct = this.displaySpecsList.filter(s => !skipSummary.has(s.name) && !highlightLabels.has(s.name))
-      const preferred = distinct.length >= 2 ? distinct : this.displaySpecsList.filter(s => !skipSummary.has(s.name))
-      const source = preferred.length ? preferred : this.displaySpecsList
+      const realSpecs = this.displaySpecsList.filter(s => !skipSummary.has(s.name))
+      const distinct = realSpecs.filter(s => !highlightLabels.has(s.name))
+      const source = distinct.length ? distinct : realSpecs
+      if (!source.length) return '点击查看完整规格参数'
       return source.slice(0, 3).map(s => `${s.name} ${s.value}`).join(' · ')
     },
     showMetaCard() {
@@ -1302,6 +1358,21 @@ export default {
     // 这里只需要 name,直接映射更简单
     relatedList() {
       return this.relatedProducts.map(p => ({ id: p.id, name: p.name || '商品' }))
+    },
+    matchedDetailScenes() {
+      this.sceneVersion
+      const p = this.selectedProduct
+      if (!p || (this.actionType !== 'rent' && this.actionType !== 'buy')) return []
+      const candidateIds = new Set()
+      const selfId = sceneId(p.bagistoId || p.id)
+      if (selfId) candidateIds.add(selfId)
+      const sibId = this.siblingTobProduct ? sceneId(this.siblingTobProduct.bagistoId || this.siblingTobProduct.id) : null
+      if (sibId) candidateIds.add(sibId)
+      if (!candidateIds.size) return []
+      return [...sceneProducts]
+        .filter(s => s && Array.isArray(s.robots) && s.robots.some(rid => candidateIds.has(Number(rid))))
+        .sort((a, b) => (Number(b.is_hot ? 1 : 0) - Number(a.is_hot ? 1 : 0)) || ((b.sort ?? 0) - (a.sort ?? 0)) || (a.id - b.id))
+        .slice(0, 3)
     },
     productDetailOverride() {
       const p = this.selectedProduct
@@ -1628,7 +1699,12 @@ export default {
         const s = new Date(sy, (sm || 1) - 1, sd || 1)
         const en = new Date(ey, (em || 1) - 1, ed || 1)
         const diff = Math.round((en - s) / 86400000)
-        if (diff > 0) this.planDays = diff
+        if (diff > 0) {
+          this.planDays = diff
+        } else {
+          this.planEndDate = this.addDays(this.planStartDate, Math.max(1, Number(this.planDays) || 1))
+          uni.showToast({ title: '归还日期须晚于起租日期', icon: 'none' })
+        }
       }
     },
     exitCustomPlanMode() {
@@ -1772,6 +1848,23 @@ export default {
       this.showServiceModal = false
       this.showDetail = true
       this.loadRelatedProducts()
+      this.loadProductReviews(item && (item.bagistoId || item.id))
+    },
+    async loadProductReviews(productId) {
+      const pid = Number(productId)
+      const seq = ++this._reviewSeq
+      this.productReviews = []
+      if (!pid || pid <= 0) return
+      this.reviewsLoading = true
+      try {
+        const res = await reviewApi.list(pid)
+        if (seq !== this._reviewSeq) return
+        this.productReviews = (res && Array.isArray(res.data)) ? res.data : []
+      } catch (_) {
+        if (seq === this._reviewSeq) this.productReviews = []
+      } finally {
+        if (seq === this._reviewSeq) this.reviewsLoading = false
+      }
     },
     openSpecsModal() {
       if (!this.displaySpecsList.length) return
@@ -1829,10 +1922,14 @@ export default {
         if (!hit) continue
         this.currentTab = tab
         if (subTab) this.tobSubTab = subTab
-        this.fromAi = true   // 关闭详情时切回 AI 召唤页
-        if (kind === 'detail') this.goDetail(hit)
-        else if (kind === 'skill') this.onSkill(hit, false)
-        else this.onAccessory(hit, false)
+        if (kind === 'skill') {
+          this.fromAi = false
+          this.onSkill(hit, false)
+        } else {
+          this.fromAi = true   // 关闭详情时切回 AI 召唤页
+          if (kind === 'detail') this.goDetail(hit)
+          else this.onAccessory(hit, false)
+        }
         return
       }
     },
@@ -1935,6 +2032,7 @@ export default {
       this.fromHome = fromHome
       // 卡片数据先上屏，再用详情接口补齐适配矩阵 / 安装 / 质保 / 交期
       this.loadAccessoryDetail(Number(item.bagistoId))
+      this.loadProductReviews(Number(item.bagistoId))
     },
 
     // 配件详情：/api/accessory-catalog/{id}
@@ -2276,16 +2374,11 @@ export default {
         .map(f => f.model_name)
         .filter(Boolean)
         .join('、')
-      this.enterpriseForm = {
-        mode: 'buy',
-        identity: 'enterprise',
-        name: '',
-        phone: '',
-        wechat: '',
-        company: '',
-        demand: `配件定制：${product.name || '配件'}${models ? '；目标机型：' + models : ''}；请确认图案/材质、工期与报价。`,
-      }
-      this.showEnterpriseModal = true
+      openSceneRequest(sceneDraftPayload({
+        source: 'robot',
+        text: `配件定制：${product.name || '配件'}${models ? '；目标机型：' + models : ''}；请确认图案/材质、工期与报价。`,
+        contact: { name: '', phone: '' },
+      }))
     },
 
     goSceneDetail(scene) {
@@ -2293,16 +2386,12 @@ export default {
       uni.navigateTo({ url: `/pages/robot/fangan?sceneId=${scene.id}&category=${scene.category}` })
     },
     goEnterprise() {
-      this.enterpriseForm = {
-        mode: (this.currentTab === 'tob' && this.tobSubTab === 'buy') ? 'buy' : 'rent',
-        identity: 'enterprise',
-        name: '',
-        phone: '',
-        wechat: '',
-        company: '',
-        demand: ''
-      }
-      this.showEnterpriseModal = true
+      const modeLabel = (this.currentTab === 'tob' && this.tobSubTab === 'buy') ? '采购定制' : '租赁与场景定制'
+      openSceneRequest(sceneDraftPayload({
+        source: 'robot',
+        text: `意向：${modeLabel}方案咨询，请顾问联系确认机型配置与报价。`,
+        contact: { name: '', phone: '' },
+      }))
     },
     selectEnterpriseMode(mode) {
       this.enterpriseForm.mode = mode
@@ -2525,6 +2614,13 @@ export default {
     }
   },
 
+  onHide() {
+    if (!this.showDetail) {
+      this.fromHome = false
+      this.fromAi = false
+    }
+  },
+
   onShow() {
     this.refreshWishlist()
     this.$nextTick(() => { if (this.currentTab === 'skill' && this.$refs.skillMarket) this.$refs.skillMarket.refresh() })
@@ -2540,19 +2636,6 @@ export default {
         this.currentTab = tab
       }
       uni.removeStorageSync('robotTab')
-    }
-
-    const pendingBrand = uni.getStorageSync('robotBrand')
-    if (pendingBrand) {
-      this.currentTab = 'tob'
-      this.currentBrand = String(pendingBrand)
-      uni.removeStorageSync('robotBrand')
-    }
-    const pendingType = uni.getStorageSync('robotType')
-    if (pendingType) {
-      this.currentTab = 'tob'
-      this.currentType = String(pendingType)
-      uni.removeStorageSync('robotType')
     }
 
     const wishlistProduct = uni.getStorageSync('wishlistProductDetail')
@@ -2579,13 +2662,6 @@ export default {
       this.currentTab = 'accessory'
       const fromHome = accessoryData.fromHome || false
       this.onAccessory(accessoryData, fromHome)
-    }
-
-    const skillData = uni.getStorageSync('skillDetail')
-    if (skillData) {
-      uni.removeStorageSync('skillDetail')
-      this.currentTab = 'skill'
-      this.onSkill(skillData, skillData.fromHome || false)
     }
 
     // 租用/购买 动态从后台商品库拉取(内部自带 5 分钟缓存,onShow 高频触发不再全量重拉)
@@ -3379,17 +3455,17 @@ page {
   padding: 6rpx 28rpx;
 }
 .highlight-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8rpx;
+  display: flex;
+  align-items: stretch;
   padding: 22rpx 0 18rpx;
 }
 .highlight-cell {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0 6rpx;
+  padding: 0 8rpx;
   min-width: 0;
   position: relative;
 }
@@ -3556,6 +3632,91 @@ page {
   color: #52607A;
 }
 .adapt-level.lv-direct { background: #E8F7F0; color: #0E7C5A; }
+/* 租售详情 · 适用场景方案卡 */
+.detail-scene-card {
+  margin: 0 24rpx 18rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+}
+.detail-scene-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+.detail-scene-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+.detail-scene-sub {
+  font-size: 22rpx;
+  color: #8A9AA8;
+}
+.detail-scene-item {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 14rpx 0;
+  border-top: 1rpx solid #F1F5F9;
+}
+.detail-scene-item.first {
+  border-top: 0;
+  padding-top: 4rpx;
+}
+.detail-scene-item.last {
+  padding-bottom: 2rpx;
+}
+.detail-scene-thumb {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 14rpx;
+  background: #F1F5F9;
+  flex-shrink: 0;
+}
+.detail-scene-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.detail-scene-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail-scene-desc {
+  font-size: 22rpx;
+  color: #6B7280;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail-scene-tags {
+  display: flex;
+  gap: 8rpx;
+}
+.detail-scene-tag {
+  font-size: 20rpx;
+  color: #475569;
+  background: #F1F5F9;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+.detail-scene-cta {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #165DFF;
+  background: #EEF4FF;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
 .adapt-level.lv-adapter { background: #FFF4E5; color: #B45309; }
 .adapt-level.lv-custom { background: #F3E8FF; color: #7E22CE; }
 .adapt-level.lv-unsupported { background: #FDECEC; color: #B91C1C; }
@@ -4614,6 +4775,12 @@ page {
   color: #D97706;
   margin-left: 6rpx;
 }
+.review-list { display: flex; flex-direction: column; gap: 16rpx; }
+.review-item { padding: 18rpx 20rpx; background: #F8FAFC; border-radius: 14rpx; }
+.review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
+.review-author { font-size: 24rpx; font-weight: 600; color: #1E293B; }
+.review-stars { font-size: 24rpx; color: #F59E0B; letter-spacing: 2rpx; }
+.review-comment { display: block; font-size: 26rpx; color: #475569; line-height: 1.55; }
 </style>
 
 <!-- ★ 全局：隐藏滚动条（已去通配符 *——新版 WXSS 不支持 `*`/`*::before`，改枚举实际滚动容器 page/scroll-view/uni-scroll-view；本页 scroll-view 均已带 show-scrollbar="false"，此块为兜底） -->

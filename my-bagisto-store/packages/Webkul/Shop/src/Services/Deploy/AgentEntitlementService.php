@@ -17,7 +17,7 @@ use Webkul\Shop\Models\SkillVersion;
  *   2. 必须有 product 匹配的授权（device_id 精确匹配）
  *   3. 请求指定了版本时，授权必须是"该版本"或"跟随最新"（NULL）
  *   4. 授权状态不能是 revoked / expired / expiring，且 expires_at 未过
- *   5. 来源订单必须已支付（processing / completed）
+ *   5. 有效收款、场景核销、零元订单或限时试用，设备归属和熔断复核
  *
  * 拒绝时返回**稳定 reason**，不返回"未授权"三个字：
  *   DEVICE_NOT_BOUND / NO_ENTITLEMENT / VERSION_MISMATCH / REVOKED / EXPIRED / NOT_PAID
@@ -37,6 +37,7 @@ class AgentEntitlementService
 
     /** 多个候选授权都不可用时，按严重程度选一个最该解释的原因。 */
     protected const REASON_PRIORITY = [
+        self::REASON_DEVICE_NOT_BOUND => 6,
         self::REASON_REVOKED         => 5,
         self::REASON_EXPIRED         => 4,
         self::REASON_NOT_PAID        => 3,
@@ -51,7 +52,7 @@ class AgentEntitlementService
      *     max_activations: int|null, activations: int|null
      * }
      */
-    public function check(DeviceBinding $binding, int $skillId, ?int $skillVersionId = null): array
+    public function check(DeviceBinding $binding, int $skillId, ?int $skillVersionId = null, ?int $entitlementId = null): array
     {
         if (empty($binding->devices_id)) {
             return $this->denied(self::REASON_DEVICE_NOT_BOUND);
@@ -60,6 +61,7 @@ class AgentEntitlementService
         $candidates = SkillEntitlement::query()
             ->where('device_id', (int) $binding->devices_id)
             ->where('product_id', $skillId)
+            ->when($entitlementId !== null, fn ($q) => $q->whereKey($entitlementId))
             ->orderByDesc('id')
             ->get();
 
@@ -72,6 +74,12 @@ class AgentEntitlementService
         foreach ($candidates as $entitlement) {
             $reason = $this->rejectReason($entitlement, $skillVersionId);
 
+            if ($reason === null && (! $entitlement->isUsable() || ! $entitlement->permitsDevice($binding->did))) {
+                $reason = self::REASON_DEVICE_NOT_BOUND;
+            }
+            if ($reason === null && app(KillSwitchService::class)->isBlockedFor($skillId, 'new')) {
+                $reason = self::REASON_REVOKED;
+            }
             if ($reason === null) {
                 return [
                     'allowed'         => true,
@@ -108,7 +116,7 @@ class AgentEntitlementService
             return self::REASON_EXPIRED;
         }
 
-        if ($entitlement->expires_at && $entitlement->expires_at->isPast()) {
+        if ($entitlement->expires_at && $entitlement->expires_at->lte(now())) {
             return self::REASON_EXPIRED;
         }
 

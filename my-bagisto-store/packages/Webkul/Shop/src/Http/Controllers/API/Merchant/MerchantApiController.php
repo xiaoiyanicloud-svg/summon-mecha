@@ -795,7 +795,7 @@ class MerchantApiController extends APIController
         $validated = $request->validate([
             'carrier'     => ['nullable', 'string', 'max:64'],
             'tracking_no' => ['required', 'string', 'max:64'],
-            'device_sn'   => ['nullable', 'string', 'max:64'],
+            'device_sn'   => ['nullable', 'string', 'max:6500'],
         ]);
 
         try {
@@ -811,6 +811,29 @@ class MerchantApiController extends APIController
         }
     }
 
+    public function handoverOrder(Request $request, int $id): JsonResponse
+    {
+        if ($denied = $this->requirePermission($request, 'merchant.order.fulfill')) {
+            return $denied;
+        }
+
+        $validated = $request->validate([
+            'handover_ref' => ['required', 'string', 'max:120'],
+        ]);
+
+        try {
+            $customer = $request->attributes->get('merchant_customer');
+            $shop = $this->currentShop($request);
+            $order = $this->tenantService->handoverOrder($shop, (int) $customer->id, $id, $validated['handover_ref']);
+
+            return $this->ok($this->tenantService->formatOrderItem($order, $shop->timezone), '交接已登记。');
+        } catch (ModelNotFoundException) {
+            return $this->fail(ApiErrorCode::ORDER_NOT_FOUND, '订单不存在或不属于当前店铺。', 404);
+        } catch (RuntimeException $e) {
+            return $this->mapDomainException($e);
+        }
+    }
+
     public function returnOrder(Request $request, int $id): JsonResponse
     {
         if ($denied = $this->requirePermission($request, 'merchant.order.fulfill')) {
@@ -819,6 +842,7 @@ class MerchantApiController extends APIController
 
         $validated = $request->validate([
             'return_carrier'     => ['nullable', 'string', 'max:64'],
+            'serials' => ['nullable', 'string', 'max:6500'],
             'return_tracking_no' => ['nullable', 'string', 'max:64'],
         ]);
 
@@ -842,6 +866,7 @@ class MerchantApiController extends APIController
         }
 
         $validated = $request->validate([
+            'serials' => ['nullable', 'string', 'max:6500'],
             'inspection_result'   => ['required', 'string', 'in:passed,minor_damage,major_damage'],
             'inspection_notes'    => ['nullable', 'string', 'max:500'],
             'damage_deduct_cents' => ['nullable', 'integer', 'min:0'],
@@ -1172,6 +1197,7 @@ class MerchantApiController extends APIController
             'COMPATIBLE_MODEL_UNKNOWN' => $this->fail(ApiErrorCode::COMPATIBLE_MODEL_UNKNOWN, $detail, 422),
             'MODEL_L3_DISPLAY_ONLY'    => $this->fail(ApiErrorCode::MODEL_L3_DISPLAY_ONLY, $detail, 422),
             'VERSION_CONFLICT'         => $this->fail(ApiErrorCode::CONFLICT, $detail, 409),
+            'UNPAID_ORDER', 'UNPAID_DEPOSIT', 'REFUND_PENDING', 'DISPUTED', 'REFUND_LIMIT', 'BILL_MISMATCH',
             'INVALID_STATE'            => $this->fail(ApiErrorCode::CONFLICT, $detail, 409),
             'VALIDATION_ERROR'         => $this->fail(ApiErrorCode::VALIDATION_ERROR, $detail, 422),
             default                    => $this->fail(ApiErrorCode::VALIDATION_ERROR, $raw, 422),

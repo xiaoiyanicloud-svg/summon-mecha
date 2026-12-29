@@ -29,7 +29,8 @@
 	-->
 	<view class="nav-bar" :class="'nav-variant-' + variant" :style="safeBarStyle">
 		<view class="nav-back" @click="onBack">
-			<text class="back-icon">‹</text>
+			<view v-if="variant === 'clean' || variant === 'default'" class="back-chevron"></view>
+			<text v-else class="back-icon">‹</text>
 			<text v-if="backText" class="back-text">{{ backText }}</text>
 		</view>
 		<text class="nav-title">{{ title }}</text>
@@ -66,19 +67,45 @@ export default {
 				statusBarPx = Number(sys.statusBarHeight)
 			}
 		} catch (_) {}
+		// 小程序右上角胶囊（··· ◎）：导航栏高度与胶囊垂直居中对齐，右侧让出胶囊宽度，避免内容被胶囊/灵动岛遮挡
+		let capsule = null
+		// #ifdef MP
+		try {
+			const rect = uni.getMenuButtonBoundingClientRect && uni.getMenuButtonBoundingClientRect()
+			const sys = uni.getSystemInfoSync ? uni.getSystemInfoSync() : null
+			if (rect && rect.height > 0 && sys) {
+				const topEdge = Math.max(statusBarPx, rect.top - 6)
+				const gap = Math.max(8, rect.top - topEdge)
+				capsule = {
+					topEdge,
+					barHeight: Math.max(48, rect.height + gap * 2),
+					rightSpace: Math.max(0, (sys.windowWidth || sys.screenWidth) - rect.left),
+				}
+			}
+		} catch (_) {}
+		// #endif
 		return {
 			statusBarPx,
+			capsule,
 		}
 	},
 	computed: {
 		safeBarStyle() {
-			if (this.variant === 'default' && this.statusBarPx > 0) {
+			if (this.variant !== 'default' && this.variant !== 'clean') return {}
+			if (this.capsule) {
 				return {
-					paddingTop: `${this.statusBarPx}px`,
-					height: `calc(88rpx + ${this.statusBarPx}px)`,
+					paddingTop: `${this.capsule.topEdge}px`,
+					paddingRight: `${this.capsule.rightSpace + 10}px`,
+					height: `${this.capsule.topEdge + this.capsule.barHeight}px`,
+					minHeight: `${this.capsule.topEdge + this.capsule.barHeight}px`,
 				}
 			}
-			return {}
+			const topPad = this.statusBarPx > 0 ? this.statusBarPx + 6 : 16
+			return {
+				paddingTop: `${topPad}px`,
+				height: `calc(96rpx + ${topPad}px)`,
+				minHeight: `calc(96rpx + ${topPad}px)`,
+			}
 		},
 	},
 	methods: {
@@ -88,7 +115,17 @@ export default {
 			if (!handled) {
 				const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
 				if (Array.isArray(pages) && pages.length <= 1) {
-					uni.switchTab({ url: this.fallbackTab })
+					const target = String(this.fallbackTab || '/pages/mine/index')
+					const clean = target.split('?')[0]
+					const tabPages = ['/pages/home/index', '/pages/robot/index', '/pages/ai/index', '/pages/order/index', '/pages/mine/index']
+					if (tabPages.includes(clean)) {
+						uni.switchTab({ url: clean })
+					} else {
+						uni.redirectTo({
+							url: target,
+							fail: () => uni.switchTab({ url: '/pages/mine/index' }),
+						})
+					}
 					return
 				}
 				uni.navigateBack({ delta: 1 })
@@ -113,36 +150,98 @@ export default {
 	color: #0F172A;
 }
 
-/* ===== default：白底标准导航栏（自动兼容安全区） ===== */
+/* ===== default：与页面底色融为一体的标准导航栏（自动兼容安全区 + 胶囊 + 圆形线性返回键） ===== */
 .nav-variant-default {
-	min-height: calc(88rpx + env(safe-area-inset-top));
-	padding: env(safe-area-inset-top) 28rpx 0;
-	background: #FFFFFF;
-	border-bottom: 1rpx solid #EEF2F7;
+	min-height: calc(116rpx + env(safe-area-inset-top));
+	padding: calc(16rpx + env(safe-area-inset-top)) 24rpx 12rpx;
+	background: #F4F6FA;
+	position: sticky;
+	top: 0;
 }
 .nav-variant-default .nav-back {
-	min-width: 80rpx;
-	height: 88rpx;
+	width: 64rpx;
+	height: 64rpx;
 	display: flex;
 	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: #FFFFFF;
+	box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
+	flex-shrink: 0;
 }
-.nav-variant-default .back-icon { font-size: 46rpx; color: #0F172A; line-height: 1; }
+.nav-variant-default .nav-back:active { background: #EEF2F7; }
+.nav-variant-default .back-chevron {
+	width: 18rpx;
+	height: 18rpx;
+	border-left: 4rpx solid #1F2937;
+	border-bottom: 4rpx solid #1F2937;
+	transform: translateX(3rpx) rotate(45deg);
+	border-radius: 2rpx;
+}
 .nav-variant-default .nav-title {
 	flex: 1;
 	text-align: center;
 	font-size: 32rpx;
 	font-weight: 600;
-	color: #0F172A;
+	color: #111827;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 .nav-variant-default .nav-right {
-	min-width: 80rpx;
-	height: 88rpx;
+	min-width: 64rpx;
+	height: 64rpx;
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
+	flex-shrink: 0;
+}
+
+/* ===== clean：与页面背景融为一体的轻量导航（无白条割裂，线性返回箭头） ===== */
+.nav-variant-clean {
+	min-height: calc(116rpx + env(safe-area-inset-top));
+	padding: calc(16rpx + env(safe-area-inset-top)) 24rpx 12rpx;
+	background: #F4F6FA;
+	position: sticky;
+	top: 0;
+}
+.nav-variant-clean .nav-back {
+	width: 64rpx;
+	height: 64rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: #FFFFFF;
+	box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
+	flex-shrink: 0;
+}
+.nav-variant-clean .nav-back:active { background: #EEF2F7; }
+.nav-variant-clean .back-chevron {
+	width: 18rpx;
+	height: 18rpx;
+	border-left: 4rpx solid #1F2937;
+	border-bottom: 4rpx solid #1F2937;
+	transform: translateX(3rpx) rotate(45deg);
+	border-radius: 2rpx;
+}
+.nav-variant-clean .nav-title {
+	flex: 1;
+	text-align: center;
+	font-size: 32rpx;
+	font-weight: 600;
+	color: #111827;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.nav-variant-clean .nav-right {
+	width: 64rpx;
+	height: 64rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
 }
 
 /* ===== safe：顶到安全区下方（刘海屏不被状态栏压住） ===== */

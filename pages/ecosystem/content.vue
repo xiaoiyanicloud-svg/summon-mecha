@@ -3,7 +3,7 @@
     <nav-bar title="动态资讯" fallback-tab="/pages/home/index" />
 
     <view class="filter-wrap">
-      <view class="search-row">
+      <view v-if="features.enableEcosystemSearch" class="search-row">
         <view class="search-box">
           <view class="search-icon" aria-hidden="true">
             <view class="search-icon-ring"></view>
@@ -173,6 +173,7 @@ import NavBar from '@/components/NavBar.vue'
 import StateView from '@/components/StateView.vue'
 import { contentApi } from '@/utils/api'
 import { BASE_URL } from '@/utils/config'
+import FEATURES from '@/utils/features'
 import {
   normalizeContentPage,
   appendUnique,
@@ -202,6 +203,7 @@ export default {
   components: { NavBar, StateView },
   data() {
     return {
+      features: FEATURES,
       filters: { q: '', type: '', category: '', published_from: '', published_to: '' },
       datePreset: '',
       showFilterPanel: false,
