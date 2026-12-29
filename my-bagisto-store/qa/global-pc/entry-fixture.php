@@ -11,14 +11,6 @@ try {
     demand($identity['role'] === 'schema', 'SCHEMA_ROLE');
     $region = $identity['region'];
     demand((int) $pdo->query('SELECT COUNT(*) FROM business_markets')->fetchColumn() === 0, 'MARKETS_EXIST');
-    $actor = $pdo->query('SELECT id FROM admins ORDER BY id LIMIT 1')->fetchColumn();
-    if (! $actor) {
-        $role = $pdo->query('SELECT id FROM roles ORDER BY id LIMIT 1')->fetchColumn();
-        demand((bool) $role, 'ROLE');
-        $pdo->prepare("INSERT INTO admins (name,email,password,role_id,status)
-            VALUES ('QA fixture','qa-market@example.invalid',?,?,0)")->execute([password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT), $role]);
-        $actor = $pdo->lastInsertId();
-    }
     $channel = $pdo->query('SELECT id,code FROM channels')->fetch(\PDO::FETCH_ASSOC);
     demand($channel && $channel['code'] === 'default', 'CHANNEL');
     $markets = $region === 'cn' ? ['test-cn'] : ['test-a', 'test-b'];
@@ -36,6 +28,20 @@ try {
             SELECT c.id,l.id FROM channels c JOIN locales l ON l.code IN ('ja','en') WHERE c.code='qa-b'");
         $pdo->exec("INSERT INTO channel_translations (channel_id,locale,name,home_seo)
             SELECT c.id,l.code,'QA-B','{}' FROM channels c JOIN locales l ON l.code IN ('ja','en') WHERE c.code='qa-b'");
+    }
+    if (($argv[1] ?? '') === 'channels-only') {
+        demand($region === 'intl' && $secondary > 0, 'TARGET_CHANNELS');
+        $pdo->commit();
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+    $actor = $pdo->query('SELECT id FROM admins ORDER BY id LIMIT 1')->fetchColumn();
+    if (! $actor) {
+        $role = $pdo->query('SELECT id FROM roles ORDER BY id LIMIT 1')->fetchColumn();
+        demand((bool) $role, 'ROLE');
+        $pdo->prepare("INSERT INTO admins (name,email,password,role_id,status)
+            VALUES ('QA fixture','qa-market@example.invalid',?,?,0)")->execute([password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT), $role]);
+        $actor = $pdo->lastInsertId();
     }
     $refs = [];
     foreach ([...$markets, 'hidden', 'unbound', 'paused'] as $i => $code) {

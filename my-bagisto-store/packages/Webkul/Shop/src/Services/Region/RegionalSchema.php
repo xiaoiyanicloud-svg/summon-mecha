@@ -47,6 +47,8 @@ final class RegionalSchema
         Deployment::require(! array_diff($required, $installed));
         $recorded = in_array(self::BATCH, $installed, true);
         $dictionary = $deployment->dictionary();
+        $recovering = $deployment->stagingRecovery();
+        Deployment::require(! $recovering || (! $recorded && $dictionary !== null));
         if ($dictionary !== null) {
             Deployment::require(! $recorded);
             RegionalDictionary::assertEmpty();
@@ -71,7 +73,7 @@ final class RegionalSchema
             'id' => 1, 'region' => $deployment->value('region'), 'instance_tag' => $deployment->value('uuid'),
             'environment' => $deployment->value('environment'), 'schema_rev' => self::REVISION,
         ];
-        DB::transaction(static function () use ($recorded, $expected, $dictionary) {
+        DB::transaction(static function () use ($recorded, $expected, $dictionary, $recovering) {
             if ($recorded) {
                 // 已执行批次只能复核。不借“重跑”认可旧快照、残缺安装或未复核的实例。
                 Deployment::require(DB::table('region_identity')->count() === 1
@@ -83,7 +85,7 @@ final class RegionalSchema
                 RegionalDictionary::install($dictionary);
             }
             Deployment::require(DB::table('channels')->exists() && ! DB::table('region_identity')->exists());
-            DB::table('region_identity')->insert($expected + ['verified_at' => gmdate('Y-m-d H:i:s')]);
+            DB::table('region_identity')->insert($expected + ['verified_at' => $recovering ? null : gmdate('Y-m-d H:i:s')]);
         });
 
         return ['revision' => self::REVISION, 'baseline' => count($required), 'applied' => ! $recorded,

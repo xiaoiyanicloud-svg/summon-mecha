@@ -1,0 +1,37 @@
+{
+  "withdrawn": [
+    404,
+    404
+  ],
+  "original": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "reopened": {
+    "readiness": 200,
+    "context": 200
+  },
+  "otherDelta": 0
+}

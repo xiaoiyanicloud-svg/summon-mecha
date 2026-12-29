@@ -187,6 +187,12 @@ async function stop(t) {
   requireFact(child.exitCode !== null || child.signalCode, 'SERVER_ALIVE')
 }
 
+export async function takeOffline(t) {
+  requireFact(t.region === 'intl' && t.verified && probe(t).ok && t.child?.pid === t.pid, 'OFFLINE_TARGET')
+  await stop(t)
+  requireFact(t.cleanStop && t.child.exitCode !== null && !existsSync(join(t.dir, 'service.pid')), 'OFFLINE')
+}
+
 export async function withLab(work) {
   requireFact(process.env.PC_QA_MYSQLD, 'MYSQLD_REQUIRED')
   const bin = realpathSync(resolve(process.env.PC_QA_MYSQLD))
@@ -228,7 +234,17 @@ export async function withLab(work) {
     requireFact(status.every(s => s.status === 'fulfilled'), 'STOP_FAILED')
     requireFact(realpathSync(root) === root && dirname(root) === temp && basename(root).startsWith('summon-pc-')
       && !lstatSync(root).isSymbolicLink() && readFileSync(join(root, '.batch'), 'utf8') === batch, 'CLEANUP_SCOPE')
-    await rm(root, { recursive: true, maxRetries: 4 })
+    // 在树根限制总重试次数，避免 Windows 单个占用文件在每一层递归中放大重试。
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await rm(root, { recursive: true, maxRetries: 0 })
+        break
+      } catch (err) {
+        if (attempt === 4 || !['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES'].includes(err.code)) throw err
+        await delay(500 * (attempt + 1))
+        requireFact(realpathSync(root) === root && dirname(root) === temp && !lstatSync(root).isSymbolicLink(), 'CLEANUP_SCOPE')
+      }
+    }
     requireFact(pair.every(t => !t.verified || t.cleanStop), 'UNCLEAN_SHUTDOWN')
   }
 }

@@ -24,10 +24,16 @@ final class RegionHttp
         if (getenv('PC_REGION_ENABLED', true) !== 'true' || (! $probe && ! $customer)) {
             return self::hidden();
         }
+        $permit = null;
         try {
             $deployment = Deployment::fromProcess();
             if ($probe ? ! self::authorized($request, $deployment) : ! self::customer($request, $deployment)) {
                 return self::hidden();
+            }
+            $permit = RegionAdmission::acquire($deployment, $probe);
+            if (! $permit) {
+                return $probe ? self::readiness(null)
+                    : PcResponse::error($request, 429, 'RATE_LIMITED')->header('Retry-After', '60');
             }
             $app->instance(Deployment::class, $deployment);
             $runtime = RegionRuntime::attach($app, $deployment, 'http');
@@ -57,6 +63,13 @@ final class RegionHttp
             });
         } catch (Throwable) {
             return $probe ? self::readiness(null) : PcResponse::error($request, 503, 'REGION_UNAVAILABLE');
+        } finally {
+            if ($permit !== null) {
+                if ($app->resolved('db') && $app['db'] instanceof RegionalDatabase) {
+                    $app['db']->disconnect('mysql');
+                }
+                $permit->release();
+            }
         }
     }
 

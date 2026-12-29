@@ -1,0 +1,515 @@
+{
+  "mobile": {
+    "count": 57,
+    "delta": []
+  },
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "portals": {
+    "pages": {
+      "merchant": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "before": {
+          "status": 403,
+          "required": [],
+          "title": "暂无商家后台访问权限 · 召唤机甲 SummonMecha"
+        },
+        "after": {
+          "status": 403,
+          "required": [],
+          "title": "暂无商家后台访问权限 · 召唤机甲 SummonMecha"
+        }
+      },
+      "dev": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "before": {
+          "status": 200,
+          "required": [],
+          "title": "总览 · 开发者中心 · 召唤机甲开发者技能后台"
+        },
+        "after": {
+          "status": 200,
+          "required": [],
+          "title": "总览 · 开发者中心 · 召唤机甲开发者技能后台"
+        }
+      }
+    },
+    "requests": [
+      [
+        "GET",
+        "/merchant",
+        302
+      ],
+      [
+        "GET",
+        "/merchant/login",
+        200
+      ],
+      [
+        "POST",
+        "/merchant/login",
+        302
+      ],
+      [
+        "GET",
+        "/merchant",
+        403
+      ],
+      [
+        "GET",
+        "/merchant",
+        403
+      ],
+      [
+        "GET",
+        "/dev",
+        302
+      ],
+      [
+        "GET",
+        "/dev/login",
+        200
+      ],
+      [
+        "POST",
+        "/dev/login",
+        302
+      ],
+      [
+        "GET",
+        "/merchant",
+        403
+      ],
+      [
+        "GET",
+        "/dev",
+        200
+      ],
+      [
+        "GET",
+        "/merchant",
+        403
+      ],
+      [
+        "GET",
+        "/dev",
+        200
+      ]
+    ],
+    "directBefore": 200,
+    "before": {
+      "portal/backends": {
+        "status": 200,
+        "fields": [
+          "data",
+          "meta",
+          "success"
+        ],
+        "type": "application/json"
+      },
+      "scenes": {
+        "status": 200,
+        "fields": [
+          "data"
+        ],
+        "type": "application/json"
+      },
+      "scene-requests": {
+        "status": 401,
+        "fields": [
+          "code",
+          "message"
+        ],
+        "type": "application/json"
+      },
+      "ai/conversations/sync": {
+        "status": 401,
+        "fields": [
+          "message"
+        ],
+        "type": "application/json"
+      },
+      "summon-stream": {
+        "status": 200,
+        "fields": [
+          "error"
+        ],
+        "type": "text/event-stream"
+      }
+    },
+    "after": {
+      "portal/backends": {
+        "status": 200,
+        "fields": [
+          "data",
+          "meta",
+          "success"
+        ],
+        "type": "application/json"
+      },
+      "scenes": {
+        "status": 200,
+        "fields": [
+          "data"
+        ],
+        "type": "application/json"
+      },
+      "scene-requests": {
+        "status": 401,
+        "fields": [
+          "code",
+          "message"
+        ],
+        "type": "application/json"
+      },
+      "ai/conversations/sync": {
+        "status": 401,
+        "fields": [
+          "message"
+        ],
+        "type": "application/json"
+      },
+      "summon-stream": {
+        "status": 200,
+        "fields": [
+          "error"
+        ],
+        "type": "text/event-stream"
+      }
+    },
+    "directAfter": 200,
+    "interleaved": {
+      "before": "/merchant",
+      "after": "/merchant",
+      "direct": "/dev"
+    },
+    "browser": "159.0.8154.113",
+    "errors": []
+  },
+  "cn": {
+    "published": 200,
+    "context": 200,
+    "resume": 200,
+    "areas": 200,
+    "next": 200,
+    "flow": 200,
+    "changedFilter": 409,
+    "invalidLimit": 422,
+    "disabledArea": 403,
+    "otherCountry": 200,
+    "unknown-unknown": 404,
+    "unknown-hidden": 404,
+    "unknown-unbound": 404,
+    "unknown-test-a": 404,
+    "wrongHost": 404,
+    "spoofed": 404,
+    "oldBearer": 404,
+    "wrongOrigin": 404,
+    "expired": 401,
+    "db": 400,
+    "region_override": 400,
+    "market": 400,
+    "customer_id": 400,
+    "buyer_id": 400,
+    "approved": 400,
+    "paid": 400,
+    "/api/tob-catalog": 404,
+    "/install": 404,
+    "/admin": 404,
+    "/merchant": 404,
+    "/developer": 404,
+    "/": 404,
+    "/internal/region/v1/readiness": 404,
+    "/payment-hooks/v1/a/b": 404,
+    "/admin/regional/v1": 404,
+    "/pc-api/v1/%2e%2e/admin": 404,
+    "missingOrigin": 403,
+    "missingCsrf": 403,
+    "wrongCsrf": 403,
+    "serverField": 400,
+    "protected": 200,
+    "accepted": 200
+  },
+  "intl": {
+    "published": 200,
+    "context": 200,
+    "resume": 200,
+    "areas": 200,
+    "next": 200,
+    "flow": 200,
+    "changedFilter": 409,
+    "invalidLimit": 422,
+    "disabledArea": 403,
+    "otherCountry": 200,
+    "unknown-unknown": 404,
+    "unknown-hidden": 404,
+    "unknown-unbound": 404,
+    "unknown-test-cn": 404,
+    "wrongHost": 404,
+    "spoofed": 404,
+    "oldBearer": 404,
+    "wrongOrigin": 404,
+    "expired": 401,
+    "db": 400,
+    "region_override": 400,
+    "market": 400,
+    "customer_id": 400,
+    "buyer_id": 400,
+    "approved": 400,
+    "paid": 400,
+    "/api/tob-catalog": 404,
+    "/install": 404,
+    "/admin": 404,
+    "/merchant": 404,
+    "/developer": 404,
+    "/": 404,
+    "/internal/region/v1/readiness": 404,
+    "/payment-hooks/v1/a/b": 404,
+    "/admin/regional/v1": 404,
+    "/pc-api/v1/%2e%2e/admin": 404,
+    "otherMarket": 403,
+    "otherCookie": 401,
+    "otherCursor": 409,
+    "missingOrigin": 403,
+    "missingCsrf": 403,
+    "wrongCsrf": 403,
+    "serverField": 400,
+    "protected": 200,
+    "accepted": 200
+  },
+  "website": {
+    "closed": {
+      "checks": [
+        {
+          "path": "/",
+          "status": 200,
+          "visible": 6,
+          "advisor": true
+        },
+        {
+          "path": "/en/",
+          "status": 200,
+          "visible": 6,
+          "advisor": true
+        },
+        {
+          "path": "/ja/",
+          "status": 200,
+          "visible": 6,
+          "advisor": true
+        }
+      ],
+      "requests": [],
+      "errors": []
+    },
+    "before": [
+      [
+        "/",
+        200
+      ],
+      [
+        "/en/",
+        200
+      ],
+      [
+        "/ja/",
+        200
+      ],
+      [
+        "/api/content/catalog",
+        200
+      ],
+      [
+        "/admin",
+        302
+      ]
+    ],
+    "checks": [
+      "config-gate.mjs",
+      "docs-gate.mjs",
+      "check.mjs"
+    ],
+    "markets": [
+      "test-cn",
+      "test-a",
+      "test-b"
+    ],
+    "session": {
+      "a": [
+        200,
+        "test-cn",
+        "CN",
+        "guest"
+      ],
+      "b": [
+        200,
+        "test-a",
+        "INTL",
+        "guest"
+      ],
+      "proof": [
+        [
+          403,
+          "CSRF_FAILED"
+        ],
+        [
+          200,
+          1
+        ],
+        [
+          403,
+          "CSRF_FAILED"
+        ],
+        [
+          200,
+          1
+        ],
+        [
+          200,
+          2
+        ]
+      ],
+      "cookies": [
+        {
+          "name": "__Secure-pc-test-cn",
+          "path": "/pc-api/v1/test-cn/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "__Secure-pc-test-a",
+          "path": "/pc-api/v1/test-a/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        }
+      ]
+    },
+    "browser": "159.0.8154.113",
+    "blocked": 0,
+    "errors": [],
+    "calls": [
+      "cn",
+      "intl",
+      "cn",
+      "cn",
+      "intl",
+      "cn",
+      "cn",
+      "intl",
+      "cn",
+      "intl",
+      "cn",
+      "cn",
+      "intl"
+    ],
+    "fallback": 0,
+    "after": [
+      [
+        "/",
+        200
+      ],
+      [
+        "/en/",
+        200
+      ],
+      [
+        "/ja/",
+        200
+      ],
+      [
+        "/api/content/catalog",
+        200
+      ],
+      [
+        "/admin",
+        302
+      ]
+    ]
+  },
+  "degraded": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "replay": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "legacyQueries": 1826,
+  "newOrForeign": 0
+}

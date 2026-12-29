@@ -21,17 +21,20 @@ export function workload(base) {
   return async (name, route, validate, init = {}) => {
     assert.ok(route.startsWith('/') && new URL(route, base).origin === base)
     const start = performance.now()
-    let response, text, error
+    let response, text, error, cause
     try {
       response = await fetch(base + route, { ...init, redirect: 'manual', signal: AbortSignal.timeout(15000) })
       text = await response.text()
     } catch (e) {
       error = e.name
+      // 只记录稳定错误码。禁止写入 URL、凭据、请求体和异常原文，不重发任何失败请求。
+      const code = e.cause?.code
+      if (typeof code === 'string' && /^[A-Z][A-Z0-9_]{1,46}$/.test(code)) cause = code
     }
     const ms = round(performance.now() - start)
     let valid = false
     try { valid = !error && response.status === 200 && !!validate(text, response) } catch { error = 'validation' }
-    return { name, ms, status: response?.status || 0, valid, ...(error ? { error } : {}) }
+    return { name, ms, status: response?.status || 0, valid, ...(error ? { error } : {}), ...(cause ? { cause } : {}) }
   }
 }
 

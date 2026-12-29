@@ -63,7 +63,7 @@ export function callsFor(origin, fixture, cookie) {
   ]
 }
 
-export async function testLegacy(cn, save, input = prepareLegacy(cn)) {
+export async function testLegacy(cn, save, input = prepareLegacy(cn), background = null) {
   const sample = () => php(cn, 'app', 'profile.php', ['sample']).values
   const profile = { host: environment(), server: 'php -S 127.0.0.1 single server',
     pacing: { cycles: 34, intervalMs: 3000, rounds: 3, concurrency: 2 },
@@ -107,7 +107,11 @@ export async function testLegacy(cn, save, input = prepareLegacy(cn)) {
       if (profile.failures.includes('cold')) break
       const before = sample()
       const { cycles, intervalMs } = profile.pacing
-      const data = await runWindow(callsFor(origin, input, cookie), cycles, intervalMs)
+      const [data, traffic] = await Promise.all([
+        runWindow(callsFor(origin, input, cookie), cycles, intervalMs),
+        background?.(round, cycles, intervalMs)
+      ])
+      if (traffic) data.traffic = traffic
       const after = sample()
       data.worker = worker
       data.db = { before, after }

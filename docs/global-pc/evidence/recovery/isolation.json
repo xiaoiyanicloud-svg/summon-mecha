@@ -1,0 +1,240 @@
+{
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "window": [
+    200,
+    429,
+    429,
+    429
+  ],
+  "invalidBudget": {
+    "readiness": 503,
+    "context": 503
+  },
+  "saturated": {
+    "ms": 3884,
+    "rows": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "cache": {
+    "readiness": 503,
+    "context": 503
+  },
+  "cacheUnavailable": {
+    "ms": 3558,
+    "rows": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "lost": {
+    "ok": true,
+    "processed": 0,
+    "pending": 1,
+    "blocked": 0,
+    "effects": 0,
+    "unique": 0,
+    "receipts": 0,
+    "replays": 0,
+    "queue": 0,
+    "reserved": 0,
+    "defaultJobs": 0,
+    "failed": 0,
+    "quarantine": [],
+    "last": null,
+    "tries": 0,
+    "selected": 0
+  },
+  "queueUnavailable": {
+    "ms": 3787,
+    "rows": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "httpUnavailable": {
+    "ms": 3511,
+    "rows": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "database": [
+    503,
+    503
+  ],
+  "databaseUnavailable": {
+    "ms": 3449,
+    "rows": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "combined": {
+    "ms": 3609,
+    "rows": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "oldQueries": 1351,
+  "foreignOrRegional": 0
+}

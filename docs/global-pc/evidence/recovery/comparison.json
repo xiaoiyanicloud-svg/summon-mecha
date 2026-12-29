@@ -1,0 +1,44 @@
+{
+  "comparison": {
+    "catalog": {
+      "old": 416.171,
+      "current": 365.024,
+      "deltaPct": -12.29,
+      "withinTarget": true
+    },
+    "detail": {
+      "old": 867.353,
+      "current": 775.664,
+      "deltaPct": -10.57,
+      "withinTarget": true
+    },
+    "preview": {
+      "old": 843.798,
+      "current": 722.337,
+      "deltaPct": -14.39,
+      "withinTarget": true
+    },
+    "guestHistory": {
+      "old": 411.766,
+      "current": 363.908,
+      "deltaPct": -11.62,
+      "withinTarget": true
+    },
+    "dashboard": {
+      "old": 556.212,
+      "current": 495.345,
+      "deltaPct": -10.94,
+      "withinTarget": true
+    },
+    "adminOrders": {
+      "old": 948.503,
+      "current": 805.329,
+      "deltaPct": -15.09,
+      "withinTarget": true
+    }
+  },
+  "traffic": {
+    "denied": 102,
+    "maxMs": 142
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "targetStageMs": 2085,
+  "setupMs": 174107,
+  "source": "dfebce83c73ae506",
+  "target": "78b66daf1b37690c",
+  "quiet": {
+    "readiness": 503,
+    "context": 503
+  },
+  "original": {
+    "readiness": 200,
+    "context": 200
+  },
+  "backlog": {
+    "ok": true,
+    "processed": 1,
+    "pending": 1,
+    "blocked": 0,
+    "effects": 1,
+    "unique": 1,
+    "receipts": 1,
+    "replays": 0,
+    "queue": 1,
+    "reserved": 0,
+    "defaultJobs": 0,
+    "failed": 0,
+    "quarantine": [],
+    "last": null,
+    "tries": 0,
+    "selected": 0
+  },
+  "captureMs": 579,
+  "denials": {
+    "watermark": "WATERMARK",
+    "source": "WATERMARK",
+    "region": "WATERMARK",
+    "queue": "WATERMARK",
+    "digest": "ARTIFACT",
+    "identity": "REGION_UNAVAILABLE",
+    "key": "REGION_UNAVAILABLE",
+    "wrongCipherKey": "Illuminate\\Contracts\\Encryption\\DecryptException",
+    "role": "REGION_UNAVAILABLE",
+    "notStaged": "STAGE_ONLY",
+    "interrupted": "INJECTED_INTERRUPT",
+    "overwrite": "STAGE_ONLY"
+  },
+  "afterInterrupt": {
+    "ok": true,
+    "verified": false,
+    "populated": 0
+  },
+  "held": {
+    "readiness": 503,
+    "context": 503
+  },
+  "shutdownMs": 1538,
+  "imported": {
+    "ok": true,
+    "verified": true,
+    "watermark": "fa4e38b78972340293a75ba65795084362f1f748555ef57692f66c12ac0fda65",
+    "counts": {
+      "admins": 1,
+      "business_markets": 5,
+      "service_areas": 15,
+      "market_features": 30,
+      "customers": 2,
+      "products": 1,
+      "product_channels": 2,
+      "orders": 2,
+      "payment_transaction": 2,
+      "order_payment": 2,
+      "addresses": 4,
+      "business_outbox": 2,
+      "business_event_receipts": 1,
+      "operation_log": 1,
+      "job_batches": 0,
+      "jobs": 1,
+      "failed_jobs": 0
+    }
+  },
+  "importMs": 648,
+  "orders": [
+    {
+      "market": "test-a",
+      "id": 701,
+      "increment_id": "QA-SAME-701",
+      "out_trade_no": "QA-EXT-701",
+      "currency": "USD"
+    },
+    {
+      "market": "test-b",
+      "id": 702,
+      "increment_id": "QA-SAME-702",
+      "out_trade_no": "QA-EXT-702",
+      "currency": "JPY"
+    }
+  ],
+  "ready": {
+    "readiness": 200,
+    "context": 200
+  },
+  "readyMs": 7582,
+  "replay": {
+    "ok": true,
+    "count": 1,
+    "clean": 1,
+    "faults": 0,
+    "exit": 0
+  },
+  "drained": {
+    "ok": true,
+    "processed": 2,
+    "pending": 0,
+    "blocked": 0,
+    "effects": 2,
+    "unique": 2,
+    "receipts": 2,
+    "replays": 0,
+    "queue": 0,
+    "reserved": 0,
+    "defaultJobs": 0,
+    "failed": 0,
+    "quarantine": [],
+    "last": null,
+    "tries": 1,
+    "selected": 1
+  },
+  "drainedMs": 9368,
+  "lost": {
+    "orders": 0,
+    "queued": 0,
+    "duplicated": 0,
+    "writesSinceCapture": 0
+  }
+}

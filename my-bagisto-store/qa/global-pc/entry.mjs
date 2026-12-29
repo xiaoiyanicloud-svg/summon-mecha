@@ -106,7 +106,7 @@ export async function boundary(t, port, origin, refs) {
   return report
 }
 
-export async function entries({ source, output, manifest, full, website }) {
+export async function entries({ source, output, manifest, full, website, closed }) {
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(output), 'entry-'))
   const save = (id, data) => fs.writeFileSync(path.join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n', { flag: 'wx' })
   console.log('evidence', path.basename(dir))
@@ -130,11 +130,15 @@ export async function entries({ source, output, manifest, full, website }) {
     } else fixture = prepareLegacy(cn)
     report.closed = await legacy(cn, fixture)
     const refs = {}
-    for (const t of pair) {
-      const dictionary = t === intl ? { locales: ['en', 'ja', 'zh_CN'], currencies: ['USD', 'JPY'] } : null
-      assert.equal(deploy(t, registration(t).pin, dictionary).applied, true)
-      refs[t.region] = php(t, 'schema', 'entry-fixture.php').refs
+    const migrate = () => {
+      for (const t of pair) {
+        const dictionary = t === intl ? { locales: ['en', 'ja', 'zh_CN'], currencies: ['USD', 'JPY'] } : null
+        assert.equal(deploy(t, registration(t).pin, dictionary).applied, true)
+        refs[t.region] = php(t, 'schema', 'entry-fixture.php').refs
+      }
     }
+    if (closed) report.portals = await closed(cn, fixture, migrate)
+    else migrate()
     const run = async (origin, through) => {
       const config = t => marketRegistration(t, origin)
       const ports = {}

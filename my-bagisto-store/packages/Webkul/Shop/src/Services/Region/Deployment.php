@@ -142,6 +142,25 @@ final readonly class Deployment
         return $actor;
     }
 
+    public function httpBudget(): array
+    {
+        $budget = $this->pin['http_budget'] ?? null;
+        self::require($this->pin['role'] === 'http' && is_array($budget)
+            && is_int($budget['slots'] ?? null) && $budget['slots'] >= 1 && $budget['slots'] <= 256
+            && is_int($budget['per_minute'] ?? null) && $budget['per_minute'] >= 1 && $budget['per_minute'] <= 1000000);
+
+        return $budget;
+    }
+
+    public function stagingRecovery(): bool
+    {
+        self::require($this->pin['role'] === 'deploy');
+
+        self::require(! array_key_exists('recovery_stage', $this->pin) || is_bool($this->pin['recovery_stage']));
+
+        return $this->pin['recovery_stage'] ?? false;
+    }
+
     public function validateSource(Application $app, string $role): void
     {
         $path = $app->getCachedConfigPath();
