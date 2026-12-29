@@ -34,7 +34,13 @@ export function pest(t, paths) {
     /^(?:PASS|FAIL|WARN|FAILED|Tests:|Duration:|Errors?:|Fatal error|PHP Fatal error|PHP Warning:)/.test(s))
     .map(s => s.replace(/( in | on line ).*$/g, '').slice(0, 145))
   const report = { files, status: result.status, summary }
-  console.log('pest', JSON.stringify(report))
+  if (result.status !== 0) {
+    report.failures = clean.split(/\r?\n/).map(s => s.trim()).filter(s => /^[×⨯] it /.test(s))
+      .map(s => s.slice(2).replace(/\s+\d+\.\d+s\s*$/, '').trim())
+    report.locations = [...new Set([...clean.matchAll(/([a-z0-9]+Test\.php:\d+)/gi)].map(m => m[1]))]
+    report.signals = [...new Set([...clean.matchAll(/(?:\w+Exception|Expected response status code \[\d+\] but received \d+|Failed asserting that|Unable to find|assertSeeText|assertJsonPath|Route \[[\w.-]+\] not defined|\\u[0-9a-f]{4})/gi)].map(m => m[0].startsWith('\\u') ? 'escaped-unicode' : m[0]))]
+  }
+  console.log('pest', result.status, summary.filter(l => l.startsWith('Tests:')), report.locations || [], report.signals || [])
   if (result.status !== 0 || /WARN /.test(clean)) {
     // 仅打印用例名、异常类型及测试断言位置，不输出请求体。
     console.log('test diagnostics', clean.split(/\r?\n/).filter(s =>

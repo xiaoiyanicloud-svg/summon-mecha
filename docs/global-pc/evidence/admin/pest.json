@@ -1,0 +1,46 @@
+{
+  "files": [
+    "packages/Webkul/Admin/tests/Feature/Dashboard/DashboardTest.php",
+    "packages/Webkul/Admin/tests/Feature/Settings/RoleTest.php",
+    "packages/Webkul/Admin/tests/Feature/Reporting/SalesReportTest.php",
+    "packages/Webkul/Admin/tests/Feature/Customers/CustomersTest.php",
+    "packages/Webkul/Admin/tests/Feature/Sales/OrdersTest.php"
+  ],
+  "status": 1,
+  "summary": [
+    "PASS  Packages\\Webkul\\Admin\\tests\\Feature\\Dashboard\\DashboardTest",
+    "FAIL  Packages\\Webkul\\Admin\\tests\\Feature\\Settings\\RoleTest",
+    "PASS  Packages\\Webkul\\Admin\\tests\\Feature\\Reporting\\SalesReportTest",
+    "FAIL  Packages\\Webkul\\Admin\\tests\\Feature\\Customers\\CustomersTest",
+    "PASS  Packages\\Webkul\\Admin\\tests\\Feature\\Sales\\OrdersTest",
+    "FAILED  Packages\\Webkul\\Admin\\tests\\Feature\\Settings\\RoleTest > it should…",
+    "FAILED  Packages\\Webkul\\Admin\\tests\\Feature\\Customers\\CustomersTest > it…",
+    "FAILED  Packages\\Webkul\\Admin\\tests\\Feature\\Customers\\CustomersTest > it…",
+    "FAILED  Packages\\Webkul\\Admin\\tests\\Feature\\Customers\\CustomersTest > it…",
+    "FAILED  Packages\\Webkul\\Admin\\tests\\Feature\\Customers\\CustomersTest > it…",
+    "FAILED  Packages\\Webkul\\Admin\\tests\\Feature\\Customers\\CustomersTest > it…",
+    "Tests:    6 failed, 44 passed (454 assertions)",
+    "Duration: 14.04s"
+  ],
+  "failures": [
+    "it should update the existing role",
+    "it should create a new customer",
+    "it should create a new customer and send notification to the custom…",
+    "it should login the customer from the admin panel",
+    "it should mass delete the customers",
+    "it should mass update the customers"
+  ],
+  "locations": [
+    "RoleTest.php:122",
+    "CustomersTest.php:87",
+    "CustomersTest.php:120",
+    "CustomersTest.php:164",
+    "CustomersTest.php:297",
+    "CustomersTest.php:320"
+  ],
+  "signals": [
+    "Failed asserting that",
+    "escaped-unicode",
+    "assertSeeText"
+  ]
+}

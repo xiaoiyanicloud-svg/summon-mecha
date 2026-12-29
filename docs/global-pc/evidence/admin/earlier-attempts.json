@@ -1,0 +1,31 @@
+{
+  "session": [
+    "ordinary-logout",
+    "all-logout"
+  ],
+  "workbench": [
+    [
+      [
+        "GET",
+        "/admin/dashboard/stats",
+        500
+      ]
+    ],
+    [
+      [
+        "GET",
+        "/admin/dashboard/stats",
+        500
+      ]
+    ]
+  ],
+  "prior": [
+    "Tests:    9 failed, 41 passed (389 assertions)",
+    "Duration: 12.40s"
+  ],
+  "empty": [
+    "Tests:    5 failed, 45 passed (454 assertions)",
+    "Duration: 14.39s"
+  ],
+  "blocked": 419
+}

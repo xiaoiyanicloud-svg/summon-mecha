@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "identity": {
+    "region": "cn",
+    "role": "schema",
+    "database": "summon_mecha_step10_test",
+    "mysql": "5.7.30",
+    "fingerprint": "e7954cb4014e4dd5"
+  },
+  "durationMs": 65158,
+  "migrations": 285,
+  "version": "91ec71b4ec48f8abca02ef85ae4f748c989ea4e95cb5ed980ce2efc032e40eb1",
+  "indexColumns": 1247,
+  "indexes": "29be0acfc8648947e259d1ce7955d7936f00d74a15eb823db650ae8c5ec71f49"
+}

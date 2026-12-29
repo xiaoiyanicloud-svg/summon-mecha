@@ -1,0 +1,11 @@
+{
+  "files": [
+    "packages/Webkul/Admin/tests/Feature/Customers/LegacyCustomerEvidenceTest.php"
+  ],
+  "status": 0,
+  "summary": [
+    "PASS  Packages\\Webkul\\Admin\\tests\\Feature\\Customers\\LegacyCustomerEvidenceTest",
+    "Tests:    5 passed (41 assertions)",
+    "Duration: 1.08s"
+  ]
+}

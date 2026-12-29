@@ -1,0 +1,15 @@
+{
+  "version": "91ec71b4ec48f8abca02ef85ae4f748c989ea4e95cb5ed980ce2efc032e40eb1",
+  "tests": {
+    "files": [
+      "packages/Webkul/Admin/tests/Feature/Settings/LegacyRoleEvidenceTest.php"
+    ],
+    "status": 0,
+    "summary": [
+      "PASS  Packages\\Webkul\\Admin\\tests\\Feature\\Settings\\LegacyRoleEvidenceTest",
+      "Tests:    4 passed (32 assertions)",
+      "Duration: 0.88s"
+    ]
+  },
+  "actorsAfterRollback": 0
+}
