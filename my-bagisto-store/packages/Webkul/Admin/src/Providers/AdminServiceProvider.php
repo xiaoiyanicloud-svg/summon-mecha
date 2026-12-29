@@ -35,7 +35,14 @@ class AdminServiceProvider extends ServiceProvider
             }
         }
 
-        Route::middleware(['web', PreventRequestsDuringMaintenance::class])->group(__DIR__.'/../Routes/web.php');
+        if ($this->app->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
+            Route::middleware(['web', PreventRequestsDuringMaintenance::class])
+                ->prefix(config('app.admin_url'))
+                ->name('admin.regional.')
+                ->group(__DIR__.'/../Routes/workspace.php');
+        } else {
+            Route::middleware(['web', PreventRequestsDuringMaintenance::class])->group(__DIR__.'/../Routes/web.php');
+        }
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'admin');
 

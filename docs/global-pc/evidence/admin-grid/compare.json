@@ -1,0 +1,398 @@
+{
+  "baseline": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "candidate": {
+    "ordinary": {
+      "grids": [],
+      "shortcuts": [],
+      "newRequests": [],
+      "browser": "159.0.8154.113"
+    },
+    "all": {
+      "grids": [
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 1,
+          "total": 14,
+          "rows": 10
+        },
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 1,
+          "total": 13,
+          "rows": 10
+        },
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 2,
+          "total": 13,
+          "rows": 3
+        },
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 2,
+          "total": 13,
+          "rows": 3
+        }
+      ],
+      "shortcuts": [
+        [
+          "技能运营总览",
+          "/admin/dashboard/ops"
+        ],
+        [
+          "技能版本目录",
+          "/admin/catalog/skills"
+        ],
+        [
+          "技能清单导入",
+          "/admin/catalog/skills/import"
+        ],
+        [
+          "生态运营台",
+          "/admin/catalog/ecosystem-ops"
+        ],
+        [
+          "开发者邀请码",
+          "/admin/customers/developer-invites"
+        ]
+      ],
+      "shortcut": "/admin/dashboard/ops",
+      "beforeBack": {
+        "page": 2,
+        "filter": [
+          "grid"
+        ]
+      },
+      "afterBack": {
+        "page": 2,
+        "filter": [
+          "grid"
+        ]
+      },
+      "newRequests": [],
+      "browser": "159.0.8154.113"
+    }
+  },
+  "withdrawn": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "code": {
+    "ref": "6cd1754724e56af448fe1ff84e3c387c2480d4c2",
+    "files": 3916,
+    "checkoutEol": 0,
+    "replaced": [
+      "config/pc.php",
+      "packages/Webkul/Admin/src/Providers/AdminServiceProvider.php",
+      "packages/Webkul/Admin/src/Resources/views/components/layouts/header/index.blade.php",
+      "packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php",
+      "packages/Webkul/Shop/src/Http/Controllers/Pc/ContextController.php",
+      "packages/Webkul/Shop/src/Http/Middleware/PcSession.php",
+      "packages/Webkul/Shop/src/Services/Region/Deployment.php",
+      "packages/Webkul/Shop/src/Services/Region/MarketDirectory.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionHttp.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionRuntime.php"
+    ],
+    "added": [
+      "bootstrap/region-admin.php",
+      "bootstrap/region-events.php",
+      "bootstrap/region-schema.php",
+      "config/admin.php",
+      "packages/Webkul/Admin/src/DataGrids/Regional/MarketDataGrid.php",
+      "packages/Webkul/Admin/src/Http/Controllers/Regional/ContextController.php",
+      "packages/Webkul/Admin/src/Http/Controllers/Regional/MarketsController.php",
+      "packages/Webkul/Admin/src/Http/Controllers/Regional/WorkspaceController.php",
+      "packages/Webkul/Admin/src/Http/Middleware/RegionalApiSession.php",
+      "packages/Webkul/Admin/src/Resources/lang/en/regional.php",
+      "packages/Webkul/Admin/src/Resources/lang/ja/regional.php",
+      "packages/Webkul/Admin/src/Resources/lang/zh_CN/regional.php",
+      "packages/Webkul/Admin/src/Resources/views/components/layouts/header/region.blade.php",
+      "packages/Webkul/Admin/src/Resources/views/regional/home.blade.php",
+      "packages/Webkul/Admin/src/Resources/views/regional/login.blade.php",
+      "packages/Webkul/Admin/src/Resources/views/regional/markets.blade.php",
+      "packages/Webkul/Admin/src/Resources/views/regional/scope.blade.php",
+      "packages/Webkul/Admin/src/Routes/regional.php",
+      "packages/Webkul/Admin/src/Routes/workspace.php",
+      "packages/Webkul/Admin/src/Services/Regional/AdminAccess.php",
+      "packages/Webkul/Admin/src/Services/Regional/AdminHttp.php",
+      "packages/Webkul/Admin/src/Services/Regional/AdminInstallation.php",
+      "packages/Webkul/Shop/src/Database/RegionalBaseline.php",
+      "packages/Webkul/Shop/src/Database/RegionalMigrations/2026_12_30_000001_create_regional_runtime.php",
+      "packages/Webkul/Shop/src/Database/RegionalMigrations/2026_12_30_000002_create_admin_region_access.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionAdmission.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalConsumer.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalDictionary.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalEventPolicy.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalEvents.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalFiles.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalLog.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalModules.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalResources.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalSchema.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalWake.php"
+    ],
+    "regeneratedManifests": [
+      "packages.php",
+      "services.php"
+    ],
+    "dependencyLock": "0034ebad34e498d82c3d565a9f0ca0fdee7fcc0b"
+  },
+  "original": {
+    "ordinary": {
+      "grids": [],
+      "shortcuts": [],
+      "newRequests": [],
+      "browser": "159.0.8154.113"
+    },
+    "all": {
+      "grids": [
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 1,
+          "total": 14,
+          "rows": 10
+        },
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 1,
+          "total": 13,
+          "rows": 10
+        },
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 2,
+          "total": 13,
+          "rows": 3
+        },
+        {
+          "status": 200,
+          "columns": [
+            "channel_id",
+            "customer_id",
+            "full_name",
+            "email",
+            "phone",
+            "status",
+            "gender",
+            "group",
+            "is_suspended",
+            "revenue",
+            "order_count",
+            "address_count"
+          ],
+          "page": 2,
+          "total": 13,
+          "rows": 3
+        }
+      ],
+      "shortcuts": [
+        [
+          "技能运营总览",
+          "/admin/dashboard/ops"
+        ],
+        [
+          "技能版本目录",
+          "/admin/catalog/skills"
+        ],
+        [
+          "技能清单导入",
+          "/admin/catalog/skills/import"
+        ],
+        [
+          "生态运营台",
+          "/admin/catalog/ecosystem-ops"
+        ],
+        [
+          "开发者邀请码",
+          "/admin/customers/developer-invites"
+        ]
+      ],
+      "shortcut": "/admin/dashboard/ops",
+      "beforeBack": {
+        "page": 2,
+        "filter": [
+          "grid"
+        ]
+      },
+      "afterBack": {
+        "page": 2,
+        "filter": [
+          "grid"
+        ]
+      },
+      "newRequests": [],
+      "browser": "159.0.8154.113"
+    }
+  },
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

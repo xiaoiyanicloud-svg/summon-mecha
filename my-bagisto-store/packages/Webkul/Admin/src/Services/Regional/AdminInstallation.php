@@ -32,8 +32,9 @@ final readonly class AdminInstallation
         $pin = json_decode((string) getenv('PC_ADMIN_DEPLOYMENT', true), true, 8, JSON_THROW_ON_ERROR);
         $origin = $request->getSchemeAndHttpHost();
         $local = app()->environment('testing') && preg_match('~^http://127\.0\.0\.1:[1-9][0-9]{0,4}$~D', $origin);
-        Deployment::require(is_array($pin) && ($pin['region'] ?? null) === 'CN'
-            && ! app()->bound(RegionRuntime::class)
+        $dedicated = app()->bound(AdminHttp::class);
+        Deployment::require(is_array($pin) && ($pin['region'] ?? null) === ($dedicated ? 'INTL' : 'CN')
+            && ($dedicated ? app(RegionRuntime::class)->region === 'INTL' : ! app()->bound(RegionRuntime::class))
             && ($pin['environment'] ?? null) === app()->environment()
             && ($pin['origin'] ?? null) === $origin && ($local || $request->isSecure())
             && $request->server->get('HTTP_HOST') === $request->getHttpHost()

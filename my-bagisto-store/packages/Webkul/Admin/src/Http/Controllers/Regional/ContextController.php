@@ -24,7 +24,7 @@ final class ContextController
         try {
             $access = AdminAccess::current($request);
 
-            return $access ? PcResponse::data($request, $access->context())
+            return $access ? PcResponse::data($request, $access->context())->header('X-Admin-Scope', $access->fingerprint())
                 : PcResponse::error($request, 403, 'ACTION_DENIED');
         } catch (Throwable) {
             return PcResponse::error($request, 503, 'REGION_UNAVAILABLE');

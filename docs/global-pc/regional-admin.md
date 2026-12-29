@@ -27,3 +27,14 @@ GET /{admin_url}/regional/v1/contexts 读取既有 admin 会话，仅返回当�
 
 - 2026_12_30_000002_create_admin_region_access 在两区分别执行。admin_identity_links 使用 issuer + subject、subject、admin_id 唯一约束，记录 status、auth_version、revoked_at。admin_region_grants 使用 ref 与 subject + target_region + market_key 唯一约束，按区域、市场和到期时间索引。permissions、grant_version、valid_from、expires_at、revoked_at、approved_by 用于核验。原管理员主键仍为 unsigned INT，外键仅在本库。
 - 复验前在 B/qa/global-pc 执行预检，使用受控 PHP、MySQL 和独立 Chrome 环境。将 PC_QA_PLAYWRIGHT、PC_QA_CHROME 分别设置为本机 Playwright 包及 Chrome 可执行文件的绝对路径。运行 node admin-access.mjs B 证据父目录，检查迁移、重复执行、错误身份、受权与未受权页面、撤销与回退。不使用真实授权数据。真实角色分配和人工复核另记。
+
+## 国际版后台入口和模块
+
+复用同一套后台框架、Blade 布局、品牌样式、管理员模型、角色和 DataGrid。国际后台专用 PHP 池只接收本区主机，固定映射 B/bootstrap/region-admin.php。前置 Web 服务只提供已发布的 themes/admin/default 静态依赖，不允许 PHP、安装器、原 public/index.php、存储或其他请求兜底。禁止两个后台域共用会话 Cookie。国际后台域、顾客域、运维域和下载域须分开登记。生产端只用 HTTPS，剥离外部代理头，路由和配置缓存要求见区域运行手册。
+
+- 启动前先确认本区 PC_DEPLOYMENT 为 INTL、role 为 http，独立资源、身份、区域表与 admin.access 已就绪。PC_ADMIN_DEPLOYMENT 的 region 也为 INTL，另传 prefix 对应 APP_ADMIN_URL。后者须为单段、仅含英文字母、数字、下划线或连字符。需要同时打开 PC_REGION_ENABLED、PC_ADMIN_REGION_SWITCH、admin.region_switch 和 PC_ADMIN_WORKSPACE。不启用时无国际后台路由。禁用新入口不会关闭原国内管理能力。
+- GET 与 POST /{admin_url}/login、GET /{admin_url}/dashboard、POST /{admin_url}/logout 只在专用池指向新控制器。路径、实际方法和路由名均须符合 AdminHttp 清单。该池不加载原 A/Routes/web.php。登录与退出使用 web 写保护和来源校验。登录节流，先核对本地 admin 凭据、账号状态、身份、角色与授权。用重新生成的加密会话保存版本，Host-only 会话名以 -admin 结尾，根路径、Secure 和 HttpOnly，退出只注销当前登录。没有国内账号回查或顾客令牌复用。
+- WorkspaceController 的 MODULES 只登记已实现的只读市场页。角色和本地授权均需具备 market.read，只有 regional.enter 时不显示业务模块。只渲染当前市场，不公开未验证的全局搜索、旧保存条件、通知、下载和批量路由。后续模块逐个验收后才登记。国内原入口不变。
+- AD07 的 GET /{admin_url}/regional/v1/markets 仅返回当前主体获准的本地市场与开关投影。可传精确 market 和 page，按市场代码与配置行排序，每页最多 50 行，items 和 next_page。未配置的市场保留一行空配置。字段 ref 为市场公开引用，policy_rev 与 row_version 用于分辨市场与行版本。enabled 只反映当前登记值，不代表下单或供给资格。禁止自由排序、客户信息、导出或任意过滤字段。修改和审计另由 P02-C.1 验收。
+- AD01、AD07 成功时 X-Admin-Scope 是不包含凭据的作用域对照摘要。按本区签发方、区域、主体、授权版本和有效权限生成。页面对照它以处理旧标签，不凭此摘要授权。授权、角色或会话变化时应失效，服务端每次独立核对。切换市场或语言只携带显式目标和语言，未应用的筛选需确认放弃。当前页开关状态筛选只在 sessionStorage 保存 all、on 或 off，按摘要、市场和模块分键。不会读取旧 datagrids 或保存文本草稿。页面离开或隐藏时遮住数据，唤醒、操作前及每 30 秒复核，失败移除界面和定时器。切换地区仍须等待 B 与 C 验收。
+- 隔离复测使用 node admin-shell.mjs B 证据父目录 和 node admin-grid.mjs B 证据父目录。关闭 PC_ADMIN_WORKSPACE 后核对国际 /login 拒绝。停止临时国际实例并重放国内登录、列表、个人账户和旧业务。上一版本验证使用同批临时副本和原后台代码，保留所有本区记录，绝不把该流程应用到生产目录。

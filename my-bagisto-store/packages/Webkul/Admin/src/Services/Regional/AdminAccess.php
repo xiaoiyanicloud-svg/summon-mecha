@@ -70,8 +70,19 @@ final readonly class AdminAccess
             $scopes[$region][$market] = ['actions' => $actions, 'version' => (int) $grant->grant_version];
         }
 
+        if ($binding->region === 'INTL' && $request->session()->get('regional.version') !== (int) $link->auth_version) {
+            return null;
+        }
+
         return empty($scopes[$binding->region]) ? null
             : new self($binding, (int) $admin->id, $link->subject, (int) $link->auth_version, $scopes);
+    }
+
+    /** 仅作上下文对照，不作登录或写授权。授权范围或角色变化时旧页也会失效。 */
+    public function fingerprint(): string
+    {
+        return hash_hmac('sha256', json_encode([$this->installation->issuer, $this->installation->region,
+            $this->subject, $this->adminId, $this->version, $this->scopes], JSON_THROW_ON_ERROR), config('app.key'));
     }
 
     public function allows(string $region, string $market, string $action): bool

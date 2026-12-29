@@ -1,0 +1,129 @@
+{
+  "ordinary": {
+    "grids": [],
+    "shortcuts": [],
+    "newRequests": [],
+    "browser": "159.0.8154.113"
+  },
+  "all": {
+    "grids": [
+      {
+        "status": 200,
+        "columns": [
+          "channel_id",
+          "customer_id",
+          "full_name",
+          "email",
+          "phone",
+          "status",
+          "gender",
+          "group",
+          "is_suspended",
+          "revenue",
+          "order_count",
+          "address_count"
+        ],
+        "page": 1,
+        "total": 14,
+        "rows": 10
+      },
+      {
+        "status": 200,
+        "columns": [
+          "channel_id",
+          "customer_id",
+          "full_name",
+          "email",
+          "phone",
+          "status",
+          "gender",
+          "group",
+          "is_suspended",
+          "revenue",
+          "order_count",
+          "address_count"
+        ],
+        "page": 1,
+        "total": 13,
+        "rows": 10
+      },
+      {
+        "status": 200,
+        "columns": [
+          "channel_id",
+          "customer_id",
+          "full_name",
+          "email",
+          "phone",
+          "status",
+          "gender",
+          "group",
+          "is_suspended",
+          "revenue",
+          "order_count",
+          "address_count"
+        ],
+        "page": 2,
+        "total": 13,
+        "rows": 3
+      },
+      {
+        "status": 200,
+        "columns": [
+          "channel_id",
+          "customer_id",
+          "full_name",
+          "email",
+          "phone",
+          "status",
+          "gender",
+          "group",
+          "is_suspended",
+          "revenue",
+          "order_count",
+          "address_count"
+        ],
+        "page": 2,
+        "total": 13,
+        "rows": 3
+      }
+    ],
+    "shortcuts": [
+      [
+        "技能运营总览",
+        "/admin/dashboard/ops"
+      ],
+      [
+        "技能版本目录",
+        "/admin/catalog/skills"
+      ],
+      [
+        "技能清单导入",
+        "/admin/catalog/skills/import"
+      ],
+      [
+        "生态运营台",
+        "/admin/catalog/ecosystem-ops"
+      ],
+      [
+        "开发者邀请码",
+        "/admin/customers/developer-invites"
+      ]
+    ],
+    "shortcut": "/admin/dashboard/ops",
+    "beforeBack": {
+      "page": 2,
+      "filter": [
+        "grid"
+      ]
+    },
+    "afterBack": {
+      "page": 2,
+      "filter": [
+        "grid"
+      ]
+    },
+    "newRequests": [],
+    "browser": "159.0.8154.113"
+  }
+}

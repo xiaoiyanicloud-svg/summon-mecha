@@ -1,0 +1,131 @@
+{
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "staff": {
+    "legacy": {
+      "/customers": 404,
+      "/sales/orders": 404,
+      "/catalog/products": 404,
+      "/settings/users": 404,
+      "/reporting/sales/export": 404,
+      "/notification": 404,
+      "/account": 404,
+      "/login/": 404,
+      "/regional/v1/unknown": 404,
+      "/dashboard/../unknown": 404
+    },
+    "auth": {
+      "current": "INTL",
+      "allowed_regions": [
+        "INTL"
+      ],
+      "markets": {
+        "INTL": [
+          "test-a"
+        ]
+      },
+      "actions": {
+        "INTL": {
+          "test-a": [
+            "regional.enter",
+            "market.read"
+          ]
+        }
+      },
+      "grant_version": 3
+    },
+    "widths": [
+      {
+        "language": "zh_CN",
+        "width": 1440,
+        "overflow": 0
+      },
+      {
+        "language": "en",
+        "width": 1024,
+        "overflow": 0
+      },
+      {
+        "language": "ja",
+        "width": 720,
+        "overflow": 0
+      },
+      {
+        "language": "zh_CN",
+        "width": 375,
+        "overflow": 0
+      }
+    ],
+    "noCsrf": 419,
+    "prompts": 2,
+    "scopedKeys": 3,
+    "cookies": [
+      {
+        "name": "__Host-pc-testing-intl-admin",
+        "secure": true,
+        "httpOnly": true,
+        "path": "/"
+      }
+    ],
+    "revoked": true,
+    "relogin": true
+  },
+  "browser": {
+    "blocked": 0,
+    "errors": [],
+    "api": [],
+    "browser": "159.0.8154.113"
+  },
+  "disabled": 404,
+  "crossWrites": 0,
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

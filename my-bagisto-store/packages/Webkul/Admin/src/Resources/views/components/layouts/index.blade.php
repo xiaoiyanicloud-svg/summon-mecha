@@ -88,6 +88,9 @@
 
         {!! view_render_event('bagisto.admin.layout.content.before') !!}
 
+        @if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class))
+            {{ $slot }}
+        @else
         <!-- Page Header Blade Component -->
         <x-admin::layouts.header />
 
@@ -124,6 +127,8 @@
                 </div>
             </div>
         </div>
+
+        @endif
 
         {!! view_render_event('bagisto.admin.layout.content.after') !!}
     </div>

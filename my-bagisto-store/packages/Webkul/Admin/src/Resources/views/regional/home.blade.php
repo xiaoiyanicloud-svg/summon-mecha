@@ -1,0 +1,95 @@
+<x-admin::layouts>
+    <x-slot:title>@lang('admin::regional.INTL') · {{ $market }}</x-slot>
+    @push('styles')
+        <style>
+            .sm-region { --line:var(--sm-border);--panel:white;--ink:#142847;--muted:#566882;color:var(--ink);font-size:14px }
+            .dark .sm-region { --panel:#111a2c;--ink:#e5edff;--line:#304054;--muted:#adbbd0 }
+            .sm-region [hidden] { display:none!important }
+            .sm-region header, .sm-region nav, .sm-region section { background:var(--panel);border:1px solid var(--line) }
+            .sm-region header,.sm-region .tools { display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between }
+            .sm-region header { padding:9px 20px }
+            .sm-region img { height:36px;max-width:min(190px,43vw) }
+            .sm-region label { display:inline-flex;gap:8px;align-items:center;max-width:100% }
+            .sm-region select,.sm-region button,.sm-region a { color:inherit;border-radius:6px;padding:7px 10px }
+            .sm-region select { border:1px solid var(--line);background:var(--panel);max-width:190px }
+            .sm-region a:hover,.sm-region button:hover { background:#165dff12 }
+            .sm-region .frame { display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;padding:20px }
+            .sm-region nav,.sm-region section { padding:20px;border-radius:10px }
+            .sm-region nav { padding:10px;align-self:start }
+            .sm-region nav a { display:block }
+            .sm-region [aria-current=page] { background:var(--sm-blue)!important;color:white }
+            .sm-region h1 { font-size:20px;font-weight:600;overflow-wrap:anywhere }
+            .sm-region p { color:var(--muted);margin:8px 0 20px }
+            .sm-region table { width:100%;white-space:nowrap;text-align:left;margin-bottom:12px }
+            .sm-region th,.sm-region td { border-bottom:1px solid var(--line);padding:13px 12px }
+            .sm-region th { color:var(--muted);font-weight:500;background:#879ec712 }
+            .sm-region .badge { padding:4px 9px;border-radius:6px;background:#879ec71a }
+            .sm-region .enabled { background:#14b87d20;color:#057555 }
+            .dark .sm-region .enabled { color:#63e6be }
+            @media(max-width:900px) {
+                .sm-region .frame { grid-template-columns:minmax(0,1fr);padding:10px;gap:10px }
+                .sm-region header,.sm-region section { padding:14px }
+                .sm-region .tools { gap:6px }
+                .sm-region .tools label { flex-wrap:wrap }
+                .sm-region nav { display:flex;flex-wrap:wrap }
+            }
+        </style>
+    @endpush
+
+    <div class="sm-region" data-workspace v-pre>
+        <div data-stale hidden class="p-6" role="alert">
+            @lang('admin::regional.expired')
+            <a href="{{ route('admin.regional.login') }}">@lang('admin::regional.signin')</a>
+        </div>
+        <div data-current>
+            <header class="sticky top-0">
+                <div class="tools">
+                    <img src="{{ bagisto_asset('images/logo.svg') }}" alt="SUMMON MECHA">
+                    <strong>@lang('admin::regional.INTL')</strong>
+                    <label>
+                        @lang('admin::regional.market')
+                        <select data-navigate="market">
+                            @foreach ($markets as $item)
+                                <option value="{{ $item }}" @selected($item === $market)>{{ $item }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
+                <div class="tools">
+                    <select data-navigate="lang" aria-label="@lang('admin::regional.language')">
+                        @foreach (['zh_CN' => '简体中文', 'en' => 'English', 'ja' => '日本語'] as $code => $label)
+                            <option value="{{ $code }}" @selected($code === $lang)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" aria-label="@lang('admin::regional.theme')" data-theme>
+                        <i class="icon-dark text-xl" aria-hidden="true"></i>
+                    </button>
+                    <form method="post" action="{{ route('admin.regional.logout') }}" data-logout>
+                        @csrf
+                        <button type="submit">@lang('admin::regional.signout')</button>
+                    </form>
+                </div>
+            </header>
+            <main class="frame">
+                <nav aria-label="@lang('admin::regional.INTL')">
+                    @foreach ($modules as $item)
+                        <a href="{{ route('admin.regional.home', ['market' => $market, 'module' => $item, 'lang' => $lang]) }}"
+                            @if ($module === $item) aria-current="page" @endif>
+                            @lang('admin::regional.'.$item)
+                        </a>
+                    @endforeach
+                </nav>
+                <section>
+                    @if ($module === 'markets')
+                        @include('admin::regional.markets')
+                    @else
+                        <p>@lang('admin::regional.none')</p>
+                    @endif
+                </section>
+            </main>
+        </div>
+    </div>
+    @push('scripts')
+        @include('admin::regional.scope')
+    @endpush
+</x-admin::layouts>

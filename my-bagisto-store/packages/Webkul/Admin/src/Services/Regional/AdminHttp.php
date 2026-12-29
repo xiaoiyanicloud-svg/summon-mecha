@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webkul\Admin\Services\Regional;
+
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
+use Webkul\Shop\Services\Region\Deployment;
+use Webkul\Shop\Services\Region\RegionAdmission;
+use Webkul\Shop\Services\Region\RegionalDatabase;
+use Webkul\Shop\Services\Region\RegionRuntime;
+
+/** 国际后台专用进程。登录前同样验证本区连接。只放行已登记的方法、路径和路由名。 */
+final class AdminHttp
+{
+    private const ROUTES = [
+        'GET login' => 'login',
+        'POST login' => 'authenticate',
+        'POST logout' => 'logout',
+        'GET dashboard' => 'home',
+        'GET regional/v1/contexts' => 'contexts',
+        'GET regional/v1/markets' => 'markets',
+    ];
+
+    public static function handle(Application $app, Request $request): Response
+    {
+        if (getenv('PC_REGION_ENABLED', true) !== 'true' || getenv('PC_ADMIN_REGION_SWITCH', true) !== 'true'
+            || getenv('PC_ADMIN_WORKSPACE', true) !== 'true') {
+            return self::refuse(404);
+        }
+        $permit = null;
+        try {
+            $pin = Deployment::fromProcess();
+            Deployment::require($pin->value('region') === 'INTL');
+            $registration = json_decode((string) getenv('PC_ADMIN_DEPLOYMENT', true), true, 8, JSON_THROW_ON_ERROR);
+            $prefix = $registration['prefix'] ?? null;
+            Deployment::require(is_string($prefix) && preg_match('/^[a-zA-Z0-9_-]+$/D', $prefix)
+                && ! in_array(strtolower($prefix), ['api', 'sanctum'], true)
+                && ($registration['origin'] ?? null) === $request->getSchemeAndHttpHost());
+            $path = explode('?', $request->getRequestUri(), 2)[0];
+            $start = '/'.$prefix.'/';
+            $method = $request->getRealMethod();
+            $name = self::ROUTES[$method.' '.substr($path, strlen($start))] ?? null;
+            if (! $name || ! str_starts_with($path, $start) || $method !== $request->getMethod()
+                || $request->headers->has('X-Forwarded-For') || $request->request->has('_method')
+                || ($method === 'GET' && $request->getContent() !== '')
+                || ($method !== 'GET' && $request->headers->get('Origin') !== $registration['origin'])) {
+                return self::refuse(404);
+            }
+            if (! ($permit = RegionAdmission::acquire($pin, false))) {
+                return self::refuse(429);
+            }
+            $app->instance(self::class, new self);
+            $runtime = RegionRuntime::attach($app, $pin, 'http');
+            $app->afterBootstrapping(LoadConfiguration::class, static function () use ($app, $prefix) {
+                $cfg = $app['config'];
+                Deployment::require($cfg['app.admin_url'] === $prefix && $cfg['admin.region_switch'] === true);
+                $cfg->set('session.cookie', $cfg['session.cookie'].'-admin');
+                $cfg->set('session.expire_on_close', true);
+            });
+            $app->instance('request', $request);
+            $kernel = $app->make(Kernel::class);
+            $kernel->bootstrap();
+
+            return $runtime->run(static function () use ($app, $request, $name, $kernel) {
+                AdminInstallation::verify($request);
+                $route = $app['router']->getRoutes()->match($request);
+                if ($route->getName() !== 'admin.regional.'.$name) {
+                    return self::refuse(404);
+                }
+                $response = $kernel->handle($request);
+                $kernel->terminate($request, $response);
+                if ($response->isRedirection() && (! $response->isRedirect() || $response->getStatusCode() !== 303
+                    || ! str_starts_with((string) $response->headers->get('Location'), $request->getSchemeAndHttpHost().'/'))) {
+                    return self::refuse(403);
+                }
+                if ($response->getStatusCode() >= 500) {
+                    return self::refuse(503);
+                }
+                $response->headers->set('Cache-Control', 'private, no-store');
+                $response->headers->set('Referrer-Policy', 'same-origin');
+                $response->headers->set('X-Frame-Options', 'DENY');
+
+                return $response;
+            });
+        } catch (Throwable) {
+            return self::refuse(503);
+        } finally {
+            if ($permit) {
+                if ($app->resolved('db') && $app['db'] instanceof RegionalDatabase) {
+                    $app['db']->disconnect('mysql');
+                }
+                $permit->release();
+            }
+        }
+    }
+
+    private static function refuse(int $status): Response
+    {
+        return new Response('', $status, ['Cache-Control' => 'private, no-store']);
+    }
+}
