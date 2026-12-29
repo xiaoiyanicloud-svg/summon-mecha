@@ -1,0 +1,119 @@
+{
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "replay": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "queries": 386,
+  "foreign": 0,
+  "pending": {
+    "ok": true,
+    "processed": 5,
+    "pending": 5,
+    "blocked": 4,
+    "effects": 5,
+    "unique": 5,
+    "receipts": 5,
+    "replays": 1,
+    "queue": 1,
+    "reserved": 0,
+    "defaultJobs": 2,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 0,
+    "selected": 0
+  },
+  "bootstrap": {
+    "exit": 0
+  },
+  "drained": {
+    "ok": true,
+    "processed": 6,
+    "pending": 4,
+    "blocked": 4,
+    "effects": 6,
+    "unique": 6,
+    "receipts": 6,
+    "replays": 1,
+    "queue": 0,
+    "reserved": 0,
+    "defaultJobs": 2,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 1,
+    "selected": 1
+  }
+}

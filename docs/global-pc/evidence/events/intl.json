@@ -1,0 +1,85 @@
+{
+  "oldJobs": 0,
+  "rollback": {
+    "ok": true,
+    "beforeCommit": 0,
+    "wakeDelta": 0
+  },
+  "commit": {
+    "ok": true,
+    "beforeCommit": 0,
+    "wakeDelta": 1
+  },
+  "duplicate": {
+    "ok": true,
+    "beforeCommit": 0,
+    "wakeDelta": 0
+  },
+  "before": {
+    "ok": true,
+    "processed": 0,
+    "pending": 5,
+    "blocked": 4,
+    "effects": 0,
+    "unique": 0,
+    "receipts": 0,
+    "replays": 0,
+    "queue": 9,
+    "reserved": 0,
+    "defaultJobs": 0,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT"
+    ],
+    "last": null,
+    "tries": 0,
+    "selected": 0
+  },
+  "worker": {
+    "ok": true,
+    "count": 10,
+    "clean": 10,
+    "faults": 0,
+    "exit": 0
+  },
+  "after": {
+    "ok": true,
+    "processed": 1,
+    "pending": 4,
+    "blocked": 4,
+    "effects": 1,
+    "unique": 1,
+    "receipts": 1,
+    "replays": 0,
+    "queue": 0,
+    "reserved": 0,
+    "defaultJobs": 0,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 1,
+    "selected": 1
+  },
+  "scene": {
+    "ok": true,
+    "receipt": 1,
+    "other": "OUTBOX_SCOPE_FORBIDDEN",
+    "afterCommit": false
+  },
+  "otherWrites": 0
+}

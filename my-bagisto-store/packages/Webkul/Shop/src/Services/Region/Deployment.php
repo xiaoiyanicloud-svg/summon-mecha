@@ -124,6 +124,24 @@ final readonly class Deployment
         return $resources;
     }
 
+    public function eventAllowed(string $operation, string $market, string $purpose): bool
+    {
+        $grants = $this->pin['event_scopes'] ?? [];
+        $allowed = $grants[$operation][$market] ?? null;
+
+        return is_array($allowed) && array_is_list($allowed) && in_array($purpose, $allowed, true)
+            && isset($this->markets()[$market]);
+    }
+
+    /** 重放由每次启动的专用进程用外部身份登记发起，禁止从消息、表单或参数绑定操作者。 */
+    public function replayActor(): int
+    {
+        $actor = $this->pin['replay_actor'] ?? null;
+        self::require($this->value('role') === 'schedule' && is_int($actor) && $actor > 0);
+
+        return $actor;
+    }
+
     public function validateSource(Application $app, string $role): void
     {
         $path = $app->getCachedConfigPath();

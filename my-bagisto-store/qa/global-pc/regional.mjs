@@ -76,6 +76,7 @@ export function regionalRuntime(t, pin, role = 'http', account = 'region', enabl
   const run = runtime(t, account)
   Object.assign(run.options.env, {
     PC_RESOURCE_ROOT: resourcePin(t).root, PC_DOWNLOAD_HOST: resourcePin(t).download_host,
+    PC_EVENTS_ENABLED: String(pin.qa_events_enabled === true), PC_EVENTS_ACCEPT: String(pin.qa_events_accept === true),
     PC_REGION_ENABLED: String(enabled), PC_PROCESS_ROLE: role,
     PC_REGION: t.region.toUpperCase(), PC_RELEASE: 'qa-release', PC_DEPLOYMENT: JSON.stringify(pin)
   })

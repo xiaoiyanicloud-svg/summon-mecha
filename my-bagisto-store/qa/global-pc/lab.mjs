@@ -90,6 +90,7 @@ function bootstrap(t) {
   for (const [role, privileges] of [
     ['region', 'SELECT'],
     ['stock', 'SELECT'],
+    ['events', 'SELECT'],
     ['deploy', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, TRIGGER'],
     ['app', 'SELECT, INSERT, UPDATE, DELETE'],
     ['schema', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES'],
@@ -100,10 +101,14 @@ function bootstrap(t) {
     t.accounts[role] = { name, password }
     const account = "'" + name + "'@'127.0.0.1'"
     sql.push('CREATE USER ' + account + " IDENTIFIED BY '" + password + "';")
-    if (role === 'stock') {
-      // 业务表尚未创建。只在本批离线启动阶段登记，接流前撤销临时建表权并复核最终授权。
-      const table = tick + database + tick + '.' + tick + 'product_inventories' + tick
-      sql.push('GRANT CREATE, UPDATE ON ' + table + ' TO ' + account + ';')
+    const tables = role === 'stock' ? { product_inventories: 'UPDATE' } : role === 'events' ? {
+      business_outbox: 'INSERT, UPDATE', business_event_receipts: 'INSERT', operation_log: 'INSERT',
+      jobs: 'INSERT, UPDATE, DELETE', failed_jobs: 'INSERT'
+    } : {}
+    // 业务表尚未创建。只在本批离线启动阶段登记，接流前撤销临时建表权并复核最终授权。
+    for (const [name, rights] of Object.entries(tables)) {
+      const table = tick + database + tick + '.' + tick + name + tick
+      sql.push('GRANT CREATE, ' + rights + ' ON ' + table + ' TO ' + account + ';')
       sql.push('REVOKE CREATE ON ' + table + ' FROM ' + account + ';')
     }
     sql.push('GRANT ' + privileges + ' ON ' + (role === 'stop' ? '*.*' : grantScope) + ' TO ' + account + ';')
@@ -114,7 +119,7 @@ function bootstrap(t) {
 }
 
 export function phpEnv(t, role = 'app') {
-  requireFact(['app', 'schema', 'region', 'deploy', 'stock'].includes(role), 'ROLE')
+  requireFact(['app', 'schema', 'region', 'deploy', 'stock', 'events'].includes(role), 'ROLE')
   const { name, password } = t.accounts[role]
   const { region, port, uuid, pid, root, batch, serverId } = t
   return {
@@ -210,6 +215,8 @@ export async function withLab(work) {
     for (const t of pair) {
       const verified = probe(t, phpEnv(t, 'stock'))
       requireFact(verified.ok, 'STOCK_ID_' + verified.code)
+      const consumer = probe(t, phpEnv(t, 'events'))
+      requireFact(consumer.ok, 'EVENTS_ID_' + consumer.code)
     }
     return await work(pair)
   } finally {

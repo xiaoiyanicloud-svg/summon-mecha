@@ -1,0 +1,197 @@
+{
+  "first": {
+    "ok": true,
+    "count": 2,
+    "clean": 2,
+    "faults": 1,
+    "exit": 0
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": "RETRY",
+      "committed": 0
+    },
+    {
+      "attempt": 2,
+      "error": "RETRY",
+      "committed": 0
+    },
+    {
+      "attempt": 3,
+      "error": "REVIEW_REQUIRED",
+      "committed": 0
+    }
+  ],
+  "denials": 4,
+  "resumed": {
+    "ok": true,
+    "processed": 3,
+    "pending": 4,
+    "blocked": 4,
+    "effects": 3,
+    "unique": 3,
+    "receipts": 3,
+    "replays": 1,
+    "queue": 0,
+    "reserved": 0,
+    "defaultJobs": 2,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 1,
+    "selected": 1
+  },
+  "interrupted": {
+    "exit": 79
+  },
+  "reserved": {
+    "ok": true,
+    "processed": 3,
+    "pending": 5,
+    "blocked": 4,
+    "effects": 3,
+    "unique": 3,
+    "receipts": 3,
+    "replays": 1,
+    "queue": 1,
+    "reserved": 1,
+    "defaultJobs": 2,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 0,
+    "selected": 0
+  },
+  "fresh": {
+    "ok": true,
+    "count": 1,
+    "clean": 1,
+    "faults": 0,
+    "exit": 0
+  },
+  "final": {
+    "ok": true,
+    "processed": 4,
+    "pending": 4,
+    "blocked": 4,
+    "effects": 4,
+    "unique": 4,
+    "receipts": 4,
+    "replays": 1,
+    "queue": 0,
+    "reserved": 0,
+    "defaultJobs": 2,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 1,
+    "selected": 1
+  },
+  "postCommit": {
+    "exit": 78
+  },
+  "unacked": {
+    "ok": true,
+    "processed": 5,
+    "pending": 4,
+    "blocked": 4,
+    "effects": 5,
+    "unique": 5,
+    "receipts": 5,
+    "replays": 1,
+    "queue": 1,
+    "reserved": 1,
+    "defaultJobs": 2,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 1,
+    "selected": 1
+  },
+  "resumeAfterCommit": {
+    "ok": true,
+    "count": 1,
+    "clean": 1,
+    "faults": 0,
+    "exit": 0
+  },
+  "acked": {
+    "ok": true,
+    "processed": 5,
+    "pending": 4,
+    "blocked": 4,
+    "effects": 5,
+    "unique": 5,
+    "receipts": 5,
+    "replays": 1,
+    "queue": 0,
+    "reserved": 0,
+    "defaultJobs": 2,
+    "failed": 0,
+    "quarantine": [
+      "TARGET",
+      "VERSION",
+      "MARKET",
+      "FACT",
+      "TARGET",
+      "VERSION",
+      "PURPOSE",
+      "SCOPE",
+      "MISMATCH",
+      "UNKNOWN",
+      "ENVELOPE"
+    ],
+    "last": null,
+    "tries": 1,
+    "selected": 1
+  }
+}
