@@ -42,6 +42,8 @@ export function registration(t) {
     region, environment: 'testing', release: 'qa-release', schema_rev: 'pc-1', role: 'http',
     host: '127.0.0.1', database, port: t.port, uuid: t.uuid, user: t.accounts.region.name,
     account_host: '127.0.0.1', key_sha256: sha(t.appKey), ops_host: host, config_digest: 'uncached',
+    currency_exponents: t.region === 'cn' ? { CNY: 2 } : { USD: 2, JPY: 0 },
+    feature_caps: { rent: ['display'] },
     probe_sha256: sha('ops:readiness:' + region + ':' + host + ':' + token)
   } }
 }

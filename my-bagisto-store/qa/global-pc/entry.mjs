@@ -13,6 +13,15 @@ import { compareMobile } from './compare-mobile.mjs'
 export const map = { cn: ['test-cn'], intl: ['test-a', 'test-b'] }
 export const host = t => 'pc-' + t.region + '.example.invalid'
 
+export function marketRegistration(t, origin = 'https://store.example.invalid') {
+  const r = registration(t)
+  r.pin.public_origin = origin
+  r.pin.pc_host = host(t)
+  r.pin.markets = Object.fromEntries([...map[t.region], 'hidden', 'paused', 'unbound'].map(
+    code => [code, code === 'unbound' ? 'missing-channel' : code === 'test-b' ? 'qa-b' : 'default']))
+  return { ...r, sessionProof: true }
+}
+
 export async function boundary(t, port, origin, refs) {
   const [code, other] = map[t.region]
   const prefix = '/pc-api/v1/' + code
@@ -127,14 +136,7 @@ export async function entries({ source, output, manifest, full, website }) {
       refs[t.region] = php(t, 'schema', 'entry-fixture.php').refs
     }
     const run = async (origin, through) => {
-      const config = t => {
-        const r = registration(t)
-        r.pin.public_origin = origin
-        r.pin.pc_host = host(t)
-        r.pin.markets = Object.fromEntries([...map[t.region], 'hidden', 'paused', 'unbound'].map(
-          name => [name, name === 'unbound' ? 'missing-channel' : 'default']))
-        return { ...r, sessionProof: true }
-      }
+      const config = t => marketRegistration(t, origin)
       const ports = {}
       await withRegion(cn, config(cn), async domestic => {
         ports.cn = domestic.port

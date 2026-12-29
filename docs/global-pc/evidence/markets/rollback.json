@@ -1,0 +1,291 @@
+{
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "migrations": {
+    "cn": {
+      "batch": "2026_12_30_000001_create_regional_runtime",
+      "ms": 1390,
+      "ddl": {
+        "statements": [
+          {
+            "verb": "CREATE",
+            "ms": 25.541
+          },
+          {
+            "verb": "CREATE",
+            "ms": 16.796
+          },
+          {
+            "verb": "CREATE",
+            "ms": 27.775
+          },
+          {
+            "verb": "CREATE",
+            "ms": 20.386
+          },
+          {
+            "verb": "CREATE",
+            "ms": 26.831
+          },
+          {
+            "verb": "ALTER",
+            "ms": 61.519
+          },
+          {
+            "verb": "ALTER",
+            "ms": 28.499
+          },
+          {
+            "verb": "ALTER",
+            "ms": 20.033
+          },
+          {
+            "verb": "ALTER",
+            "ms": 35.971
+          },
+          {
+            "verb": "CREATE",
+            "ms": 22.187
+          },
+          {
+            "verb": "ALTER",
+            "ms": 59.559
+          },
+          {
+            "verb": "ALTER",
+            "ms": 31.916
+          },
+          {
+            "verb": "ALTER",
+            "ms": 23.834
+          },
+          {
+            "verb": "ALTER",
+            "ms": 21.451
+          },
+          {
+            "verb": "CREATE",
+            "ms": 30.035
+          },
+          {
+            "verb": "ALTER",
+            "ms": 69.553
+          },
+          {
+            "verb": "ALTER",
+            "ms": 67.386
+          },
+          {
+            "verb": "ALTER",
+            "ms": 30.628
+          }
+        ],
+        "lockStagesUs": {
+          "System lock": 151818
+        }
+      },
+      "delta": {
+        "Innodb_row_lock_time": 0,
+        "Innodb_row_lock_waits": 0,
+        "Table_locks_waited": 0
+      }
+    },
+    "intl": {
+      "batch": "2026_12_30_000001_create_regional_runtime",
+      "ms": 1700,
+      "ddl": {
+        "statements": [
+          {
+            "verb": "CREATE",
+            "ms": 25.43
+          },
+          {
+            "verb": "CREATE",
+            "ms": 13.091
+          },
+          {
+            "verb": "CREATE",
+            "ms": 13.818
+          },
+          {
+            "verb": "CREATE",
+            "ms": 22.788
+          },
+          {
+            "verb": "CREATE",
+            "ms": 24.14
+          },
+          {
+            "verb": "ALTER",
+            "ms": 65.004
+          },
+          {
+            "verb": "ALTER",
+            "ms": 23.492
+          },
+          {
+            "verb": "ALTER",
+            "ms": 45.17
+          },
+          {
+            "verb": "ALTER",
+            "ms": 27.235
+          },
+          {
+            "verb": "CREATE",
+            "ms": 34.702
+          },
+          {
+            "verb": "ALTER",
+            "ms": 63.637
+          },
+          {
+            "verb": "ALTER",
+            "ms": 27.637
+          },
+          {
+            "verb": "ALTER",
+            "ms": 39.582
+          },
+          {
+            "verb": "ALTER",
+            "ms": 23.776
+          },
+          {
+            "verb": "CREATE",
+            "ms": 25.033
+          },
+          {
+            "verb": "ALTER",
+            "ms": 61.636
+          },
+          {
+            "verb": "ALTER",
+            "ms": 71.593
+          },
+          {
+            "verb": "ALTER",
+            "ms": 29.576
+          }
+        ],
+        "lockStagesUs": {
+          "System lock": 148835
+        }
+      },
+      "delta": {
+        "Innodb_row_lock_time": 0,
+        "Innodb_row_lock_waits": 0,
+        "Table_locks_waited": 0
+      }
+    }
+  },
+  "current": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "release": {
+    "ref": "6cd1754724e56af448fe1ff84e3c387c2480d4c2",
+    "files": 3916,
+    "checkoutEol": 0,
+    "replaced": [
+      "packages/Webkul/Shop/src/Http/Controllers/Pc/ContextController.php",
+      "packages/Webkul/Shop/src/Services/Region/Deployment.php",
+      "packages/Webkul/Shop/src/Services/Region/MarketDirectory.php"
+    ],
+    "added": [
+      "bootstrap/region-schema.php",
+      "packages/Webkul/Shop/src/Database/RegionalBaseline.php",
+      "packages/Webkul/Shop/src/Database/RegionalMigrations/2026_12_30_000001_create_regional_runtime.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalDictionary.php",
+      "packages/Webkul/Shop/src/Services/Region/RegionalSchema.php"
+    ],
+    "regeneratedManifests": [
+      "packages.php",
+      "services.php"
+    ],
+    "dependencyLock": "0034ebad34e498d82c3d565a9f0ca0fdee7fcc0b"
+  },
+  "beforeReplay": 389,
+  "previous": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "retained": {
+    "business_markets": "92ac155d36882d65fb0a9288bf03164d59762153b11900f1e89f5c430eb8b191",
+    "market_features": "16b08afd59c5097866b62b159d3e8378d6d56dc96e4c0dc972d1d5788aae9910",
+    "service_areas": "797a4182a9a2095ec21682a72400eae253391bdefb614c2875b8ec2d0b84355c",
+    "products": "8b7b3262e9df559730c4e9d7e6b5b26936d1c8f26530f0d686300d26a67811f5",
+    "orders": "82deae76c183c8d41634cd2ba735170931d54d214ad2dd053b722d6b5acb4313",
+    "payment_transaction": "078321bb739fb5985782bbd17a27736098d2e73efc0eca4f8ee95baa00b4bb6f"
+  },
+  "legacyQueries": 585,
+  "newOrForeign": 0
+}

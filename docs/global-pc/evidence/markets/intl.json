@@ -1,0 +1,107 @@
+{
+  "cases": {
+    "offList": 200,
+    "offArea": 200,
+    "noCurrency": 200,
+    "unapproved": 404,
+    "readiness": 200,
+    "test-aEmpty": 200,
+    "test-aSelect": 200,
+    "test-aDeny": 200,
+    "test-bEmpty": 200,
+    "test-bSelect": 200,
+    "test-bDeny": 200,
+    "foreignArea": 403,
+    "unserved": 200,
+    "otherFlow": 200,
+    "cursor": 200,
+    "bNoCoverage": 200,
+    "aPreserved": 200,
+    "aRefusedB": 403,
+    "bCurrency": 404,
+    "onlyA": 200,
+    "precision": 404,
+    "timezone": 404,
+    "stale": 409,
+    "areaTimezone": 403,
+    "filteredArea": 200,
+    "expiredArea": 403,
+    "marketDeny": 200,
+    "suspendedList": 200,
+    "suspendedArea": 403,
+    "suspendedAreas": 403,
+    "suspendedHistory": 200,
+    "off": 404
+  },
+  "scope": {
+    "test-a": {
+      "currency": "USD",
+      "exponent": 2,
+      "timezone": "UTC",
+      "features": {
+        "rent": [
+          "display"
+        ]
+      }
+    },
+    "test-b": {
+      "currency": "JPY",
+      "exponent": 0,
+      "timezone": "Asia/Tokyo",
+      "features": {
+        "rent": [
+          "display"
+        ]
+      }
+    }
+  },
+  "boundary": {
+    "published": 200,
+    "context": 200,
+    "resume": 200,
+    "areas": 200,
+    "next": 200,
+    "flow": 200,
+    "changedFilter": 409,
+    "invalidLimit": 422,
+    "disabledArea": 403,
+    "otherCountry": 200,
+    "unknown-unknown": 404,
+    "unknown-hidden": 404,
+    "unknown-unbound": 404,
+    "unknown-test-cn": 404,
+    "wrongHost": 404,
+    "spoofed": 404,
+    "oldBearer": 404,
+    "wrongOrigin": 404,
+    "expired": 401,
+    "db": 400,
+    "region_override": 400,
+    "market": 400,
+    "customer_id": 400,
+    "buyer_id": 400,
+    "approved": 400,
+    "paid": 400,
+    "/api/tob-catalog": 404,
+    "/install": 404,
+    "/admin": 404,
+    "/merchant": 404,
+    "/developer": 404,
+    "/": 404,
+    "/internal/region/v1/readiness": 404,
+    "/payment-hooks/v1/a/b": 404,
+    "/admin/regional/v1": 404,
+    "/pc-api/v1/%2e%2e/admin": 404,
+    "otherMarket": 403,
+    "otherCookie": 401,
+    "otherCursor": 409,
+    "missingOrigin": 403,
+    "missingCsrf": 403,
+    "wrongCsrf": 403,
+    "serverField": 400,
+    "protected": 200,
+    "accepted": 200
+  },
+  "retainedRevision": 9,
+  "otherWrites": 0
+}

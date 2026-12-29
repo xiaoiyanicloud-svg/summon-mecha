@@ -31,7 +31,7 @@ final class ContextController
                 return PcResponse::error($request, 422, 'VALIDATION_FAILED');
             }
             $area = $this->directory->areas($market)->where('ref', $request->query('area_ref'))->first();
-            if (! $area || $market->status !== 'published') {
+            if (! $area || ! $this->directory->validArea($market, $area)) {
                 return PcResponse::error($request, 403, 'MARKET_DENIED');
             }
         }
@@ -89,7 +89,8 @@ final class ContextController
             $query->where('id', '<', $last);
         }
         foreach ($query->lazyByIdDesc(48) as $area) {
-            if ($flow && empty($this->directory->features($market, $area)[$flow])) {
+            if (! $this->directory->validArea($market, $area)
+                || ($flow && empty($this->directory->features($market, $area)[$flow]))) {
                 continue;
             }
             if (count($items) === $limit) {

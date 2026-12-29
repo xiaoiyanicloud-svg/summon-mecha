@@ -1,0 +1,67 @@
+{
+  "cn": {
+    "ok": true,
+    "orders": [
+      {
+        "market": "test-cn",
+        "id": 701,
+        "increment_id": "QA-SAME-701",
+        "out_trade_no": "QA-EXT-701",
+        "currency": "CNY"
+      }
+    ],
+    "customers": [
+      101,
+      102
+    ],
+    "product": 501,
+    "passwords": {
+      "local": true,
+      "other": false
+    },
+    "digests": {
+      "business_markets": "cf5905bf6f2dc73508d9c0b902055e271625e616cc42d4504c75434a1c586ac3",
+      "market_features": "c2424b17a07355a04a50b80b1026eb84b5305bc2035b5493f0e4253a501fdbb1",
+      "service_areas": "62ed1b088ae1c2b47ac4ba7388b7a8bad4c8619731a39a637e5155d0ee763747",
+      "products": "8b7b3262e9df559730c4e9d7e6b5b26936d1c8f26530f0d686300d26a67811f5",
+      "orders": "82deae76c183c8d41634cd2ba735170931d54d214ad2dd053b722d6b5acb4313",
+      "payment_transaction": "078321bb739fb5985782bbd17a27736098d2e73efc0eca4f8ee95baa00b4bb6f"
+    }
+  },
+  "intl": {
+    "ok": true,
+    "orders": [
+      {
+        "market": "test-a",
+        "id": 701,
+        "increment_id": "QA-SAME-701",
+        "out_trade_no": "QA-EXT-701",
+        "currency": "USD"
+      },
+      {
+        "market": "test-b",
+        "id": 702,
+        "increment_id": "QA-SAME-702",
+        "out_trade_no": "QA-EXT-702",
+        "currency": "JPY"
+      }
+    ],
+    "customers": [
+      101,
+      102
+    ],
+    "product": 501,
+    "passwords": {
+      "local": true,
+      "other": false
+    },
+    "digests": {
+      "business_markets": "226760fd0a6b7f2adcbca303f4468b873cd0f423a00767d0e8f8c44838bdc6c3",
+      "market_features": "b3bd091deabadafa5eff85dd432b973eded61d0f13e7972c3c0d28182d9c3301",
+      "service_areas": "bea714a0aca094abd8d452bd451b6b7b613e2f6e1f076efa3d131fc6fd3ddf99",
+      "products": "cac46a42a0b2ac0b4ad7e1084ebb3b23ee57f7c6863fa1d648b9f628cb7d6609",
+      "orders": "a6ee598fa993953fbbc2ac2bf0b28aca5a8f25a363d28f6dca303e9613edcbca",
+      "payment_transaction": "0772f1912b65f21617d6093f4b7485021aaa0903829f94b7e2e0fc9963b64bd8"
+    }
+  }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Webkul\Shop\Services\Region;
 
+use DateTimeZone;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -19,9 +20,23 @@ final class MarketDirectory
 
         return DB::table('business_markets as m')
             ->join('channels as c', 'c.id', '=', 'm.channel_id')
+            ->join('channel_currencies as cc', 'cc.channel_id', '=', 'c.id')
+            ->join('currencies as u', 'u.id', '=', 'cc.currency_id')
+            ->whereColumn('u.code', 'm.currency')
             ->whereIn('m.code', array_keys($map))
             ->whereIn('m.status', ['published', 'paused'])
-            ->select(['m.*', 'c.code as channel_code']);
+            ->select(['m.*', 'c.code as channel_code', 'u.code as channel_currency']);
+    }
+
+    private function validMarket(object $market, ?string $channel): bool
+    {
+        return $channel !== null && $market->channel_code === $channel
+            && in_array($market->status, ['published', 'paused'], true)
+            && preg_match('/^[A-Z]{2}$/D', $market->country)
+            && $market->currency === $market->channel_currency
+            && $this->deployment->acceptsCurrency($market->currency, (int) $market->exponent)
+            && (int) $market->policy_rev > 0
+            && in_array($market->timezone, DateTimeZone::listIdentifiers(), true);
     }
 
     public function find(string $code): ?object
@@ -32,7 +47,7 @@ final class MarketDirectory
         }
         $market = $this->markets()->where('m.code', $code)->first();
 
-        return $market && $market->code === $code && $market->channel_code === $expected ? $market : null;
+        return $market && $market->code === $code && $this->validMarket($market, $expected) ? $market : null;
     }
 
     public function published(string $locale): array
@@ -40,7 +55,7 @@ final class MarketDirectory
         $map = $this->deployment->markets();
         $result = [];
         foreach ($this->markets()->where('m.status', 'published')->orderBy('m.code')->get() as $market) {
-            if (($map[$market->code] ?? null) !== $market->channel_code) {
+            if ($market->status !== 'published' || ! $this->validMarket($market, $map[$market->code] ?? null)) {
                 continue;
             }
             $result[] = [
@@ -62,6 +77,14 @@ final class MarketDirectory
             ->where(fn ($query) => $query->whereNull('valid_to')->orWhere('valid_to', '>', $now));
     }
 
+    public function validArea(object $market, object $area): bool
+    {
+        return (int) $market->id === (int) $area->market_id && $market->status === 'published'
+            && $area->status === 'published' && trim($area->area_code) !== '' && trim($area->area_code) !== '*'
+            && in_array($area->timezone, DateTimeZone::listIdentifiers(), true)
+            && in_array($area->mode, ['onsite', 'remote', 'shipping'], true);
+    }
+
     public function presentArea(object $market, object $area, string $locale): array
     {
         return [
@@ -74,7 +97,7 @@ final class MarketDirectory
     /** 仅返回已审核的功能上限。实际报价、交易、履约仍须叠加本地供给和权限。 */
     public function features(object $market, ?object $area = null): array
     {
-        if ($market->status !== 'published') {
+        if ($market->status !== 'published' || ($area && ! $this->validArea($market, $area))) {
             return [];
         }
         $now = gmdate('Y-m-d H:i:s');
@@ -84,10 +107,18 @@ final class MarketDirectory
             ->where('effective_at', '<=', $now)
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', $now))
             ->whereIn('flow', self::FLOWS)->whereIn('feature', ['display', 'consult', 'quote', 'order', 'fulfill'])
-            ->get(['area_key', 'flow', 'feature', 'enabled']);
+            ->get(['entry', 'area_key', 'flow', 'feature', 'enabled']);
         $flags = [];
         foreach ($rows as $row) {
-            $flags[$row->flow][$row->feature][$row->area_key] = (bool) $row->enabled;
+            // MySQL 默认排序规则忽略大小写，授权键还要逐字匹配。
+            if ($row->entry !== 'pc' || ! in_array($row->area_key, $layers, true)
+                || ! in_array($row->flow, self::FLOWS, true)
+                || ! in_array($row->feature, ['display', 'consult', 'quote', 'order', 'fulfill'], true)
+                || ! $this->deployment->permitsFeature($row->flow, $row->feature)
+                || (! $market->seller_org_ref && in_array($row->feature, ['order', 'fulfill'], true))) {
+                continue;
+            }
+            $flags[$row->flow][$row->feature][$row->area_key] = (int) $row->enabled === 1;
         }
         $result = [];
         foreach ($flags as $flow => $features) {
@@ -96,6 +127,11 @@ final class MarketDirectory
                     $result[$flow][] = $name;
                 }
             }
+        }
+
+        ksort($result);
+        foreach ($result as $flow => $items) {
+            sort($result[$flow]);
         }
 
         return $result;

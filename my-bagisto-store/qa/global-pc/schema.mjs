@@ -6,7 +6,7 @@ import { withLab, probe } from './lab.mjs'
 import { preparePair } from './pair.mjs'
 import { php } from './backend.mjs'
 import { verifyIdentity } from './identity.mjs'
-import { boundary, host, map } from './entry.mjs'
+import { boundary, marketRegistration } from './entry.mjs'
 import { prepareLegacy } from './profile.mjs'
 import { deploy, legacy, registration, withRegion } from './regional.mjs'
 
@@ -79,12 +79,7 @@ await withLab(async pair => {
     for (const t of pair) {
       const id = await verifyIdentity(t, record)
       const refs = php(t, 'schema', 'entry-fixture.php').refs
-      const r = registration(t)
-      r.pin.public_origin = 'https://store.example.invalid'
-      r.pin.pc_host = host(t)
-      r.pin.markets = Object.fromEntries([...map[t.region], 'hidden', 'paused', 'unbound'].map(
-        code => [code, code === 'unbound' ? 'missing-channel' : 'default']))
-      r.sessionProof = true
+      const r = marketRegistration(t)
       const http = await withRegion(t, r, async ({ port }) => boundary(t, port, r.pin.public_origin, refs))
       tests[t.region] = { id, http }
       console.log('checked', t.region, id.filtered.length, Object.keys(http).length)

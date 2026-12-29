@@ -38,7 +38,11 @@ node schema.mjs B 证据父目录
 
 ## PC 入口和会话
 
-专用 HTTP 进程使用外部 PC_DEPLOYMENT 追加三个字段。pc_host 是本区客户服务精确主机，须不同于 ops_host。public_origin 是唯一获准的官网 HTTPS Origin，不能含路径或末尾斜线。markets 为本区市场代码至本区渠道代码的对象，缺省无可见市场。示例用 test-cn、test-a、test-b，仅供本批隔离测试，正式值由 F01、F02、F03、F08 决定。官网受控前缀与登记要求见官网 README 第 9d 节。
+专用 HTTP 进程使用外部 PC_DEPLOYMENT 追加以下字段。pc_host 是本区客户服务精确主机，须不同于 ops_host。public_origin 是唯一获准的官网 HTTPS Origin，不能含路径或末尾斜线。markets 为本区市场代码至本区渠道代码的对象，缺省无可见市场。示例用 test-cn、test-a、test-b，仅供本批隔离测试，正式值由 F01、F02、F03、F08 决定。官网受控前缀与登记要求见官网 README 第 9d 节。
+
+- currency_exponents 仅登记本区已确认币种代码及其整数精度。新市场还必须关联本区真实存在的渠道及其启用的币种，精度和时区均须有效。登记为空时无可见市场。渠道、国家、语言或客户端传入参数均不授权本地价格、汇率或交易。
+- feature_caps 以 rent、buy、skills、develop、parts、support 为键，值为明确批准的 display、consult、quote、order、fulfill 子集数组。缺省全部关闭。例 `{"rent":["display"]}` 仅对测试允许展示。市场还需在 market_features 以星号登记上限，服务地按 area_code 登记同名允许项，两层都须已生效且未过期。order、fulfill 还须有签约主体。最终供给、主体权限、合同和库存另行判定。暂停保留历史上下文，G01 隐藏，G02 不再选新服务地，G04 拒绝新查询。
+- 策略或有效范围变化时，在同一事务递增对应市场 policy_rev。市场停用、上限收紧或依赖异常均不得改投其他区域。恢复前核实 F01、F08、F10 和 F11。隔离样本不可导入生产。
 
 | 入口 | 条件 |
 | --- | --- |

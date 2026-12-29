@@ -95,6 +95,23 @@ final readonly class Deployment
         return $markets;
     }
 
+    /** 精度来自部署登记，未核准的币种不得由市场记录自行开启。 */
+    public function acceptsCurrency(string $currency, int $exponent): bool
+    {
+        $known = $this->pin['currency_exponents'] ?? [];
+
+        return is_array($known) && preg_match('/^[A-Z]{3}$/D', $currency)
+            && $exponent >= 0 && $exponent <= 6 && ($known[$currency] ?? null) === $exponent;
+    }
+
+    public function permitsFeature(string $flow, string $feature): bool
+    {
+        $limits = $this->pin['feature_caps'] ?? [];
+        $items = is_array($limits) ? ($limits[$flow] ?? null) : null;
+
+        return is_array($items) && array_is_list($items) && in_array($feature, $items, true);
+    }
+
     public function validateSource(Application $app, string $role): void
     {
         $path = $app->getCachedConfigPath();

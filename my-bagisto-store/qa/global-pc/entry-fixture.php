@@ -22,21 +22,39 @@ try {
     $channel = $pdo->query('SELECT id,code FROM channels')->fetch(\PDO::FETCH_ASSOC);
     demand($channel && $channel['code'] === 'default', 'CHANNEL');
     $markets = $region === 'cn' ? ['test-cn'] : ['test-a', 'test-b'];
+    $secondary = null;
+    $pdo->beginTransaction();
+    if ($region === 'intl') {
+        demand($pdo->exec("INSERT INTO channels (code,theme,hostname,root_category_id,default_locale_id,base_currency_id)
+            SELECT 'qa-b','default','test-b.example.invalid',c.root_category_id,l.id,u.id
+            FROM channels c JOIN locales l ON l.code='ja' JOIN currencies u ON u.code='JPY'
+            WHERE c.code='default'") === 1, 'SECOND_CHANNEL');
+        $secondary = (int) $pdo->lastInsertId();
+        $pdo->exec("INSERT INTO channel_currencies (channel_id,currency_id)
+            SELECT id,base_currency_id FROM channels WHERE code='qa-b'");
+        $pdo->exec("INSERT INTO channel_locales (channel_id,locale_id)
+            SELECT c.id,l.id FROM channels c JOIN locales l ON l.code IN ('ja','en') WHERE c.code='qa-b'");
+        $pdo->exec("INSERT INTO channel_translations (channel_id,locale,name,home_seo)
+            SELECT c.id,l.code,'QA-B','{}' FROM channels c JOIN locales l ON l.code IN ('ja','en') WHERE c.code='qa-b'");
+    }
     $refs = [];
     foreach ([...$markets, 'hidden', 'unbound', 'paused'] as $i => $code) {
         $marketId = $i + 1;
+        $zone = match ($code) { 'test-cn' => 'Asia/Shanghai', 'test-b' => 'Asia/Tokyo', default => 'UTC' };
+        $currency = $region === 'cn' ? 'CNY' : ($code === 'test-b' ? 'JPY' : 'USD');
         $labels = json_encode(['en' => 'Test '.$code, 'ja' => 'テスト '.$code, 'zh' => '合成 '.$code]);
         $pdo->prepare('INSERT INTO business_markets (id,ref,code,label_i18n,country,channel_id,currency,exponent,timezone,status,policy_rev,created_at,updated_at)
-            VALUES (?,UUID(),?,?,?,?,?,?,\'UTC\',?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())')->execute([
-            $marketId, $code, $labels, 'ZZ', $channel['id'], $region === 'cn' ? 'CNY' : 'USD', 2,
+            VALUES (?,UUID(),?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())')->execute([
+            $marketId, $code, $labels, 'ZZ', $code === 'test-b' ? $secondary : $channel['id'], $currency,
+            $currency === 'JPY' ? 0 : 2, $zone,
             match ($code) { 'hidden' => 'draft', 'paused' => 'paused', default => 'published' }, 1,
         ]);
         foreach (['onsite', 'remote', 'shipping'] as $i => $mode) {
             $ref = $pdo->query('SELECT UUID()')->fetchColumn();
             $refs[$code][] = $ref;
             $pdo->prepare("INSERT INTO service_areas (id,ref,market_id,area_code,subdivision,city_code,label_i18n,timezone,mode,status,valid_from,valid_to,created_at,updated_at)
-                VALUES (?,?,?,?,?,?,?,'UTC',?,?,'2020-01-01',NULL,UTC_TIMESTAMP(),UTC_TIMESTAMP())")
-                ->execute([$marketId * 10 + $i, $ref, $marketId, 'test-'.$i, 'S', 'City'.$i, $labels,
+                VALUES (?,?,?,?,?,?,?,?,?,?,'2020-01-01',NULL,UTC_TIMESTAMP(),UTC_TIMESTAMP())")
+                ->execute([$marketId * 10 + $i, $ref, $marketId, 'test-'.$i, 'S', 'City'.$i, $labels, $zone,
                     $mode, $i === 2 ? 'paused' : 'published']);
         }
         foreach (['*', 'test-0', 'test-1'] as $area) {
@@ -45,8 +63,9 @@ try {
                 ->execute([$marketId, $area, $area === 'test-1' ? 0 : 1, $actor]);
         }
     }
+    $pdo->commit();
     echo json_encode(['ok' => true, 'refs' => $refs]);
 } catch (\Throwable $e) {
-    echo json_encode(['ok' => false, 'code' => reason($e)]);
+    echo json_encode(['ok' => false, 'code' => reason($e), 'at' => $e->getLine()]);
     exit(1);
 }
