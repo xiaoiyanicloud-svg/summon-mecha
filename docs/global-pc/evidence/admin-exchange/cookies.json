@@ -1,0 +1,1 @@
+{"chrome":"159.0.8154.113","rows":[{"request":"/replace","before":200,"api":403,"responseCookie":true,"after":403},{"request":"/preserve","before":200,"api":403,"responseCookie":false,"after":200}]}

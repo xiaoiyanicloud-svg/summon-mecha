@@ -107,7 +107,7 @@ function bootstrap(t) {
       jobs: 'INSERT, UPDATE, DELETE', failed_jobs: 'INSERT'
     } : role === 'staff' ? {
       admin_region_grants: 'UPDATE', admin_identity_links: 'UPDATE', admin_switch_tickets: 'INSERT, UPDATE',
-      admin_region_audits: 'INSERT', business_idempotency_keys: 'INSERT, UPDATE'
+      admin_switch_sessions: 'INSERT, UPDATE', admin_region_audits: 'INSERT', business_idempotency_keys: 'INSERT, UPDATE'
     } : {}
     // 业务表尚未创建。只在本批离线启动阶段登记，接流前撤销临时建表权并复核最终授权。
     for (const [name, rights] of Object.entries(tables)) {

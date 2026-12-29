@@ -27,6 +27,13 @@ final class RegionalModules
                     'target_ref', 'result', 'reason', 'request_id', 'occurred_at', 'detail'],
             ],
         ],
+        'admin.sessions' => [
+            '2026_12_30_000004_create_admin_switch_sessions', ['admin.transfers'], [
+                'admin_switch_sessions' => ['ref', 'subject', 'direction', 'ticket_digest', 'session_hash', 'market_key',
+                    'source_version', 'local_version', 'expires_at', 'activated_at', 'revoked_at',
+                    'revoke_event', 'revoke_reason', 'notified_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

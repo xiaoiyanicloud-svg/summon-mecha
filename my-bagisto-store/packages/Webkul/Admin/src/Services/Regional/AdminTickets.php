@@ -17,6 +17,13 @@ final class AdminTickets
 
     public static function invalidate(string $subject, ?string $session = null): int
     {
+        if (\Webkul\Shop\Services\Region\RegionalModules::installed('admin.sessions')) {
+            DB::table('admin_switch_sessions')->where('subject', $subject)
+                ->when($session, fn ($q) => $q->where('session_hash', $session))
+                ->whereNull('revoked_at')->update(['revoked_at' => now('UTC')->format('Y-m-d H:i:s.u'),
+                    'revoke_reason' => $session ? 'logout' : 'permission_changed']);
+        }
+
         return DB::table('admin_switch_tickets')->where('subject', $subject)
             ->when($session, fn ($q) => $q->where('origin_session_hash', $session))
             ->whereNull('used_at')->whereNull('revoked_at')->update(['revoked_at' => now('UTC')->format('Y-m-d H:i:s.u')]);
@@ -56,6 +63,9 @@ final class AdminTickets
             'origin_session_hash' => $session, 'scope_digest' => $access->fingerprint(), 'grant_version' => $access->version,
             'return_key' => 'dashboard', 'generation' => $generation, 'expires_at' => $expires->format('Y-m-d H:i:s.u'),
         ]);
+        if ($install->exchange()) {
+            AdminSessions::reserve($request, $access, $market, hash('sha256', $ticket));
+        }
         AdminAudit::append($access->subject, $market, 'regional.switch', 'ticket', null, 'issued', null,
             $request->attributes->get('pc.request_id'), ['source' => $install->region, 'target' => $target,
                 'generation' => $generation, 'auth_version' => $access->version]);

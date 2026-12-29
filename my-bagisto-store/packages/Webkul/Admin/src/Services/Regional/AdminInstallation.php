@@ -31,18 +31,21 @@ final readonly class AdminInstallation
     {
         Deployment::require(self::enabled());
         $pin = json_decode((string) getenv('PC_ADMIN_DEPLOYMENT', true), true, 8, JSON_THROW_ON_ERROR);
-        $origin = $request->getSchemeAndHttpHost();
+        $internal = app()->bound(\Webkul\Shop\Services\Region\StaffInternal::class);
+        $origin = $internal ? ($pin['origin'] ?? '') : $request->getSchemeAndHttpHost();
         $local = app()->environment('testing') && preg_match('~^http://127\.0\.0\.1:[1-9][0-9]{0,4}$~D', $origin);
-        $dedicated = app()->bound(AdminHttp::class);
-        Deployment::require(is_array($pin) && ($pin['region'] ?? null) === ($dedicated ? 'INTL' : 'CN')
-            && ($dedicated ? app(RegionRuntime::class)->region === 'INTL' : ! app()->bound(RegionRuntime::class))
+        $dedicated = $internal || app()->bound(AdminHttp::class);
+        Deployment::require(is_array($pin) && ($pin['region'] ?? null) === ($dedicated ? app(RegionRuntime::class)->region : 'CN')
+            && ($dedicated || ! app()->bound(RegionRuntime::class))
             && ($pin['environment'] ?? null) === app()->environment()
             && ($pin['origin'] ?? null) === $origin && ($local || $request->isSecure())
             && $request->server->get('HTTP_HOST') === $request->getHttpHost()
             && ($pin['key_sha256'] ?? null) === hash('sha256', (string) config('app.key'))
             && is_string($pin['issuer'] ?? null) && preg_match('/^[A-Za-z0-9.-]{1,80}$/D', $pin['issuer'])
             && is_array($pin['markets'] ?? null) && isset($pin['markets'][$pin['region']]));
-        Deployment::require(! $request->headers->has('Origin') || $request->headers->get('Origin') === $origin);
+        $accepting = ! $internal && $dedicated && $request->getRealMethod() === 'POST'
+            && $request->getRequestUri() === '/'.config('app.admin_url').'/regional/v1/switch/accept';
+        Deployment::require($accepting || ! $request->headers->has('Origin') || $request->headers->get('Origin') === $origin);
         foreach (['X-Region', 'X-Internal-Key', 'X-Guest-Key', 'Authorization', 'X-Forwarded-Host',
             'Forwarded', 'X-Forwarded-Port', 'X-Forwarded-Proto', 'X-Forwarded-Prefix', 'X-HTTP-Method-Override'] as $header) {
             Deployment::require(! $request->headers->has($header));
@@ -64,7 +67,13 @@ final readonly class AdminInstallation
                 'schema_rev' => RegionalSchema::REVISION])->whereNotNull('verified_at')->exists()
             && DB::table('region_identity')->count() === 1 && RegionalModules::installed('admin.access'));
 
-        return new self($pin['region'], $pin['issuer'], $origin, $pin['markets'], $pin['transfers'] ?? []);
+        $install = new self($pin['region'], $pin['issuer'], $origin, $pin['markets'], $pin['transfers'] ?? []);
+        if ($accepting) {
+            $other = $install->peer($install->other());
+            Deployment::require($install->exchange() && $request->headers->get('Origin') === $other['source']);
+        }
+
+        return $install;
     }
 
     public function grantsEnabled(): bool
@@ -78,6 +87,16 @@ final readonly class AdminInstallation
         Deployment::require(is_int($generation) && $generation > 0 && RegionalModules::installed('admin.transfers'));
 
         return $generation;
+    }
+
+    public function other(): string
+    {
+        return $this->region === 'CN' ? 'INTL' : 'CN';
+    }
+
+    public function exchange(): bool
+    {
+        return ($this->transfers['exchange'] ?? false) === true && RegionalModules::installed('admin.sessions');
     }
 
     public function signing(): bool
@@ -98,6 +117,12 @@ final readonly class AdminInstallation
                 && filter_var($origin, FILTER_VALIDATE_URL) && parse_url($origin, PHP_URL_HOST) !== parse_url($this->origin, PHP_URL_HOST))
                 || (app()->environment('testing') && preg_match('~^http://127\.0\.0\.1:[1-9][0-9]{0,4}$~D', $origin))));
 
-        return ['origin' => $origin, 'prefix' => $prefix, 'audience' => $origin.'/'.$prefix];
+        $source = $entry['source_origin'] ?? $origin;
+        Deployment::require(is_string($source) && $source !== $this->origin
+            && ((preg_match('~^https://[a-z0-9.-]+(?::[1-9][0-9]{0,4})?$~D', $source)
+                && filter_var($source, FILTER_VALIDATE_URL) && parse_url($source, PHP_URL_HOST) !== parse_url($this->origin, PHP_URL_HOST))
+                || (app()->environment('testing') && preg_match('~^http://127\.0\.0\.1:[1-9][0-9]{0,4}$~D', $source))));
+
+        return ['origin' => $origin, 'source' => $source, 'prefix' => $prefix, 'audience' => $origin.'/'.$prefix];
     }
 }

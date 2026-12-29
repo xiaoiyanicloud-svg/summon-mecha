@@ -1,0 +1,213 @@
+{
+  "transport": "signed messages over QA pipe and pinned loopback only",
+  "legacy": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "refused": {
+    "internal": 7,
+    "wrongAudience": true,
+    "exposedInternalPath": 404,
+    "query": 404,
+    "source": 503,
+    "missing": 403,
+    "state": 403,
+    "return": 403,
+    "role": 403,
+    "customer": 503,
+    "offline": 503
+  },
+  "forward": {
+    "status": 303,
+    "region": "INTL",
+    "market": "test-a",
+    "redirect": "/admin/dashboard",
+    "singleMarket": true,
+    "onward": 403
+  },
+  "replay": 403,
+  "revoke": {
+    "issued": {
+      "total": 0,
+      "accepted": 0,
+      "revoked": 0,
+      "bindings": 0
+    },
+    "received": {
+      "total": 1,
+      "accepted": 1,
+      "revoked": 1,
+      "bindings": 1
+    },
+    "withdrawals": 1
+  },
+  "watermark": 403,
+  "browser": "159.0.8154.113",
+  "reverse": {
+    "status": 303,
+    "region": "CN",
+    "market": "test-cn",
+    "redirect": "/admin/dashboard",
+    "singleMarket": true,
+    "onward": 403
+  },
+  "sourceLogout": 403,
+  "worker": [
+    {
+      "sent": 0,
+      "failed": 1,
+      "replayed": 0
+    },
+    {
+      "sent": 1,
+      "failed": 0,
+      "replayed": 1
+    },
+    {
+      "sent": 0,
+      "failed": 0,
+      "replayed": 0
+    }
+  ],
+  "doubleClick": [
+    303,
+    403
+  ],
+  "manager": {
+    "status": 303,
+    "region": "INTL",
+    "market": "test-a",
+    "redirect": "/admin/dashboard",
+    "singleMarket": true,
+    "onward": 403
+  },
+  "audits": {
+    "exchangeRows": 4,
+    "market": 403,
+    "staleCursor": 409,
+    "invalid": 400,
+    "projected": [
+      "ref",
+      "action",
+      "target",
+      "region",
+      "market",
+      "result",
+      "reason",
+      "version",
+      "occurred_at",
+      "request_id"
+    ]
+  },
+  "clientContext": {
+    "api": 403,
+    "responseCookie": false,
+    "chrome": "INTL"
+  },
+  "loggedIn": {
+    "cookieSent": true,
+    "refused": 409,
+    "replaced": false
+  },
+  "expiry": {
+    "refused": 403,
+    "elapsedMs": 45885
+  },
+  "parallel": {
+    "processes": 2,
+    "accepted": 1
+  },
+  "lostLocal": 403,
+  "lostSource": 403,
+  "traffic": [
+    {
+      "exchange": 6,
+      "revoke": 0
+    },
+    {
+      "exchange": 20,
+      "revoke": 0
+    }
+  ],
+  "filesScanned": 105,
+  "cn": {
+    "issued": {
+      "total": 8,
+      "accepted": 6,
+      "revoked": 8,
+      "bindings": 2
+    },
+    "received": {
+      "total": 1,
+      "accepted": 1,
+      "revoked": 1,
+      "bindings": 1
+    },
+    "withdrawals": 1
+  },
+  "intl": {
+    "issued": {
+      "total": 1,
+      "accepted": 1,
+      "revoked": 1,
+      "bindings": 1
+    },
+    "received": {
+      "total": 3,
+      "accepted": 3,
+      "revoked": 3,
+      "bindings": 3
+    },
+    "withdrawals": 1
+  },
+  "secretsChecked": 18,
+  "exposures": 0,
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

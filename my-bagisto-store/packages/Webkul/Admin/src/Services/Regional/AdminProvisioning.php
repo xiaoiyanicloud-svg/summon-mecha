@@ -41,10 +41,14 @@ final class AdminProvisioning
                     ->lockForUpdate()->sole();
                 $count = DB::table('admin_switch_tickets')->whereNull('revoked_at')->whereNull('used_at')
                     ->update(['revoked_at' => now('UTC')->format('Y-m-d H:i:s.u')]);
+                $leases = RegionalModules::installed('admin.sessions')
+                    ? DB::table('admin_switch_sessions')->whereNull('revoked_at')->update([
+                        'revoked_at' => now('UTC'), 'revoke_reason' => 'logout',
+                    ]) : 0;
                 AdminAudit::append($link->subject, 'local', 'regional.switch.stop', 'batch', $id,
-                    'revoked', 'suspension', $id, ['count' => $count, 'region' => $region]);
+                    'revoked', 'suspension', $id, ['count' => $count, 'region' => $region, 'removed' => $leases]);
 
-                return ['status' => 'stopped', 'count' => $count];
+                return ['status' => 'stopped', 'count' => $count, 'sessions' => $leases];
             }
             Deployment::require(($data['mode'] ?? null) === 'enroll' && count($data) === 12
                 && is_int($data['admin_id'] ?? null) && $data['admin_id'] !== $data['approved_by']

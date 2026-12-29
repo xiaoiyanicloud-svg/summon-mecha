@@ -27,6 +27,22 @@ try {
             WHERE subject=? AND target_region=? AND market_key=? AND valid_from < '2021-01-01'");
         $stmt->execute([$input['subject'], $input['region'], $input['market']]);
         demand($stmt->rowCount() === 1, 'EXPIRE_ONE');
+    } elseif ($step === 'leases') {
+        foreach (['issued', 'received'] as $dir) {
+            $stmt = $pdo->prepare('SELECT COUNT(*) total, COALESCE(SUM(activated_at IS NOT NULL),0) accepted,
+                COALESCE(SUM(revoked_at IS NOT NULL),0) revoked, COUNT(DISTINCT session_hash) bindings
+                FROM admin_switch_sessions WHERE direction=?');
+            $stmt->execute([$dir]);
+            $out[$dir] = array_map('intval', $stmt->fetch(\PDO::FETCH_ASSOC));
+        }
+        $out['withdrawals'] = (int) $pdo->query("SELECT COUNT(*) FROM admin_region_audits WHERE action='regional.revoke'")->fetchColumn();
+        $raw = '';
+        foreach (['admin_switch_tickets', 'admin_switch_sessions', 'admin_region_audits'] as $table) {
+            $raw .= json_encode($pdo->query('SELECT * FROM '.$table)->fetchAll(\PDO::FETCH_ASSOC), JSON_THROW_ON_ERROR);
+        }
+        foreach ($input['secrets'] as $secret) {
+            demand(strlen($secret) === 64 && ! str_contains($raw, $secret), 'RAW_SECRET');
+        }
     } elseif ($step === 'report') {
         foreach ([
             'issued' => 'SELECT COUNT(*) FROM admin_switch_tickets',

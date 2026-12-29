@@ -23,6 +23,10 @@ class AdminServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if (\Webkul\Admin\Services\Regional\AdminInstallation::enabled()) {
+            $this->app['events']->listen([
+                \Illuminate\Auth\Events\Logout::class,
+                \Illuminate\Auth\Events\CurrentDeviceLogout::class,
+            ], [\Webkul\Admin\Services\Regional\AdminSessions::class, 'logout']);
             $group = $this->app['router']->getMiddlewareGroups()['web'] ?? [];
             $session = array_search(\Illuminate\Session\Middleware\StartSession::class, $group, true);
             if ($session !== false) {

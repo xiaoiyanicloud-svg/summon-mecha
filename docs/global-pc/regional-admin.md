@@ -69,8 +69,31 @@ PC_ADMIN_DEPLOYMENT 在原有字段外可增 transfers 对象。各项默认关�
 
 ### 受控签发和停发
 
-在 transfers 中分别登记正整数 generation、issue=true 和 peer。peer 仅含目标 region、origin、prefix，必须是受控的异区独立 HTTPS 主机和固定后台前缀。仅 testing 可以使用回环临时端口。每次停发后再开使用更高的 generation。不得创建到国内库的国际备用路径。
+在 transfers 中分别登记正整数 generation、issue=true 和 peer。peer 登记目标 region、origin、prefix，启用接续时可另列该区签发页面的 source_origin，必须是受控的异区独立 HTTPS 主机和固定后台前缀。仅 testing 可以使用回环临时端口。每次停发后再开使用更高的 generation。不得创建到国内库的国际备用路径。
 
 AD02 POST /{admin_url}/regional/v1/switch 仅接受 JSON 的 target_region、target_market、return_key（dashboard）和 version（AD01 的 grant_version）。当前有多个市场时通过 X-Admin-Market 限定已批准的来源市场。来源与目标均要求 regional.enter 与 regional.switch。受原登录、CSRF 和准确同源校验保护。返回一次 POST 的受控目标、表单字段和失效时间。45 秒内相同会话和目标不重签，失败重试不得重放凭据。禁止在代理、错误监控和访问日志记录请求或响应正文，禁止 URL、缓存、本地存储和通用幂等回执携带原始票据。转区交互在 P02-B 与 P02-C 都验收前隐藏。
 
 回退先在所有本区进程关闭 issue 并撤下相关入口。单独批准 mode=stop 的五字段清单（region、issuer、mode、approval_ref、approved_by），由相同受控审批程序执行，批准人须存在本区映射。确认已失效未用票据数、留存已消费票据和审计。关闭 manage 可隐藏新增管理入口。保留原国内岗位、原登录、既有业务会话和撤权状态，复核原业务请求。不得清空会话或将旧强权限快照覆盖回库。
+
+## 后台接续和撤销
+
+### 安装和运行
+
+- 在每区成功加装 admin.transfers 后，用受限部署进程再装 admin.sessions。2026_12_30_000004_create_admin_switch_sessions 创建 admin_switch_sessions。ref 唯一，subject 引用已批准的本区绑定，direction 为 issued 或 received。ticket_digest 在签发侧唯一。session_hash 只存该端后台会话标识的带密钥摘要。market_key、source_version、local_version、expires_at、activated_at、revoked_at 约束有效范围。revoke_event 唯一，revoke_reason、notified_at 用于撤销重试。另有主体会话、有效期、待通知三组索引。专岗后台和内网身份要有本表 SELECT、INSERT、UPDATE，撤销进程只需本区核验所需的读权和本表 UPDATE。不授予修改旧管理员或角色的权限。
+- 设置 transfers.exchange=true 需要两端均完成上述迁移和相互授权。peer.origin 是对端接续工作台的固定 HTTPS 源。对端签发页面源不同才登记 peer.source_origin。仅 testing 使用随机回环端口。主机名、后台前缀和路径由部署控制。旧国内后台可以签发，不暴露接续路由。国内接续用独立的受限主机，禁用密码登录，不能访问原国内后台管理路由。国际专岗仍可使用本区登录。两端都用 bootstrap/region-admin.php，启用 PC_ADMIN_WORKSPACE 及本区开关。保留专用主机名与独立 Cookie，使用受控同站的不同主机，切勿通过代理改写 Origin 或混用现有登录域。
+- 内网另设只接收管理请求的进程，固定入口 bootstrap/region-staff-internal.php。只映射下述两个 POST 路径。PC_ADMIN_INTERNAL=true、PC_ADMIN_REGION_SWITCH=true、PC_REGION_ENABLED=true、PC_PROCESS_ROLE=http，部署的 PC_ADMIN_DEPLOYMENT 使用本区后台 origin、签发方、账号和对端登记。网关必须禁止公网和浏览器直连，限制服务身份、方法、包大小和访问频率，使用 TLS。业务主机不映射 /internal 或 bootstrap 文件。禁止记录表单、消息体、会话和凭据。
+- 只有独立后台、内网交换和撤销进程按需注入 PC_ADMIN_SERVICE。字段 region、environment、host 与当前 PC_DEPLOYMENT 的区域、环境、ops_host 一致，peer 为对端批准的内网主机名。send 和 receive 分别为两个方向的独立 32 字节随机密钥，按小写十六进制注入，互为对端收发。禁止复用业务密钥、客户令牌和数据库凭据。内网 HTTPS 客户端固定证书验证，禁止跟随跳转、代理和发送浏览器 Cookie。更换密钥先停签，协调两端换钥，未通过签名复核的交换一律拒绝。
+- 管理界面可用区域须由 F02、F03、F05、F06 独立批准。跨站严格 Cookie 策略、实际域名、代理部署、证书和密钥轮换另验，不能根据回环测试放量。
+
+### 接口
+
+1. AD05 POST /{admin_url}/regional/v1/switch/accept。只接受指定源提交的 application/x-www-form-urlencoded 三字段 ticket、state、return_key。禁用 URL 参数、方法覆盖、文件、附加角色或来源信息。仅专用池的这条预登录路由免原站 CSRF，依靠受众、来源和一次性 state。已登录的目标会话不能被替换。成功在目标区创建独立会话并 303 到固定工作台和批准的市场。失败不得写入浏览器 Cookie。失败后回原页重新确认，不能粘贴或手工转发任何票据。
+2. AD03 POST /internal/region/v1/admin/exchange。在本地事务中锁定签发关联、票据与主体，复核版本、受众、来源会话绑定、角色范围、代次与期限，条件更新并写入审计。只传递核准的身份、授权版本、市场、失效时间和撤销关联，不传用户信息或角色表。目标端再锁主体，按本区实际授权复核并限制到该市场，不能继续签发。两区事务独立，签发已消费而目标端失败时不得恢复旧票。关联有效期不超过 30 分钟和本地会话期限。每次接续权限验证均另用 check、audience 复核原关联状态，不能用此查询办理登录。来源不可用时拒绝关联授权，旧国内会话和国际本地专岗不依赖此查询。
+3. AD04 POST /internal/region/v1/admin/revoke。只接收签名的 event_id、subject、auth_version、reason。logout 另需 link 且只关闭目标关联。permission_changed、disabled 撤销该主体不高于指定来源授权版本的接续。同一事件同文返回已处理，异文拒绝。审计保留先于接续到达的撤销证据，后续同版旧票不能再开会话。AD03 和 AD04 使用独立服务认证。封包 data 是按顺序编码的路径、环境、发送主机、接收主机、Unix 秒数、带单次 nonce 的命令数组的 JSON 文本。mac 为对原始 data 的 HMAC-SHA256。每次重试换 nonce，保留同一撤销事件。接受时差上限 15 秒。回包用反向服务密钥签名，目的绑定请求路径和本次请求签名。禁止把撤销回包作为交换凭据。
+4. HQ04 GET /{admin_url}/regional/v1/audits。只限 regional.audit，按 market、target_region（默认当前区）、from 和 to（含两日，UTC 日期，最多 31 天）限定。支持精确的 action、request_id、q（事件 UUID）、limit、cursor 与 sort=oldest。仅查本区审计库，明确记录目标区域和市场的行才进入结果。只返回事件标识、动作、目标类型、区域市场、结果、原因、版本、发生时间与请求标识。无主体、关联原值、客户、票据或搜索建议。
+
+### 退出和回退
+
+1. 退出立即在本地使关联失效。修改授权同时提高版本、失效签发和关联。原国内退出不等待对端。独立本区 worker 使用 PC_REGION_ENABLED=true、PC_PROCESS_ROLE=worker、PC_ADMIN_REVOKE=true 和相应区域部署身份运行 php bootstrap/region-admin-revoke.php。每次最多读取 50 条未过期未确认记录，无输入载荷。只发送已激活且已撤销的关联。退出 0 表示本批均已确认，2 表示存在待重发项，1 表示部署核验或执行失败。失败后保留本区状态，恢复通道再执行，持续核对待处理量及最老时间。即便未送达，受控权限仍要经 AD03 复核。过期记录保留不删除。
+2. 停止新签发、关闭新交互，按上节执行经批准的 stop 清单。核对未用票据和已撤销会话数，让撤销进程处理完有效关联，随后停接续。继续保留审计、已撤权事实和所有旧国内登录。再次启用前提升代次，先核对授权、入口、通道和时钟。绝不恢复旧关联、复制 Cookie 或把失败的请求转向原后台。
+3. 隔离复测在 B/qa/global-pc 执行 node admin-exchange.mjs B 证据父目录。PHP 仍禁外发，仅测试入口替换传输介质，由受限管道转入本批两侧内网 HTTP 进程。数据库事务、浏览器、回包签名、未确认的撤销状态与独立 PHP 进程按真实代码执行。

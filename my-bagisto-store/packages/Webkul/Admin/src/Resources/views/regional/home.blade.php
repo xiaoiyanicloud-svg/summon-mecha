@@ -1,5 +1,5 @@
 <x-admin::layouts>
-    <x-slot:title>@lang('admin::regional.INTL') · {{ $market }}</x-slot>
+    <x-slot:title>@lang('admin::regional.'.$region) · {{ $market }}</x-slot>
     @push('styles')
         <style>
             .sm-region { --line:var(--sm-border);--panel:white;--ink:#142847;--muted:#566882;color:var(--ink);font-size:14px }
@@ -46,7 +46,7 @@
             <header class="sticky top-0">
                 <div class="tools">
                     <img src="{{ bagisto_asset('images/logo.svg') }}" alt="SUMMON MECHA">
-                    <strong>@lang('admin::regional.INTL')</strong>
+                    <strong>@lang('admin::regional.'.$region)</strong>
                     <label>
                         @lang('admin::regional.market')
                         <select data-navigate="market">
@@ -75,7 +75,7 @@
                 </div>
             </header>
             <main class="frame">
-                <nav aria-label="@lang('admin::regional.INTL')">
+                <nav aria-label="@lang('admin::regional.'.$region)">
                     @foreach ($modules as $item)
                         <a href="{{ route('admin.regional.home', ['market' => $market, 'module' => $item, 'lang' => $lang]) }}"
                             @if ($module === $item) aria-current="page" @endif>

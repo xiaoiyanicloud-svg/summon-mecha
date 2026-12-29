@@ -19,6 +19,7 @@ final readonly class AdminAccess
         public string $subject,
         public int $version,
         public array $scopes,
+        private ?string $unrestricted = null,
     ) {}
 
     public static function current(Request $request): ?self
@@ -32,7 +33,22 @@ final readonly class AdminAccess
         }
         $binding = AdminInstallation::verify($request);
         $access = self::resolve($binding, $admin);
-        if ($binding->region === 'INTL' && $access && $request->session()->get('regional.version') !== $access->version) {
+        if (app()->bound(AdminHttp::class) && $access && $request->session()->get('regional.version') !== $access->version) {
+            return null;
+        }
+
+        if ($access && $request->session()->has('regional.link')) {
+            $market = AdminSessions::verify($access, $request);
+            if (! $market) {
+                return null;
+            }
+            $grant = $access->scopes[$binding->region][$market];
+            $grant['actions'] = array_values(array_diff($grant['actions'], ['regional.switch']));
+
+            return new self($binding, $access->adminId, $access->subject, $access->version,
+                [$binding->region => [$market => $grant]], $access->fingerprint());
+        }
+        if ($binding->region === 'CN' && app()->bound(AdminHttp::class)) {
             return null;
         }
 
@@ -105,9 +121,18 @@ final readonly class AdminAccess
         }
         $current = $link && $admin ? self::resolve($this->installation, $admin) : null;
         \Webkul\Shop\Services\Region\RegionalFailure::check($current !== null
-            && $current->subject === $this->subject && hash_equals($this->fingerprint(), $current->fingerprint()));
+            && $current->subject === $this->subject && hash_equals($this->unrestricted ?? $this->fingerprint(), $current->fingerprint()));
 
-        return $current;
+        if ($this->unrestricted) {
+            // 与 AD04 同样先锁主体。读过权限后、取得写锁之前发生的撤销也必须阻断本次写入。
+            \Webkul\Shop\Services\Region\RegionalFailure::check(DB::table('admin_switch_sessions')
+                ->where(['ref' => request()->session()->get('regional.link'), 'subject' => $this->subject, 'direction' => 'received',
+                    'market_key' => array_key_first($this->scopes[$this->installation->region]),
+                    'local_version' => $this->version, 'session_hash' => AdminTickets::sessionHash(request())])
+                ->whereNull('revoked_at')->where('expires_at', '>', now('UTC'))->lockForUpdate()->first() !== null);
+        }
+
+        return $this->unrestricted ? $this : $current;
     }
 
     public function allows(string $region, string $market, string $action): bool

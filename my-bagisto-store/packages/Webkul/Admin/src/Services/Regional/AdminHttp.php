@@ -15,7 +15,7 @@ use Webkul\Shop\Services\Region\RegionAdmission;
 use Webkul\Shop\Services\Region\RegionalDatabase;
 use Webkul\Shop\Services\Region\RegionRuntime;
 
-/** 国际后台专用进程。登录前同样验证本区连接。只放行已登记的方法、路径和路由名。 */
+/** 区域后台专用进程。登录前同样验证本区连接。只放行已登记的方法、路径和路由名。 */
 final class AdminHttp
 {
     private const ROUTES = [
@@ -28,6 +28,8 @@ final class AdminHttp
         'GET regional/v1/grants' => 'grants.index',
         'PUT regional/v1/grants/{ref}' => 'grants.update',
         'POST regional/v1/switch' => 'switch',
+        'POST regional/v1/switch/accept' => 'switch.accept',
+        'GET regional/v1/audits' => 'audits',
     ];
 
     public static function handle(Application $app, Request $request): Response
@@ -39,7 +41,6 @@ final class AdminHttp
         $permit = null;
         try {
             $pin = Deployment::fromProcess();
-            Deployment::require($pin->value('region') === 'INTL');
             $registration = json_decode((string) getenv('PC_ADMIN_DEPLOYMENT', true), true, 8, JSON_THROW_ON_ERROR);
             $prefix = $registration['prefix'] ?? null;
             Deployment::require(is_string($prefix) && preg_match('/^[a-zA-Z0-9_-]+$/D', $prefix)
@@ -53,10 +54,16 @@ final class AdminHttp
                 $local = 'regional/v1/grants/{ref}';
             }
             $name = self::ROUTES[$method.' '.$local] ?? null;
+            if ($name === 'switch.accept' && ($request->query->count() || $request->getRequestUri() !== $path)) {
+                return self::refuse(404);
+            }
+            if ($pin->value('region') === 'CN' && ($name === 'authenticate' || ($registration['transfers']['exchange'] ?? null) !== true)) {
+                return self::refuse(404);
+            }
             if (! $name || ! str_starts_with($path, $start) || $method !== $request->getMethod()
                 || $request->headers->has('X-Forwarded-For') || $request->request->has('_method')
                 || ($method === 'GET' && $request->getContent() !== '')
-                || ($method !== 'GET' && $request->headers->get('Origin') !== $registration['origin'])) {
+                || ($method !== 'GET' && $name !== 'switch.accept' && $request->headers->get('Origin') !== $registration['origin'])) {
                 return self::refuse(404);
             }
             if (! ($permit = RegionAdmission::acquire($pin, false))) {
@@ -82,6 +89,11 @@ final class AdminHttp
                 }
                 $response = $kernel->handle($request);
                 $kernel->terminate($request, $response);
+                if (($name === 'switch.accept' && $response->getStatusCode() !== 303)
+                    || ($response->isClientError() && str_starts_with($request->getPathInfo(), '/'.config('app.admin_url').'/regional/v1/'))) {
+                    // 无有效凭据的请求不能用匿名会话覆盖另一标签已经完成的登录。
+                    $response->headers->remove('Set-Cookie');
+                }
                 if ($response->isRedirection() && (! $response->isRedirect() || $response->getStatusCode() !== 303
                     || ! str_starts_with((string) $response->headers->get('Location'), $request->getSchemeAndHttpHost().'/'))) {
                     return self::refuse(403);
@@ -90,7 +102,7 @@ final class AdminHttp
                     return self::refuse(503);
                 }
                 $response->headers->set('Cache-Control', 'private, no-store');
-                $response->headers->set('Referrer-Policy', 'same-origin');
+                $response->headers->set('Referrer-Policy', 'strict-origin');
                 $response->headers->set('X-Frame-Options', 'DENY');
 
                 return $response;

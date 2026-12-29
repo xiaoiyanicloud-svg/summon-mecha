@@ -23,7 +23,25 @@ try {
     $_SERVER['SCRIPT_NAME'] = '/index.php';
     $_SERVER['PHP_SELF'] = '/index.php';
     $app = launch();
-    demand(in_array(target()['role'], ['region', 'staff'], true) && target()['region'] === 'intl', 'INTERNATIONAL_POOL');
+    $pipe = getenv('PC_QA_STAFF_PIPE', true) === 'true';
+    $staff = target()['role'] === 'staff';
+    demand((in_array(target()['role'], ['region', 'staff'], true) && target()['region'] === 'intl')
+        || ($pipe && $staff && target()['region'] === 'cn'), 'STAFF_POOL');
+    if ($pipe) {
+        demand($staff && getenv('APP_ENV', true) === 'testing', 'STAFF_PIPE');
+        $app->instance(\Webkul\Shop\Services\Region\StaffTransport::class, new class extends \Webkul\Shop\Services\Region\StaffTransport
+        {
+            public function post(string $url, array $envelope): array
+            {
+                $out = fopen('php://stdout', 'wb');
+                fwrite($out, json_encode([$url, $envelope], JSON_THROW_ON_ERROR)."\n");
+                fflush($out);
+                $response = fgets(fopen('php://stdin', 'rb'), 16384);
+
+                return json_decode((string) $response, true, 8, JSON_THROW_ON_ERROR);
+            }
+        });
+    }
     $app->afterResolving(\Illuminate\Contracts\Debug\ExceptionHandler::class, static function ($handler) {
         $handler->reportable(static function (\Throwable $error) {
             $records = [];

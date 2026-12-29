@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { createInterface } from 'node:readline'
 import { once } from 'node:events'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -9,8 +10,8 @@ import { regionalRuntime } from './regional.mjs'
 import { marketRegistration } from './entry.mjs'
 import { staffProfile } from './admin-tools.mjs'
 
-export async function withWorkspace(t, work, open = true, configure = () => {}, account = 'region', requestedPort = null) {
-  assert.equal(t.region, 'intl')
+export async function withWorkspace(t, work, open = true, configure = () => {}, account = 'region', requestedPort = null, bridge = null) {
+  assert.ok(t.region === 'intl' || (t.region === 'cn' && account === 'staff' && bridge))
   assert.ok(['region', 'staff'].includes(account))
   const port = requestedPort ?? await reservePort()
   assert.ok(Number.isInteger(port) && port >= 1024 && port < 65536)
@@ -24,9 +25,27 @@ export async function withWorkspace(t, work, open = true, configure = () => {}, 
     PC_ADMIN_REGION_SWITCH: 'true', PC_ADMIN_WORKSPACE: String(open), APP_ADMIN_URL: 'admin',
     PC_ADMIN_DEPLOYMENT: JSON.stringify(profile)
   })
+  if (bridge) {
+    assert.equal(account, 'staff')
+    assert.equal(profile.transfers?.exchange, true)
+    options.env.PC_QA_STAFF_PIPE = 'true'
+  }
   const server = spawn('php', [...args, '-S', '127.0.0.1:' + port, '-t', 'public', path.join(here, 'workspace-router.php')],
-    { ...options, stdio: ['ignore', 'ignore', 'pipe'] })
+    { ...options, stdio: bridge ? ['pipe', 'pipe', 'pipe'] : ['ignore', 'ignore', 'pipe'] })
   server.stderr.resume()
+  if (bridge) {
+    server.stdin.on('error', () => {})
+    createInterface({ input: server.stdout }).on('line', async line => {
+      let result = {}
+      try {
+        assert.ok(line.length <= 12288)
+        result = await bridge(...JSON.parse(line))
+      } catch {
+        // 传输没有返回有效签名时，由生产逻辑负责拒绝。严禁打印凭据。
+      }
+      if (server.stdin.writable) server.stdin.write(JSON.stringify(result) + '\n')
+    })
+  }
   try {
     let up = false
     for (let i = 0; i < 40; i++) {
