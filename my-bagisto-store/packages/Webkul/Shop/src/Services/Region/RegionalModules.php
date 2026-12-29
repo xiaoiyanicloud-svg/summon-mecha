@@ -34,6 +34,13 @@ final class RegionalModules
                     'revoke_event', 'revoke_reason', 'notified_at'],
             ],
         ],
+        'admin.exports' => [
+            '2026_12_30_000005_create_admin_audit_exports', ['admin.sessions'], [
+                'admin_audit_exports' => ['ref', 'subject', 'region', 'market_key', 'scope_digest', 'session_hash', 'link_ref',
+                    'grant_version', 'high_water', 'criteria', 'status', 'attempts', 'row_count', 'file_hash',
+                    'created_at', 'expires_at', 'finished_at', 'purged_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

@@ -65,6 +65,9 @@
                     <button type="button" aria-label="@lang('admin::regional.theme')" data-theme>
                         <i class="icon-dark text-xl" aria-hidden="true"></i>
                     </button>
+                    @if ($destinations)
+                        @include('admin::regional.switch')
+                    @endif
                     @if ($manage)
                         @include('admin::regional.grants')
                     @endif

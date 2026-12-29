@@ -100,6 +100,8 @@ final class WorkspaceController
         $scope = $access->fingerprint();
 
         return response()->view('admin::regional.home', [
+            'destinations' => $access->destinations($market),
+            'canExport' => $access->mayExport($market),
             'controls' => $access->controls($market),
             'region' => $region, 'scope' => $scope, 'tableKey' => 'regional.'.hash('sha256', $scope.'|'.$market.'|'.$module),
             'manage' => array_values(array_filter($access->management(), fn ($pair) => $pair === [$region, $market])),

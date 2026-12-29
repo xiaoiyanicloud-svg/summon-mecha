@@ -8,10 +8,12 @@ import { cleanEnv } from './lab.mjs'
 
 const local = '127.0.0.1'
 const require = createRequire(import.meta.url)
-export async function browserSession({ allowed, proxyApi, width, height, profile }, run) {
+export async function browserSession({ allowed, proxyApi, width, height, profile, auditDownload = false }, run) {
   const { chromium } = require(process.env.PC_QA_PLAYWRIGHT || 'playwright')
   const isLocal = url => /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(url)
   assert.ok(allowed.every(isLocal) && (!proxyApi || isLocal(proxyApi)))
+  // 仅在单一回环站点、全新非持久上下文验证合成审计 CSV。其他测试继续禁止下载。
+  assert.ok(auditDownload === false || (auditDownload === true && !proxyApi && !profile && allowed.length === 1))
   const blocker = http.createServer((req, res) => { res.writeHead(403); res.end() })
   blocker.on('connect', (req, socket) => socket.destroy())
   blocker.listen(0, local)
@@ -31,7 +33,7 @@ export async function browserSession({ allowed, proxyApi, width, height, profile
         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'
       ]
     }
-    const settings = { serviceWorkers: 'block', viewport: { width, height }, locale: 'zh-CN', acceptDownloads: false }
+    const settings = { serviceWorkers: 'block', viewport: { width, height }, locale: 'zh-CN', acceptDownloads: auditDownload }
     if (profile) {
       assert.equal(fs.readdirSync(profile).length, 0)
       context = await chromium.launchPersistentContext(profile, { ...options, ...settings })

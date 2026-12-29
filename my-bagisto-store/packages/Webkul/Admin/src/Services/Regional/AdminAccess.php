@@ -42,11 +42,7 @@ final readonly class AdminAccess
             if (! $market) {
                 return null;
             }
-            $grant = $access->scopes[$binding->region][$market];
-            $grant['actions'] = array_values(array_diff($grant['actions'], ['regional.switch']));
-
-            return new self($binding, $access->adminId, $access->subject, $access->version,
-                [$binding->region => [$market => $grant]], $access->fingerprint());
+            return $access->forLink($market);
         }
         if ($binding->region === 'CN' && app()->bound(AdminHttp::class)) {
             return null;
@@ -187,6 +183,53 @@ final readonly class AdminAccess
         return $allowed;
     }
 
+    public function forLink(string $market): self
+    {
+        $region = $this->installation->region;
+        $grant = $this->scopes[$region][$market];
+        $grant['actions'] = array_values(array_diff($grant['actions'], ['regional.switch']));
+
+        return new self($this->installation, $this->adminId, $this->subject, $this->version,
+            [$region => [$market => $grant]], $this->fingerprint());
+    }
+
+    public function destinations(?string $source = null): array
+    {
+        $here = $this->installation;
+        $origin = $source ?? array_key_first($this->scopes[$here->region]);
+        if (! $here->interactive() || ! self::registered('switch', 'regional.switch')
+            || ! $this->allows($here->region, $origin, 'regional.switch')) {
+            return [];
+        }
+        $other = $here->other();
+        $eligible = [];
+        foreach ($this->scopes[$other] ?? [] as $market => $grant) {
+            if ($this->allows($other, $market, 'regional.switch')) {
+                $eligible[] = [$other, $market];
+            }
+        }
+
+        return $eligible ? ['markets' => $eligible, 'version' => $this->version, 'source' => $origin,
+            'action' => $here->peer($other)['audience'].'/regional/v1/switch/accept'] : [];
+    }
+
+    public function mayExport(string $market): bool
+    {
+        $here = $this->installation;
+        if (! $here->exports() || ! $this->allows($here->region, $market, 'regional.audit')
+            || ! $this->allows($here->region, $market, 'regional.audit.export')
+            || ! self::registered('audits', 'regional.audit')) {
+            return false;
+        }
+        foreach (['create', 'status', 'file'] as $step) {
+            if (! self::registered('exports.'.$step, 'regional.audit.export')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function controls(?string $market = null): array
     {
         $options = [];
@@ -222,6 +265,7 @@ final readonly class AdminAccess
             $context = $access->context();
             $context['manage'] = $access->management();
             $context['scope'] = $access->fingerprint();
+            $context['destinations'] = $access->destinations();
             $context['controls'] = $access->controls();
 
             return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] ? $context : null;

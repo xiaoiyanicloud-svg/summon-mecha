@@ -51,8 +51,25 @@ final class AdminAudit
     /** 审计按动作归属区及市场双重过滤，过滤先于游标和投影。未登记归属的旧记录不推断。 */
     public static function listing(AdminAccess $actor, Request $request): array
     {
-        Guard::check($actor->installation->grantsEnabled(), 503, 'FEATURE_DISABLED');
         $params = $request->query->all();
+        $query = self::query($actor, $params);
+        $limit = (int) ($params['limit'] ?? 25);
+        $cursor = new PcCursor($request, $actor->fingerprint(), 'staff.audit.v1', $actor->installation->region);
+        $last = $cursor->read($params['cursor'] ?? null);
+        Guard::check($last !== null, 409, 'CURSOR_STALE');
+        $rows = $query->where('id', '>', $last)->orderBy('id')->limit($limit + 1)->get();
+        $items = [];
+        foreach ($rows->take($limit) as $row) {
+            $items[] = self::project($row);
+            $last = (int) $row->id;
+        }
+
+        return ['items' => $items, 'next_cursor' => $rows->count() > (int) $limit ? $cursor->issue($last) : null];
+    }
+
+    public static function query(AdminAccess $actor, array $params): \Illuminate\Database\Query\Builder
+    {
+        Guard::check($actor->installation->grantsEnabled(), 503, 'FEATURE_DISABLED');
         $region = $params['target_region'] ?? $actor->installation->region;
         $market = $params['market'] ?? null;
         $limit = $params['limit'] ?? '25';
@@ -77,30 +94,25 @@ final class AdminAudit
             $times[$name] = $time;
         }
         Guard::check($times['from'] <= $times['to'] && $times['to'] < $times['from']->modify('+31 days'), 400, 'INVALID_REQUEST');
-        $cursor = new PcCursor($request, $actor->fingerprint(), 'staff.audit.v1', $actor->installation->region);
-        $last = $cursor->read($params['cursor'] ?? null);
-        Guard::check($last !== null, 409, 'CURSOR_STALE');
-        $rows = DB::table('admin_region_audits')->where('detail->region', $region)->where('market_key', $market)
+        return DB::table('admin_region_audits')->where('detail->region', $region)->where('market_key', $market)
             ->where('occurred_at', '>=', $times['from'])->where('occurred_at', '<', $times['to']->modify('+1 day'))
             ->when($id !== '', fn ($q) => $q->where('request_id', $id))
             ->when($ref !== '', fn ($q) => $q->where('event_ref', $ref))
-            ->when($action !== '', fn ($q) => $q->where('action', $action))
-            ->where('id', '>', $last)->orderBy('id')->limit((int) $limit + 1)->get();
-        $items = [];
-        foreach ($rows->take((int) $limit) as $row) {
-            $detail = json_decode($row->detail, true, 8, JSON_THROW_ON_ERROR);
-            $items[] = [
-                'ref' => $row->event_ref, 'action' => $row->action, 'target' => $row->target_type,
-                'region' => $region, 'market' => $market, 'result' => $row->result, 'reason' => $row->reason,
-                'version' => $detail['auth_version'] ?? $detail['version'] ?? null,
-                'area_key' => $detail['area_key'] ?? null, 'flow' => $detail['flow'] ?? null, 'feature' => $detail['feature'] ?? null,
-                'before' => $detail['before'] ?? null, 'after' => $detail['after'] ?? null,
-                'previous_enabled' => $detail['previous_enabled'] ?? null, 'enabled' => $detail['enabled'] ?? null,
-                'occurred_at' => str_replace(' ', 'T', $row->occurred_at).'Z', 'request_id' => $row->request_id,
-            ];
-            $last = (int) $row->id;
-        }
+            ->when($action !== '', fn ($q) => $q->where('action', $action));
+    }
 
-        return ['items' => $items, 'next_cursor' => $rows->count() > (int) $limit ? $cursor->issue($last) : null];
+    public static function project(object $row): array
+    {
+        $market = $row->market_key;
+        $detail = json_decode($row->detail, true, 8, JSON_THROW_ON_ERROR);
+        return [
+            'ref' => $row->event_ref, 'action' => $row->action, 'target' => $row->target_type,
+            'region' => $detail['region'], 'market' => $market, 'result' => $row->result, 'reason' => $row->reason,
+            'version' => $detail['auth_version'] ?? $detail['version'] ?? null,
+            'area_key' => $detail['area_key'] ?? null, 'flow' => $detail['flow'] ?? null, 'feature' => $detail['feature'] ?? null,
+            'before' => $detail['before'] ?? null, 'after' => $detail['after'] ?? null,
+            'previous_enabled' => $detail['previous_enabled'] ?? null, 'enabled' => $detail['enabled'] ?? null,
+            'occurred_at' => str_replace(' ', 'T', $row->occurred_at).'Z', 'request_id' => $row->request_id,
+        ];
     }
 }

@@ -98,6 +98,7 @@ function prove(PDO $pdo, array $e): array
         'stock' => ['product_inventories' => ['UPDATE']],
         'staff' => [
             'business_markets' => ['UPDATE'], 'market_features' => ['INSERT', 'UPDATE'],
+            'admin_audit_exports' => ['INSERT', 'UPDATE'],
             'admin_switch_sessions' => ['INSERT', 'UPDATE'],
             'admin_region_grants' => ['UPDATE'], 'admin_identity_links' => ['UPDATE'],
             'admin_switch_tickets' => ['INSERT', 'UPDATE'], 'admin_region_audits' => ['INSERT'],

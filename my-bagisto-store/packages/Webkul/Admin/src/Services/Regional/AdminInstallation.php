@@ -35,7 +35,8 @@ final readonly class AdminInstallation
         $internal = app()->bound(\Webkul\Shop\Services\Region\StaffInternal::class);
         $origin = $internal ? ($pin['origin'] ?? '') : $request->getSchemeAndHttpHost();
         $local = app()->environment('testing') && preg_match('~^http://127\.0\.0\.1:[1-9][0-9]{0,4}$~D', $origin);
-        $dedicated = $internal || app()->bound(AdminHttp::class);
+        $dedicated = $internal || app()->bound(AdminHttp::class)
+            || (PHP_SAPI === 'cli' && app()->bound(RegionRuntime::class) && app(RegionRuntime::class)->role === 'worker');
         Deployment::require(is_array($pin) && ($pin['region'] ?? null) === ($dedicated ? app(RegionRuntime::class)->region : 'CN')
             && ($dedicated || ! app()->bound(RegionRuntime::class))
             && ($pin['environment'] ?? null) === app()->environment()
@@ -75,6 +76,17 @@ final readonly class AdminInstallation
         }
 
         return $install;
+    }
+
+    public function interactive(): bool
+    {
+        return ($this->transfers['interactive'] ?? false) === true && $this->signing() && $this->exchange();
+    }
+
+    public function exports(): bool
+    {
+        return ($this->transfers['audit_exports'] ?? false) === true && $this->grantsEnabled()
+            && app()->bound(RegionRuntime::class) && RegionalModules::installed('admin.exports');
     }
 
     public function canConfigure(): bool

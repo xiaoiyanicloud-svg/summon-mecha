@@ -103,8 +103,16 @@ final class AdminSessions
             || ! hash_equals($access->fingerprint(), (string) $request->session()->get('regional.scope'))) {
             return null;
         }
+        return self::verifyLink($access, $ref, AdminTickets::sessionHash($request));
+    }
+
+    public static function verifyLink(AdminAccess $access, string $ref, string $sessionHash): ?string
+    {
+        if (! $access->installation->exchange() || ! Str::isUuid($ref)) {
+            return null;
+        }
         $row = DB::table('admin_switch_sessions')->where(['ref' => $ref, 'subject' => $access->subject,
-            'direction' => 'received', 'local_version' => $access->version, 'session_hash' => AdminTickets::sessionHash($request)])
+            'direction' => 'received', 'local_version' => $access->version, 'session_hash' => $sessionHash])
             ->whereNotNull('activated_at')->whereNull('revoked_at')->where('expires_at', '>', now('UTC'))->first();
         if (! $row || ! $access->allows($access->installation->region, $row->market_key, 'regional.switch')) {
             return null;
@@ -133,6 +141,10 @@ final class AdminSessions
         $session = request()->session();
         $subject = $session->pull('regional.issued');
         $ref = $session->pull('regional.link');
+        if (app()->bound(AdminHttp::class)
+            && \Webkul\Shop\Services\Region\RegionalModules::installed('admin.exports')) {
+            AdminExports::endSession(AdminTickets::sessionHash(request()));
+        }
         if (! $subject && ! $ref) {
             return;
         }

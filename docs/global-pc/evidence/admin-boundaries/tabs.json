@@ -1,0 +1,525 @@
+{
+  "switches": [
+    {
+      "source": "54075",
+      "destination": "54077",
+      "market": "test-a",
+      "status": 503,
+      "transport": "POST",
+      "fields": [
+        "ticket",
+        "state",
+        "return_key"
+      ],
+      "newTab": true,
+      "unsaved": true
+    },
+    {
+      "source": "54075",
+      "destination": "54077",
+      "market": "test-a",
+      "status": 303,
+      "transport": "POST",
+      "fields": [
+        "ticket",
+        "state",
+        "return_key"
+      ],
+      "newTab": true,
+      "unsaved": true,
+      "path": "/admin/dashboard?market=test-a"
+    },
+    {
+      "source": "54077",
+      "destination": "54076",
+      "market": "test-cn",
+      "status": 303,
+      "transport": "POST",
+      "fields": [
+        "ticket",
+        "state",
+        "return_key"
+      ],
+      "newTab": true,
+      "unsaved": false,
+      "path": "/admin/dashboard?market=test-cn"
+    }
+  ],
+  "checks": [
+    [
+      "GET",
+      "sales/orders/view/701",
+      404,
+      0,
+      true
+    ],
+    [
+      "POST",
+      "sales/orders/comment/701",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "sales/orders/search",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "sales/orders",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "customers/view/101",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "customers/search",
+      404,
+      0,
+      true
+    ],
+    [
+      "POST",
+      "customers/mass-update",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "customers/support/conversations",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "get-notifications",
+      404,
+      0,
+      true
+    ],
+    [
+      "POST",
+      "read-all-notifications",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "configuration/search",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "catalog/products/501/1",
+      404,
+      0,
+      true
+    ],
+    [
+      "POST",
+      "catalog/products/mass-update",
+      404,
+      0,
+      true
+    ],
+    [
+      "POST",
+      "catalog/skills/import",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "search/skills",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "reporting/sales/stats",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "reporting/sales/export",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "reporting/products/view/stats",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "reporting/customers/export",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "catalog/ecosystem/registrations/exports/:ref",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "regional/v1/grants/:ref",
+      404,
+      0,
+      true
+    ],
+    [
+      "GET",
+      "regional/v1/audits/exports/701/file",
+      404,
+      0,
+      true
+    ]
+  ],
+  "baseline": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "orderIdentity": {
+    "bound": true
+  },
+  "unregisteredPayment": {
+    "method": "manual_qa",
+    "switchEnabled": false,
+    "status": 500
+  },
+  "viewFixture": {
+    "method": "cashondelivery"
+  },
+  "before": [
+    {
+      "orders": [
+        {
+          "id": 701,
+          "increment_id": "QA-SAME-701",
+          "status": "pending",
+          "order_currency_code": "CNY",
+          "channel_name": "test-cn"
+        }
+      ],
+      "comments": [],
+      "same": 1
+    },
+    {
+      "orders": [
+        {
+          "id": 701,
+          "increment_id": "QA-SAME-701",
+          "status": "pending",
+          "order_currency_code": "USD",
+          "channel_name": "test-a"
+        },
+        {
+          "id": 702,
+          "increment_id": "QA-SAME-702",
+          "status": "pending",
+          "order_currency_code": "JPY",
+          "channel_name": "test-b"
+        }
+      ],
+      "comments": [],
+      "same": 1
+    }
+  ],
+  "cancel": {
+    "issued": 0,
+    "tabs": 1,
+    "retained": true
+  },
+  "chrome": "159.0.8154.113",
+  "after": [
+    {
+      "orders": [
+        {
+          "id": 701,
+          "increment_id": "QA-SAME-701",
+          "status": "pending",
+          "order_currency_code": "CNY",
+          "channel_name": "test-cn"
+        }
+      ],
+      "comments": [
+        {
+          "order_id": 701,
+          "comment": "QA-CN-DRAFT",
+          "customer_notified": 0
+        },
+        {
+          "order_id": 701,
+          "comment": "QA-CN-ORIGINAL",
+          "customer_notified": 0
+        }
+      ],
+      "same": 1
+    },
+    {
+      "orders": [
+        {
+          "id": 701,
+          "increment_id": "QA-SAME-701",
+          "status": "pending",
+          "order_currency_code": "USD",
+          "channel_name": "test-a"
+        },
+        {
+          "id": 702,
+          "increment_id": "QA-SAME-702",
+          "status": "pending",
+          "order_currency_code": "JPY",
+          "channel_name": "test-b"
+        }
+      ],
+      "comments": [],
+      "same": 1
+    }
+  ],
+  "linked": {
+    "ready": {
+      "ready": 1,
+      "revoked": 0,
+      "skipped": 0,
+      "failed": 0,
+      "purged": 0
+    },
+    "denied": {
+      "ready": 0,
+      "revoked": 1,
+      "skipped": 0,
+      "failed": 0,
+      "purged": 0
+    },
+    "withdrawals": 1,
+    "applied": 1,
+    "replays": 1,
+    "download": 403,
+    "status": 403
+  },
+  "markets": {
+    "first": "test-a",
+    "second": "test-b",
+    "retainedOnCancel": true,
+    "transferredDraft": false
+  },
+  "logout": {
+    "sourceKept": true,
+    "oldSibling": 403
+  },
+  "files": 146,
+  "secretCount": 6,
+  "original": {
+    "orders": [
+      {
+        "id": 701,
+        "increment_id": "QA-SAME-701",
+        "status": "pending",
+        "order_currency_code": "CNY",
+        "channel_name": "test-cn"
+      }
+    ],
+    "comments": [
+      {
+        "order_id": 701,
+        "comment": "QA-CN-DRAFT",
+        "customer_notified": 0
+      },
+      {
+        "order_id": 701,
+        "comment": "QA-CN-ORIGINAL",
+        "customer_notified": 0
+      }
+    ],
+    "same": 1
+  },
+  "offline": [
+    [
+      "/sales/orders/search",
+      200,
+      false,
+      true
+    ],
+    [
+      "/get-notifications",
+      200,
+      false,
+      true
+    ],
+    [
+      "/customers/search",
+      200,
+      false,
+      true
+    ],
+    [
+      "/reporting/sales",
+      200,
+      false,
+      true
+    ],
+    [
+      "/reporting/customers",
+      200,
+      false,
+      true
+    ],
+    [
+      "/reporting/products",
+      200,
+      false,
+      true
+    ]
+  ],
+  "closed": [
+    [
+      "/sales/orders/search",
+      200,
+      false,
+      true
+    ],
+    [
+      "/get-notifications",
+      200,
+      false,
+      true
+    ],
+    [
+      "/customers/search",
+      200,
+      false,
+      true
+    ],
+    [
+      "/reporting/sales",
+      200,
+      false,
+      true
+    ],
+    [
+      "/reporting/customers",
+      200,
+      false,
+      true
+    ],
+    [
+      "/reporting/products",
+      200,
+      false,
+      true
+    ]
+  ],
+  "final": {
+    "orders": [
+      {
+        "id": 701,
+        "increment_id": "QA-SAME-701",
+        "status": "pending",
+        "order_currency_code": "CNY",
+        "channel_name": "test-cn"
+      }
+    ],
+    "comments": [
+      {
+        "order_id": 701,
+        "comment": "QA-CN-DRAFT",
+        "customer_notified": 0
+      },
+      {
+        "order_id": 701,
+        "comment": "QA-CN-ORIGINAL",
+        "customer_notified": 0
+      },
+      {
+        "order_id": 701,
+        "comment": "QA-CN-OFFLINE",
+        "customer_notified": 0
+      },
+      {
+        "order_id": 701,
+        "comment": "QA-CN-ROLLBACK",
+        "customer_notified": 0
+      }
+    ],
+    "same": 1
+  },
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "errors": {
+    "unregisteredPayment": 1,
+    "unexpected": 0
+  }
+}

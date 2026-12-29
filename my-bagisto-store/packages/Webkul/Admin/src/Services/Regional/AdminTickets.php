@@ -44,6 +44,10 @@ final class AdminTickets
         $market = $input['target_market'];
         Guard::check($access->allows($install->region, $source, 'regional.switch')
             && $access->allows($target, $market, 'regional.switch'));
+        if ($install->interactive() || $request->headers->has('X-Admin-Scope')) {
+            Guard::check(hash_equals($access->fingerprint(), (string) $request->headers->get('X-Admin-Scope')),
+                409, 'VERSION_CONFLICT');
+        }
         Guard::check($access->version === $input['version'], 409, 'VERSION_CONFLICT');
         $peer = $install->peer($target);
         $session = self::sessionHash($request);

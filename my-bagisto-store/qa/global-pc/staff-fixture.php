@@ -22,6 +22,34 @@ try {
             ]);
             $out[$actor] = (int) $pdo->lastInsertId();
         }
+    } elseif ($step === 'exports') {
+        $out['tasks'] = $pdo->query('SELECT region,market_key,status,row_count,attempts,file_hash IS NOT NULL AS sealed,
+            purged_at IS NOT NULL AS purged FROM admin_audit_exports ORDER BY id')->fetchAll(\PDO::FETCH_ASSOC);
+        $out['checks'] = $pdo->query("SELECT result, COUNT(*) FROM admin_region_audits
+            WHERE action='regional.audit.export' GROUP BY result ORDER BY result")->fetchAll(\PDO::FETCH_KEY_PAIR);
+        $out['receipts'] = (int) $pdo->query("SELECT COUNT(*) FROM business_idempotency_keys WHERE operation='regional.audit.export'")->fetchColumn();
+    } elseif ($step === 'order-identity-fixture') {
+        // 复用旧 TobOrderController::create 所填的两组多态关联，避免只给 customer_id 的极简样本无法解析。
+        $stmt = $pdo->prepare("UPDATE orders o JOIN customers c ON c.id=o.customer_id
+            JOIN channels ch ON ch.id=o.channel_id SET o.customer_type=?,o.channel_type=?,o.customer_email=c.email,
+            o.customer_first_name=c.first_name,o.customer_last_name=c.last_name
+            WHERE o.id=701 AND o.increment_id='QA-SAME-701' AND o.channel_name='test-cn'
+            AND o.customer_id=101 AND o.customer_type IS NULL AND o.channel_type IS NULL AND c.email='case01@example.invalid'");
+        demand($target['region'] === 'cn' && $stmt->execute([\Webkul\Customer\Models\Customer::class, \Webkul\Core\Models\Channel::class])
+            && $stmt->rowCount() === 1, 'ORDER_VIEW_IDENTITY');
+        $out['bound'] = true;
+    } elseif ($step === 'order-view-fixture') {
+        demand($target['region'] === 'cn' && $pdo->exec("UPDATE order_payment p
+            JOIN orders o ON o.id=p.order_id SET p.method='cashondelivery'
+            WHERE o.id=701 AND o.increment_id='QA-SAME-701' AND o.channel_name='test-cn'
+            AND p.method='manual_qa' AND p.method_title='QA'") === 1, 'ORDER_VIEW_FIXTURE');
+        $out['method'] = 'cashondelivery';
+    } elseif ($step === 'order-check') {
+        $out['orders'] = $pdo->query("SELECT id,increment_id,status,order_currency_code,channel_name FROM orders WHERE id IN (701,702)
+            ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC);
+        $out['comments'] = $pdo->query("SELECT order_id,comment,customer_notified FROM order_comments
+            WHERE order_id IN (701,702) ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC);
+        $out['same'] = (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE id=701 AND increment_id='QA-SAME-701'")->fetchColumn();
     } elseif ($step === 'matrix') {
         $roles = $target['region'] === 'cn' ? ['headquarters'] : ['operator', 'finance'];
         demand(array_keys($input['roles']) === $roles && $pdo->query('SELECT COUNT(*) FROM admin_identity_links')->fetchColumn() == 2, 'MATRIX');

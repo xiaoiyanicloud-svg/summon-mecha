@@ -23,6 +23,9 @@ return [
         'admin.regional.grants.update' => ['PUT', 'grants/{ref}', 'regional.grants.write'],
         'admin.regional.markets' => ['GET', 'markets', 'market.read'],
         'admin.regional.markets.update' => ['PUT', 'markets/{ref}/features', 'market.configure'],
+        'admin.regional.exports.create' => ['POST', 'audits/exports', 'regional.audit.export'],
+        'admin.regional.exports.status' => ['GET', 'audits/exports/{ref}', 'regional.audit.export'],
+        'admin.regional.exports.file' => ['GET', 'audits/exports/{ref}/file', 'regional.audit.export'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

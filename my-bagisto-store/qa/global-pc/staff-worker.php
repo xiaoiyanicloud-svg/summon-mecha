@@ -28,7 +28,9 @@ try {
             return json_decode((string) fgets(STDIN, 16384), true, 8, JSON_THROW_ON_ERROR);
         }
     });
-    $result = $runtime->run(static fn () => AdminRevocations::deliver($pin));
+    $result = $runtime->run(static fn () => getenv('PC_ADMIN_EXPORT_WORKER', true) === 'true'
+        ? \Webkul\Admin\Services\Regional\AdminExportWorker::drain()
+        : AdminRevocations::deliver($pin));
     echo json_encode(['ok' => true, 'result' => $result], JSON_THROW_ON_ERROR).PHP_EOL;
     exit($result['failed'] === 0 ? 0 : 2);
 } catch (\Throwable $e) {

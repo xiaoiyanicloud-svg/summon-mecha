@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Webkul\Admin\Http\Controllers\Regional\ContextController;
 use Webkul\Admin\Http\Controllers\Regional\ExchangeController;
+use Webkul\Admin\Http\Controllers\Regional\ExportController;
 use Webkul\Admin\Http\Controllers\Regional\GrantController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
@@ -14,6 +15,9 @@ Route::put('grants/{ref}', [GrantController::class, 'update'])->whereUuid('ref')
 Route::post('switch', [GrantController::class, 'issue'])->name('switch');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
+    Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');
+    Route::get('audits/exports/{ref}', [ExportController::class, 'status'])->whereUuid('ref')->name('exports.status');
+    Route::get('audits/exports/{ref}/file', [ExportController::class, 'file'])->whereUuid('ref')->name('exports.file');
     // 仅预登录的受控回跳使用对端来源、单次 state 和内部核验，不能影响其他 web 写操作。
     Route::post('switch/accept', [ExchangeController::class, 'accept'])
         ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,

@@ -1,0 +1,95 @@
+{
+  "workers": [
+    {
+      "ready": 0,
+      "revoked": 0,
+      "skipped": 0,
+      "failed": 0,
+      "purged": 0
+    },
+    {
+      "ready": 1,
+      "revoked": 0,
+      "skipped": 0,
+      "failed": 0,
+      "purged": 0
+    },
+    {
+      "ready": 0,
+      "revoked": 1,
+      "skipped": 0,
+      "failed": 0,
+      "purged": 0
+    },
+    {
+      "ready": 0,
+      "revoked": 0,
+      "skipped": 0,
+      "failed": 0,
+      "purged": 3
+    }
+  ],
+  "denied": {
+    "ordinary": "ACTION_DENIED",
+    "early": 409,
+    "otherSession": 403,
+    "otherMarket": 403,
+    "changed": 403,
+    "unknown": 403,
+    "region": "ACTION_DENIED",
+    "invalid": "VALIDATION_FAILED",
+    "key": "IDEMPOTENCY_CONFLICT",
+    "poll": "ACTION_DENIED",
+    "stale": 403,
+    "replay": "ACTION_DENIED",
+    "sameIdentity": 403,
+    "logout": 403
+  },
+  "chrome": "159.0.8154.113",
+  "rows": 3,
+  "private": true,
+  "intl": {
+    "tasks": [
+      {
+        "region": "INTL",
+        "market_key": "test-a",
+        "status": "expired",
+        "row_count": 3,
+        "attempts": 0,
+        "sealed": 1,
+        "purged": 1
+      },
+      {
+        "region": "INTL",
+        "market_key": "test-a",
+        "status": "expired",
+        "row_count": null,
+        "attempts": 0,
+        "sealed": 0,
+        "purged": 1
+      },
+      {
+        "region": "INTL",
+        "market_key": "test-b",
+        "status": "expired",
+        "row_count": null,
+        "attempts": 0,
+        "sealed": 0,
+        "purged": 1
+      }
+    ],
+    "checks": {
+      "denied": 14,
+      "downloaded": 1,
+      "queued": 3,
+      "ready": 1,
+      "revoked": 1
+    },
+    "receipts": 3
+  },
+  "cn": {
+    "tasks": [],
+    "checks": [],
+    "receipts": 0
+  }
+}

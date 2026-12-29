@@ -1,0 +1,38 @@
+[
+  {
+    "name": "catalog",
+    "ms": 401.696,
+    "status": 200,
+    "valid": true
+  },
+  {
+    "name": "detail",
+    "ms": 425.327,
+    "status": 200,
+    "valid": true
+  },
+  {
+    "name": "preview",
+    "ms": 411.749,
+    "status": 200,
+    "valid": true
+  },
+  {
+    "name": "guestHistory",
+    "ms": 360.989,
+    "status": 200,
+    "valid": true
+  },
+  {
+    "name": "dashboard",
+    "ms": 489.938,
+    "status": 200,
+    "valid": true
+  },
+  {
+    "name": "adminOrders",
+    "ms": 344.218,
+    "status": 200,
+    "valid": true
+  }
+]

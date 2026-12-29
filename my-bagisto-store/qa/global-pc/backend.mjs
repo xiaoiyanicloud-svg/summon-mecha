@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert'
 import { execFileSync, spawnSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { useDependencies, checkDependencies } from './vendor-slot.mjs'
 import { childOptions } from './child.mjs'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -29,13 +30,17 @@ export function copyBackend(t, source) {
     fs.mkdirSync(path.join(t.app, 'storage', part), { recursive: true })
   }
   // 复制依赖，本批运行不回写原 vendor、composer 缓存或工作树。
-  fs.cpSync(path.join(base, 'vendor'), path.join(t.app, 'vendor'), {
-    recursive: true, force: false, errorOnExist: true,
-    filter(src) {
-      assert.ok(!fs.lstatSync(src).isSymbolicLink(), 'vendor link')
-      return !/^\.env($|\.)/.test(path.basename(src))
-    }
-  })
+  const vendor = path.join(base, 'vendor')
+  if (!useDependencies(t, vendor)) {
+    fs.cpSync(vendor, path.join(t.app, 'vendor'), {
+      recursive: true, force: false, errorOnExist: true,
+      filter(src) {
+        assert.ok(!fs.lstatSync(src).isSymbolicLink(), 'vendor link')
+        return !/^\.env($|\.)/.test(path.basename(src))
+      }
+    })
+    checkDependencies(t)
+  }
   return list.length
 }
 

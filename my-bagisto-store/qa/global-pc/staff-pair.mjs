@@ -19,11 +19,16 @@ const site = port => 'http://127.0.0.1:' + port
 const key = () => randomBytes(32).toString('hex')
 const mac = (data, secret) => createHmac('sha256', Buffer.from(secret, 'hex')).update(data).digest('hex')
 
-export function provisionStaff(t, password, subjects) {
-  const result = provision(t, password, subjects)
+export function provisionStaff(t, password, subjects, exports = false) {
+  const result = provision(t, password, subjects, false, false, exports)
   const pin = { ...registration(t).pin, modules: ['admin.sessions'] }
   assert.equal(deploy(t, pin).modules['admin.sessions'], 'installed')
   assert.equal(deploy(t, pin).modules['admin.sessions'], 'verified')
+  if (exports) {
+    const extra = { ...pin, modules: ['admin.exports'] }
+    assert.equal(deploy(t, extra).modules['admin.exports'], 'installed')
+    assert.equal(deploy(t, extra).modules['admin.exports'], 'verified')
+  }
   return result
 }
 
@@ -133,13 +138,17 @@ export function withStaffPair({ old, domestic: d, international: i }, work) {
     withHttp(d.t, () => workspace(d, i, () => workspace(i, d, work)), d.profile, old)))
 }
 
-export async function deliver(zone, peer, loseAck = false) {
+export async function deliver(zone, peer, loseAck = false, exports = false) {
   const { t, service } = zone
   const { pin } = marketRegistration(t)
   pin.user = t.accounts.staff.name
   pin.role = 'worker'
   const { args, options } = regionalRuntime(t, pin, 'worker', 'staff')
   Object.assign(options.env, { PC_ADMIN_REVOKE: 'true', PC_ADMIN_SERVICE: JSON.stringify(service) })
+  if (exports) Object.assign(options.env, {
+    PC_ADMIN_REGION_SWITCH: 'true', PC_ADMIN_EXPORT_WORKER: 'true', APP_ADMIN_URL: 'admin',
+    PC_ADMIN_DEPLOYMENT: JSON.stringify({ ...zone.profile, origin: zone.origin, prefix: 'admin', account: pin.user + '@127.0.0.1' })
+  })
   const process = spawn('php', [...args, path.join(here, 'staff-worker.php')], {
     ...options, timeout: 60000, stdio: ['pipe', 'pipe', 'pipe']
   })
@@ -147,14 +156,16 @@ export async function deliver(zone, peer, loseAck = false) {
   const done = once(process, 'exit')
   let answer
   try {
+    const route = exports ? exchange : revoke
     for await (const line of createInterface({ input: process.stdout })) {
       const payload = JSON.parse(line)
+      if (payload.ok === false) throw new Error('staff worker ' + payload.at + ' ' + payload.code)
       if (payload.ok) {
         answer = payload.result
         continue
       }
-      assert.ok(Array.isArray(payload) && payload[0] === 'https://' + peer.service.host + revoke)
-      const response = await internalCall(peer, revoke, payload[1])
+      assert.ok(Array.isArray(payload) && payload[0] === 'https://' + peer.service.host + route)
+      const response = await internalCall(peer, route, payload[1])
       assert.equal(response.status, 200)
       process.stdin.write((loseAck ? '{}' : response.text) + '\n')
     }

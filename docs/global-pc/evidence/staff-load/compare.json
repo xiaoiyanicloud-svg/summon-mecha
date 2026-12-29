@@ -1,0 +1,44 @@
+{
+  "catalog": {
+    "before": 416.171,
+    "after": 378.712,
+    "failureDelta": 0,
+    "changePct": -9.001,
+    "provisionalAlert": false
+  },
+  "detail": {
+    "before": 867.353,
+    "after": 772.918,
+    "failureDelta": 0,
+    "changePct": -10.888,
+    "provisionalAlert": false
+  },
+  "preview": {
+    "before": 843.798,
+    "after": 712.217,
+    "failureDelta": 0,
+    "changePct": -15.594,
+    "provisionalAlert": false
+  },
+  "guestHistory": {
+    "before": 411.766,
+    "after": 365.996,
+    "failureDelta": 0,
+    "changePct": -11.116,
+    "provisionalAlert": false
+  },
+  "dashboard": {
+    "before": 556.212,
+    "after": 491.417,
+    "failureDelta": 0,
+    "changePct": -11.649,
+    "provisionalAlert": false
+  },
+  "adminOrders": {
+    "before": 948.503,
+    "after": 818.126,
+    "failureDelta": 0,
+    "changePct": -13.746,
+    "provisionalAlert": false
+  }
+}

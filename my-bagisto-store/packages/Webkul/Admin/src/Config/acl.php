@@ -10,6 +10,9 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.grants.update' => 'regional.grants.write',
         'admin.regional.markets' => 'market.read',
         'admin.regional.markets.update' => 'market.configure',
+        'admin.regional.exports.create' => 'regional.audit.export',
+        'admin.regional.exports.status' => 'regional.audit.export',
+        'admin.regional.exports.file' => 'regional.audit.export',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

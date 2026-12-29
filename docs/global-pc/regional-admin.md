@@ -36,7 +36,7 @@ GET /{admin_url}/regional/v1/contexts 读取既有 admin 会话，仅返回当�
 - GET 与 POST /{admin_url}/login、GET /{admin_url}/dashboard、POST /{admin_url}/logout 只在专用池指向新控制器。路径、实际方法和路由名均须符合 AdminHttp 清单。该池不加载原 A/Routes/web.php。登录与退出使用 web 写保护和来源校验。登录节流，先核对本地 admin 凭据、账号状态、身份、角色与授权。用重新生成的加密会话保存版本，Host-only 会话名以 -admin 结尾，根路径、Secure 和 HttpOnly，退出只注销当前登录。没有国内账号回查或顾客令牌复用。
 - WorkspaceController 的 MODULES 只登记已实现的只读市场页。角色和本地授权均需具备 market.read，只有 regional.enter 时不显示业务模块。只渲染当前市场，不公开未验证的全局搜索、旧保存条件、通知、下载和批量路由。后续模块逐个验收后才登记。国内原入口不变。
 - AD07 的 GET /{admin_url}/regional/v1/markets 仅返回当前主体获准的本地市场与开关投影。可传精确 market 和 page，按市场代码与配置行排序，每页最多 50 行，items 和 next_page。未配置的市场保留一行空配置。字段 ref 为市场公开引用，policy_rev 与 row_version 用于分辨市场与行版本。enabled 只反映当前登记值，不代表下单或供给资格。禁止自由排序、客户信息、导出或任意过滤字段。修改和审计另由 P02-C.1 验收。
-- AD01、AD07 成功时 X-Admin-Scope 是不包含凭据的作用域对照摘要。按本区签发方、区域、主体、授权版本和有效权限生成。页面对照它以处理旧标签，不凭此摘要授权。授权、角色或会话变化时应失效，服务端每次独立核对。切换市场或语言只携带显式目标和语言，未应用的筛选需确认放弃。当前页开关状态筛选只在 sessionStorage 保存 all、on 或 off，按摘要、市场和模块分键。不会读取旧 datagrids 或保存文本草稿。页面离开或隐藏时遮住数据，唤醒、操作前及每 30 秒复核，失败移除界面和定时器。切换地区仍须等待 B 与 C 验收。
+- AD01、AD07 成功时 X-Admin-Scope 是不包含凭据的作用域对照摘要。按本区签发方、区域、主体、授权版本和有效权限生成。页面对照它以处理旧标签，不凭此摘要授权。授权、角色或会话变化时应失效，服务端每次独立核对。切换市场或语言只携带显式目标和语言，未应用的筛选需确认放弃。当前页开关状态筛选只在 sessionStorage 保存 all、on 或 off，按摘要、市场和模块分键。不会读取旧 datagrids 或保存文本草稿。页面离开或隐藏时遮住数据，唤醒、操作前及每 30 秒复核，失败移除界面和定时器。交互签发另受下方 U01 开关限制。
 - 隔离复测使用 node admin-shell.mjs B 证据父目录 和 node admin-grid.mjs B 证据父目录。关闭 PC_ADMIN_WORKSPACE 后核对国际 /login 拒绝。停止临时国际实例并重放国内登录、列表、个人账户和旧业务。上一版本验证使用同批临时副本和原后台代码，保留所有本区记录，绝不把该流程应用到生产目录。
 
 ## 本区受控授权和一次性签发
@@ -117,3 +117,30 @@ A/Providers/AdminServiceProvider 在区域开关开启时读取 A/Config/acl.php
 ### 关闭与核验
 
 关闭 market_policy.configure 将使新增写入被拒，不改变现有上限。需要回退一项配置时，先按最新授权、现实供给和原记录复核，再用最新版本及 rollback 原因写一笔新变更。不得自动重开已撤销的资格。关闭相关登记或 PC_ADMIN_REGION_SWITCH 前先按上一节停发、失效接续，保留工作台、原国内入口和审计。用 node admin-matrix.mjs B 证据父目录 核实账号、缺失登记、变更前后值、两库及两个国际市场和旧端回退。真实角色和正式上限待 F01、F05、F06、F08 确认。
+
+## P02-C.2  顶栏切换与审计导出
+
+### 切换
+
+原默认值均关闭。身份映射和市场授权均明确、两端内网校验配置及 AD04 撤权通道已就绪时，可在受控环境设置 transfers.issue、transfers.exchange 和 transfers.interactive 三项为 true。来源市场及目标市场都必须包含 regional.enter 与 regional.switch。接续会话不得继续向外签发。
+
+点击切换时先确认尚未提交的编辑，再由新标签提交 AD05。只允许服务器登记的完整主机和固定路径，目标只收到 ticket、state、return_key。签发使用 X-Admin-Market、X-Admin-Scope、版本、CSRF 和原登录，原页面的记录与输入仍留在原标签。目标无响应时保留来源登录，先看目标可用性及签发有效期，不能回退到来源经营库。停交互先关 interactive 和 issue，再执行前述 stop、撤销投递以及对端确认。
+
+### 本地审计文件
+
+这是 HQ04 的受控导出辅助流程。保留 03 中 HQ04 查阅和 98 组合约的原始统计，另登记以下 3 个专用池接口。原国内后台、旧导出路径和普通 PC 池不挂载这三个入口。
+
+1. 在核准实例按 admin.access、admin.transfers、admin.sessions、admin.exports 的顺序加装模块。最后一个对应迁移 2026_12_30_000005_create_admin_audit_exports。检查任务主键、ref 唯一索引、状态和尝试次数、本地会话及过期索引。运行岗增本区 admin_audit_exports 的 SELECT、INSERT、UPDATE。禁止跨库、表级删除、结构修改。存储只用已核实的本区 exports 私有槽位，禁止目录映射至公开服务。
+2. 仅在专用环境打开 transfers.manage 与 transfers.audit_exports，同时具备 regional.audit 和 regional.audit.export 才能导出本区获准市场。每次请求都带当前 X-Admin-Market、X-Admin-Scope。始终拒绝来自另一会话、另一区、另一个市场、失效授权或失效接续的引用。ref 不能代替登录。
+3. POST A1/audits/exports 使用同源 JSON、CSRF 和 Idempotency-Key。输入为 UTC 日期 from、to，可选 request_id、q（事件 UUID）、action。最长 31 天，单次最多 5,000 条。状态码 200，返回 ref、status、expires_at 和 replayed。同键异文 409，超量或多余字段 422。同一主体最多 5 个未过期排队请求。入队以本次过滤所得最大本地 ID 限制读取上界。输出只包含事件号、本区域、市场、动作、对象类型、结果、原因代号、版本、发生时间和请求号。
+4. CLI 专岗在自身部署登记中使用 worker 角色、本区 staff 账号、同一后台主机、入口、服务签名配置与本区独立资源。启用 PC_ADMIN_EXPORT_WORKER=true，执行 php bootstrap/region-admin-exports.php。单批最多 10 项，按任务行上锁，事务内复核主体和岗位权限。接续任务先复查签发方再复核接收记录。权限或来源不可验证时废止任务。单项处理异常回滚后计次，第三次失败保留失败状态并审计。进程中断后可重新领取，只有 ready 状态和已登记摘要的文件可以取回。任务直接进入专用数据库队列，无须放入旧 jobs。退出 0 表示本批正常结束，1 表示环境或批次未获准，2 表示有单项异常需检查。
+5. GET A1/audits/exports/{ref} 返回 queued 或 ready、行数、有效期。GET A1/audits/exports/{ref}/file 复核授权、会话、作用域、市场、本区文件完整性和任务绑定后才返回 UTF-8 CSV，未就绪 409。无权或过期 403，不暴露文件路径。工作台通过状态轮询通知完成，关闭对话框、页面隐藏、查询条件变化时终止上一轮显示。文件加密保存，下载响应不缓存。有效期不超过 10 分钟及本区会话配置时长。退出使该会话待办和成品失效。CLI 只回收已登记过期的本地临时密文，不清任务及审计。
+6. 回退先关闭 transfers.audit_exports、隐藏入口，停专用消费进程，保留已登记任务和审计。复核权限、文件、处理水位和有效期后再恢复。不能批量恢复授权或续期。正式文件留存、主机、证书、岗位与并发预算待 F02–F06。
+
+验证入口位于 B/qa/global-pc。先执行隔离预检，再执行 php -n policy-registry.php 及 node admin-matrix.mjs、admin-exports.mjs、admin-tabs.mjs、admin-pressure.mjs。各 Node 脚本单独带 B 绝对路径与证据父目录。仅使用通过预检的回环实例。压力采样应单独运行，用 compare-load.mjs 核对原始窗口和 P00 的六类分布。
+
+### 可选的依赖副本复用
+
+连续测试可先执行 node vendor-slot.mjs create B，使用输出的临时标识给 QA 启动进程单独设置 PC_QA_VENDOR_SLOT。默认不使用。每次仍需完整的实例预检、合成数据、独立应用副本、凭据和区域资源。仅允许同一主机、同一来源依赖、两套实体副本、单批独占。来源、初次复制、取回、归还时逐路径核验内容摘要。遇到同名占用、目录连接、异常类型、额外文件或摘要不匹配立即停用。禁止把标识当作区域授权或传给业务进程。
+
+测试完成后执行 node vendor-slot.mjs dispose 临时标识，仅在无占用、归属正确且内容匹配时回收本批两个依赖目录。不得操作原 vendor。node --test vendor-slot.test.mjs 验证错误来源、副本改动、额外文件、重复占用和异区副本不变。

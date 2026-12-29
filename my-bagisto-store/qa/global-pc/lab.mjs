@@ -2,14 +2,15 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import {
   existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
-  unlinkSync, writeFileSync
+  rmSync, unlinkSync, writeFileSync
 } from 'node:fs'
-import { rm } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
+
+import { reserveDependencies, returnDependencies } from './vendor-slot.mjs'
 
 export const here = dirname(fileURLToPath(import.meta.url))
 export const database = 'summon_mecha_step10_test'
@@ -107,6 +108,7 @@ function bootstrap(t) {
       jobs: 'INSERT, UPDATE, DELETE', failed_jobs: 'INSERT'
     } : role === 'staff' ? {
       business_markets: 'UPDATE', market_features: 'INSERT, UPDATE',
+      admin_audit_exports: 'INSERT, UPDATE',
       admin_region_grants: 'UPDATE', admin_identity_links: 'UPDATE', admin_switch_tickets: 'INSERT, UPDATE',
       admin_switch_sessions: 'INSERT, UPDATE', admin_region_audits: 'INSERT', business_idempotency_keys: 'INSERT, UPDATE'
     } : {}
@@ -231,6 +233,7 @@ export async function withLab(work) {
       const staff = probe(t, phpEnv(t, 'staff'))
       requireFact(staff.ok, 'STAFF_ID_' + staff.code)
     }
+    reserveDependencies(pair)
     return await work(pair)
   } finally {
     const status = await Promise.allSettled(pair.map(stop))
@@ -241,10 +244,13 @@ export async function withLab(work) {
     requireFact(status.every(s => s.status === 'fulfilled'), 'STOP_FAILED')
     requireFact(realpathSync(root) === root && dirname(root) === temp && basename(root).startsWith('summon-pc-')
       && !lstatSync(root).isSymbolicLink() && readFileSync(join(root, '.batch'), 'utf8') === batch, 'CLEANUP_SCOPE')
+    let dependencyFailure
+    try { returnDependencies(pair) } catch (error) { dependencyFailure = error }
     // 在树根限制总重试次数，避免 Windows 单个占用文件在每一层递归中放大重试。
     for (let attempt = 0; ; attempt++) {
       try {
-        await rm(root, { recursive: true, maxRetries: 0 })
+        // 服务都已收回。同步遍历防止 Windows 目录并发删除挤占后续浏览器及数据库的系统资源。
+        rmSync(root, { recursive: true, maxRetries: 0 })
         break
       } catch (err) {
         if (attempt === 4 || !['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES'].includes(err.code)) throw err
@@ -253,5 +259,6 @@ export async function withLab(work) {
       }
     }
     requireFact(pair.every(t => !t.verified || t.cleanStop), 'UNCLEAN_SHUTDOWN')
+    if (dependencyFailure) throw dependencyFailure
   }
 }

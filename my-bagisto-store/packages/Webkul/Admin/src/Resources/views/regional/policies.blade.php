@@ -19,6 +19,11 @@
             <label>@lang('admin::regional.request_id')<input name="request_id" size="18" maxlength="36" autocomplete="off"></label>
             <button type="submit">@lang('admin::regional.query')</button>
             <small>@lang('admin::regional.audit_hint')</small>
+            @if (! empty($canExport))
+                <button type="button" data-export-start>@lang('admin::regional.export_results')</button>
+                <button type="button" hidden data-export-download>@lang('admin::regional.download')</button>
+                <small>@lang('admin::regional.export_limit')</small>
+            @endif
         </form>
         <p data-policy-notice>@lang('admin::regional.notice')</p>
         <div role="status" aria-live="polite"></div>
@@ -87,7 +92,81 @@
                     parent.append(el);
                     return el;
                 }
+                @if (! empty($canExport))
+                    const startExport = root.querySelector('[data-export-start]');
+                    const download = root.querySelector('[data-export-download]');
+                    const endpoint = @json(route('admin.regional.exports.create'));
+                    const headers = {'X-Admin-Scope':fingerprint, 'X-Admin-Market':@json($market)};
+                    let poll;
+                    let file;
+                    let exportVersion = 0;
+                    function resetExport() {
+                        ++exportVersion;
+                        clearTimeout(poll);
+                        file = null;
+                        startExport.disabled = false;
+                        download.hidden = true;
+                        download.disabled = false;
+                    }
+                    function denied(id) {
+                        if (id !== exportVersion) return;
+                        clean();
+                        status.textContent = t.export_failed;
+                    }
+                    async function observe(id, url) {
+                        if (id !== exportVersion) return;
+                        try {
+                            const answer = await api(url, {headers});
+                            if (id !== exportVersion) return;
+                            if (answer.status === 'queued') {
+                                poll = setTimeout(() => observe(id, url), 2500);
+                            } else if (answer.status === 'ready') {
+                                file = url + '/file';
+                                status.textContent = '';
+                                download.hidden = false;
+                                startExport.disabled = false;
+                            } else denied(id);
+                        } catch { denied(id); }
+                    }
+                    startExport.addEventListener('click', async () => {
+                        if (startExport.disabled || !form.reportValidity()) return;
+                        resetExport();
+                        const id = exportVersion;
+                        startExport.disabled = true;
+                        status.textContent = t.preparing;
+                        try {
+                            const input = Object.fromEntries(Array.from(new FormData(form)).filter(([, value]) => value));
+                            const result = await api(endpoint, {method:'POST', headers:{...headers,
+                                'X-CSRF-TOKEN':token, 'Content-Type':'application/json', 'Idempotency-Key':crypto.randomUUID()},
+                                body:JSON.stringify(input)});
+                            if (!/^[0-9a-f-]{36}$/.test(result.ref)) throw new Error();
+                            observe(id, endpoint + '/' + result.ref);
+                        } catch { denied(id); }
+                    });
+                    download.addEventListener('click', async () => {
+                        if (!file || download.disabled) return;
+                        const id = exportVersion;
+                        download.disabled = true;
+                        try {
+                            const response = await fetch(file, {headers, cache:'no-store', redirect:'error', signal:AbortSignal.timeout(15000)});
+                            if (!response.ok || response.headers.get('X-Admin-Scope') !== fingerprint
+                                || !response.headers.get('Content-Type')?.startsWith('text/csv')) throw new Error();
+                            const data = await response.blob();
+                            if (id !== exportVersion) return;
+                            const link = document.createElement('a');
+                            link.href = URL.createObjectURL(data);
+                            link.download = 'regional-audit.csv';
+                            link.click();
+                            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                        } catch { denied(id); }
+                        finally { if (id === exportVersion) download.disabled = false; }
+                    });
+                    form.addEventListener('input', () => { resetExport(); status.textContent = ''; });
+                @endif
                 function clean() {
+                    @if (! empty($canExport))
+                        resetExport();
+                    @endif
                     ++generation;
                     clearInterval(timer);
                     list.replaceChildren();
@@ -115,7 +194,7 @@
                     const row = add(list, 'fieldset');
                     const text = add(row, 'div');
                     add(text, 'b', (t.actions[event.action] || event.action) + ' · ' + label('state_' + event.result));
-                    add(text, 'small', event.occurred_at + ' · ' + event.target + (event.version ? ' · ' + t.row_version + ' ' + event.version : ''));
+                    add(text, 'small', event.occurred_at + ' · ' + label(event.target) + (event.version ? ' · ' + t.row_version + ' ' + event.version : ''));
                     if (event.area_key) {
                         add(text, 'small', [event.area_key === '*' ? t.wide : event.area_key, label(event.flow), label(event.feature)].join(' · '));
                     }
