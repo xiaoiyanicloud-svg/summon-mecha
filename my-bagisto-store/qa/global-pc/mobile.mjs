@@ -153,7 +153,7 @@ export async function mobile(t, extra) {
     expect(capture('beforeCancel').statuses[0] === 'pending', 'cancel_owner')
     await post('guestCancel', 'guest-orders/' + guestOrder + '/cancel', 200, {})
     expect(capture('closed').statuses[0] === 'canceled', 'guest_cancel')
-    if (extra) await extra({ origin, credentials, product })
+    if (extra) await extra({ origin, credentials, product, guest, guestOrder })
   })
   console.log('HTTP', results.length, 'states', states.paid, 'failures', failures)
   return { results, states, failures }

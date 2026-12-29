@@ -7,6 +7,7 @@ namespace Webkul\Shop\Services\Region;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -17,23 +18,63 @@ final class RegionHttp
 
     public static function handle(Application $app, Request $request): Response
     {
-        if (getenv('PC_REGION_ENABLED', true) !== 'true' || $request->getRequestUri() !== self::READINESS) {
+        $probe = $request->getRequestUri() === self::READINESS;
+        $path = explode('?', $request->getRequestUri(), 2)[0];
+        $customer = preg_match('~^/pc-api/v1/(?:markets|[a-z][a-z0-9-]{1,31}(?:/[A-Za-z0-9_-]+)+)$~D', $path);
+        if (getenv('PC_REGION_ENABLED', true) !== 'true' || (! $probe && ! $customer)) {
             return self::hidden();
         }
         try {
             $deployment = Deployment::fromProcess();
-            if (! self::authorized($request, $deployment)) {
+            if ($probe ? ! self::authorized($request, $deployment) : ! self::customer($request, $deployment)) {
                 return self::hidden();
             }
+            $app->instance(Deployment::class, $deployment);
             $runtime = RegionRuntime::attach($app, $deployment, 'http');
             $app->instance('request', $request);
             $kernel = $app->make(Kernel::class);
             $kernel->bootstrap();
 
-            return $runtime->run(static fn () => self::readiness($runtime));
+            if ($probe) {
+                return $runtime->run(static fn () => self::readiness($runtime));
+            }
+
+            return $runtime->run(static function () use ($kernel, $request) {
+                // 包内还有商城、安装与后台兜底路由。只执行明确登记的区域组。
+                try {
+                    $route = Route::getRoutes()->match($request);
+                } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                    return self::hidden();
+                }
+                if (! $route->named('region.pc.*')) {
+                    return self::hidden();
+                }
+                $response = $kernel->handle($request);
+                $kernel->terminate($request, $response);
+
+                return $response->isRedirection() || $response->getStatusCode() >= 500
+                    ? PcResponse::error($request, 503, 'REGION_UNAVAILABLE') : $response;
+            });
         } catch (Throwable) {
-            return self::readiness(null);
+            return $probe ? self::readiness(null) : PcResponse::error($request, 503, 'REGION_UNAVAILABLE');
         }
+    }
+
+    private static function customer(Request $request, Deployment $deployment): bool
+    {
+        if ($request->server->get('HTTP_HOST') !== $deployment->customerHost()
+            || ! in_array($request->getRealMethod(), ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], true)
+            || ($request->getRealMethod() === 'GET' && $request->getContent() !== '')) {
+            return false;
+        }
+        foreach (['authorization', 'x-internal-key', 'x-guest-key', 'x-scene-access', 'x-region',
+            'x-http-method-override', 'forwarded', 'x-forwarded-host', 'x-forwarded-for', 'x-forwarded-proto'] as $key) {
+            if ($request->headers->has($key)) {
+                return false;
+            }
+        }
+
+        return ! $request->headers->has('Origin') || $request->headers->get('Origin') === $deployment->origin();
     }
 
     private static function authorized(Request $request, Deployment $deployment): bool

@@ -51,6 +51,39 @@ final readonly class Deployment
         return $this->pin[$key];
     }
 
+    public function customerHost(): string
+    {
+        $host = $this->pin['pc_host'] ?? '';
+        self::require(is_string($host) && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+            && $host !== $this->pin['ops_host']);
+
+        return $host;
+    }
+
+    public function origin(): string
+    {
+        $origin = $this->pin['public_origin'] ?? '';
+        self::require(is_string($origin) && (
+            preg_match('~^https://[a-z0-9.-]+(?::[0-9]{1,5})?$~D', $origin)
+            || ($this->pin['environment'] === 'testing' && preg_match('~^http://127\.0\.0\.1:[0-9]{4,5}$~D', $origin))
+        ));
+
+        return $origin;
+    }
+
+    /** 市场代码到本区渠道代码的受控映射。没有映射就没有可见市场。 */
+    public function markets(): array
+    {
+        $markets = $this->pin['markets'] ?? [];
+        self::require(is_array($markets));
+        foreach ($markets as $market => $channel) {
+            self::require(is_string($market) && preg_match('/^[a-z][a-z0-9-]{1,31}$/D', $market)
+                && $market !== 'markets' && is_string($channel) && preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $channel));
+        }
+
+        return $markets;
+    }
+
     public function validateSource(Application $app, string $role): void
     {
         $path = $app->getCachedConfigPath();

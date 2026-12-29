@@ -1,0 +1,304 @@
+{
+  "mobile": {
+    "count": 57,
+    "delta": []
+  },
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "cn": {
+    "published": 200,
+    "context": 200,
+    "resume": 200,
+    "areas": 200,
+    "next": 200,
+    "flow": 200,
+    "changedFilter": 409,
+    "invalidLimit": 422,
+    "disabledArea": 403,
+    "otherCountry": 200,
+    "unknown-unknown": 404,
+    "unknown-hidden": 404,
+    "unknown-unbound": 404,
+    "unknown-test-a": 404,
+    "wrongHost": 404,
+    "spoofed": 404,
+    "oldBearer": 404,
+    "wrongOrigin": 404,
+    "expired": 401,
+    "db": 400,
+    "region_override": 400,
+    "market": 400,
+    "customer_id": 400,
+    "buyer_id": 400,
+    "approved": 400,
+    "paid": 400,
+    "/api/tob-catalog": 404,
+    "/install": 404,
+    "/admin": 404,
+    "/merchant": 404,
+    "/developer": 404,
+    "/": 404,
+    "/internal/region/v1/readiness": 404,
+    "/payment-hooks/v1/a/b": 404,
+    "/admin/regional/v1": 404,
+    "/pc-api/v1/%2e%2e/admin": 404,
+    "missingOrigin": 403,
+    "missingCsrf": 403,
+    "wrongCsrf": 403,
+    "serverField": 400,
+    "protected": 200,
+    "accepted": 200
+  },
+  "intl": {
+    "published": 200,
+    "context": 200,
+    "resume": 200,
+    "areas": 200,
+    "next": 200,
+    "flow": 200,
+    "changedFilter": 409,
+    "invalidLimit": 422,
+    "disabledArea": 403,
+    "otherCountry": 200,
+    "unknown-unknown": 404,
+    "unknown-hidden": 404,
+    "unknown-unbound": 404,
+    "unknown-test-cn": 404,
+    "wrongHost": 404,
+    "spoofed": 404,
+    "oldBearer": 404,
+    "wrongOrigin": 404,
+    "expired": 401,
+    "db": 400,
+    "region_override": 400,
+    "market": 400,
+    "customer_id": 400,
+    "buyer_id": 400,
+    "approved": 400,
+    "paid": 400,
+    "/api/tob-catalog": 404,
+    "/install": 404,
+    "/admin": 404,
+    "/merchant": 404,
+    "/developer": 404,
+    "/": 404,
+    "/internal/region/v1/readiness": 404,
+    "/payment-hooks/v1/a/b": 404,
+    "/admin/regional/v1": 404,
+    "/pc-api/v1/%2e%2e/admin": 404,
+    "otherMarket": 403,
+    "otherCookie": 401,
+    "otherCursor": 409,
+    "missingOrigin": 403,
+    "missingCsrf": 403,
+    "wrongCsrf": 403,
+    "serverField": 400,
+    "protected": 200,
+    "accepted": 200
+  },
+  "website": {
+    "before": [
+      [
+        "/",
+        200
+      ],
+      [
+        "/en/",
+        200
+      ],
+      [
+        "/ja/",
+        200
+      ],
+      [
+        "/api/content/catalog",
+        200
+      ],
+      [
+        "/admin",
+        302
+      ]
+    ],
+    "checks": [
+      "config-gate.mjs",
+      "docs-gate.mjs",
+      "check.mjs"
+    ],
+    "markets": [
+      "test-cn",
+      "test-a",
+      "test-b"
+    ],
+    "session": {
+      "a": [
+        200,
+        "test-cn",
+        "CN",
+        "guest"
+      ],
+      "b": [
+        200,
+        "test-a",
+        "INTL",
+        "guest"
+      ],
+      "proof": [
+        [
+          403,
+          "CSRF_FAILED"
+        ],
+        [
+          200,
+          1
+        ],
+        [
+          403,
+          "CSRF_FAILED"
+        ],
+        [
+          200,
+          1
+        ],
+        [
+          200,
+          2
+        ]
+      ],
+      "cookies": [
+        {
+          "name": "__Secure-pc-test-cn",
+          "path": "/pc-api/v1/test-cn/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "__Secure-pc-test-a",
+          "path": "/pc-api/v1/test-a/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        }
+      ]
+    },
+    "browser": "159.0.8154.113",
+    "blocked": 0,
+    "errors": [],
+    "calls": [
+      "cn",
+      "intl",
+      "cn",
+      "cn",
+      "intl",
+      "cn",
+      "cn",
+      "intl",
+      "cn",
+      "intl",
+      "cn",
+      "cn",
+      "intl"
+    ],
+    "fallback": 0,
+    "after": [
+      [
+        "/",
+        200
+      ],
+      [
+        "/en/",
+        200
+      ],
+      [
+        "/ja/",
+        200
+      ],
+      [
+        "/api/content/catalog",
+        200
+      ],
+      [
+        "/admin",
+        302
+      ]
+    ]
+  },
+  "degraded": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "replay": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "legacyQueries": 1524,
+  "newOrForeign": 0
+}

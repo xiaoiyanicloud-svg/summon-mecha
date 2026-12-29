@@ -129,6 +129,11 @@ class ShopServiceProvider extends ServiceProvider
         $router->aliasMiddleware('merchant.session', RequireMerchantLogin::class);
         $router->aliasMiddleware('api.merchant', ResolveMerchant::class);
 
+        if ($this->app->bound(\Webkul\Shop\Services\Region\RegionRuntime::class)
+            && config('pc.region_enabled') === true) {
+            $this->loadRoutesFrom(__DIR__.'/../Routes/pc.php');
+        }
+
         Route::middleware(['web', 'shop', PreventRequestsDuringMaintenance::class])->group(__DIR__.'/../Routes/web.php');
         Route::middleware(['web', 'shop', 'api.customer', PreventRequestsDuringMaintenance::class])->group(__DIR__.'/../Routes/api.php');
 

@@ -1,0 +1,17 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\ContextController;
+use Webkul\Shop\Http\Middleware\PcBoundary;
+use Webkul\Shop\Http\Middleware\PcSession;
+
+// 仅在已通过区域启动检查的专用进程中挂载，不继承手机端 api/* 例外。
+Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->group(function () {
+    Route::get('markets', [ContextController::class, 'markets'])->name('markets');
+    Route::prefix('{market}')->where(['market' => '[a-z][a-z0-9-]{1,31}'])->group(function () {
+        Route::get('service-areas', [ContextController::class, 'areas'])->name('areas');
+        Route::middleware(PcSession::class)->group(function () {
+            Route::get('context', [ContextController::class, 'context'])->name('context');
+        });
+    });
+});

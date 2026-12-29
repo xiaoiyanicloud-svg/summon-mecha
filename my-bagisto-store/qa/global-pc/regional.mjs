@@ -84,6 +84,7 @@ export async function withRegion(t, record, work, enabled = true) {
   const { pin, token } = record
   const port = await reservePort()
   const { args, options } = regionalRuntime(t, pin, 'http', 'region', enabled)
+  if (record.sessionProof === true) options.env.PC_QA_BOUNDARY = 'proof'
   const server = spawn('php', [...args, '-S', '127.0.0.1:' + port, '-t', 'public', path.join(here, 'region-router.php')],
     { ...options, stdio: ['ignore', 'ignore', 'pipe'] })
   server.stderr.resume()
