@@ -1,0 +1,56 @@
+{
+  "site": {
+    "independent": true,
+    "health": 200,
+    "hits": [
+      "/probe"
+    ]
+  },
+  "results": [
+    {
+      "region": "cn",
+      "role": "app",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "d22d98ca60fc18ac",
+      "refused": [
+        "PAYMENT_GATEWAY",
+        "WECHAT_PAY_ENABLED",
+        "MAIL_MAILER",
+        "SKILL_DELIVERY_CHANNEL",
+        "SKILL_DELIVERY_RETRY_EXECUTE",
+        "LLM_API_KEY",
+        "LOGISTICS_URL",
+        "NOTIFY_WEBHOOK_URL",
+        "OFFSITE_DIR",
+        "DEVICE_TOKEN",
+        "REDIS_URL",
+        "allow_url_fopen"
+      ],
+      "writeDelta": 0
+    },
+    {
+      "region": "intl",
+      "role": "app",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "803f4377f50ece24",
+      "refused": [
+        "PAYMENT_GATEWAY",
+        "WECHAT_PAY_ENABLED",
+        "MAIL_MAILER",
+        "SKILL_DELIVERY_CHANNEL",
+        "SKILL_DELIVERY_RETRY_EXECUTE",
+        "LLM_API_KEY",
+        "LOGISTICS_URL",
+        "NOTIFY_WEBHOOK_URL",
+        "OFFSITE_DIR",
+        "DEVICE_TOKEN",
+        "REDIS_URL",
+        "allow_url_fopen"
+      ],
+      "writeDelta": 0
+    }
+  ],
+  "stopped": true
+}
