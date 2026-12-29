@@ -1,0 +1,3015 @@
+{
+  "results": [
+    {
+      "id": "category",
+      "method": "GET",
+      "path": "categories",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": [
+          {
+            "additional": [],
+            "description": "string",
+            "display_mode": "string",
+            "id": "number",
+            "meta": {
+              "description": "string",
+              "keywords": "string",
+              "title": "string"
+            },
+            "name": "string",
+            "parent_id": "null",
+            "position": "number",
+            "slug": "string",
+            "status": "number",
+            "translations": [
+              {
+                "category_id": "number",
+                "description": "string",
+                "id": "number",
+                "locale": "string",
+                "locale_id": "null",
+                "meta_description": "string",
+                "meta_keywords": "string",
+                "meta_title": "string",
+                "name": "string",
+                "slug": "string",
+                "url_path": "string"
+              }
+            ]
+          }
+        ],
+        "links": {
+          "first": "string",
+          "last": "string",
+          "next": "null",
+          "prev": "null"
+        },
+        "meta": {
+          "current_page": "number",
+          "from": "number",
+          "last_page": "number",
+          "links": [
+            {
+              "active": "boolean",
+              "label": "string",
+              "url": "null"
+            },
+            {
+              "active": "boolean",
+              "label": "string",
+              "url": "string"
+            }
+          ],
+          "path": "string",
+          "per_page": "number",
+          "to": "number",
+          "total": "number"
+        }
+      }
+    },
+    {
+      "id": "catalog",
+      "method": "GET",
+      "path": "tob-catalog",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "accessory": [],
+          "brands": [
+            {
+              "active_models": "number",
+              "aliases": [
+                "string"
+              ],
+              "code": "string",
+              "comm_channels": [],
+              "description": "null",
+              "device_brand": "string",
+              "id": "null",
+              "is_hot": "boolean",
+              "logo_url": "null",
+              "models_count": "number",
+              "name": "string",
+              "name_en": "string",
+              "official_url": "null",
+              "sort_order": "number",
+              "status": "boolean"
+            },
+            {
+              "active_models": "number",
+              "aliases": [
+                "string"
+              ],
+              "code": "string",
+              "comm_channels": [],
+              "description": "null",
+              "device_brand": "null",
+              "id": "null",
+              "is_hot": "boolean",
+              "logo_url": "null",
+              "models_count": "number",
+              "name": "string",
+              "name_en": "string",
+              "official_url": "null",
+              "sort_order": "number",
+              "status": "boolean"
+            }
+          ],
+          "buy": [],
+          "categories_meta": {
+            "accessory": {
+              "name": "string",
+              "parent_slug": "string",
+              "slug": "string"
+            },
+            "buy": {
+              "name": "string",
+              "parent_slug": "string",
+              "slug": "string"
+            },
+            "rent": {
+              "name": "string",
+              "parent_slug": "string",
+              "slug": "string"
+            },
+            "skill": {
+              "name": "string",
+              "parent_slug": "string",
+              "slug": "string"
+            },
+            "tob": {
+              "name": "string",
+              "parent_slug": "string",
+              "slug": "string"
+            }
+          },
+          "detail_config": {
+            "faq_list": [
+              {
+                "a": "string",
+                "q": "string"
+              }
+            ],
+            "guarantee_banner_enabled": "boolean",
+            "guarantee_banner_url": "string",
+            "guarantee_scope_note": "string",
+            "official_accessory_title": "string",
+            "service_configs": {
+              "accessory": {
+                "items": [
+                  {
+                    "label": "string",
+                    "value": "string"
+                  }
+                ],
+                "title": "string"
+              },
+              "buy": {
+                "items": [
+                  {
+                    "label": "string",
+                    "value": "string"
+                  }
+                ],
+                "title": "string"
+              },
+              "rent": {
+                "items": [
+                  {
+                    "label": "string",
+                    "value": "string"
+                  }
+                ],
+                "title": "string"
+              }
+            }
+          },
+          "rent": [],
+          "robot_types": [
+            {
+              "code": "string",
+              "label": "string"
+            }
+          ],
+          "scenes": [],
+          "skill": []
+        }
+      }
+    },
+    {
+      "id": "products",
+      "method": "GET",
+      "path": "products",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": [
+          {
+            "base_image": {
+              "large_image_url": "string",
+              "medium_image_url": "string",
+              "original_image_url": "string",
+              "small_image_url": "string"
+            },
+            "brand": "null",
+            "custom_attributes": {
+              "cost": {
+                "code": "string",
+                "name": "string",
+                "value": "null"
+              },
+              "description": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "featured": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "guest_checkout": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "height": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "length": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "manage_stock": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "meta_description": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "meta_keywords": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "meta_title": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "name": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "new": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "price": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "product_number": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "short_description": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "sku": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "special_price": {
+                "code": "string",
+                "name": "string",
+                "value": "null"
+              },
+              "special_price_from": {
+                "code": "string",
+                "name": "string",
+                "value": "null"
+              },
+              "special_price_to": {
+                "code": "string",
+                "name": "string",
+                "value": "null"
+              },
+              "status": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "url_key": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "visible_individually": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "weight": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              },
+              "width": {
+                "code": "string",
+                "name": "string",
+                "value": "string"
+              }
+            },
+            "description": "string",
+            "id": "number",
+            "images": [
+              {
+                "large_image_url": "string",
+                "medium_image_url": "string",
+                "original_image_url": "string",
+                "small_image_url": "string"
+              }
+            ],
+            "is_featured": "boolean",
+            "is_new": "boolean",
+            "is_saleable": "boolean",
+            "is_wishlist": "boolean",
+            "min_price": "string",
+            "name": "string",
+            "on_sale": "boolean",
+            "price_html": "string",
+            "prices": {
+              "final": {
+                "formatted_price": "string",
+                "price": "string"
+              },
+              "regular": {
+                "formatted_price": "string",
+                "price": "string"
+              }
+            },
+            "raas_meta": "null",
+            "ratings": {
+              "average": "string",
+              "total": "number"
+            },
+            "reviews": {
+              "total": "number"
+            },
+            "robot_type": "null",
+            "sales": {
+              "total": "number"
+            },
+            "sku": "string",
+            "url_key": "string"
+          }
+        ],
+        "links": {
+          "first": "string",
+          "last": "string",
+          "next": "null",
+          "prev": "null"
+        },
+        "meta": {
+          "current_page": "number",
+          "from": "number",
+          "last_page": "number",
+          "links": [
+            {
+              "active": "boolean",
+              "label": "string",
+              "url": "null"
+            },
+            {
+              "active": "boolean",
+              "label": "string",
+              "url": "string"
+            }
+          ],
+          "path": "string",
+          "per_page": "number",
+          "to": "number",
+          "total": "number"
+        }
+      }
+    },
+    {
+      "id": "detail",
+      "method": "GET",
+      "path": "products/1",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "base_image": {
+            "large_image_url": "string",
+            "medium_image_url": "string",
+            "original_image_url": "string",
+            "small_image_url": "string"
+          },
+          "brand": "null",
+          "custom_attributes": {
+            "cost": {
+              "code": "string",
+              "name": "string",
+              "value": "null"
+            },
+            "description": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "featured": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "guest_checkout": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "height": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "length": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "manage_stock": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "meta_description": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "meta_keywords": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "meta_title": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "name": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "new": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "price": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "product_number": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "short_description": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "sku": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "special_price": {
+              "code": "string",
+              "name": "string",
+              "value": "null"
+            },
+            "special_price_from": {
+              "code": "string",
+              "name": "string",
+              "value": "null"
+            },
+            "special_price_to": {
+              "code": "string",
+              "name": "string",
+              "value": "null"
+            },
+            "status": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "url_key": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "visible_individually": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "weight": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            },
+            "width": {
+              "code": "string",
+              "name": "string",
+              "value": "string"
+            }
+          },
+          "description": "string",
+          "id": "number",
+          "images": [
+            {
+              "large_image_url": "string",
+              "medium_image_url": "string",
+              "original_image_url": "string",
+              "small_image_url": "string"
+            }
+          ],
+          "is_featured": "boolean",
+          "is_new": "boolean",
+          "is_saleable": "boolean",
+          "is_wishlist": "boolean",
+          "min_price": "string",
+          "name": "string",
+          "on_sale": "boolean",
+          "price_html": "string",
+          "prices": {
+            "final": {
+              "formatted_price": "string",
+              "price": "string"
+            },
+            "regular": {
+              "formatted_price": "string",
+              "price": "string"
+            }
+          },
+          "raas_meta": "null",
+          "ratings": {
+            "average": "string",
+            "total": "number"
+          },
+          "reviews": {
+            "total": "number"
+          },
+          "robot_type": "null",
+          "sales": {
+            "total": "number"
+          },
+          "sku": "string",
+          "url_key": "string"
+        }
+      }
+    },
+    {
+      "id": "emptySearch",
+      "method": "GET",
+      "path": "products?name=qa-unavailable-case",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": [],
+        "links": {
+          "first": "string",
+          "last": "string",
+          "next": "null",
+          "prev": "null"
+        },
+        "meta": {
+          "current_page": "number",
+          "from": "null",
+          "last_page": "number",
+          "links": [
+            {
+              "active": "boolean",
+              "label": "string",
+              "url": "null"
+            },
+            {
+              "active": "boolean",
+              "label": "string",
+              "url": "string"
+            }
+          ],
+          "path": "string",
+          "per_page": "number",
+          "to": "null",
+          "total": "number"
+        }
+      }
+    },
+    {
+      "id": "skillCatalog",
+      "method": "GET",
+      "path": "skill-catalog/categories",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": []
+      }
+    },
+    {
+      "id": "parts",
+      "method": "GET",
+      "path": "accessory-catalog/filters",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "categories": [],
+          "fit_levels": [
+            {
+              "label": "string",
+              "value": "string"
+            }
+          ],
+          "models": []
+        }
+      }
+    },
+    {
+      "id": "missingParts",
+      "method": "GET",
+      "path": "accessory-catalog/search",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 503,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "ACCESSORY_UNAVAILABLE",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "scenes",
+      "method": "GET",
+      "path": "scenes",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": []
+      }
+    },
+    {
+      "id": "sceneGuard",
+      "method": "POST",
+      "path": "scene-requests",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 401,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "SCENE_ACCESS_REQUIRED",
+      "fields": {
+        "code": "string",
+        "message": "string"
+      }
+    },
+    {
+      "id": "sceneDisabled",
+      "method": "POST",
+      "path": "scene-requests",
+      "requestHeaders": [
+        "X-Scene-Access"
+      ],
+      "status": 503,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "SCENE_WRITES_DISABLED",
+      "fields": {
+        "code": "string",
+        "message": "string"
+      }
+    },
+    {
+      "id": "noQuote",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 409,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "SCENE_QUOTE_REQUIRED",
+      "fields": {
+        "code": "string",
+        "message": "string"
+      }
+    },
+    {
+      "id": "customPreview",
+      "method": "POST",
+      "path": "tob-order/preview",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 422,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "ORDER_VALIDATION_FAILED",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "guestPreview",
+      "method": "POST",
+      "path": "tob-order/preview",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "corporate_pay_enabled": "boolean",
+          "coupon_code": "null",
+          "coupon_message": "string",
+          "coupon_valid": "null",
+          "deposit_yuan": "null",
+          "discount_amount": "number",
+          "end_date": "null",
+          "grand_total": "number",
+          "lines": [
+            {
+              "approval_applied": "boolean",
+              "available_stock": "number",
+              "deposit_yuan": "null",
+              "line_total": "number",
+              "max_rent_days": "null",
+              "min_rent_days": "number",
+              "name": "string",
+              "plan_id": "null",
+              "plan_name": "null",
+              "product_id": "number",
+              "qty": "number",
+              "rent_days": "number",
+              "sku_id": "null",
+              "sku_name": "null",
+              "unit_price": "number"
+            }
+          ],
+          "order_type": "string",
+          "payment_mode": "string",
+          "rent_days": "number",
+          "start_date": "null",
+          "sub_total": "number",
+          "total_qty": "number",
+          "wechat_pay_enabled": "boolean"
+        },
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "badPreview",
+      "method": "POST",
+      "path": "tob-order/preview",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 422,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "VALIDATION_ERROR",
+      "fields": {
+        "code": "string",
+        "errors": {
+          "qty": [
+            "string"
+          ]
+        },
+        "message": "string"
+      }
+    },
+    {
+      "id": "guestSubmit",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 401,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "UNAUTHENTICATED",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "guestPlain",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 401,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "UNAUTHENTICATED",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "guestSkill",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 401,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "SKILL_LOGIN_REQUIRED",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "paymentConfig",
+      "method": "GET",
+      "path": "payment/config",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "corporate_account": {
+            "account_name": "string",
+            "account_no": "string",
+            "bank_name": "string",
+            "notice": "string",
+            "tax_id": "string"
+          },
+          "corporate_pay_enabled": "boolean",
+          "default_gateway": "string",
+          "require_login_for_order": "boolean",
+          "wechat_login_enabled": "boolean",
+          "wechat_pay_enabled": "boolean"
+        }
+      }
+    },
+    {
+      "id": "guestPayment",
+      "method": "POST",
+      "path": "payment/orders/1",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 401,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "message": "string"
+      }
+    },
+    {
+      "id": "knownGuest",
+      "method": "GET",
+      "path": "guest-orders?id=1",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "current": "number",
+        "data": [
+          {
+            "billing_address": "null",
+            "buyer_remark": "null",
+            "carrier": "null",
+            "corporate_account": {
+              "account_name": "string",
+              "account_no": "string",
+              "bank_name": "string",
+              "notice": "string",
+              "tax_id": "string"
+            },
+            "corporate_pay_enabled": "boolean",
+            "corporate_payment_notice": "null",
+            "coupon_code": "null",
+            "created_at": "string",
+            "customer_email": "null",
+            "customer_name": "string",
+            "delivery_method": "null",
+            "deposit_yuan": "null",
+            "discount_amount": "string",
+            "fulfillment_lines": [],
+            "fulfillment_status": "null",
+            "fulfillment_status_label": "null",
+            "grand_total": "string",
+            "grand_total_formatted": "string",
+            "id": "number",
+            "increment_id": "string",
+            "invoice_preference": "null",
+            "is_guest": "boolean",
+            "items": [],
+            "items_count": "null",
+            "items_qty": "null",
+            "order_type": "null",
+            "payment": "null",
+            "payment_confirmed": "boolean",
+            "payment_mode": "string",
+            "payment_reviewing": "boolean",
+            "rental_info": "null",
+            "scene_rental": "null",
+            "scene_workflow": "null",
+            "shipping_address": "null",
+            "shipping_amount": "string",
+            "shipping_amount_formatted": "string",
+            "sn_code": "null",
+            "status": "string",
+            "status_label": "string",
+            "sub_total": "string",
+            "sub_total_formatted": "string",
+            "tax_total": "null",
+            "tax_total_formatted": "string",
+            "timeline": [
+              {
+                "done": "boolean",
+                "isLast": "boolean",
+                "time": "string",
+                "title": "string"
+              }
+            ],
+            "tracking_no": "null",
+            "wechat_pay_enabled": "boolean"
+          }
+        ],
+        "detail": {
+          "billing_address": "null",
+          "buyer_remark": "null",
+          "carrier": "null",
+          "corporate_account": {
+            "account_name": "string",
+            "account_no": "string",
+            "bank_name": "string",
+            "notice": "string",
+            "tax_id": "string"
+          },
+          "corporate_pay_enabled": "boolean",
+          "corporate_payment_notice": "null",
+          "coupon_code": "null",
+          "created_at": "string",
+          "customer_email": "null",
+          "customer_name": "string",
+          "delivery_method": "null",
+          "deposit_yuan": "null",
+          "discount_amount": "string",
+          "fulfillment_lines": [],
+          "fulfillment_status": "null",
+          "fulfillment_status_label": "null",
+          "grand_total": "string",
+          "grand_total_formatted": "string",
+          "id": "number",
+          "increment_id": "string",
+          "invoice_preference": "null",
+          "is_guest": "boolean",
+          "items": [],
+          "items_count": "null",
+          "items_qty": "null",
+          "order_type": "null",
+          "payment": "null",
+          "payment_confirmed": "boolean",
+          "payment_mode": "string",
+          "payment_reviewing": "boolean",
+          "rental_info": "null",
+          "scene_rental": "null",
+          "scene_workflow": "null",
+          "shipping_address": "null",
+          "shipping_amount": "string",
+          "shipping_amount_formatted": "string",
+          "sn_code": "null",
+          "status": "string",
+          "status_label": "string",
+          "sub_total": "string",
+          "sub_total_formatted": "string",
+          "tax_total": "null",
+          "tax_total_formatted": "string",
+          "timeline": [
+            {
+              "done": "boolean",
+              "isLast": "boolean",
+              "time": "string",
+              "title": "string"
+            }
+          ],
+          "tracking_no": "null",
+          "wechat_pay_enabled": "boolean"
+        },
+        "has_more": "boolean",
+        "last_page": "number",
+        "total": "number"
+      }
+    },
+    {
+      "id": "missingGuest",
+      "method": "GET",
+      "path": "guest-orders?id=1",
+      "requestHeaders": [],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "counts": {
+          "active": "number",
+          "cancelled": "number",
+          "completed": "number",
+          "confirm": "number",
+          "pending": "number",
+          "scene": "number",
+          "total": "number"
+        },
+        "current": "number",
+        "data": [],
+        "has_more": "boolean",
+        "last_page": "number",
+        "total": "number"
+      }
+    },
+    {
+      "id": "foreignGuest",
+      "method": "GET",
+      "path": "guest-orders?id=1",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "current": "number",
+        "data": [],
+        "detail": "null",
+        "has_more": "boolean",
+        "last_page": "number",
+        "total": "number"
+      }
+    },
+    {
+      "id": "wrongScene",
+      "method": "GET",
+      "path": "guest-orders?id=1",
+      "requestHeaders": [
+        "X-Scene-Access"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "counts": {
+          "active": "number",
+          "cancelled": "number",
+          "completed": "number",
+          "confirm": "number",
+          "pending": "number",
+          "scene": "number",
+          "total": "number"
+        },
+        "current": "number",
+        "data": [],
+        "has_more": "boolean",
+        "last_page": "number",
+        "total": "number"
+      }
+    },
+    {
+      "id": "coopReject",
+      "method": "POST",
+      "path": "cooperations",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 422,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "VALIDATION_ERROR",
+      "fields": {
+        "code": "string",
+        "errors": {
+          "contact_phone": [
+            "string"
+          ]
+        },
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "coopAccept",
+      "method": "POST",
+      "path": "cooperations",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 201,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "admin_note": "null",
+          "application_no": "string",
+          "can_withdraw": "boolean",
+          "contact_name": "string",
+          "contact_phone": "string",
+          "contact_wechat": "null",
+          "coop_direction": "string",
+          "coop_type": "string",
+          "created_at": "string",
+          "customer_id": "null",
+          "follower_contact": "null",
+          "follower_name": "null",
+          "followup_person": "null",
+          "has_license_attachment": "boolean",
+          "id": "number",
+          "invite_code": "null",
+          "invite_note": "null",
+          "invite_verified": "boolean",
+          "issued_invite_code": "null",
+          "issued_invite_expires_at": "null",
+          "license_file_name": "null",
+          "meta": {
+            "robot_models": "string"
+          },
+          "onboarding_url": "string",
+          "org_name": "string",
+          "region": "null",
+          "reviewed_at": "null",
+          "status": "string",
+          "status_label": "string",
+          "summary": "null",
+          "target_portal": "string",
+          "type_label": "string"
+        },
+        "message": "string"
+      }
+    },
+    {
+      "id": "coopOwner",
+      "method": "GET",
+      "path": "cooperations",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": [
+          {
+            "admin_note": "null",
+            "application_no": "string",
+            "can_withdraw": "boolean",
+            "contact_name": "string",
+            "contact_phone": "string",
+            "contact_wechat": "null",
+            "coop_direction": "string",
+            "coop_type": "string",
+            "created_at": "string",
+            "customer_id": "null",
+            "follower_contact": "null",
+            "follower_name": "null",
+            "followup_person": "null",
+            "has_license_attachment": "boolean",
+            "id": "number",
+            "invite_code": "null",
+            "invite_note": "null",
+            "invite_verified": "boolean",
+            "issued_invite_code": "null",
+            "issued_invite_expires_at": "null",
+            "license_file_name": "null",
+            "meta": {
+              "robot_models": "string"
+            },
+            "onboarding_url": "string",
+            "org_name": "string",
+            "region": "null",
+            "reviewed_at": "null",
+            "status": "string",
+            "status_label": "string",
+            "summary": "null",
+            "target_portal": "string",
+            "type_label": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "aiEmpty",
+      "method": "POST",
+      "path": "summon-ai",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 422,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "SUMMON_QUERY_REQUIRED",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "aiOffline",
+      "method": "POST",
+      "path": "summon-ai",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "ai_error": "string",
+        "alternatives": [],
+        "engine": "string",
+        "machines": [],
+        "q": "string",
+        "scene": "null",
+        "scene_draft": {
+          "catalog_product_ids": [],
+          "category": "string",
+          "facts": [],
+          "notice": "string",
+          "original_text": "string",
+          "pending_confirmation": [
+            "string"
+          ],
+          "questions": {
+            "acceptor": "string",
+            "ends_at": "string",
+            "own_device": "string",
+            "sessions": "string",
+            "starts_at": "string"
+          },
+          "scene": "null",
+          "source": "string",
+          "suggested_fields": [
+            {
+              "key": "string",
+              "label": "string",
+              "source": "string",
+              "state": "string",
+              "value": "null"
+            },
+            {
+              "key": "string",
+              "label": "string",
+              "source": "string",
+              "state": "string",
+              "value": "string"
+            }
+          ],
+          "version": "string"
+        },
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "streamOffline",
+      "method": "POST",
+      "path": "summon-stream",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "text/event-stream; charset=utf-8",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": [
+        {
+          "event": "error",
+          "data": {
+            "message": "string"
+          }
+        }
+      ]
+    },
+    {
+      "id": "syncGuest",
+      "method": "POST",
+      "path": "ai/conversations/sync",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 401,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "message": "string"
+      }
+    },
+    {
+      "id": "wechatOff",
+      "method": "POST",
+      "path": "customer/wechat-login",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 503,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "WECHAT_LOGIN_UNAVAILABLE",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "loginWrong",
+      "method": "POST",
+      "path": "customer/login",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 403,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "INVALID_CREDENTIALS",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "login",
+      "method": "POST",
+      "path": "customer/login",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "customer": {
+            "company_name": "null",
+            "deletion_requested_at": "null",
+            "email": "string",
+            "first_name": "string",
+            "gender": "null",
+            "id": "number",
+            "identities": {
+              "badges": [
+                {
+                  "code": "string",
+                  "label": "string"
+                }
+              ],
+              "developer_status": "null",
+              "is_developer": "boolean",
+              "is_enterprise": "boolean",
+              "is_merchant": "boolean",
+              "merchant_shop_name": "null"
+            },
+            "job_title": "null",
+            "last_name": "string",
+            "name": "string",
+            "phone": "null",
+            "wechat_bound": "boolean"
+          },
+          "token": "string"
+        }
+      }
+    },
+    {
+      "id": "loginSecond",
+      "method": "POST",
+      "path": "customer/login",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "customer": {
+            "company_name": "null",
+            "deletion_requested_at": "null",
+            "email": "string",
+            "first_name": "string",
+            "gender": "null",
+            "id": "number",
+            "identities": {
+              "badges": [
+                {
+                  "code": "string",
+                  "label": "string"
+                }
+              ],
+              "developer_status": "null",
+              "is_developer": "boolean",
+              "is_enterprise": "boolean",
+              "is_merchant": "boolean",
+              "merchant_shop_name": "null"
+            },
+            "job_title": "null",
+            "last_name": "string",
+            "name": "string",
+            "phone": "null",
+            "wechat_bound": "boolean"
+          },
+          "token": "string"
+        }
+      }
+    },
+    {
+      "id": "profile",
+      "method": "GET",
+      "path": "customer/profile",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "company_name": "null",
+          "deletion_requested_at": "null",
+          "email": "string",
+          "first_name": "string",
+          "gender": "null",
+          "id": "number",
+          "identities": {
+            "badges": [
+              {
+                "code": "string",
+                "label": "string"
+              }
+            ],
+            "developer_status": "null",
+            "is_developer": "boolean",
+            "is_enterprise": "boolean",
+            "is_merchant": "boolean",
+            "merchant_shop_name": "null"
+          },
+          "job_title": "null",
+          "last_name": "string",
+          "name": "string",
+          "phone": "null",
+          "wechat_bound": "boolean"
+        }
+      }
+    },
+    {
+      "id": "devices",
+      "method": "GET",
+      "path": "devices",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": []
+      }
+    },
+    {
+      "id": "skills",
+      "method": "GET",
+      "path": "skills/mine",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": []
+      }
+    },
+    {
+      "id": "ordersBefore",
+      "method": "GET",
+      "path": "customer/orders",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "counts": {
+          "active": "number",
+          "cancelled": "number",
+          "completed": "number",
+          "confirm": "number",
+          "pending": "number",
+          "scene": "number",
+          "total": "number"
+        },
+        "current": "number",
+        "data": [],
+        "has_more": "boolean",
+        "last_page": "number",
+        "total": "number"
+      }
+    },
+    {
+      "id": "customerPreview",
+      "method": "POST",
+      "path": "tob-order/preview",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "corporate_pay_enabled": "boolean",
+          "coupon_code": "null",
+          "coupon_message": "string",
+          "coupon_valid": "null",
+          "deposit_yuan": "null",
+          "discount_amount": "number",
+          "end_date": "null",
+          "grand_total": "number",
+          "lines": [
+            {
+              "approval_applied": "boolean",
+              "available_stock": "number",
+              "deposit_yuan": "null",
+              "line_total": "number",
+              "max_rent_days": "null",
+              "min_rent_days": "number",
+              "name": "string",
+              "plan_id": "null",
+              "plan_name": "null",
+              "product_id": "number",
+              "qty": "number",
+              "rent_days": "number",
+              "sku_id": "null",
+              "sku_name": "null",
+              "unit_price": "number"
+            }
+          ],
+          "order_type": "string",
+          "payment_mode": "string",
+          "rent_days": "number",
+          "start_date": "null",
+          "sub_total": "number",
+          "total_qty": "number",
+          "wechat_pay_enabled": "boolean"
+        },
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "priceMismatch",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 409,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "PRICE_CHANGED",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "product_id": "number",
+        "unit_price": "number"
+      }
+    },
+    {
+      "id": "customerOrder",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "buyer_remark": "null",
+        "corporate_pay_enabled": "boolean",
+        "coupon_code": "null",
+        "created_at": "string",
+        "deposit_yuan": "null",
+        "discount": "number",
+        "grand_total": "number",
+        "increment_id": "string",
+        "invoice_preference": "null",
+        "items_summary": [
+          {
+            "name": "string",
+            "plan_name": "null",
+            "product_id": "number",
+            "qty": "number",
+            "rent_days": "number",
+            "sku_name": "null",
+            "total": "number",
+            "unit_price": "number"
+          }
+        ],
+        "order_id": "number",
+        "order_type": "string",
+        "payment_mode": "string",
+        "rental_info": "null",
+        "scene_rental": "null",
+        "status": "string",
+        "sub_total": "number",
+        "success": "boolean",
+        "wechat_pay_enabled": "boolean"
+      }
+    },
+    {
+      "id": "orderReplay",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "buyer_remark": "null",
+        "corporate_pay_enabled": "boolean",
+        "coupon_code": "null",
+        "created_at": "string",
+        "deposit_yuan": "null",
+        "discount": "number",
+        "grand_total": "number",
+        "increment_id": "string",
+        "invoice_preference": "null",
+        "items_summary": [
+          {
+            "name": "string",
+            "plan_name": "null",
+            "product_id": "number",
+            "qty": "number",
+            "rent_days": "number",
+            "sku_name": "null",
+            "total": "number",
+            "unit_price": "number"
+          }
+        ],
+        "order_id": "number",
+        "order_type": "string",
+        "payment_mode": "string",
+        "rental_info": "null",
+        "scene_rental": "null",
+        "status": "string",
+        "sub_total": "number",
+        "success": "boolean",
+        "wechat_pay_enabled": "boolean"
+      }
+    },
+    {
+      "id": "orderConflict",
+      "method": "POST",
+      "path": "tob-order",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 409,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "CONFLICT",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "ordersAfter",
+      "method": "GET",
+      "path": "customer/orders",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "counts": {
+          "active": "number",
+          "cancelled": "number",
+          "completed": "number",
+          "confirm": "number",
+          "pending": "number",
+          "scene": "number",
+          "total": "number"
+        },
+        "current": "number",
+        "data": [
+          {
+            "buyer_remark": "null",
+            "carrier": "null",
+            "corporate_pay_enabled": "boolean",
+            "coupon_code": "null",
+            "created_at": "string",
+            "customer_email": "string",
+            "customer_name": "string",
+            "delivery_method": "null",
+            "deposit_yuan": "null",
+            "discount_amount": "string",
+            "fulfillment_status": "null",
+            "fulfillment_status_label": "null",
+            "grand_total": "string",
+            "grand_total_formatted": "string",
+            "id": "number",
+            "increment_id": "string",
+            "invoice_preference": "null",
+            "is_guest": "boolean",
+            "items": [
+              {
+                "additional": "null",
+                "base_image": "null",
+                "device_sn": "null",
+                "id": "number",
+                "license_key": "null",
+                "name": "string",
+                "plan_id": "null",
+                "plan_name": "null",
+                "price": "string",
+                "price_formatted": "string",
+                "product_id": "number",
+                "qty_ordered": "number",
+                "skill_status": "null",
+                "sku": "string",
+                "sku_id": "null",
+                "sku_name": "null",
+                "total": "string",
+                "total_formatted": "string",
+                "type": "string"
+              }
+            ],
+            "items_count": "null",
+            "items_qty": "null",
+            "order_type": "string",
+            "payment_confirmed": "boolean",
+            "payment_mode": "string",
+            "payment_reviewing": "boolean",
+            "rental_info": "null",
+            "scene_rental": "null",
+            "scene_workflow": "null",
+            "shipping_amount": "string",
+            "shipping_amount_formatted": "string",
+            "sn_code": "null",
+            "status": "string",
+            "status_label": "string",
+            "sub_total": "string",
+            "sub_total_formatted": "string",
+            "tax_total": "null",
+            "tax_total_formatted": "string",
+            "tracking_no": "null",
+            "wechat_pay_enabled": "boolean"
+          }
+        ],
+        "has_more": "boolean",
+        "last_page": "number",
+        "total": "number"
+      }
+    },
+    {
+      "id": "detailAfter",
+      "method": "GET",
+      "path": "customer/orders/2",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "billing_address": {
+            "additional": "null",
+            "address": "string",
+            "address_type": "string",
+            "cart_id": "null",
+            "city": "string",
+            "company_name": "null",
+            "country": "string",
+            "created_at": "string",
+            "customer_id": "null",
+            "default_address": "boolean",
+            "email": "string",
+            "first_name": "string",
+            "gender": "null",
+            "id": "number",
+            "last_name": "string",
+            "order_id": "number",
+            "parent_address_id": "null",
+            "phone": "string",
+            "postcode": "string",
+            "state": "string",
+            "updated_at": "string",
+            "use_for_shipping": "boolean",
+            "vat_id": "null"
+          },
+          "buyer_remark": "null",
+          "carrier": "null",
+          "corporate_account": {
+            "account_name": "string",
+            "account_no": "string",
+            "bank_name": "string",
+            "notice": "string",
+            "tax_id": "string"
+          },
+          "corporate_pay_enabled": "boolean",
+          "corporate_payment_notice": "null",
+          "coupon_code": "null",
+          "created_at": "string",
+          "customer_email": "string",
+          "customer_name": "string",
+          "delivery_method": "null",
+          "deposit_yuan": "null",
+          "discount_amount": "string",
+          "fulfillment_lines": [],
+          "fulfillment_status": "null",
+          "fulfillment_status_label": "null",
+          "grand_total": "string",
+          "grand_total_formatted": "string",
+          "id": "number",
+          "increment_id": "string",
+          "invoice_preference": "null",
+          "is_guest": "boolean",
+          "items": [
+            {
+              "additional": "null",
+              "base_image": "null",
+              "device_sn": "null",
+              "id": "number",
+              "license_key": "null",
+              "name": "string",
+              "plan_id": "null",
+              "plan_name": "null",
+              "price": "string",
+              "price_formatted": "string",
+              "product_id": "number",
+              "qty_ordered": "number",
+              "skill_status": "null",
+              "sku": "string",
+              "sku_id": "null",
+              "sku_name": "null",
+              "total": "string",
+              "total_formatted": "string",
+              "type": "string"
+            }
+          ],
+          "items_count": "null",
+          "items_qty": "null",
+          "order_type": "string",
+          "payment": {
+            "additional": "null",
+            "created_at": "string",
+            "id": "number",
+            "method": "string",
+            "method_title": "string",
+            "order_id": "number",
+            "updated_at": "string"
+          },
+          "payment_confirmed": "boolean",
+          "payment_mode": "string",
+          "payment_reviewing": "boolean",
+          "rental_info": "null",
+          "scene_rental": "null",
+          "scene_workflow": "null",
+          "shipping_address": "null",
+          "shipping_amount": "string",
+          "shipping_amount_formatted": "string",
+          "sn_code": "null",
+          "status": "string",
+          "status_label": "string",
+          "sub_total": "string",
+          "sub_total_formatted": "string",
+          "tax_total": "null",
+          "tax_total_formatted": "string",
+          "timeline": [
+            {
+              "done": "boolean",
+              "isLast": "boolean",
+              "time": "string",
+              "title": "string"
+            }
+          ],
+          "tracking_no": "null",
+          "wechat_pay_enabled": "boolean"
+        }
+      }
+    },
+    {
+      "id": "guestCannotReadNew",
+      "method": "GET",
+      "path": "guest-orders?id=2",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "current": "number",
+        "data": [],
+        "detail": "null",
+        "has_more": "boolean",
+        "last_page": "number",
+        "total": "number"
+      }
+    },
+    {
+      "id": "payStart",
+      "method": "POST",
+      "path": "payment/orders/2",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "mock": "boolean",
+          "out_trade_no": "string",
+          "params": {
+            "amount": "string",
+            "callback_hint": "string",
+            "mock": "boolean",
+            "out_trade_no": "string"
+          }
+        },
+        "message": "string"
+      }
+    },
+    {
+      "id": "callback",
+      "method": "POST",
+      "path": "callback/payment",
+      "requestHeaders": [],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "SUCCESS",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "order_id": "number"
+      }
+    },
+    {
+      "id": "callbackReplay",
+      "method": "POST",
+      "path": "callback/payment",
+      "requestHeaders": [],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "SUCCESS",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "order_id": "number"
+      }
+    },
+    {
+      "id": "afterReservation",
+      "method": "POST",
+      "path": "tob-order/preview",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "corporate_pay_enabled": "boolean",
+          "coupon_code": "null",
+          "coupon_message": "string",
+          "coupon_valid": "null",
+          "deposit_yuan": "null",
+          "discount_amount": "number",
+          "end_date": "null",
+          "grand_total": "number",
+          "lines": [
+            {
+              "approval_applied": "boolean",
+              "available_stock": "number",
+              "deposit_yuan": "null",
+              "line_total": "number",
+              "max_rent_days": "null",
+              "min_rent_days": "number",
+              "name": "string",
+              "plan_id": "null",
+              "plan_name": "null",
+              "product_id": "number",
+              "qty": "number",
+              "rent_days": "number",
+              "sku_id": "null",
+              "sku_name": "null",
+              "unit_price": "number"
+            }
+          ],
+          "order_type": "string",
+          "payment_mode": "string",
+          "rent_days": "number",
+          "start_date": "null",
+          "sub_total": "number",
+          "total_qty": "number",
+          "wechat_pay_enabled": "boolean"
+        },
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "logout",
+      "method": "POST",
+      "path": "customer/logout",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "message": "string"
+      }
+    },
+    {
+      "id": "expired",
+      "method": "GET",
+      "path": "customer/profile",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 401,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "message": "string"
+      }
+    },
+    {
+      "id": "siblingRemains",
+      "method": "GET",
+      "path": "customer/profile",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "data": {
+          "company_name": "null",
+          "deletion_requested_at": "null",
+          "email": "string",
+          "first_name": "string",
+          "gender": "null",
+          "id": "number",
+          "identities": {
+            "badges": [
+              {
+                "code": "string",
+                "label": "string"
+              }
+            ],
+            "developer_status": "null",
+            "is_developer": "boolean",
+            "is_enterprise": "boolean",
+            "is_merchant": "boolean",
+            "merchant_shop_name": "null"
+          },
+          "job_title": "null",
+          "last_name": "string",
+          "name": "string",
+          "phone": "null",
+          "wechat_bound": "boolean"
+        }
+      }
+    },
+    {
+      "id": "secondLogout",
+      "method": "POST",
+      "path": "customer/logout",
+      "requestHeaders": [
+        "X-Guest-Key",
+        "Authorization"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "message": "string"
+      }
+    },
+    {
+      "id": "otherCancel",
+      "method": "POST",
+      "path": "guest-orders/1/cancel",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "code": "ORDER_NOT_FOUND",
+      "fields": {
+        "code": "string",
+        "message": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "id": "guestCancel",
+      "method": "POST",
+      "path": "guest-orders/1/cancel",
+      "requestHeaders": [
+        "X-Guest-Key"
+      ],
+      "status": 200,
+      "type": "application/json",
+      "cookies": [
+        [
+          "XSRF-TOKEN",
+          "path=/",
+          "samesite=lax"
+        ],
+        [
+          "laravel_session",
+          "path=/",
+          "httponly",
+          "samesite=lax"
+        ]
+      ],
+      "fields": {
+        "message": "string",
+        "status": "string",
+        "success": "boolean"
+      }
+    }
+  ],
+  "states": {
+    "initial": {
+      "orders": 1,
+      "order_submissions": 0,
+      "payment_transaction": 0,
+      "cooperation_applications": 0,
+      "skill_entitlements": 0,
+      "device_binding": 0,
+      "deploy_task": 0,
+      "scene_requests": 0,
+      "jobs": 2,
+      "stock": 8,
+      "reserved": 0,
+      "statuses": [
+        "pending"
+      ]
+    },
+    "guest": {
+      "orders": 1,
+      "order_submissions": 0,
+      "payment_transaction": 0,
+      "cooperation_applications": 0,
+      "skill_entitlements": 0,
+      "device_binding": 0,
+      "deploy_task": 0,
+      "scene_requests": 0,
+      "jobs": 2,
+      "stock": 8,
+      "reserved": 0,
+      "statuses": [
+        "pending"
+      ]
+    },
+    "paid": {
+      "orders": 2,
+      "order_submissions": 1,
+      "payment_transaction": 1,
+      "cooperation_applications": 1,
+      "skill_entitlements": 0,
+      "device_binding": 0,
+      "deploy_task": 0,
+      "scene_requests": 0,
+      "jobs": 6,
+      "stock": 8,
+      "reserved": 1,
+      "statuses": [
+        "pending",
+        "processing"
+      ],
+      "previewStock": 8
+    },
+    "beforeCancel": {
+      "orders": 2,
+      "order_submissions": 1,
+      "payment_transaction": 1,
+      "cooperation_applications": 1,
+      "skill_entitlements": 0,
+      "device_binding": 0,
+      "deploy_task": 0,
+      "scene_requests": 0,
+      "jobs": 6,
+      "stock": 8,
+      "reserved": 1,
+      "statuses": [
+        "pending",
+        "processing"
+      ]
+    },
+    "closed": {
+      "orders": 2,
+      "order_submissions": 1,
+      "payment_transaction": 1,
+      "cooperation_applications": 1,
+      "skill_entitlements": 0,
+      "device_binding": 0,
+      "deploy_task": 0,
+      "scene_requests": 0,
+      "jobs": 8,
+      "stock": 8,
+      "reserved": 1,
+      "statuses": [
+        "canceled",
+        "processing"
+      ]
+    }
+  },
+  "failures": []
+}

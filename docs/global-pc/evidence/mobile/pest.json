@@ -1,0 +1,19 @@
+{
+  "files": [
+    "packages/Webkul/Shop/tests/Feature/API/ProductTest.php",
+    "packages/Webkul/Shop/tests/Feature/API/SkillOwnershipGuardTest.php",
+    "packages/Webkul/Shop/tests/Feature/API/AiConversationSyncTest.php",
+    "packages/Webkul/Shop/tests/Feature/Payment/CheckoutAndWechatClosedLoopTest.php",
+    "packages/Webkul/Shop/tests/Feature/Payment/PaymentCallbackIdempotencyTest.php"
+  ],
+  "status": 0,
+  "summary": [
+    "PASS  Packages\\Webkul\\Shop\\tests\\Feature\\API\\ProductTest",
+    "PASS  Packages\\Webkul\\Shop\\tests\\Feature\\API\\SkillOwnershipGuardTest",
+    "PASS  Packages\\Webkul\\Shop\\tests\\Feature\\API\\AiConversationSyncTest",
+    "PASS  Packages\\Webkul\\Shop\\tests\\Feature\\Payment\\CheckoutAndWechatClosedLoopTest",
+    "PASS  Packages\\Webkul\\Shop\\tests\\Feature\\Payment\\PaymentCallbackIdempotencyTest",
+    "Tests:    21 passed (140 assertions)",
+    "Duration: 6.18s"
+  ]
+}

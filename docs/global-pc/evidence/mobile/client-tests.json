@@ -1,0 +1,233 @@
+{
+  "suite": "node --test tools/tests/config-consistency.test.mjs tools/tests/product-catalog.test.mjs tools/tests/raas-category.test.mjs tools/tests/core-order-ui.test.mjs tools/tests/skill-market.test.mjs tools/tests/scene-request.test.mjs",
+  "client": "a1f12d3798e714b25baefdc33af8fa9987c29dfb0af63042607e81978ecbe43e",
+  "exit": 1,
+  "pass": 54,
+  "fail": 2,
+  "cases": [
+    {
+      "status": "通过",
+      "name": "前端 API 默认端口与本地服务统一为 8000"
+    },
+    {
+      "status": "通过",
+      "name": "API 地址允许通过环境覆盖，并统一去除尾斜杠"
+    },
+    {
+      "status": "通过",
+      "name": "非法 API 地址在启动时立即报错，而不是静默请求失败"
+    },
+    {
+      "status": "通过",
+      "name": "源码不再硬编码已废弃的 8008 默认端口"
+    },
+    {
+      "status": "通过",
+      "name": "断网重试复用提交号，变价后暂停并要求重确认，双击只有一次提交，成功后跳转结果页"
+    },
+    {
+      "status": "通过",
+      "name": "多行售后不默认第一件，登录和游客列表中同一订单去重，传递行号和数量"
+    },
+    {
+      "status": "通过",
+      "name": "线下付款直接提示对公，复核中禁止重复支付"
+    },
+    {
+      "status": "通过",
+      "name": "未登录禁止提交订单，在当前页弹出 AuthModal 且不调用建单接口"
+    },
+    {
+      "status": "通过",
+      "name": "商品详情页未登录下单原地弹出 AuthModal，登录后直跳结算页；关键遮罩 z-index 严格受控"
+    },
+    {
+      "status": "通过",
+      "name": "跨商品 submission_key 严格隔离，切换商品不会复用上一商品提交号"
+    },
+    {
+      "status": "通过",
+      "name": "服务端权威核价 tobOrderApi.preview 同步优惠与实付金额"
+    },
+    {
+      "status": "通过",
+      "name": "utils/payment.js 真实微信支付 JSAPI 调起 requestPayment，mock 在生产下诚实降级对公"
+    },
+    {
+      "status": "通过",
+      "name": "没有真实划线价时不编造原价"
+    },
+    {
+      "status": "通过",
+      "name": "真实特价时才返回原价"
+    },
+    {
+      "status": "通过",
+      "name": "final 缺失时回退 regular，仍不造原价"
+    },
+    {
+      "status": "通过",
+      "name": "min_price 带货币符号与千分位也能解析"
+    },
+    {
+      "status": "通过",
+      "name": "负价按 0 处理，不输出负原价"
+    },
+    {
+      "status": "通过",
+      "name": "占位图不算真实图"
+    },
+    {
+      "status": "通过",
+      "name": "主图优先 medium，跳过占位图并回退到 storage 原图"
+    },
+    {
+      "status": "通过",
+      "name": "图集过滤占位图并兼容 url 字段"
+    },
+    {
+      "status": "通过",
+      "name": "媒体 URL 同时修复 cache 路由与 localhost 域名"
+    },
+    {
+      "status": "通过",
+      "name": "所有缺图兜底统一使用召唤机甲 Logo"
+    },
+    {
+      "status": "通过",
+      "name": "分类页模板已完成 4 主 Tab（租售 | 场景 | 技能 | 配件）重构、顶部图标与布局统一"
+    },
+    {
+      "status": "通过",
+      "name": "utils/api.js 已导出 brandApi.list 且指向 /api/brands"
+    },
+    {
+      "status": "通过",
+      "name": "租售 TOB 合并后禁止跨品牌/跨形态筛出（all 漏斗修复），且切子模式保留筛选条件"
+    },
+    {
+      "status": "失败",
+      "name": "goDetail、goEnterprise、enterCustomPlanMode 与历史 storage(robotTab=buy/rent) 完全兼容"
+    },
+    {
+      "status": "通过",
+      "name": "detailSpecs 注入真实品牌/形态/RaaS 元信息，sceneSearchQ 过滤场景，openPendingAiProduct 与 openRentModal 兼容"
+    },
+    {
+      "status": "通过",
+      "name": "首页我要租用/热门品牌入口修正，与 checkout 未分类机器显示标准文案"
+    },
+    {
+      "status": "失败",
+      "name": "租购同款切换、min_rent_days 前置拦截、+方案起租天数自动抬升、筛选胶囊与 robotBrand 深链"
+    },
+    {
+      "status": "通过",
+      "name": "提交成功响应丢失后重试复用幂等键与访问能力；无回执不冒充成功"
+    },
+    {
+      "status": "通过",
+      "name": "无 order_id 的需求回执有效，但缺需求号/编号/确认一律拒绝"
+    },
+    {
+      "status": "通过",
+      "name": "报价及项目动作超时冻结原载荷，重试同键，收到有效状态回执后才清除"
+    },
+    {
+      "status": "通过",
+      "name": "报价/项目响应格式不完整时保留待确认记录，不以 HTTP 成功清理"
+    },
+    {
+      "status": "通过",
+      "name": "明确 4xx 拒绝才允许修正动作；5xx 和网络失败保留同一未知结果"
+    },
+    {
+      "status": "通过",
+      "name": "项目动作回包前切换账号不清理旧回执，也不写入新账号"
+    },
+    {
+      "status": "通过",
+      "name": "请求中切换账号不把旧账号的凭证、需求内容和回执写给新账号"
+    },
+    {
+      "status": "通过",
+      "name": "访问能力必须由服务端强随机签发；同账号初始化合并请求"
+    },
+    {
+      "status": "通过",
+      "name": "草稿与账号隔离；改变载荷生成新命令；访问能力不进入导航 URL"
+    },
+    {
+      "status": "通过",
+      "name": "私有上传丢响应只按原标识恢复回执，不重新生成提交或跨账号清理"
+    },
+    {
+      "status": "通过",
+      "name": "原上传未确认时重选文件仍复用原键；错误回包和内容冲突不能清除待确认状态"
+    },
+    {
+      "status": "通过",
+      "name": "上传或下载回包前切号不把旧回执写入新主体、不打开私有文件"
+    },
+    {
+      "status": "通过",
+      "name": "专业字段未知不变零，choice 使用公开标签，非法小数不能进入提交"
+    },
+    {
+      "status": "通过",
+      "name": "H5 PDF 使用鉴权下载后的 Blob，不能直接打开受保护 API 或误调用 openDocument"
+    },
+    {
+      "status": "通过",
+      "name": "文件选择组件遵守 H5 和微信不同 API/type/后缀协议"
+    },
+    {
+      "status": "通过",
+      "name": "P1 小召连续修改带入表单，拒绝预算后编辑、保存、恢复并保留原话"
+    },
+    {
+      "status": "通过",
+      "name": "P1 技能预约使用实际商品、版本与目标机型，未选版本不虚构"
+    },
+    {
+      "status": "通过",
+      "name": "empty supply is successful empty state, request failure remains retryable"
+    },
+    {
+      "status": "通过",
+      "name": "refresh clears previous cards, trimmed search and filter snapshot reach the server"
+    },
+    {
+      "status": "通过",
+      "name": "out of order search responses and failures cannot replace the latest results"
+    },
+    {
+      "status": "通过",
+      "name": "pagination deduplicates rows and stops at the last page"
+    },
+    {
+      "status": "通过",
+      "name": "keepRows 静默刷新:旧卡片保留到新结果返回,期间不闪加载态"
+    },
+    {
+      "status": "通过",
+      "name": "only one load-more runs at a time and refreshing invalidates pending pagination"
+    },
+    {
+      "status": "通过",
+      "name": "untrusted supply payloads and malformed pagination never become purchasable cards"
+    },
+    {
+      "status": "通过",
+      "name": "unmount or hidden panel invalidates requests"
+    },
+    {
+      "status": "通过",
+      "name": "demo and invalid identities have no purchase navigation; real supply uses canonical detail"
+    },
+    {
+      "status": "通过",
+      "name": "real zero price stays free, absent/invalid price never becomes free"
+    }
+  ]
+}

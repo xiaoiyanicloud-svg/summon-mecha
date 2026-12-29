@@ -1,0 +1,91 @@
+{
+  "blocked": 0,
+  "errors": [],
+  "api": [
+    [
+      "GET",
+      "/api/tob-catalog",
+      200
+    ],
+    [
+      "GET",
+      "/api/skill-catalog/filters",
+      200
+    ],
+    [
+      "GET",
+      "/api/skill-catalog/tags",
+      200
+    ],
+    [
+      "GET",
+      "/api/accessory-catalog/filters",
+      200
+    ],
+    [
+      "GET",
+      "/api/accessory-catalog/search",
+      503
+    ],
+    [
+      "GET",
+      "/api/scenes",
+      200
+    ],
+    [
+      "GET",
+      "/api/scene-workflow/capabilities",
+      200
+    ],
+    [
+      "GET",
+      "/api/scene-workflow/schemas/enterprise",
+      200
+    ],
+    [
+      "POST",
+      "/api/tob-order/preview",
+      200
+    ],
+    [
+      "POST",
+      "/api/customer/login",
+      403
+    ],
+    [
+      "POST",
+      "/api/customer/login",
+      200
+    ],
+    [
+      "GET",
+      "/api/customer/addresses",
+      200
+    ],
+    [
+      "GET",
+      "/api/invoices/headers",
+      200
+    ],
+    [
+      "POST",
+      "/api/tob-order/preview",
+      200
+    ]
+  ],
+  "browser": "159.0.8154.113",
+  "deepLink": {
+    "tab": "租赁",
+    "brand": "全部品牌",
+    "ignored": [
+      "robotBrand",
+      "robotType"
+    ]
+  },
+  "localDraft": true,
+  "purchaseConsultation": true,
+  "guestLoginPrompt": true,
+  "invalidLogin": 403,
+  "validLogin": 200,
+  "addresses": 200
+}
