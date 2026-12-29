@@ -162,9 +162,17 @@ final readonly class AdminAccess
             'actions' => $actions, 'grant_version' => $this->version];
     }
 
+    public static function registered(string $route, string $permission): bool
+    {
+        $key = 'admin.regional.'.$route;
+
+        return (config('admin.regional_acl', [])[$key] ?? null) === $permission
+            && (config('admin_route_permissions.regional_routes', [])[$key][2] ?? null) === $permission;
+    }
+
     public function management(): array
     {
-        if (! $this->installation->grantsEnabled()) {
+        if (! $this->installation->grantsEnabled() || ! self::registered('grants.index', 'regional.grants.read')) {
             return [];
         }
         $allowed = [];
@@ -179,6 +187,31 @@ final readonly class AdminAccess
         return $allowed;
     }
 
+    public function controls(?string $market = null): array
+    {
+        $options = [];
+        $here = $this->installation;
+        $edit = $here->canConfigure() && self::registered('markets', 'market.read')
+            && self::registered('markets.update', 'market.configure');
+        $audit = $here->grantsEnabled() && self::registered('audits', 'regional.audit');
+        foreach ($this->scopes as $region => $grants) {
+            foreach ($grants as $code => $grant) {
+                if ($market !== null && ($here->region !== $region || $market !== $code)) {
+                    continue;
+                }
+                if ($here->region === $region && $edit && $this->allows($region, $code, 'market.read')
+                    && $this->allows($region, $code, 'market.configure')) {
+                    $options[] = ['settings', $region, $code];
+                }
+                if ($audit && $this->allows($region, $code, 'regional.audit')) {
+                    $options[] = ['audit', $region, $code];
+                }
+            }
+        }
+
+        return $options;
+    }
+
     public static function header(Request $request): ?array
     {
         try {
@@ -189,8 +222,9 @@ final readonly class AdminAccess
             $context = $access->context();
             $context['manage'] = $access->management();
             $context['scope'] = $access->fingerprint();
+            $context['controls'] = $access->controls();
 
-            return count($context['allowed_regions']) > 1 || $context['manage'] ? $context : null;
+            return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] ? $context : null;
         } catch (Throwable) {
             // 附加上下文不可用只隐藏新入口。禁止在旧登录或页面渲染中访问海外服务。
             return null;

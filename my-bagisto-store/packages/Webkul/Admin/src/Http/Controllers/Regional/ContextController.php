@@ -22,7 +22,7 @@ final class ContextController
             return PcResponse::error($request, 400, 'INVALID_REQUEST');
         }
         try {
-            $access = AdminAccess::current($request);
+            $access = $request->attributes->get(AdminAccess::class);
 
             return $access ? PcResponse::data($request, $access->context())->header('X-Admin-Scope', $access->fingerprint())
                 : PcResponse::error($request, 403, 'ACTION_DENIED');

@@ -68,6 +68,9 @@
                     @if ($manage)
                         @include('admin::regional.grants')
                     @endif
+                    @if ($controls)
+                        @include('admin::regional.policies')
+                    @endif
                     <form method="post" action="{{ route('admin.regional.logout') }}" data-logout>
                         @csrf
                         <button type="submit">@lang('admin::regional.signout')</button>

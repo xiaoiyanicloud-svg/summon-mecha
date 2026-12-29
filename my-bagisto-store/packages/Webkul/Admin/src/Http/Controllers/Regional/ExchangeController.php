@@ -36,7 +36,7 @@ final class ExchangeController
         $request->attributes->set('pc.request_id', $id);
         try {
             Guard::check($request->getRealMethod() === 'GET' && $request->getContent() === '', 400, 'INVALID_REQUEST');
-            $actor = AdminAccess::current($request);
+            $actor = $request->attributes->get(AdminAccess::class);
             Guard::check($actor !== null);
             $page = AdminAudit::listing($actor, $request);
 

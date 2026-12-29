@@ -24,8 +24,16 @@ final class AdminAudit
             && ($reason === null || preg_match('/^[a-zA-Z0-9_]{1,64}$/D', $reason)));
         $detail['region'] ??= $detail['target'] ?? (app()->bound(RegionRuntime::class) ? app(RegionRuntime::class)->region : 'CN');
         foreach ($detail as $key => $value) {
+            if ($action === 'market.configure' && in_array($key, ['area_key', 'flow', 'feature'], true)) {
+                Deployment::require(is_string($value) && match ($key) {
+                    'area_key' => (bool) preg_match('/^(?:\*|[A-Za-z0-9._-]{1,80})$/D', $value),
+                    'flow' => in_array($value, \Webkul\Shop\Services\Region\MarketDirectory::FLOWS, true),
+                    'feature' => in_array($value, ['display', 'consult', 'quote', 'order', 'fulfill'], true),
+                });
+                continue;
+            }
             Deployment::require(in_array($key, ['region', 'before', 'after', 'version', 'generation', 'removed',
-                'added', 'grant_version', 'auth_version', 'replayed', 'count', 'source', 'target'], true)
+                'previous_enabled', 'enabled', 'added', 'grant_version', 'auth_version', 'replayed', 'count', 'source', 'target'], true)
                 && (is_int($value) || is_bool($value) || in_array($value, ['CN', 'INTL'], true)));
         }
         $event = $eventRef ?? (string) Str::uuid();
@@ -85,6 +93,9 @@ final class AdminAudit
                 'ref' => $row->event_ref, 'action' => $row->action, 'target' => $row->target_type,
                 'region' => $region, 'market' => $market, 'result' => $row->result, 'reason' => $row->reason,
                 'version' => $detail['auth_version'] ?? $detail['version'] ?? null,
+                'area_key' => $detail['area_key'] ?? null, 'flow' => $detail['flow'] ?? null, 'feature' => $detail['feature'] ?? null,
+                'before' => $detail['before'] ?? null, 'after' => $detail['after'] ?? null,
+                'previous_enabled' => $detail['previous_enabled'] ?? null, 'enabled' => $detail['enabled'] ?? null,
                 'occurred_at' => str_replace(' ', 'T', $row->occurred_at).'Z', 'request_id' => $row->request_id,
             ];
             $last = (int) $row->id;

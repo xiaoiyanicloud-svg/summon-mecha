@@ -42,7 +42,7 @@ export function enroll(t, users, subjects, actor, actions, other = false) {
     valid_from: '2020-01-01 00:00:00', expires_at: '2099-01-01 00:00:00' }
 }
 
-export function provision(t, password, subjects, full = false) {
+export function provision(t, password, subjects, full = false, configure = false) {
   const { pin } = registration(t)
   deploy(t, pin, t.region === 'intl' ? { locales: ['en', 'ja', 'zh_CN'], currencies: ['USD', 'JPY'] } : null)
   if (full) {
@@ -54,6 +54,7 @@ export function provision(t, password, subjects, full = false) {
   php(t, 'schema', 'entry-fixture.php')
   const users = staffData(t, 'seed', { password })
   const manager = ['regional.enter', 'regional.switch', 'regional.grants.read', 'regional.grants.write', 'market.read', 'regional.audit']
+  if (configure) manager.push('market.configure')
   const ordinary = ['regional.enter', 'regional.switch', 'market.read']
   const record = {}
   for (const [actor, actions] of [['supervisor', manager], ['shared', ordinary]]) {

@@ -1,5 +1,19 @@
 <?php
 
+// 区域岗位另表加载，不出现在原国内角色编辑器，也不继承旧 all 通配许可。
+if (($regionalRegistry ?? false) === true) {
+    return [
+        'admin.regional.contexts' => 'regional.enter',
+        'admin.regional.switch' => 'regional.switch',
+        'admin.regional.switch.accept' => 'regional.accept',
+        'admin.regional.grants.index' => 'regional.grants.read',
+        'admin.regional.grants.update' => 'regional.grants.write',
+        'admin.regional.markets' => 'market.read',
+        'admin.regional.markets.update' => 'market.configure',
+        'admin.regional.audits' => 'regional.audit',
+    ];
+}
+
 return [
 
     /*

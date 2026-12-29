@@ -97,3 +97,23 @@ AD02 POST /{admin_url}/regional/v1/switch 仅接受 JSON 的 target_region、tar
 1. 退出立即在本地使关联失效。修改授权同时提高版本、失效签发和关联。原国内退出不等待对端。独立本区 worker 使用 PC_REGION_ENABLED=true、PC_PROCESS_ROLE=worker、PC_ADMIN_REVOKE=true 和相应区域部署身份运行 php bootstrap/region-admin-revoke.php。每次最多读取 50 条未过期未确认记录，无输入载荷。只发送已激活且已撤销的关联。退出 0 表示本批均已确认，2 表示存在待重发项，1 表示部署核验或执行失败。失败后保留本区状态，恢复通道再执行，持续核对待处理量及最老时间。即便未送达，受控权限仍要经 AD03 复核。过期记录保留不删除。
 2. 停止新签发、关闭新交互，按上节执行经批准的 stop 清单。核对未用票据和已撤销会话数，让撤销进程处理完有效关联，随后停接续。继续保留审计、已撤权事实和所有旧国内登录。再次启用前提升代次，先核对授权、入口、通道和时钟。绝不恢复旧关联、复制 Cookie 或把失败的请求转向原后台。
 3. 隔离复测在 B/qa/global-pc 执行 node admin-exchange.mjs B 证据父目录。PHP 仍禁外发，仅测试入口替换传输介质，由受限管道转入本批两侧内网 HTTP 进程。数据库事务、浏览器、回包签名、未确认的撤销状态与独立 PHP 进程按真实代码执行。
+
+## 区域后台权限和市场上限
+
+### 登记与限制
+
+A/Providers/AdminServiceProvider 在区域开关开启时读取 A/Config/acl.php 与 menu.php 的区域分支。旧调用仍得到原数组。B/config/admin_route_permissions.php 另设 regional_routes。A1 组仅由 RegionalAuthorization 检查登记和本次身份，路由名、请求实方法、路由模板或权限位缺失或不一致时拒绝。AD05 仍只在专用池校验独立的预登录条件。其他区域请求都要有当前有效身份，岗位与授予动作取交集。旧 all 只满足岗位部分。不能将角色名称、主题、顶部区域选择或已加载的按钮视为授权。
+
+新模块需同时登记动作、路径、专岗工作台允许表和必要的菜单。严格限定到已获准的本区市场或明确的管理目标。查询条件、单个对象、批量所选的每个对象、异步消费和文件获取必须分别复核。不得将 HQ 汇总权限当作明细、导出或付款权限。注册后重跑 P02-C 两卡，单独补充该业务对象的正负样本。本期路由和原三份配置基准可在 B/qa/global-pc 用 php -n policy-registry.php 对照。国内业务有独立授权的变更时应先核实原基线和新版本差异。
+
+### AD07
+
+- PC_ADMIN_DEPLOYMENT 新增可选 market_policy，字段 configure 默认为 false，caps 为按业务代码列出的已批准功能上限。只有已安装 admin.transfers 并显式获准管理时才开放写入。专用后台额外与 PC_DEPLOYMENT.feature_caps 取交集。国内后台进程不读取国际运行配置。区域 PC 入口始终独立执行实际部署上限、市场、服务地、主体和业务供给复核，管理员不能用开关替代商品审核、价格、库存或履约确认。
+- GET /{admin_url}/regional/v1/markets?market=... 返回有权市场的配置。每行给出服务地、业务、功能、当前状态、版本、can_enable、blocked 和 editable。blocked 区分无批准上限、未开放市场、营业主体缺失、时间窗外、服务地未开、市场级关闭和未登记规则。配置开启也不构成可售承诺。未具备供应时仍须拒绝报价、交易或交付。
+- PUT /{admin_url}/regional/v1/markets/{ref}/features 使用 GET 的本区市场 UUID。要求 market.read 与 market.configure，Origin、CSRF、Idempotency-Key、X-Admin-Market、X-Admin-Scope 及当前会话均有效。JSON 只收 area_key、flow、feature、enabled、value、version、reason。area_key 为 * 或本区服务地代码，entry 固定为 pc。flow 为 rent、buy、skills、develop、parts 或 support，feature 为 display、consult、quote、order 或 fulfill。value 仅接受 {"schema":1}。现有记录传 row_version，首次新建不传版本。reason 只收 approval、suspension、supply_change、rollback。未批准上限允许关闭，不能打开。既有未知规则保留，不能降级覆盖。
+- 锁内复核身份、市场、区域开关与当前行。先查本主体、本市场、同操作的回执，相同操作可重取既有结果，冲突或版本过期为 409。变更同时递增开关版本和市场 policy_rev，并在同一事务记录目标、服务地、业务、功能、前后状态、原因和审计。写结果不确定时先刷新状态。切勿换键重发未知操作。专岗仅需额外获得 business_markets 的 UPDATE、market_features 的 INSERT 和 UPDATE。不得授予数据定义或其他市场的跨区连接。
+- 已获准的人员从顶栏进入配置与审计。三语弹窗只显示有权目标，逐项复核再保存，切换范围前确认未保存内容。HQ04 按 UTC 日期与请求编号复核，分页游标绑定权限和查询。权限不可复核时清空可见内容。国内不新增常用侧栏菜单。
+
+### 关闭与核验
+
+关闭 market_policy.configure 将使新增写入被拒，不改变现有上限。需要回退一项配置时，先按最新授权、现实供给和原记录复核，再用最新版本及 rollback 原因写一笔新变更。不得自动重开已撤销的资格。关闭相关登记或 PC_ADMIN_REGION_SWITCH 前先按上一节停发、失效接续，保留工作台、原国内入口和审计。用 node admin-matrix.mjs B 证据父目录 核实账号、缺失登记、变更前后值、两库及两个国际市场和旧端回退。真实角色和正式上限待 F01、F05、F06、F08 确认。

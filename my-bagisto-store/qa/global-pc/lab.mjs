@@ -106,6 +106,7 @@ function bootstrap(t) {
       business_outbox: 'INSERT, UPDATE', business_event_receipts: 'INSERT', operation_log: 'INSERT',
       jobs: 'INSERT, UPDATE, DELETE', failed_jobs: 'INSERT'
     } : role === 'staff' ? {
+      business_markets: 'UPDATE', market_features: 'INSERT, UPDATE',
       admin_region_grants: 'UPDATE', admin_identity_links: 'UPDATE', admin_switch_tickets: 'INSERT, UPDATE',
       admin_switch_sessions: 'INSERT, UPDATE', admin_region_audits: 'INSERT', business_idempotency_keys: 'INSERT, UPDATE'
     } : {}

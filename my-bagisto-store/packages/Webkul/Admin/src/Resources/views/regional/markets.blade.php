@@ -31,7 +31,8 @@
         <tbody>
             @foreach ($listing['items'] as $row)
                 @continue($row['enabled'] === null)
-                <tr data-setting="{{ $row['enabled'] ? 'on' : 'off' }}">
+                <tr data-setting="{{ $row['enabled'] ? 'on' : 'off' }}"
+                    data-policy-key="{{ implode('/', [$row['code'], $row['area_key'], $row['flow'], $row['feature']]) }}">
                     <td>{{ $row['area_key'] === '*' ? trans('admin::regional.wide') : $row['area_key'] }}</td>
                     <td>{{ strtoupper($row['entry']) }}</td>
                     @foreach (['flow', 'feature'] as $field)
@@ -41,7 +42,7 @@
                     <td><span class="badge {{ $row['enabled'] ? 'enabled' : '' }}">
                         {{ trans('admin::regional.'.($row['enabled'] ? 'on' : 'off')) }}
                     </span></td>
-                    <td>{{ $row['row_version'] }}</td>
+                    <td data-policy-version>{{ $row['row_version'] }}</td>
                 </tr>
             @endforeach
         </tbody>

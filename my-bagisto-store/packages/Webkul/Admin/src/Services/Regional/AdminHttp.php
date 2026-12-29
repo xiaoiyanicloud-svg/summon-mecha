@@ -25,6 +25,7 @@ final class AdminHttp
         'GET dashboard' => 'home',
         'GET regional/v1/contexts' => 'contexts',
         'GET regional/v1/markets' => 'markets',
+        'PUT regional/v1/markets/{ref}/features' => 'markets.update',
         'GET regional/v1/grants' => 'grants.index',
         'PUT regional/v1/grants/{ref}' => 'grants.update',
         'POST regional/v1/switch' => 'switch',
@@ -52,6 +53,9 @@ final class AdminHttp
             $local = substr($path, strlen($start));
             if (preg_match('~^regional/v1/grants/[a-f0-9-]{36}$~D', $local)) {
                 $local = 'regional/v1/grants/{ref}';
+            }
+            if (preg_match('~^regional/v1/markets/[a-f0-9-]{36}/features$~D', $local)) {
+                $local = 'regional/v1/markets/{ref}/features';
             }
             $name = self::ROUTES[$method.' '.$local] ?? null;
             if ($name === 'switch.accept' && ($request->query->count() || $request->getRequestUri() !== $path)) {

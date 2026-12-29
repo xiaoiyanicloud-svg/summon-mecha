@@ -9,17 +9,26 @@ use Illuminate\Http\Request;
 use Throwable;
 use Webkul\Admin\DataGrids\Regional\MarketDataGrid;
 use Webkul\Admin\Services\Regional\AdminAccess;
+use Webkul\Admin\Services\Regional\AdminMarketFeatures;
 use Webkul\Shop\Services\Region\PcResponse;
 
 final class MarketsController
 {
+    use RunsRegionalOperation;
+
+    public function update(Request $request, string $ref): JsonResponse
+    {
+        return $this->run($request, 'market.configure', 'PUT',
+            fn ($actor, $input) => AdminMarketFeatures::update($actor, $request, $ref, $input));
+    }
+
     public function __invoke(Request $request): JsonResponse
     {
         if (! self::valid($request)) {
             return PcResponse::error($request, 400, 'INVALID_REQUEST');
         }
         try {
-            $access = AdminAccess::current($request);
+            $access = $request->attributes->get(AdminAccess::class);
             if (! $access || ! ($grid = new MarketDataGrid($access, $request->query('market')))->allowed()) {
                 return PcResponse::error($request, 403, 'ACTION_DENIED');
             }

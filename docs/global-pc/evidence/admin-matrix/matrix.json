@@ -1,0 +1,274 @@
+{
+  "matrix": [
+    {
+      "region": "cn",
+      "role": "ordinary",
+      "code": "test-cn",
+      "calls": {
+        "AD01": 403,
+        "AD07-list": 403,
+        "AD07-other": 403,
+        "AD06-list": 403,
+        "HQ04": 403,
+        "HQ04-other": 403,
+        "HQ02-unregistered": 404,
+        "AD02": 403,
+        "AD06-self-or-denied": 403,
+        "AD07-forbidden": 403
+      }
+    },
+    {
+      "region": "cn",
+      "role": "all",
+      "code": "test-cn",
+      "calls": {
+        "AD01": 403,
+        "AD07-list": 403,
+        "AD07-other": 403,
+        "AD06-list": 403,
+        "HQ04": 403,
+        "HQ04-other": 403,
+        "HQ02-unregistered": 404,
+        "AD02": 403,
+        "AD06-self-or-denied": 403,
+        "AD07-forbidden": 403
+      }
+    },
+    {
+      "region": "cn",
+      "role": "headquarters",
+      "code": "test-cn",
+      "calls": {
+        "AD01": 200,
+        "AD07-list": 403,
+        "AD07-other": 403,
+        "AD06-list": 403,
+        "HQ04": 403,
+        "HQ04-other": 403,
+        "HQ02-unregistered": 404,
+        "AD02": 403,
+        "AD06-self-or-denied": 403,
+        "AD07-forbidden": 403
+      },
+      "regions": [
+        "CN"
+      ],
+      "actions": [
+        "hq.summary",
+        "regional.enter"
+      ]
+    },
+    {
+      "region": "cn",
+      "role": "supervisor",
+      "code": "test-cn",
+      "calls": {
+        "AD01": 200,
+        "AD07-list": 200,
+        "AD07-other": 403,
+        "AD06-list": 200,
+        "HQ04": 200,
+        "HQ04-other": 403,
+        "HQ02-unregistered": 404,
+        "AD02": 200,
+        "AD06-self-or-denied": 403,
+        "AD07-forbidden": 403,
+        "AD07-configure": 200,
+        "AD07-foreign-ref": 404
+      },
+      "regions": [
+        "CN",
+        "INTL"
+      ],
+      "actions": [
+        "market.configure",
+        "market.read",
+        "regional.audit",
+        "regional.enter",
+        "regional.grants.read",
+        "regional.grants.write",
+        "regional.switch"
+      ]
+    },
+    {
+      "region": "intl",
+      "role": "finance",
+      "code": "test-a",
+      "calls": {
+        "AD01": 200,
+        "AD07-list": 403,
+        "AD07-other": 403,
+        "AD06-list": 403,
+        "HQ04": 200,
+        "HQ04-other": 403,
+        "HQ02-unregistered": 404,
+        "AD02": 403,
+        "AD06-self-or-denied": 403,
+        "AD07-forbidden": 403
+      },
+      "regions": [
+        "INTL"
+      ],
+      "actions": [
+        "payment.review",
+        "regional.audit",
+        "regional.enter"
+      ]
+    },
+    {
+      "region": "intl",
+      "role": "operator",
+      "code": "test-a",
+      "calls": {
+        "AD01": 200,
+        "AD07-list": 200,
+        "AD07-other": 403,
+        "AD06-list": 403,
+        "HQ04": 403,
+        "HQ04-other": 403,
+        "HQ02-unregistered": 404,
+        "AD02": 403,
+        "AD06-self-or-denied": 403,
+        "AD07-forbidden": 403,
+        "AD07-configure": 200
+      },
+      "regions": [
+        "INTL"
+      ],
+      "actions": [
+        "catalog.price",
+        "market.configure",
+        "market.read",
+        "regional.enter"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "lang": "en",
+      "width": 375,
+      "overflow": 0
+    },
+    {
+      "lang": "ja",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "lang": "zh_CN",
+      "width": 1440,
+      "overflow": 0
+    }
+  ],
+  "missing": [
+    {
+      "fault": "admin.regional_acl",
+      "denied": 403,
+      "menu": false
+    },
+    {
+      "fault": "admin_route_permissions.regional_routes",
+      "denied": 403,
+      "menu": false
+    }
+  ],
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "browser": "159.0.8154.113",
+  "concurrent": {
+    "processes": 2,
+    "sessions": 2,
+    "applied": 1,
+    "replayed": 1
+  },
+  "edge": {
+    "wrongObject": 404,
+    "staleScope": 409,
+    "regionOverride": 422,
+    "payload": 422,
+    "emptyReason": 422,
+    "area": 404,
+    "cap": 403,
+    "disabledFirst": true,
+    "marketOff": 403,
+    "idempotent": true,
+    "changedIntent": 409,
+    "oldVersion": 409
+  },
+  "filteredAudit": {
+    "action": "market.configure",
+    "reason": "approval",
+    "before": 2,
+    "after": 3
+  },
+  "writeOff": 503,
+  "conservation": {
+    "unaffectedInternational": true,
+    "unaffectedDomestic": true,
+    "otherMarketUntouched": true,
+    "cn": {
+      "before": 1,
+      "after": 3,
+      "audits": 2,
+      "receipts": 2,
+      "refused": 11
+    },
+    "intl": {
+      "before": 1,
+      "after": 6,
+      "audits": 5,
+      "receipts": 5,
+      "refused": 26
+    }
+  },
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

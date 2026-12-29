@@ -20,6 +20,7 @@ final readonly class AdminInstallation
         public string $origin,
         public array $markets,
         private array $transfers,
+        private array $marketPolicy,
     ) {}
 
     public static function enabled(): bool
@@ -67,13 +68,26 @@ final readonly class AdminInstallation
                 'schema_rev' => RegionalSchema::REVISION])->whereNotNull('verified_at')->exists()
             && DB::table('region_identity')->count() === 1 && RegionalModules::installed('admin.access'));
 
-        $install = new self($pin['region'], $pin['issuer'], $origin, $pin['markets'], $pin['transfers'] ?? []);
+        $install = new self($pin['region'], $pin['issuer'], $origin, $pin['markets'], $pin['transfers'] ?? [], $pin['market_policy'] ?? []);
         if ($accepting) {
             $other = $install->peer($install->other());
             Deployment::require($install->exchange() && $request->headers->get('Origin') === $other['source']);
         }
 
         return $install;
+    }
+
+    public function canConfigure(): bool
+    {
+        return ($this->marketPolicy['configure'] ?? false) === true && RegionalModules::installed('admin.transfers');
+    }
+
+    public function includesFeature(string $flow, string $feature): bool
+    {
+        $limits = $this->marketPolicy['caps'][$flow] ?? [];
+
+        return is_array($limits) && array_is_list($limits) && in_array($feature, $limits, true)
+            && (! app()->bound(RegionRuntime::class) || app(Deployment::class)->permitsFeature($flow, $feature));
     }
 
     public function grantsEnabled(): bool

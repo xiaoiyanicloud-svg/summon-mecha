@@ -14,6 +14,18 @@
 */
 
 return [
+    // 仅限 /{admin_url}/regional/v1。与区域 ACL 和真实路由交叉核对后，由控制器继续校验市场和对象。
+    'regional_routes' => [
+        'admin.regional.contexts' => ['GET', 'contexts', 'regional.enter'],
+        'admin.regional.switch' => ['POST', 'switch', 'regional.switch'],
+        'admin.regional.switch.accept' => ['POST', 'switch/accept', 'regional.accept'],
+        'admin.regional.grants.index' => ['GET', 'grants', 'regional.grants.read'],
+        'admin.regional.grants.update' => ['PUT', 'grants/{ref}', 'regional.grants.write'],
+        'admin.regional.markets' => ['GET', 'markets', 'market.read'],
+        'admin.regional.markets.update' => ['PUT', 'markets/{ref}/features', 'market.configure'],
+        'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
+    ],
+
     'route_permissions' => [
         // 仪表盘与全局检索
         'admin.dashboard.stats'                     => 'dashboard',

@@ -1,5 +1,12 @@
 <?php
 
+// 独立读取专岗工作台的模块。原国内侧栏、角色及排序保持不变。
+if (($regionalRegistry ?? false) === true) {
+    return [
+        'markets' => 'admin.regional.markets',
+    ];
+}
+
 return [
     /**
      * Dashboard.

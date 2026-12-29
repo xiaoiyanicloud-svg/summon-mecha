@@ -23,6 +23,9 @@ class AdminServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if (\Webkul\Admin\Services\Regional\AdminInstallation::enabled()) {
+            $regionalRegistry = true;
+            $this->app['config']->set('admin.regional_acl', require dirname(__DIR__).'/Config/acl.php');
+            $this->app['config']->set('admin.regional_menu', require dirname(__DIR__).'/Config/menu.php');
             $this->app['events']->listen([
                 \Illuminate\Auth\Events\Logout::class,
                 \Illuminate\Auth\Events\CurrentDeviceLogout::class,
@@ -32,6 +35,7 @@ class AdminServiceProvider extends ServiceProvider
             if ($session !== false) {
                 $group[$session] = \Webkul\Admin\Http\Middleware\RegionalApiSession::class;
                 $group[] = PreventRequestsDuringMaintenance::class;
+                $group[] = \Webkul\Admin\Http\Middleware\RegionalAuthorization::class;
                 Route::middleware($group)
                     ->prefix(config('app.admin_url').'/regional/v1')
                     ->name('admin.regional.')

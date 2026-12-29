@@ -1,0 +1,29 @@
+{
+    "domestic": {
+        "acl": [
+            306,
+            "de4f82a1504f6f9ab7a69277284016ab3c7444923412d6b50f4f42212b865d58"
+        ],
+        "menu": [
+            83,
+            "6340546dafba6485b968e951a625e42191671431a78f0f0ba4471fe4df763c28"
+        ],
+        "actions": [
+            72,
+            "a1999ca5a800f42b9ed0a12e9839c4c37c7c05ee1c1e3802825a6708f1e2a731"
+        ]
+    },
+    "regional": {
+        "GET contexts": "regional.enter",
+        "GET markets": "market.read",
+        "PUT markets\/{ref}\/features": "market.configure",
+        "GET grants": "regional.grants.read",
+        "PUT grants\/{ref}": "regional.grants.write",
+        "POST switch": "regional.switch",
+        "GET audits": "regional.audit",
+        "POST switch\/accept": "regional.accept"
+    },
+    "modules": {
+        "markets": "admin.regional.markets"
+    }
+}

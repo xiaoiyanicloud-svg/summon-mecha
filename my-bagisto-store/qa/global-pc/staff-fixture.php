@@ -22,6 +22,31 @@ try {
             ]);
             $out[$actor] = (int) $pdo->lastInsertId();
         }
+    } elseif ($step === 'matrix') {
+        $roles = $target['region'] === 'cn' ? ['headquarters'] : ['operator', 'finance'];
+        demand(array_keys($input['roles']) === $roles && $pdo->query('SELECT COUNT(*) FROM admin_identity_links')->fetchColumn() == 2, 'MATRIX');
+        foreach ($input['roles'] as $name => $permissions) {
+            $pdo->prepare("INSERT INTO roles (name,permission_type,permissions) VALUES (?,'custom',?)")
+                ->execute(['QA '.$name, json_encode($permissions, JSON_THROW_ON_ERROR)]);
+            $role = (int) $pdo->lastInsertId();
+            $pdo->prepare('INSERT INTO admins (name,email,password,role_id,status) VALUES (?,?,?,?,1)')->execute([
+                'QA '.$name, $name.'@example.invalid', password_hash($input['password'], PASSWORD_BCRYPT, ['cost' => 4]), $role,
+            ]);
+            $out[$name] = (int) $pdo->lastInsertId();
+        }
+    } elseif ($step === 'policies') {
+        foreach ($pdo->query("SELECT id,ref,code,policy_rev FROM business_markets WHERE code IN ('test-cn','test-a','test-b')")
+            ->fetchAll(\PDO::FETCH_ASSOC) as $m) {
+            $query = $pdo->prepare('SELECT area_key,entry,flow,feature,enabled,row_version FROM market_features WHERE market_id=? ORDER BY id');
+            $query->execute([$m['id']]);
+            $items = $query->fetchAll(\PDO::FETCH_ASSOC);
+            $out[$m['code']] = ['ref' => $m['ref'], 'revision' => (int) $m['policy_rev'], 'rows' => count($items),
+                'digest' => hash('sha256', json_encode($items, JSON_THROW_ON_ERROR))];
+        }
+        $out['applied'] = (int) $pdo->query("SELECT COUNT(*) FROM admin_region_audits
+            WHERE action='market.configure' AND result IN ('changed','created')")->fetchColumn();
+        $out['denied'] = (int) $pdo->query("SELECT COUNT(*) FROM admin_region_audits WHERE result='denied'")->fetchColumn();
+        $out['receipts'] = (int) $pdo->query("SELECT COUNT(*) FROM business_idempotency_keys WHERE operation='market.configure'")->fetchColumn();
     } elseif ($step === 'expire') {
         $stmt = $pdo->prepare("UPDATE admin_region_grants SET expires_at='2021-01-01 00:00:00'
             WHERE subject=? AND target_region=? AND market_key=? AND valid_from < '2021-01-01'");

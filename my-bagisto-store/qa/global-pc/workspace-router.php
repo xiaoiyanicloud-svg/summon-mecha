@@ -42,6 +42,17 @@ try {
             }
         });
     }
+    $fault = getenv('PC_QA_MISSING_POLICY', true);
+    if ($fault !== false) {
+        demand($staff && getenv('APP_ENV', true) === 'testing'
+            && in_array($fault, ['admin.regional_acl', 'admin_route_permissions.regional_routes'], true), 'ONLY_REMOVE_QA_GRANT');
+        $app->booted(static function () use ($app, $fault) {
+            $entries = $app['config']->get($fault);
+            demand(isset($entries['admin.regional.markets']), 'EXPECTED_MAPPING');
+            unset($entries['admin.regional.markets']);
+            $app['config']->set($fault, $entries);
+        });
+    }
     $app->afterResolving(\Illuminate\Contracts\Debug\ExceptionHandler::class, static function ($handler) {
         $handler->reportable(static function (\Throwable $error) {
             $records = [];

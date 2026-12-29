@@ -26,6 +26,20 @@
             });
             current.querySelector('[data-empty]').hidden = !!current.querySelector('[data-setting]:not([hidden])');
         }
+        root.addEventListener('regional-policy', event => {
+            if (stale || navigating || !form || !event.detail) return;
+            const { key, version, enabled } = event.detail;
+            const row = Array.from(current.querySelectorAll('[data-policy-key]')).find(el => el.dataset.policyKey === key);
+            if (!row || typeof enabled !== 'boolean' || !Number.isSafeInteger(version)) return;
+            const cell = row.querySelector('[data-policy-version]');
+            if (Number(cell.textContent) > version) return;
+            cell.textContent = version;
+            row.dataset.setting = enabled ? 'on' : 'off';
+            const badge = row.querySelector('.badge');
+            badge.classList.toggle('enabled', enabled);
+            badge.textContent = enabled ? @json(trans('admin::regional.on')) : @json(trans('admin::regional.off'));
+            renderFilter(applied);
+        });
         function dirty() {
             return !navigating && (form && form.elements.enabled.value !== applied
                 || current.querySelector('[data-unsaved="true"]'));

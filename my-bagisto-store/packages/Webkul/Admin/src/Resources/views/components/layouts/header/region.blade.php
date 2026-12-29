@@ -25,6 +25,9 @@
                 </p>
             </div>
         @endforeach
+        @if (! empty($context['controls']))
+            @include('admin::regional.policies', ['controls' => $context['controls'], 'scope' => $context['scope']])
+        @endif
         @if (! empty($context['manage']))
             @include('admin::regional.grants', ['manage' => $context['manage'], 'scope' => $context['scope']])
         @endif

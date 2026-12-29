@@ -13,8 +13,6 @@ use Webkul\Admin\Services\Regional\AdminInstallation;
 
 final class WorkspaceController
 {
-    private const MODULES = ['markets' => 'market.read'];
-
     public function login(Request $request): Response
     {
         if ($request->query->count()) {
@@ -86,7 +84,14 @@ final class WorkspaceController
         }
         $lang = $request->query('lang', $request->getPreferredLanguage(['zh_CN', 'ja', 'en']));
         app()->setLocale($lang);
-        $modules = array_keys(array_filter(self::MODULES, fn ($action) => $access->allows($region, $market, $action)));
+        $modules = [];
+        foreach (config('admin.regional_menu', []) as $item => $name) {
+            $permission = config('admin.regional_acl', [])[$name] ?? null;
+            if (is_string($permission) && $permission === (config('admin_route_permissions.regional_routes', [])[$name][2] ?? null)
+                && $access->allows($region, $market, $permission)) {
+                $modules[] = $item;
+            }
+        }
         $module = $request->query('module', $modules[0] ?? null);
         if ($module !== null && ! in_array($module, $modules, true)) {
             return response('', 403);
@@ -95,6 +100,7 @@ final class WorkspaceController
         $scope = $access->fingerprint();
 
         return response()->view('admin::regional.home', [
+            'controls' => $access->controls($market),
             'region' => $region, 'scope' => $scope, 'tableKey' => 'regional.'.hash('sha256', $scope.'|'.$market.'|'.$module),
             'manage' => array_values(array_filter($access->management(), fn ($pair) => $pair === [$region, $market])),
             'lang' => $lang, 'markets' => $markets, 'market' => $market, 'module' => $module, 'modules' => $modules,
