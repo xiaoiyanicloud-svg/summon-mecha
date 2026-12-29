@@ -23,6 +23,14 @@ try {
     $_SERVER['SCRIPT_NAME'] = '/index.php';
     $_SERVER['PHP_SELF'] = '/index.php';
     $app = launch();
+    $audit = getcwd().'/storage/framework/qa-legacy-queries';
+    if (is_file($audit)) {
+        $app['events']->listen(\Illuminate\Database\Events\QueryExecuted::class, static function ($event) use ($audit): void {
+            $ok = $event->connectionName === 'mysql'
+                && ! preg_match('/\b(?:region_identity|business_markets|service_areas|market_features)\b/i', $event->sql);
+            demand(file_put_contents($audit, $ok ? '.' : '!', FILE_APPEND | LOCK_EX) === 1, 'QUERY_AUDIT');
+        });
+    }
     $app->handleRequest(Request::capture());
 } catch (\Throwable $e) {
     http_response_code(503);

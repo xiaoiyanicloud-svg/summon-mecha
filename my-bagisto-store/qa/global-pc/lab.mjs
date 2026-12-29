@@ -87,6 +87,7 @@ function bootstrap(t) {
     "INSERT INTO " + database + ".qa_pc_identity VALUES ('" + t.batch + "','" + t.region + "',@@server_uuid);"
   ]
   for (const [role, privileges] of [
+    ['region', 'SELECT'],
     ['app', 'SELECT, INSERT, UPDATE, DELETE'],
     ['schema', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES'],
     ['stop', 'SHUTDOWN']
@@ -104,7 +105,7 @@ function bootstrap(t) {
 }
 
 export function phpEnv(t, role = 'app') {
-  requireFact(role === 'app' || role === 'schema', 'ROLE')
+  requireFact(['app', 'schema', 'region'].includes(role), 'ROLE')
   const { name, password } = t.accounts[role]
   const { region, port, uuid, pid, root, batch, serverId } = t
   return {
@@ -195,6 +196,7 @@ export async function withLab(work) {
     assertPair(pair)
     requireFact(identities[0].fingerprint !== identities[1].fingerprint, 'INSTANCE_ALIAS')
     for (const t of pair) requireFact(probe(t, phpEnv(t, 'schema')).ok, 'SCHEMA_ID')
+    for (const t of pair) requireFact(probe(t, phpEnv(t, 'region')).ok, 'REGION_ID')
     return await work(pair)
   } finally {
     const status = await Promise.allSettled(pair.map(stop))

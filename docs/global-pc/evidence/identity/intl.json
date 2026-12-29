@@ -1,0 +1,63 @@
+{
+  "schema": 285,
+  "disabled": 404,
+  "missing": 503,
+  "scope": {
+    "ok": true,
+    "denied": [
+      "alternate",
+      "switch",
+      "read",
+      "reconnect",
+      "dynamic",
+      "new"
+    ],
+    "clean": 2,
+    "identity": {
+      "region": "intl",
+      "role": "region",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "2bcd64acc83ffa9a"
+    }
+  },
+  "verified": 200,
+  "filtered": [
+    "bearer",
+    "guest",
+    "cookie",
+    "forwarded",
+    "browser",
+    "wrongHost",
+    "opposite",
+    "write",
+    "override",
+    "url",
+    "read",
+    "prefix",
+    "conflict",
+    "query",
+    "host",
+    "port",
+    "user",
+    "database",
+    "account_host",
+    "uuid",
+    "release",
+    "environment",
+    "config_digest",
+    "key_sha256",
+    "broad"
+  ],
+  "rejectedWriteDelta": 0,
+  "markers": {
+    "copied": 503,
+    "wrongRegion": 503,
+    "wrongEnv": 503,
+    "old": 503,
+    "pending": 503,
+    "ok": 200,
+    "duplicate": 503
+  },
+  "rolledBack": 404
+}

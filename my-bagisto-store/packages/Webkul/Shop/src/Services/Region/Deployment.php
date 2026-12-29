@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webkul\Shop\Services\Region;
+
+use Illuminate\Foundation\Application;
+use Illuminate\Support\ConfigurationUrlParser;
+use PDO;
+use RuntimeException;
+
+/** 由部署系统在进程外登记。不得从 .env、应用缓存、Cookie 或任务正文加载登记内容。 */
+final readonly class Deployment
+{
+    private function __construct(private array $pin) {}
+
+    public static function fromProcess(): self
+    {
+        $pin = json_decode((string) getenv('PC_DEPLOYMENT', true), true, 8, JSON_THROW_ON_ERROR);
+        self::require(is_array($pin));
+        foreach (['region', 'environment', 'release', 'schema_rev', 'role', 'host', 'database', 'user',
+            'account_host', 'uuid', 'key_sha256', 'ops_host', 'probe_sha256', 'config_digest'] as $field) {
+            self::require(is_string($pin[$field] ?? null) && $pin[$field] !== '');
+        }
+        self::require(in_array($pin['region'], ['CN', 'INTL'], true)
+            && in_array($pin['role'], ['http', 'worker', 'schedule', 'import', 'export', 'report'], true)
+            && is_int($pin['port'] ?? null) && $pin['port'] > 0 && $pin['port'] <= 65535
+            && strtolower($pin['user']) !== 'root' && strtolower($pin['host']) !== 'localhost'
+            && preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/D', $pin['uuid'])
+            && preg_match('/^[a-f0-9]{64}$/D', $pin['probe_sha256'])
+            && preg_match('/^[a-f0-9]{64}$/D', $pin['key_sha256']));
+        foreach (['environment', 'release', 'schema_rev', 'user', 'database'] as $key) {
+            self::require((bool) preg_match('/^[a-zA-Z0-9_-][a-zA-Z0-9._-]{0,63}$/D', $pin[$key]));
+        }
+        foreach (['host', 'ops_host', 'account_host'] as $key) {
+            self::require((bool) filter_var($pin[$key], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME));
+        }
+
+        return new self($pin);
+    }
+
+    public static function require(bool $valid): void
+    {
+        if (! $valid) {
+            throw new RuntimeException('REGION_UNAVAILABLE');
+        }
+    }
+
+    public function value(string $key): string
+    {
+        return $this->pin[$key];
+    }
+
+    public function validateSource(Application $app, string $role): void
+    {
+        $path = $app->getCachedConfigPath();
+        clearstatcache(true, $path);
+        $digest = is_file($path) ? hash_file('sha256', $path) : 'uncached';
+        self::require($role === $this->pin['role'] && $digest === $this->pin['config_digest']
+            && ! file_exists($app->getCachedRoutesPath()) && ! $app->resolved('db'));
+    }
+
+    /** 连接建立前校验原字段及 Laravel 合并 DB_URL 后的最终值，拒绝额外写入目标。 */
+    public function connection(Application $app): array
+    {
+        $config = $app['config'];
+        $p = $this->pin;
+        $raw = $config['database.connections.mysql'];
+        self::require($config['pc.region_enabled'] === true && $config['app.debug'] === false
+            && $config['pc.region'] === $p['region'] && $config['pc.release'] === $p['release']
+            && $config['pc.role'] === $p['role'] && $config['app.env'] === $p['environment']
+            && is_string($config['app.key']) && strlen($config['app.key']) >= 32
+            && hash_equals($p['key_sha256'], hash('sha256', $config['app.key']))
+            && $config['database.default'] === 'mysql' && is_array($raw)
+            && is_string($raw['password']) && $raw['password'] !== ''
+            && (empty($raw['url']) || (is_string($raw['url']) && ! strpbrk($raw['url'], '?#'))));
+        $db = (new ConfigurationUrlParser)->parseConfiguration($raw);
+        foreach ([$raw, $db] as $fields) {
+            self::require($fields['driver'] === 'mysql' && $fields['host'] === $p['host']
+                && (string) $fields['port'] === (string) $p['port']
+                && $fields['database'] === $p['database'] && $fields['username'] === $p['user']
+                && $fields['password'] === $raw['password'] && empty($fields['unix_socket'])
+                && empty($fields['prefix']) && ! isset($fields['read']) && ! isset($fields['write'])
+                && ! array_diff(array_keys($fields['options'] ?? []), [PDO::MYSQL_ATTR_SSL_CA]));
+        }
+        $db['options'] = ($db['options'] ?? []) + [
+            PDO::ATTR_TIMEOUT => 3, PDO::MYSQL_ATTR_MULTI_STATEMENTS => false, PDO::MYSQL_ATTR_LOCAL_INFILE => false,
+        ];
+
+        return $db;
+    }
+
+    public function verify(PDO $pdo): void
+    {
+        $p = $this->pin;
+        $row = $pdo->query('SELECT DATABASE() db, CURRENT_USER() account, @@server_uuid uuid, @@port port')
+            ->fetch(PDO::FETCH_ASSOC);
+        self::require($row['db'] === $p['database'] && $row['account'] === $p['user'].'@'.$p['account_host']
+            && $row['uuid'] === $p['uuid'] && (int) $row['port'] === $p['port']);
+        $this->verifyPrivileges($pdo);
+        $rows = $pdo->query('SELECT id, region, instance_tag, environment, schema_rev, verified_at
+            FROM region_identity LIMIT 2')->fetchAll(PDO::FETCH_ASSOC);
+        self::require(count($rows) === 1 && (int) $rows[0]['id'] === 1 && $rows[0]['verified_at'] !== null
+            && $rows[0]['region'] === $p['region'] && $rows[0]['instance_tag'] === $p['uuid']
+            && $rows[0]['environment'] === $p['environment'] && $rows[0]['schema_rev'] === $p['schema_rev']);
+    }
+
+    private function verifyPrivileges(PDO $pdo): void
+    {
+        $local = $this->pin['database'];
+        $quote = chr(96);
+        $scope = $quote.str_replace('_', '\\_', $local).$quote.'.*';
+        foreach ($pdo->query('SHOW GRANTS')->fetchAll(PDO::FETCH_COLUMN) as $grant) {
+            self::require(! str_contains($grant, 'WITH GRANT OPTION'));
+            if (str_starts_with($grant, 'GRANT USAGE ON *.* TO ')) {
+                continue;
+            }
+            self::require((bool) preg_match('/^GRANT ([A-Z, ]+) ON (\S+) TO /', $grant, $parts));
+            if ($parts[2] === $scope) {
+                self::require($parts[1] === 'SELECT');
+                continue;
+            }
+            $prefix = $quote.$local.$quote.'.';
+            self::require(str_starts_with($parts[2], $prefix)
+                && ! array_diff(explode(', ', $parts[1]), ['SELECT', 'INSERT', 'UPDATE', 'DELETE']));
+            $table = strtolower(trim(substr($parts[2], strlen($prefix)), $quote));
+            self::require((bool) preg_match('/^[a-z0-9_]+$/D', $table)
+                && ($table !== 'region_identity' || $parts[1] === 'SELECT'));
+        }
+    }
+}

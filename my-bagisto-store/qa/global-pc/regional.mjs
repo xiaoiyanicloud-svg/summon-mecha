@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict'
+import { createHash, randomBytes } from 'node:crypto'
+import { spawn, spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import { request } from 'node:http'
+import path from 'node:path'
+import { once } from 'node:events'
+import { setTimeout as delay } from 'node:timers/promises'
+import { database, here, probe, reservePort } from './lab.mjs'
+import { runtime, withHttp } from './backend.mjs'
+import { adminSession, callsFor } from './profile.mjs'
+
+const sha = value => createHash('sha256').update(value).digest('hex')
+export const readiness = '/internal/region/v1/readiness'
+
+// 只在预检通过的本次副本覆盖逐路径、逐摘要的候选文件。正常从提交复跑可不提供清单。
+export function overlay(t, manifest = process.argv.slice(4)) {
+  assert.ok(probe(t).ok)
+  const root = fs.realpathSync(path.resolve(here, '../..'))
+  for (const entry of manifest) {
+    const [name, digest] = entry.split(':')
+    assert.match(name, /^(?:app|bootstrap|config|packages|database|resources)\/[\w./-]+\.php$/)
+    assert.doesNotMatch(name, /(^|\/)(?:\.{1,2}|cache)\//)
+    const source = fs.realpathSync(path.join(root, name))
+    assert.ok(source.startsWith(root + path.sep))
+    const content = fs.readFileSync(source)
+    assert.equal(sha(content), digest)
+    const dest = path.join(t.app, name)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    assert.ok(fs.realpathSync(path.dirname(dest)).startsWith(t.app + path.sep))
+    assert.ok(!fs.existsSync(dest) || fs.lstatSync(dest).isFile())
+    fs.writeFileSync(dest, content)
+  }
+}
+
+export function registration(t) {
+  const token = randomBytes(32).toString('hex')
+  const host = 'ops-' + t.region + '.example.invalid'
+  const region = t.region.toUpperCase()
+  runtime(t, 'region')
+  return { token, pin: {
+    region, environment: 'testing', release: 'qa-release', schema_rev: 'qa-1', role: 'http',
+    host: '127.0.0.1', database, port: t.port, uuid: t.uuid, user: t.accounts.region.name,
+    account_host: '127.0.0.1', key_sha256: sha(t.appKey), ops_host: host, config_digest: 'uncached',
+    probe_sha256: sha('ops:readiness:' + region + ':' + host + ':' + token)
+  } }
+}
+
+export function regionalRuntime(t, pin, role = 'http', account = 'region', enabled = true) {
+  const run = runtime(t, account)
+  Object.assign(run.options.env, {
+    PC_REGION_ENABLED: String(enabled), PC_PROCESS_ROLE: role,
+    PC_REGION: t.region.toUpperCase(), PC_RELEASE: 'qa-release', PC_DEPLOYMENT: JSON.stringify(pin)
+  })
+  return run
+}
+
+export function regionCli(t, pin, script, params, account = 'region', input = {}) {
+  const { args, options } = regionalRuntime(t, { ...pin, role: 'worker' }, 'worker', account)
+  const child = spawnSync('php', [...args, path.join(here, script), ...params], {
+    ...options, input: JSON.stringify(input), timeout: 30000
+  })
+  let result
+  try { result = JSON.parse(child.stdout) } catch { throw new Error('CLI_FORMAT ' + child.status) }
+  if (child.status !== 0 || !result.ok) throw new Error(script + ' ' + params[0] + ' ' + JSON.stringify(result))
+  return result
+}
+
+export function local(port, url, headers, method = 'GET', body = '') {
+  return new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, path: url, headers, method, agent: false,
+      signal: AbortSignal.timeout(15000) }, res => {
+      const chunks = []
+      res.on('data', chunk => chunks.push(chunk))
+      res.on('error', reject)
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, text: Buffer.concat(chunks).toString() }))
+    })
+    req.on('error', reject)
+    req.end(body)
+  })
+}
+
+export async function withRegion(t, record, work, enabled = true) {
+  const { pin, token } = record
+  const port = await reservePort()
+  const { args, options } = regionalRuntime(t, pin, 'http', 'region', enabled)
+  const server = spawn('php', [...args, '-S', '127.0.0.1:' + port, '-t', 'public', path.join(here, 'region-router.php')],
+    { ...options, stdio: ['ignore', 'ignore', 'pipe'] })
+  server.stderr.resume()
+  const inspect = (headers = {}, method = 'GET', url = readiness) =>
+    local(port, url, { Host: pin.ops_host, Authorization: 'RegionProbe ' + token, ...headers }, method)
+  try {
+    let up
+    for (let attempt = 0; attempt < 40; attempt++) {
+      assert.equal(server.exitCode, null, 'REGIONAL_SERVER')
+      try { up = await inspect({ Authorization: '' }) } catch (e) {
+        if (e.code !== 'ECONNREFUSED') throw e
+        await delay(100)
+        continue
+      }
+      assert.equal(up.status, 404, 'probe hidden')
+      break
+    }
+    assert.ok(up)
+    return await work({ inspect, port })
+  } finally {
+    if (server.exitCode === null && !server.signalCode) {
+      const stop = once(server, 'exit')
+      server.kill()
+      await stop
+    }
+  }
+}
+
+export async function legacy(t, fixture) {
+  return withHttp(t, async origin => {
+    const cookie = await adminSession(origin, fixture.prefix, fixture.password)
+    const samples = []
+    for (const req of callsFor(origin, fixture, cookie)) {
+      const item = await req()
+      assert.ok(item.valid, item.name)
+      samples.push([item.name, item.status])
+    }
+    return samples
+  })
+}

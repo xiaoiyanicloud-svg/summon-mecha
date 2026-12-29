@@ -1,0 +1,117 @@
+{
+  "schema": 285,
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "disabled": 404,
+  "missing": 503,
+  "scope": {
+    "ok": true,
+    "denied": [
+      "alternate",
+      "switch",
+      "read",
+      "reconnect",
+      "dynamic",
+      "new"
+    ],
+    "clean": 2,
+    "identity": {
+      "region": "cn",
+      "role": "region",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "1e7904e48839f74d"
+    }
+  },
+  "verified": 200,
+  "filtered": [
+    "bearer",
+    "guest",
+    "cookie",
+    "forwarded",
+    "browser",
+    "wrongHost",
+    "opposite",
+    "write",
+    "override",
+    "url",
+    "read",
+    "prefix",
+    "conflict",
+    "query",
+    "host",
+    "port",
+    "user",
+    "database",
+    "account_host",
+    "uuid",
+    "release",
+    "environment",
+    "config_digest",
+    "key_sha256",
+    "broad"
+  ],
+  "rejectedWriteDelta": 0,
+  "markers": {
+    "copied": 503,
+    "wrongRegion": 503,
+    "wrongEnv": 503,
+    "old": 503,
+    "pending": 503,
+    "ok": 200,
+    "duplicate": 503
+  },
+  "rolledBack": 404,
+  "replay": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "legacyQueries": 386,
+  "newOrForeign": 0
+}
