@@ -33,7 +33,17 @@ final class RegionalSchema
         $lock = 'region:schema:'.substr(hash('sha256', $deployment->value('database')), 0, 32);
         Deployment::require((int) DB::selectOne('SELECT GET_LOCK(?, 0) AS held', [$lock])->held === 1);
         try {
-            return $this->install($deployment);
+            $modules = $deployment->modules();
+            RegionalModules::checkPlan($modules);
+            Deployment::require(! $modules || (! $deployment->stagingRecovery()
+                && $deployment->dictionary() === null
+                && DB::table('migrations')->where('migration', self::BATCH)->exists()));
+            $result = $this->install($deployment);
+            if ($modules) {
+                $result['modules'] = RegionalModules::apply($modules);
+            }
+
+            return $result;
         } finally {
             DB::selectOne('SELECT RELEASE_LOCK(?) AS released', [$lock]);
         }

@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webkul\Shop\Services\Region;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/** 在已通过身份复核的区域库中逐个加装。仅支持显式登记的迁移和依赖。 */
+final class RegionalModules
+{
+    private const PLAN = [
+        'admin.access' => [
+            '2026_12_30_000002_create_admin_region_access', [], [
+                'admin_identity_links' => ['issuer', 'subject', 'admin_id', 'status', 'auth_version', 'revoked_at'],
+                'admin_region_grants' => ['ref', 'subject', 'target_region', 'market_key', 'permissions',
+                    'grant_version', 'valid_from', 'expires_at', 'revoked_at', 'approved_by'],
+            ],
+        ],
+    ];
+
+    public static function checkPlan(array $names): void
+    {
+        $available = [];
+        foreach ($names as $name) {
+            Deployment::require(isset(self::PLAN[$name]));
+            foreach (self::PLAN[$name][1] as $dependency) {
+                Deployment::require(in_array($dependency, $available, true) || self::installed($dependency));
+            }
+            $available[] = $name;
+        }
+    }
+
+    public static function installed(string $name): bool
+    {
+        return isset(self::PLAN[$name])
+            && DB::table('migrations')->where('migration', self::PLAN[$name][0])->count() === 1;
+    }
+
+    public static function apply(array $names): array
+    {
+        Deployment::require(PHP_SAPI === 'cli' && app(RegionRuntime::class)->role === 'deploy');
+        $results = [];
+        foreach ($names as $name) {
+            [$batch, , $tables] = self::PLAN[$name];
+            $count = DB::table('migrations')->where('migration', $batch)->count();
+            Deployment::require($count <= 1);
+            if (! $count) {
+                foreach (array_keys($tables) as $table) {
+                    Deployment::require(! Schema::hasTable($table));
+                }
+                app('migrator')->run([__DIR__.'/../../Database/RegionalMigrations/'.$batch.'.php'], ['step' => true]);
+            }
+            Deployment::require(self::installed($name));
+            foreach ($tables as $table => $columns) {
+                Deployment::require(Schema::hasColumns($table, $columns));
+            }
+            $results[$name] = $count ? 'verified' : 'installed';
+        }
+
+        return $results;
+    }
+}

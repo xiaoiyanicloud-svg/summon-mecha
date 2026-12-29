@@ -27,7 +27,7 @@ try {
     if (is_file($audit)) {
         $app['events']->listen(\Illuminate\Database\Events\QueryExecuted::class, static function ($event) use ($audit): void {
             $ok = $event->connectionName === 'mysql'
-                && ! preg_match('/\b(?:region_identity|business_markets|service_areas|market_features)\b/i', $event->sql);
+                && ! preg_match('/\b(?:region_identity|business_markets|service_areas|market_features|admin_identity_links|admin_region_grants|admin_switch_tickets|admin_region_audits)\b/i', $event->sql);
             demand(file_put_contents($audit, $ok ? '.' : '!', FILE_APPEND | LOCK_EX) === 1, 'QUERY_AUDIT');
         });
     }

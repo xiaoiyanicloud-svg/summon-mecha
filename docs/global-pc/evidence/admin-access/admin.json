@@ -1,0 +1,518 @@
+{
+  "permissions": {
+    "admin.dashboard.index": "dashboard",
+    "admin.sales.orders.index": "sales.orders",
+    "admin.customers.customers.index": "customers.customers",
+    "admin.reporting.sales.index": "reporting.sales"
+  },
+  "actors": {
+    "ordinary": {
+      "network": [
+        [
+          "GET",
+          "/admin/login",
+          200
+        ],
+        [
+          "POST",
+          "/admin/login",
+          302
+        ],
+        [
+          "GET",
+          "/admin/login",
+          200
+        ],
+        [
+          "POST",
+          "/admin/login",
+          302
+        ],
+        [
+          "GET",
+          "/admin/login",
+          302
+        ],
+        [
+          "GET",
+          "/admin/dashboard",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=over-all",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=today",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=stock-threshold-products",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=total-sales",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=total-visitors",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=top-selling-products",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=top-customers",
+          200
+        ],
+        [
+          "POST",
+          "/admin/logout",
+          302
+        ],
+        [
+          "GET",
+          "/admin/login",
+          200
+        ]
+      ],
+      "refused": [
+        401,
+        401,
+        401
+      ],
+      "checks": {
+        "login": 200,
+        "customers": {
+          "status": 401,
+          "bytes": 9999,
+          "type": "text/html",
+          "download": false
+        },
+        "sales/orders": {
+          "status": 401,
+          "bytes": 9999,
+          "type": "text/html",
+          "download": false
+        },
+        "reporting/sales": {
+          "status": 401,
+          "bytes": 9999,
+          "type": "text/html",
+          "download": false
+        },
+        "dashboard": {
+          "status": 302,
+          "bytes": 382,
+          "type": "text/html",
+          "download": false
+        }
+      },
+      "menu": [
+        "/",
+        "/admin/catalog/products/edit/1",
+        "/admin/dashboard",
+        "/admin/dashboard/ops",
+        "/admin/sales/orders/view/1"
+      ],
+      "cookies": [
+        {
+          "name": "laravel_session",
+          "path": "/",
+          "sameSite": "Lax",
+          "httpOnly": true,
+          "secure": false
+        },
+        {
+          "name": "XSRF-TOKEN",
+          "path": "/",
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "secure": false
+        }
+      ],
+      "noCsrf": 419,
+      "logout": [
+        302,
+        "/admin/login"
+      ],
+      "metrics": {
+        "blocked": 0,
+        "errors": [],
+        "api": [],
+        "browser": "159.0.8154.113"
+      }
+    },
+    "all": {
+      "network": [
+        [
+          "GET",
+          "/admin/login",
+          200
+        ],
+        [
+          "POST",
+          "/admin/login",
+          302
+        ],
+        [
+          "GET",
+          "/admin/login",
+          200
+        ],
+        [
+          "POST",
+          "/admin/login",
+          302
+        ],
+        [
+          "GET",
+          "/admin/login",
+          302
+        ],
+        [
+          "GET",
+          "/admin/dashboard",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=over-all",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=today",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=stock-threshold-products",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=total-sales",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=total-visitors",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=top-selling-products",
+          200
+        ],
+        [
+          "GET",
+          "/admin/dashboard/stats?type=top-customers",
+          200
+        ],
+        [
+          "GET",
+          "/admin/customers",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "GET",
+          "/admin/datagrid/saved-filters",
+          200
+        ],
+        [
+          "GET",
+          "/admin/customers",
+          200
+        ],
+        [
+          "GET",
+          "/admin/datagrid/saved-filters",
+          200
+        ],
+        [
+          "GET",
+          "/admin/sales/orders",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "GET",
+          "/admin/datagrid/saved-filters",
+          200
+        ],
+        [
+          "GET",
+          "/admin/sales/orders",
+          200
+        ],
+        [
+          "GET",
+          "/admin/datagrid/saved-filters",
+          200
+        ],
+        [
+          "GET",
+          "/admin/catalog/products",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "GET",
+          "/admin/datagrid/saved-filters",
+          200
+        ],
+        [
+          "GET",
+          "/admin/catalog/products",
+          200
+        ],
+        [
+          "GET",
+          "/admin/datagrid/saved-filters",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=total-sales",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=purchase-funnel",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=abandoned-carts",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=total-orders",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=average-sales",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=tax-collected",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=shipping-collected",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=refunds",
+          200
+        ],
+        [
+          "GET",
+          "/admin/reporting/sales/stats?type=top-payment-methods",
+          200
+        ],
+        [
+          "GET",
+          "/admin/account",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "POST",
+          "/admin/account",
+          302
+        ],
+        [
+          "GET",
+          "/admin/account",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "GET",
+          "/admin/account",
+          200
+        ],
+        [
+          "GET",
+          "/admin/get-notifications",
+          200
+        ],
+        [
+          "POST",
+          "/admin/logout",
+          302
+        ],
+        [
+          "GET",
+          "/admin/login",
+          200
+        ]
+      ],
+      "refused": [],
+      "checks": {
+        "login": 200,
+        "customers": 200,
+        "sales/orders": 200,
+        "catalog/products": 200,
+        "reporting/sales": 200,
+        "customers?pagination[page]=1&pagination[per_page]=10": {
+          "status": 200,
+          "bytes": 4822,
+          "type": "application/json",
+          "download": false,
+          "keys": [
+            "actions",
+            "columns",
+            "id",
+            "mass_actions",
+            "meta",
+            "records"
+          ]
+        },
+        "reporting/sales/stats?type=total-sales&start=2026-12-01&end=2026-12-30&period=day": {
+          "status": 200,
+          "bytes": 2573,
+          "type": "application/json",
+          "download": false,
+          "keys": [
+            "date_range",
+            "statistics"
+          ]
+        },
+        "reporting/sales/export?type=total-sales&start=2026-12-01&end=2026-12-30&period=day&format=csv": {
+          "status": 200,
+          "bytes": 809,
+          "type": "text/csv",
+          "download": true,
+          "sha256": "57f44583f9edc2960b2ead98eb03ba9a5717c8df89aaa663364d58aed5beb64f"
+        },
+        "account": 200,
+        "dashboard": {
+          "status": 302,
+          "bytes": 382,
+          "type": "text/html",
+          "download": false
+        }
+      },
+      "menu": [
+        "/",
+        "/admin/after-sales",
+        "/admin/alerts",
+        "/admin/catalog/content-security",
+        "/admin/catalog/ecosystem-ops",
+        "/admin/catalog/ecosystem-publishing",
+        "/admin/catalog/products",
+        "/admin/catalog/products/edit/1",
+        "/admin/catalog/skill-reports",
+        "/admin/catalog/skill-reviews",
+        "/admin/catalog/skills",
+        "/admin/catalog/skills/import",
+        "/admin/cms",
+        "/admin/configuration",
+        "/admin/customers",
+        "/admin/customers/cooperations",
+        "/admin/customers/developer-invites",
+        "/admin/customers/developers",
+        "/admin/customers/incidents",
+        "/admin/customers/tickets",
+        "/admin/dashboard",
+        "/admin/dashboard/ops",
+        "/admin/invoices",
+        "/admin/marketing/promotions/catalog-rules",
+        "/admin/reporting/sales",
+        "/admin/sales/orders",
+        "/admin/sales/orders/view/1",
+        "/admin/settings/compliance"
+      ],
+      "cookies": [
+        {
+          "name": "laravel_session",
+          "path": "/",
+          "sameSite": "Lax",
+          "httpOnly": true,
+          "secure": false
+        },
+        {
+          "name": "XSRF-TOKEN",
+          "path": "/",
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "secure": false
+        }
+      ],
+      "noCsrf": 419,
+      "logout": [
+        302,
+        "/admin/login"
+      ],
+      "metrics": {
+        "blocked": 0,
+        "errors": [],
+        "api": [],
+        "browser": "159.0.8154.113"
+      }
+    }
+  },
+  "failures": [],
+  "guest": [
+    302,
+    "/admin/login"
+  ],
+  "edited": 1
+}

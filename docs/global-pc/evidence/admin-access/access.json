@@ -1,0 +1,151 @@
+{
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "plan": {
+    "admin.access": "installed"
+  },
+  "repeat": {
+    "admin.access": "verified"
+  },
+  "closedQueries": 386,
+  "wrongRegion": [
+    503,
+    200
+  ],
+  "wrongUser": [
+    503,
+    200
+  ],
+  "foreignWrites": 0,
+  "delta": [],
+  "seed": {
+    "ok": true,
+    "version": 7,
+    "grants": 4
+  },
+  "guest": "ACTION_DENIED",
+  "context": {
+    "current": "CN",
+    "allowed_regions": [
+      "CN",
+      "INTL"
+    ],
+    "markets": {
+      "CN": [
+        "test-cn"
+      ],
+      "INTL": [
+        "test-a"
+      ]
+    },
+    "actions": {
+      "CN": {
+        "test-cn": [
+          "regional.enter",
+          "regional.switch"
+        ]
+      },
+      "INTL": {
+        "test-a": [
+          "regional.enter",
+          "regional.switch"
+        ]
+      }
+    },
+    "grant_version": 7
+  },
+  "viewports": [
+    {
+      "width": 1440,
+      "overflow": 0,
+      "panel": [
+        1056,
+        248
+      ]
+    },
+    {
+      "width": 1024,
+      "overflow": 0,
+      "panel": [
+        640,
+        248
+      ]
+    },
+    {
+      "width": 720,
+      "overflow": 0,
+      "panel": [
+        336,
+        248
+      ]
+    },
+    {
+      "width": 375,
+      "overflow": 0,
+      "panel": [
+        63.09375,
+        248
+      ]
+    }
+  ],
+  "revoked": {
+    "ok": true,
+    "version": 8,
+    "grants": 4
+  },
+  "unlinked": "ACTION_DENIED",
+  "extraCalls": 0,
+  "browser": "159.0.8154.113",
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "rollbackQueries": 193,
+  "foreignOrNewWhenClosed": 0
+}

@@ -51,6 +51,19 @@ final readonly class Deployment
         return $this->pin[$key];
     }
 
+    public function modules(): array
+    {
+        self::require($this->value('role') === 'deploy');
+        $names = $this->pin['modules'] ?? [];
+        self::require(is_array($names) && array_is_list($names));
+        foreach ($names as $name) {
+            self::require(is_string($name));
+        }
+        self::require(count(array_unique($names)) === count($names));
+
+        return $names;
+    }
+
     public function dictionary(): ?array
     {
         self::require($this->pin['role'] === 'deploy');

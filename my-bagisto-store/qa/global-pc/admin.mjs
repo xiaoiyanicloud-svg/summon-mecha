@@ -11,9 +11,9 @@ import { pest } from './pest.mjs'
 export const suites = ['Dashboard/DashboardTest', 'Settings/RoleTest', 'Reporting/SalesReportTest',
   'Customers/CustomersTest', 'Sales/OrdersTest'].map(x => 'Admin/tests/Feature/' + x + '.php')
 
-export async function captureAdmin(t, output, { seed = true } = {}) {
-  const password = 'Qa9!' + randomBytes(12).toString('hex')
-  const data = php(t, 'app', 'admin.php', [], { password })
+export async function captureAdmin(t, output, { seed = true, installed = false,
+  password = 'Qa9!' + randomBytes(12).toString('hex'), profile = null } = {}) {
+  const data = php(t, 'app', 'admin.php', [], installed ? {} : { password })
   assert.equal(data.actors, 2)
   assert.match(data.prefix, /^[a-zA-Z0-9_-]+$/)
   if (seed) {
@@ -72,6 +72,11 @@ export async function captureAdmin(t, output, { seed = true } = {}) {
               check(await login(password) === 302, actor + '-session')
               await page.waitForURL(base + '/dashboard', { waitUntil: 'networkidle', timeout: 45000 })
               await snap('dashboard')
+              check(await page.locator('[data-admin-regions]').count() === 0, actor + '-no-switch')
+              if (profile) {
+                const direct = await context.request.get(base + '/regional/v1/contexts', { maxRedirects: 0 })
+                check(direct.status() === 403 && (await direct.json()).error?.code === 'ACTION_DENIED', actor + '-no-context')
+              }
               result.menu = await page.locator('a[href]').evaluateAll(links => Array.from(new Set(links
                 .filter(a => a.getBoundingClientRect().width > 0 && a.origin === location.origin)
                 .map(a => a.pathname))).sort())
@@ -159,7 +164,7 @@ export async function captureAdmin(t, output, { seed = true } = {}) {
       }
       console.log(actor, result.error || result.checks, result.network.filter(x => x[2] >= 400).slice(0, 4))
     }
-  })
+  }, profile)
   const after = php(t, 'app', 'admin.php')
   report.edited = after.edited
   check(after.edited === 1, 'edit-db')

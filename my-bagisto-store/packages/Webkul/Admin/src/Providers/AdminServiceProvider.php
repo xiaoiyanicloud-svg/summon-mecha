@@ -22,6 +22,19 @@ class AdminServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (\Webkul\Admin\Services\Regional\AdminInstallation::enabled()) {
+            $group = $this->app['router']->getMiddlewareGroups()['web'] ?? [];
+            $session = array_search(\Illuminate\Session\Middleware\StartSession::class, $group, true);
+            if ($session !== false) {
+                $group[$session] = \Webkul\Admin\Http\Middleware\RegionalApiSession::class;
+                $group[] = PreventRequestsDuringMaintenance::class;
+                Route::middleware($group)
+                    ->prefix(config('app.admin_url').'/regional/v1')
+                    ->name('admin.regional.')
+                    ->group(__DIR__.'/../Routes/regional.php');
+            }
+        }
+
         Route::middleware(['web', PreventRequestsDuringMaintenance::class])->group(__DIR__.'/../Routes/web.php');
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'admin');

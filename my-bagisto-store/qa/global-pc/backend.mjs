@@ -60,10 +60,16 @@ export function php(t, role, script, params = [], input = {}) {
   return report
 }
 
-export async function withHttp(t, work) {
+export async function withHttp(t, work, adminProfile = null) {
   const port = await reservePort()
   const site = 'http://127.0.0.1:' + port
   const { args, options } = runtime(t, 'app')
+  if (adminProfile) {
+    assert.equal(t.region, 'cn')
+    assert.equal(adminProfile.region, 'CN')
+    options.env.PC_ADMIN_REGION_SWITCH = 'true'
+    options.env.PC_ADMIN_DEPLOYMENT = JSON.stringify({ ...adminProfile, origin: site })
+  }
   const server = spawn('php', [...args, '-S', '127.0.0.1:' + port, '-t', 'public', path.join(here, 'router.php')],
     { ...options, stdio: ['ignore', 'ignore', 'pipe'] })
   server.stderr.resume()

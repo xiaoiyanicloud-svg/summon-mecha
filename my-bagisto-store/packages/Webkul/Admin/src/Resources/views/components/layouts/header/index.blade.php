@@ -1,9 +1,11 @@
 @php
     $admin = auth()->guard('admin')->user();
+    $regionalContext = config('admin.region_switch') === true
+        ? \Webkul\Admin\Services\Regional\AdminAccess::header(request()) : null;
 @endphp
 
 <header class="sticky top-0 z-[10001] flex items-center justify-between border-b bg-white px-2 py-2 dark:border-gray-800 dark:bg-gray-900 sm:px-4 sm:py-2.5">
-    <div class="flex items-center gap-1 sm:gap-1.5">
+    <div class="flex items-center gap-1 sm:gap-1.5"@if ($regionalContext) style="min-width:0"@endif>
         <!-- Hamburger Menu -->
         <i
             class="icon-menu cursor-pointer rounded-md p-1.5 text-xl hover:bg-gray-100 dark:hover:bg-gray-950 lg:hidden sm:text-2xl"
@@ -12,7 +14,7 @@
         </i>
 
         <!-- Logo -->
-        <a href="{{ route('admin.dashboard.index') }}" class="flex-shrink-0">
+        <a href="{{ route('admin.dashboard.index') }}" class="flex-shrink-0"@if ($regionalContext) style="max-width:min(216px,34vw)"@endif>
             @if ($logo = core()->getConfigData('general.design.admin_logo.logo_image'))
                 <img
                     class="h-8 w-auto sm:h-10"
@@ -30,7 +32,7 @@
         </a>
 
         <!-- Mega Search Bar Vue Component -->
-        <v-mega-search class="hidden sm:block">
+        <v-mega-search class="hidden sm:block"@if ($regionalContext) style="min-width:0;max-width:clamp(84px,100vw - 565px,525px)"@endif>
             <div class="relative flex w-[200px] items-center sm:w-[300px] md:w-[400px] lg:w-[525px] xl:max-w-[525px] ltr:ml-2 rtl:mr-2 sm:ltr:ml-2.5 sm:rtl:mr-2.5">
                 <i class="icon-search absolute top-1.5 flex items-center text-xl ltr:left-2 rtl:right-2 sm:text-2xl sm:ltr:left-3 sm:rtl:right-3"></i>
 
@@ -43,7 +45,11 @@
         </v-mega-search>
     </div>
 
-    <div class="flex items-center gap-1 sm:gap-2.5">
+    <div class="flex items-center gap-1 sm:gap-2.5"@if ($regionalContext) style="flex:none"@endif>
+        @if ($regionalContext)
+            @include('admin::components.layouts.header.region', ['context' => $regionalContext])
+        @endif
+
         <!-- Dark mode Switcher -->
         <v-dark>
             <div class="flex">
