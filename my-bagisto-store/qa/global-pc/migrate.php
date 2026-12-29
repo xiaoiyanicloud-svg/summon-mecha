@@ -28,23 +28,30 @@ try {
     $duration = (int) ((hrtime(true) - $start) / 1e6);
     verifyApp();
     $step = 'seed';
-    // 仅补全空实例所需的旧框架基础字典，不载入默认管理员、商品、演示订单或客户。
-    $params = ['default_locale' => 'zh_CN', 'allowed_locales' => ['zh_CN', 'en'],
-        'default_currency' => 'CNY', 'allowed_currencies' => ['CNY']];
-    $seeders = [
-        Seeders\Attribute\DatabaseSeeder::class, Seeders\Category\DatabaseSeeder::class,
-        Seeders\Core\DatabaseSeeder::class, Seeders\Customer\CustomerGroupTableSeeder::class,
-        Seeders\Inventory\InventorySourceTableSeeder::class, Seeders\User\RolesTableSeeder::class,
-    ];
-    foreach (['customers', 'orders', 'admins', 'products', 'channels'] as $table) {
-        demand(! DB::table($table)->exists(), 'PREEXISTING_DATA');
+    $mode = $argv[1] ?? 'legacy';
+    demand(in_array($mode, ['legacy', 'structure'], true), 'MODE');
+    if ($mode === 'legacy') {
+        // 仅补全空实例所需的旧框架基础字典，不载入默认管理员、商品、演示订单或客户。
+        $params = ['default_locale' => 'zh_CN', 'allowed_locales' => ['zh_CN', 'en'],
+            'default_currency' => 'CNY', 'allowed_currencies' => ['CNY']];
+        $seeders = [
+            Seeders\Attribute\DatabaseSeeder::class, Seeders\Category\DatabaseSeeder::class,
+            Seeders\Core\DatabaseSeeder::class, Seeders\Customer\CustomerGroupTableSeeder::class,
+            Seeders\Inventory\InventorySourceTableSeeder::class, Seeders\User\RolesTableSeeder::class,
+        ];
+        foreach (['customers', 'orders', 'admins', 'products', 'channels'] as $table) {
+            demand(! DB::table($table)->exists(), 'PREEXISTING_DATA');
+        }
+        foreach ($seeders as $class) {
+            $step = class_basename($class);
+            (new $class)->setContainer($app)->run($params);
+        }
+        $step = 'verify';
+        demand(DB::table('channels')->count() === 1 && DB::table('currencies')->value('code') === 'CNY', 'NO_CHANNEL');
+    } else {
+        demand(! DB::table('channels')->exists() && ! DB::table('products')->exists()
+            && ! DB::table('customers')->exists(), 'STRUCTURE_EMPTY');
     }
-    foreach ($seeders as $class) {
-        $step = class_basename($class);
-        (new $class)->setContainer($app)->run($params);
-    }
-    $step = 'verify';
-    demand(DB::table('channels')->count() === 1 && DB::table('currencies')->value('code') === 'CNY', 'NO_CHANNEL');
     demand(DB::table('orders')->count() === 0 && DB::table('admins')->count() === 0, 'ESTABLISHED_DATA');
     // 按旧安装器约定在测试副本标注框架基础结构就绪，保留无 .env 的运行边界。
     demand(file_put_contents(storage_path('installed'), 'QA ONLY', LOCK_EX) !== false, 'INSTALLED_MARKER');

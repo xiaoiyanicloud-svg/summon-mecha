@@ -23,7 +23,7 @@ final readonly class Deployment
             self::require(is_string($pin[$field] ?? null) && $pin[$field] !== '');
         }
         self::require(in_array($pin['region'], ['CN', 'INTL'], true)
-            && in_array($pin['role'], ['http', 'worker', 'schedule', 'import', 'export', 'report'], true)
+            && in_array($pin['role'], ['http', 'worker', 'schedule', 'import', 'export', 'report', 'deploy'], true)
             && is_int($pin['port'] ?? null) && $pin['port'] > 0 && $pin['port'] <= 65535
             && strtolower($pin['user']) !== 'root' && strtolower($pin['host']) !== 'localhost'
             && preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/D', $pin['uuid'])
@@ -49,6 +49,17 @@ final readonly class Deployment
     public function value(string $key): string
     {
         return $this->pin[$key];
+    }
+
+    public function dictionary(): ?array
+    {
+        self::require($this->pin['role'] === 'deploy');
+        $settings = $this->pin['dictionary'] ?? null;
+        if ($settings !== null) {
+            self::require(is_array($settings));
+        }
+
+        return $settings;
     }
 
     public function customerHost(): string
@@ -131,6 +142,10 @@ final readonly class Deployment
         self::require($row['db'] === $p['database'] && $row['account'] === $p['user'].'@'.$p['account_host']
             && $row['uuid'] === $p['uuid'] && (int) $row['port'] === $p['port']);
         $this->verifyPrivileges($pdo);
+        if ($p['role'] === 'deploy') {
+            return;
+        }
+        RegionalSchema::checkVersion($pdo, $p['schema_rev']);
         $rows = $pdo->query('SELECT id, region, instance_tag, environment, schema_rev, verified_at
             FROM region_identity LIMIT 2')->fetchAll(PDO::FETCH_ASSOC);
         self::require(count($rows) === 1 && (int) $rows[0]['id'] === 1 && $rows[0]['verified_at'] !== null
@@ -143,6 +158,8 @@ final readonly class Deployment
         $local = $this->pin['database'];
         $quote = chr(96);
         $scope = $quote.str_replace('_', '\\_', $local).$quote.'.*';
+        $installer = $this->pin['role'] === 'deploy';
+        $approved = false;
         foreach ($pdo->query('SHOW GRANTS')->fetchAll(PDO::FETCH_COLUMN) as $grant) {
             self::require(! str_contains($grant, 'WITH GRANT OPTION'));
             if (str_starts_with($grant, 'GRANT USAGE ON *.* TO ')) {
@@ -150,9 +167,17 @@ final readonly class Deployment
             }
             self::require((bool) preg_match('/^GRANT ([A-Z, ]+) ON (\S+) TO /', $grant, $parts));
             if ($parts[2] === $scope) {
-                self::require($parts[1] === 'SELECT');
+                $actual = explode(', ', $parts[1]);
+                $expected = $installer
+                    ? ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE', 'ALTER', 'INDEX', 'REFERENCES', 'TRIGGER']
+                    : ['SELECT'];
+                sort($actual);
+                sort($expected);
+                self::require($actual === $expected);
+                $approved = true;
                 continue;
             }
+            self::require(! $installer);
             $prefix = $quote.$local.$quote.'.';
             self::require(str_starts_with($parts[2], $prefix)
                 && ! array_diff(explode(', ', $parts[1]), ['SELECT', 'INSERT', 'UPDATE', 'DELETE']));
@@ -160,5 +185,6 @@ final readonly class Deployment
             self::require((bool) preg_match('/^[a-z0-9_]+$/D', $table)
                 && ($table !== 'region_identity' || $parts[1] === 'SELECT'));
         }
+        self::require(! $installer || $approved);
     }
 }

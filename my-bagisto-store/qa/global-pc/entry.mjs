@@ -6,14 +6,14 @@ import { withLab, probe } from './lab.mjs'
 import { preparePair } from './pair.mjs'
 import { php } from './backend.mjs'
 import { prepareLegacy } from './profile.mjs'
-import { legacy, registration, local, withRegion } from './regional.mjs'
+import { deploy, legacy, registration, local, withRegion } from './regional.mjs'
 import { mobile } from './mobile.mjs'
 import { compareMobile } from './compare-mobile.mjs'
 
-const map = { cn: ['test-cn'], intl: ['test-a', 'test-b'] }
+export const map = { cn: ['test-cn'], intl: ['test-a', 'test-b'] }
 export const host = t => 'pc-' + t.region + '.example.invalid'
 
-async function boundary(t, port, origin, refs) {
+export async function boundary(t, port, origin, refs) {
   const [code, other] = map[t.region]
   const prefix = '/pc-api/v1/' + code
   const report = {}
@@ -103,7 +103,7 @@ export async function entries({ source, output, manifest, full, website }) {
   console.log('evidence', path.basename(dir))
   await withLab(async pair => {
     const [cn, intl] = pair
-    const schemas = await preparePair(pair, source, manifest)
+    const schemas = await preparePair(pair, source, manifest, ['intl'])
     console.log('schemas', schemas.map(s => s.migrations))
     const audit = path.join(cn.app, 'storage/framework/qa-legacy-queries')
     fs.writeFileSync(audit, '', { flag: 'wx' })
@@ -122,7 +122,8 @@ export async function entries({ source, output, manifest, full, website }) {
     report.closed = await legacy(cn, fixture)
     const refs = {}
     for (const t of pair) {
-      php(t, 'schema', 'region-fixture.php', ['create'])
+      const dictionary = t === intl ? { locales: ['en', 'ja', 'zh_CN'], currencies: ['USD', 'JPY'] } : null
+      assert.equal(deploy(t, registration(t).pin, dictionary).applied, true)
       refs[t.region] = php(t, 'schema', 'entry-fixture.php').refs
     }
     const run = async (origin, through) => {

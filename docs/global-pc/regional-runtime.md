@@ -11,7 +11,7 @@
 
 | 部署登记字段 | 约束 |
 | --- | --- |
-| region、environment、release、role | CN 或 INTL、应用环境、构建版本、用途 http / worker / schedule / import / export / report。与独立进程绑定值逐一相等 |
+| region、environment、release、role | CN 或 INTL、应用环境、构建版本、用途 http / worker / schedule / import / export / report，另设仅用于受控迁移的 deploy。与独立进程绑定值逐一相等 |
 | host、port、database、user、account_host | TCP 地址、整数端口、库名、登录名和 MySQL 授权主体的主机部分。均取本区登记。禁止 root、通配账号地址、命名管道、动态 DB_URL 参数和读写重定向 |
 | uuid、schema_rev | 本次获准实例的 @@server_uuid 和已完成验证的迁移版本。空标记、未复核、恢复到其他实例或存在多条均不接流 |
 | key_sha256、config_digest | 对部署注入的 APP_KEY 完整字符串取 SHA-256 小写十六进制。配置无缓存用 uncached，有缓存使用本区构建文件准确字节的 SHA-256。暂拒绝路由缓存。整个制品和缓存以只读方式挂载 |
@@ -27,9 +27,10 @@
 node preflight.test.mjs
 node outbound.test.mjs W
 node identity.mjs B 证据父目录
+node schema.mjs B 证据父目录
 ```
 
-identity.mjs 本次新增只读 region 测试角色，旧 app 和 schema 权限断言保持不变。日志仅保留拒绝类别、指纹、数量和 HTTP 状态。复跑本卡使用本卡源代码，后续正式迁移出现后应使用对应版本迁移守卫。遇到无法核实的实例、权限、缓存或回收条件时停止，不修改真实环境以迁就测试。
+从 P01-B.1 开始使用[独立区域迁移](./regional-schema.md)与 deploy 角色，业务探针使用只读 region 角色，旧 app 和 schema 权限断言保持不变。日志仅保留拒绝类别、指纹、数量和 HTTP 状态。遇到无法核实的实例、权限、缓存或回收条件时停止，不修改真实环境以迁就测试。
 
 ## 回退
 

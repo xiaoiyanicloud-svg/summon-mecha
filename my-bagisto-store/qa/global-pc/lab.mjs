@@ -2,8 +2,9 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import {
   existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
-  rmSync, unlinkSync, writeFileSync
+  unlinkSync, writeFileSync
 } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
@@ -88,6 +89,7 @@ function bootstrap(t) {
   ]
   for (const [role, privileges] of [
     ['region', 'SELECT'],
+    ['deploy', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, TRIGGER'],
     ['app', 'SELECT, INSERT, UPDATE, DELETE'],
     ['schema', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES'],
     ['stop', 'SHUTDOWN']
@@ -105,7 +107,7 @@ function bootstrap(t) {
 }
 
 export function phpEnv(t, role = 'app') {
-  requireFact(['app', 'schema', 'region'].includes(role), 'ROLE')
+  requireFact(['app', 'schema', 'region', 'deploy'].includes(role), 'ROLE')
   const { name, password } = t.accounts[role]
   const { region, port, uuid, pid, root, batch, serverId } = t
   return {
@@ -197,6 +199,7 @@ export async function withLab(work) {
     requireFact(identities[0].fingerprint !== identities[1].fingerprint, 'INSTANCE_ALIAS')
     for (const t of pair) requireFact(probe(t, phpEnv(t, 'schema')).ok, 'SCHEMA_ID')
     for (const t of pair) requireFact(probe(t, phpEnv(t, 'region')).ok, 'REGION_ID')
+    for (const t of pair) requireFact(probe(t, phpEnv(t, 'deploy')).ok, 'DEPLOY_ID')
     return await work(pair)
   } finally {
     const status = await Promise.allSettled(pair.map(stop))
@@ -207,7 +210,7 @@ export async function withLab(work) {
     requireFact(status.every(s => s.status === 'fulfilled'), 'STOP_FAILED')
     requireFact(realpathSync(root) === root && dirname(root) === temp && basename(root).startsWith('summon-pc-')
       && !lstatSync(root).isSymbolicLink() && readFileSync(join(root, '.batch'), 'utf8') === batch, 'CLEANUP_SCOPE')
-    rmSync(root, { recursive: true, maxRetries: 4 })
+    await rm(root, { recursive: true, maxRetries: 4 })
     requireFact(pair.every(t => !t.verified || t.cleanStop), 'UNCLEAN_SHUTDOWN')
   }
 }

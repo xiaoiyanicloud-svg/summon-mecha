@@ -39,7 +39,7 @@ export function registration(t) {
   const region = t.region.toUpperCase()
   runtime(t, 'region')
   return { token, pin: {
-    region, environment: 'testing', release: 'qa-release', schema_rev: 'qa-1', role: 'http',
+    region, environment: 'testing', release: 'qa-release', schema_rev: 'pc-1', role: 'http',
     host: '127.0.0.1', database, port: t.port, uuid: t.uuid, user: t.accounts.region.name,
     account_host: '127.0.0.1', key_sha256: sha(t.appKey), ops_host: host, config_digest: 'uncached',
     probe_sha256: sha('ops:readiness:' + region + ':' + host + ':' + token)
@@ -53,6 +53,23 @@ export function regionalRuntime(t, pin, role = 'http', account = 'region', enabl
     PC_REGION: t.region.toUpperCase(), PC_RELEASE: 'qa-release', PC_DEPLOYMENT: JSON.stringify(pin)
   })
   return run
+}
+
+export function deploy(t, pin, dictionary = null, expectFailure = false) {
+  const { args, options } = regionalRuntime(t, {
+    ...pin, role: 'deploy', user: t.accounts.deploy.name, dictionary
+  }, 'deploy', 'deploy')
+  const proc = spawnSync('php', [...args, path.join(here, 'deploy.php')], {
+    ...options, timeout: 120000, maxBuffer: 1024 * 1024
+  })
+  let result
+  try { result = JSON.parse(proc.stdout) } catch { throw new Error('DEPLOY_FORMAT ' + proc.status) }
+  if (expectFailure) {
+    assert.ok(proc.status === 1 && !result.ok && result.refused === 'REGION_UNAVAILABLE', 'wrong failure')
+    return result.refused
+  }
+  if (proc.status !== 0 || !result.ok) throw new Error('DEPLOY ' + JSON.stringify(result))
+  return result
 }
 
 export function regionCli(t, pin, script, params, account = 'region', input = {}) {

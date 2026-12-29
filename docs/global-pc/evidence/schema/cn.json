@@ -1,0 +1,196 @@
+{
+  "from": "existing",
+  "legacy": [],
+  "before": {
+    "ok": true,
+    "counts": {
+      "admins": 2,
+      "customers": 1,
+      "roles": 2,
+      "orders": 1,
+      "order_payment": 1,
+      "products": 1,
+      "product_inventories": 1,
+      "inventory_sources": 1,
+      "channels": 1,
+      "channel_inventory_sources": 1,
+      "currencies": 1,
+      "locales": 2,
+      "payment_transaction": 0,
+      "personal_access_tokens": 0,
+      "device_binding": 0,
+      "merchant_profiles": 0,
+      "skill_entitlements": 0,
+      "marketing_events": 1,
+      "core_config": 15
+    },
+    "digest": "79fa9782df0577941f2fab16a3515ce092d857cc43cc339ccb67bc7a10a7e878"
+  },
+  "missing": 503,
+  "wrong": "REGION_UNAVAILABLE",
+  "plan": "REGION_UNAVAILABLE",
+  "install": {
+    "ok": true,
+    "identity": {
+      "region": "cn",
+      "role": "deploy",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "6888318e4010ec42"
+    },
+    "revision": "pc-1",
+    "baseline": 285,
+    "applied": true,
+    "dictionary": false
+  },
+  "durationMs": 1408,
+  "ready": 200,
+  "repeat": {
+    "ok": true,
+    "identity": {
+      "region": "cn",
+      "role": "deploy",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "6888318e4010ec42"
+    },
+    "revision": "pc-1",
+    "baseline": 285,
+    "applied": false,
+    "dictionary": false
+  },
+  "after": {
+    "ok": true,
+    "counts": {
+      "admins": 2,
+      "customers": 1,
+      "roles": 2,
+      "orders": 1,
+      "order_payment": 1,
+      "products": 1,
+      "product_inventories": 1,
+      "inventory_sources": 1,
+      "channels": 1,
+      "channel_inventory_sources": 1,
+      "currencies": 1,
+      "locales": 2,
+      "payment_transaction": 0,
+      "personal_access_tokens": 0,
+      "device_binding": 0,
+      "merchant_profiles": 0,
+      "skill_entitlements": 0,
+      "marketing_events": 1,
+      "core_config": 15
+    },
+    "digest": "79fa9782df0577941f2fab16a3515ce092d857cc43cc339ccb67bc7a10a7e878",
+    "indices": [
+      [
+        "business_markets",
+        "business_markets_channel_id_foreign",
+        1,
+        "channel_id"
+      ],
+      [
+        "business_markets",
+        "business_markets_code_unique",
+        0,
+        "code"
+      ],
+      [
+        "business_markets",
+        "business_markets_ref_unique",
+        0,
+        "ref"
+      ],
+      [
+        "business_markets",
+        "business_markets_status_country_index",
+        1,
+        "status,country"
+      ],
+      [
+        "business_markets",
+        "PRIMARY",
+        0,
+        "id"
+      ],
+      [
+        "market_features",
+        "market_features_changed_by_foreign",
+        1,
+        "changed_by"
+      ],
+      [
+        "market_features",
+        "pc_market_feature_scope",
+        0,
+        "market_id,area_key,entry,flow,feature"
+      ],
+      [
+        "market_features",
+        "PRIMARY",
+        0,
+        "id"
+      ],
+      [
+        "region_identity",
+        "PRIMARY",
+        0,
+        "id"
+      ],
+      [
+        "service_areas",
+        "PRIMARY",
+        0,
+        "id"
+      ],
+      [
+        "service_areas",
+        "service_areas_market_id_area_code_mode_unique",
+        0,
+        "market_id,area_code,mode"
+      ],
+      [
+        "service_areas",
+        "service_areas_market_id_status_city_code_index",
+        1,
+        "market_id,status,city_code"
+      ],
+      [
+        "service_areas",
+        "service_areas_ref_unique",
+        0,
+        "ref"
+      ]
+    ],
+    "foreignKeys": 313,
+    "orphanRelations": [],
+    "identityProtected": [
+      "extra",
+      "overwrite"
+    ]
+  },
+  "updated": [],
+  "additions": {
+    "business_markets": [
+      15,
+      6,
+      "18b39c38c4e1bad8acc31c0dababde17e0ae45fb742856276e3604f101690f97"
+    ],
+    "market_features": [
+      14,
+      7,
+      "5ff0dad71e8966d80060acea3d7bf3f97bb2b276c7a4c4f6d844f684ba64a7fa"
+    ],
+    "region_identity": [
+      6,
+      1,
+      "357cd7d009a749425f5b292416445696846785dd225b342eea9b08ae495ea078"
+    ],
+    "service_areas": [
+      15,
+      8,
+      "49fa2499aa5e90fc2484a11604214eba5f19c0566b4ccbc4f41ecd6e5859b2ef"
+    ]
+  }
+}
