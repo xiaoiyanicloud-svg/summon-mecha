@@ -105,7 +105,7 @@ final class MarketCalendar
             ->orderByDesc('version')->sharedLock()->first();
     }
 
-    private static function members(object $market, object $source): array
+    public static function members(object $market, object $source): array
     {
         $record = self::latest($market, $source);
         Guard::check($record !== null, 409, 'SCHEDULE_MISSING');

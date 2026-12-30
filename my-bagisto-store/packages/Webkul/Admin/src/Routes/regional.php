@@ -21,6 +21,7 @@ use Webkul\Admin\Http\Controllers\Regional\RefundController;
 use Webkul\Admin\Http\Controllers\Regional\FulfillmentController;
 use Webkul\Admin\Http\Controllers\Regional\SettlementController;
 use Webkul\Admin\Http\Controllers\Regional\ProposalController;
+use Webkul\Admin\Http\Controllers\Regional\CommitmentController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -99,6 +100,12 @@ Route::post('requests/{ref}/proposal-review', [ProposalController::class, 'desig
 Route::post('requests/{ref}/quotes', [ProposalController::class, 'draft'])->whereUuid('ref')->name('scene.quotes');
 Route::post('requests/{ref}/quote-transition', [ProposalController::class, 'transition'])->whereUuid('ref')->name('scene.quote-transition');
 Route::post('requests/{ref}/quote-review', [ProposalController::class, 'quoteReview'])->whereUuid('ref')->name('scene.quote-review');
+Route::get('quotes', [CommitmentController::class, 'read'])->name('scene.commitments');
+Route::get('quotes/{ref}', [CommitmentController::class, 'read'])->whereUuid('ref')->name('scene.commitment');
+Route::post('quotes/{ref}/holds', [CommitmentController::class, 'hold'])->whereUuid('ref')->name('scene.commitments.hold');
+Route::post('quotes/{ref}/release', [CommitmentController::class, 'release'])->whereUuid('ref')->name('scene.commitments.release');
+Route::post('quotes/{ref}/commercial-record', [CommitmentController::class, 'record'])->whereUuid('ref')->name('scene.commitments.record');
+Route::post('quotes/{ref}/commercial-review', [CommitmentController::class, 'review'])->whereUuid('ref')->name('scene.commitments.review');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

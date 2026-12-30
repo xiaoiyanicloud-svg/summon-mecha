@@ -103,6 +103,12 @@ final class AdminHttp
         'POST regional/v1/requests/{ref}/quotes' => 'scene.quotes',
         'POST regional/v1/requests/{ref}/quote-transition' => 'scene.quote-transition',
         'POST regional/v1/requests/{ref}/quote-review' => 'scene.quote-review',
+        'GET regional/v1/quotes' => 'scene.commitments',
+        'GET regional/v1/quotes/{ref}' => 'scene.commitment',
+        'POST regional/v1/quotes/{ref}/holds' => 'scene.commitments.hold',
+        'POST regional/v1/quotes/{ref}/release' => 'scene.commitments.release',
+        'POST regional/v1/quotes/{ref}/commercial-record' => 'scene.commitments.record',
+        'POST regional/v1/quotes/{ref}/commercial-review' => 'scene.commitments.review',
         'GET regional/v1/audits' => 'audits',
     ];
 

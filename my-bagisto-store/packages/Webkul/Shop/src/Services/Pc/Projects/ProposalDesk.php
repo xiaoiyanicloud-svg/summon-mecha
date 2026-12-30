@@ -31,7 +31,7 @@ final class ProposalDesk
     public static function designOrReview(AdminAccess $actor, object $market, string $ref, array $input, bool $review): array
     {
         [$scope, $row] = ProjectScope::request($market, $ref, null, true);
-        $p = ProjectScope::policy($market, $scope);
+        $p = ProjectScope::policy($market, $scope, 'quote', $actor);
         Guard::check($row->row_version === ($input['version'] ?? null), 409, 'VERSION_CONFLICT');
         if ($review) {
             Shape::fields($input, ['version', 'proposal_ref', 'proposal_version', 'decision', 'reason']);
@@ -76,7 +76,7 @@ final class ProposalDesk
         Shape::valid(Shape::uuid($input['approved_proposal_ref']) && is_array($input['price_refs'])
             && array_is_list($input['price_refs']) && is_array($input['schedule']));
         [$scope, $row] = ProjectScope::request($market, $ref, null, true);
-        $p = ProjectScope::policy($market, $scope);
+        $p = ProjectScope::policy($market, $scope, 'quote', $actor);
         $plan = self::proposal($scope, $row, $input['approved_proposal_ref']);
         $design = self::design($p, $scope, $row, $plan->design_ref);
         $area = DB::table('service_areas')->where(['market_id' => $market->id, 'id' => $scope->area_id])->sole();
@@ -120,7 +120,7 @@ final class ProposalDesk
         [$scope, $row, $q, $link] = $data;
         Guard::check($ref === $scope->ref && $row->row_version === ($input['version'] ?? null), 409, 'VERSION_CONFLICT');
         if (! in_array($input['action'], ['void', 'return'], true)) {
-            ProjectScope::verify($market, $data, 'quote');
+            ProjectScope::verify($market, $data, 'quote', false, $actor);
         }
         $res = app(SceneProposalService::class)->transition($q->id, $input['quote_version'], $input['action'], $actor->adminId,
             $market->channel_id, $input['reason'] ?? null);

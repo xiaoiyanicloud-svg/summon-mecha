@@ -83,6 +83,12 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.scene.quotes' => 'scene.quote',
         'admin.regional.scene.quote-transition' => 'scene.quote',
         'admin.regional.scene.quote-review' => 'scene.quote.review',
+        'admin.regional.scene.commitments' => 'scene.read',
+        'admin.regional.scene.commitment' => 'scene.read',
+        'admin.regional.scene.commitments.hold' => 'scene.reserve',
+        'admin.regional.scene.commitments.release' => 'scene.reserve',
+        'admin.regional.scene.commitments.record' => 'scene.commercial.record',
+        'admin.regional.scene.commitments.review' => 'scene.commercial.review',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

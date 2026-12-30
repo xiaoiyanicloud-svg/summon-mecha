@@ -78,6 +78,7 @@
                         @include('admin::regional.grants')
                     @endif
                     @include('admin::regional.customers')
+                    @include('admin::regional.scene-commitments-desk')
                     @include('admin::regional.scene-requests-desk')
                     @include('admin::regional.settlements-index-desk')
                     @include('admin::regional.fulfillments-index-desk')

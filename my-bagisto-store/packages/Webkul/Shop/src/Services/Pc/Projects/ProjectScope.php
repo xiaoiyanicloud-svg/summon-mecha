@@ -6,6 +6,7 @@ namespace Webkul\Shop\Services\Pc\Projects;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Webkul\Admin\Services\Regional\AdminAccess;
 use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 use Webkul\Shop\Services\Market\MarketCeiling;
 use Webkul\Shop\Services\Market\PartnerRules;
@@ -28,7 +29,7 @@ final class ProjectScope
         }
     }
 
-    public static function policy(object $market, object $scope, string $purpose = 'quote'): array
+    public static function policy(object $market, object $scope, string $purpose = 'quote', ?AdminAccess $actor = null): array
     {
         $p = json_decode((string) getenv('PC_PROJECT_POLICY', true), true, 24)[$market->code][$scope->flow] ?? null;
         $area = DB::table('service_areas')->where(['market_id' => $market->id, 'id' => $scope->area_id])->sharedLock()->first();
@@ -37,7 +38,7 @@ final class ProjectScope
             && ($p[$purpose] ?? false) === true && Shape::uuid($p['approval_ref'] ?? null)
             && in_array($area->ref, $p['areas'] ?? [], true)
             && PartnerRules::date($p['valid_until'] ?? null) > PartnerRules::now(), 403, 'FEATURE_DISABLED');
-        $level = MarketCeiling::read($market, $area, $scope->flow)['ceiling'];
+        $level = MarketCeiling::read($market, $area, $scope->flow, $actor?->installation)['ceiling'];
         Guard::check(in_array($level, $purpose === 'convert' ? ['trade', 'full'] : ['quote', 'trade', 'full'], true),
             409, 'MARKET_INACTIVE');
 
@@ -81,10 +82,10 @@ final class ProjectScope
         return [$scope, $row, $quote, $link];
     }
 
-    public static function verify(object $market, array $data, string $gate, bool $accepted = false): array
+    public static function verify(object $market, array $data, string $gate, bool $accepted = false, ?AdminAccess $actor = null): array
     {
         [$scope, $row, $quote, $link] = $data;
-        $p = self::policy($market, $scope, $gate);
+        $p = self::policy($market, $scope, $gate, $actor);
         Guard::check($quote->request_revision_no === $row->revision_no && $link->policy_hash === self::digest($p)
             && $link->terms_ref === $p['terms_ref'] && $quote->expires_at > PartnerRules::now()
             && ! in_array($row->state, ['converted', 'closed', 'cancelled'], true), 409, 'QUOTE_STALE');

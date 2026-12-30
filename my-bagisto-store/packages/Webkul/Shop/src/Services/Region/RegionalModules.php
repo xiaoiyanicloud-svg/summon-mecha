@@ -367,6 +367,14 @@ final class RegionalModules
                 'pc_scene_supplements' => ['scope_id', 'revision', 'note', 'evidence', 'created_at'],
             ],
         ],
+        'pc.reservations' => [
+            '2026_12_30_000045_create_pc_reservations', ['pc.quotes', 'pc.rentals'], [
+                'pc_reservation_scopes' => ['quote_scope_id', 'hold_group', 'members', 'manifest_hash', 'held_by',
+                    'created_at'],
+                'pc_commercial_scopes' => ['ref', 'quote_scope_id', 'commercial_id', 'evidence_ref', 'proof_hash',
+                    'created_by', 'reviewed_by', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

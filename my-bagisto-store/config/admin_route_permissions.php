@@ -96,6 +96,12 @@ return [
         'admin.regional.scene.quotes' => ['POST', 'requests/{ref}/quotes', 'scene.quote'],
         'admin.regional.scene.quote-transition' => ['POST', 'requests/{ref}/quote-transition', 'scene.quote'],
         'admin.regional.scene.quote-review' => ['POST', 'requests/{ref}/quote-review', 'scene.quote.review'],
+        'admin.regional.scene.commitments' => ['GET', 'quotes', 'scene.read'],
+        'admin.regional.scene.commitment' => ['GET', 'quotes/{ref}', 'scene.read'],
+        'admin.regional.scene.commitments.hold' => ['POST', 'quotes/{ref}/holds', 'scene.reserve'],
+        'admin.regional.scene.commitments.release' => ['POST', 'quotes/{ref}/release', 'scene.reserve'],
+        'admin.regional.scene.commitments.record' => ['POST', 'quotes/{ref}/commercial-record', 'scene.commercial.record'],
+        'admin.regional.scene.commitments.review' => ['POST', 'quotes/{ref}/commercial-review', 'scene.commercial.review'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

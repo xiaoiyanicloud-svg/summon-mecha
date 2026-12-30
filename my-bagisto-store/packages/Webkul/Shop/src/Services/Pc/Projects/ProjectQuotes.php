@@ -92,7 +92,7 @@ final class ProjectQuotes
         return $view;
     }
 
-    private static function brief(object $link, object $quote, object $market): array
+    public static function brief(object $link, object $quote, object $market): array
     {
         return ['ref' => $link->ref, 'version' => $quote->row_version, 'revision' => $quote->version, 'status' => $quote->state,
             'request_revision' => $quote->request_revision_no, 'expires_at' => PartnerRules::iso($quote->expires_at),
