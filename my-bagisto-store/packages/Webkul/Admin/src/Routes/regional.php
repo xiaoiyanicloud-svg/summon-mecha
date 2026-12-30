@@ -20,6 +20,7 @@ use Webkul\Admin\Http\Controllers\Regional\InternationalClaimController;
 use Webkul\Admin\Http\Controllers\Regional\RefundController;
 use Webkul\Admin\Http\Controllers\Regional\FulfillmentController;
 use Webkul\Admin\Http\Controllers\Regional\SettlementController;
+use Webkul\Admin\Http\Controllers\Regional\ProposalController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -91,6 +92,13 @@ Route::post('settlements/{ref}/prepare', [SettlementController::class, 'prepare'
 Route::post('settlements/{ref}/review', [SettlementController::class, 'review'])->whereUuid('ref')->name('settlements.review');
 Route::post('settlements/{ref}/void', [SettlementController::class, 'void'])->whereUuid('ref')->name('settlements.void');
 Route::post('settlements/{ref}/ack', [SettlementController::class, 'ack'])->whereUuid('ref')->name('settlements.ack');
+Route::get('requests', [ProposalController::class, 'read'])->name('scene.requests');
+Route::get('requests/{ref}', [ProposalController::class, 'read'])->whereUuid('ref')->name('scene.request');
+Route::post('requests/{ref}/proposals', [ProposalController::class, 'proposal'])->whereUuid('ref')->name('scene.proposals');
+Route::post('requests/{ref}/proposal-review', [ProposalController::class, 'designReview'])->whereUuid('ref')->name('scene.proposal-review');
+Route::post('requests/{ref}/quotes', [ProposalController::class, 'draft'])->whereUuid('ref')->name('scene.quotes');
+Route::post('requests/{ref}/quote-transition', [ProposalController::class, 'transition'])->whereUuid('ref')->name('scene.quote-transition');
+Route::post('requests/{ref}/quote-review', [ProposalController::class, 'quoteReview'])->whereUuid('ref')->name('scene.quote-review');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

@@ -17,7 +17,7 @@ use Webkul\Shop\Services\Region\RegionRuntime;
 
 final class PrivateProof
 {
-    private const PURPOSES = ['inquiry' => 'inquiry', 'corporate' => 'order', 'after_sale' => 'order'];
+    private const PURPOSES = ['inquiry' => 'inquiry', 'corporate' => 'order', 'after_sale' => 'order', 'supplement' => 'request'];
 
     public static function policy(object $market): array
     {
@@ -54,6 +54,12 @@ final class PrivateProof
     private static function owner(Request $request, object $market, ?object $customer, string $purpose, string $ref): string
     {
         Guard::check(isset(self::PURPOSES[$purpose]) && Shape::uuid($ref), 403, 'ACTION_DENIED');
+        if ($purpose === 'supplement') {
+            Guard::check($customer !== null && RegionalModules::installed('pc.quotes') && DB::table('pc_scene_scopes')
+                ->where(['market_id' => $market->id, 'customer_id' => $customer->id, 'ref' => $ref])->sharedLock()->first());
+
+            return PcIdentity::fingerprint(Shape::encode([$market->code, $purpose, $customer->id, $ref]));
+        }
         if (self::PURPOSES[$purpose] === 'order') {
             Guard::check($customer !== null, 401, 'AUTH_REQUIRED');
             $market = CustomerRecords::market($request);

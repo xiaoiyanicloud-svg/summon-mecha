@@ -96,6 +96,13 @@ final class AdminHttp
         'POST regional/v1/settlements/{ref}/review' => 'settlements.review',
         'POST regional/v1/settlements/{ref}/void' => 'settlements.void',
         'POST regional/v1/settlements/{ref}/ack' => 'settlements.ack',
+        'GET regional/v1/requests' => 'scene.requests',
+        'GET regional/v1/requests/{ref}' => 'scene.request',
+        'POST regional/v1/requests/{ref}/proposals' => 'scene.proposals',
+        'POST regional/v1/requests/{ref}/proposal-review' => 'scene.proposal-review',
+        'POST regional/v1/requests/{ref}/quotes' => 'scene.quotes',
+        'POST regional/v1/requests/{ref}/quote-transition' => 'scene.quote-transition',
+        'POST regional/v1/requests/{ref}/quote-review' => 'scene.quote-review',
         'GET regional/v1/audits' => 'audits',
     ];
 

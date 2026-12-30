@@ -358,6 +358,15 @@ final class RegionalModules
                     'created_at', 'updated_at'],
             ],
         ],
+        'pc.quotes' => [
+            '2026_12_30_000044_create_pc_quotes', ['pc.conversions', 'pc.proofs'], [
+                'pc_proposal_scopes' => ['ref', 'scope_id', 'request_revision', 'design_ref', 'design_hash',
+                    'assessment_id', 'proposal_id', 'created_at'],
+                'pc_quote_scopes' => ['ref', 'proposal_scope_id', 'quote_id', 'market_id', 'terms_ref', 'policy_hash',
+                    'prices', 'acceptance_ref', 'created_at'],
+                'pc_scene_supplements' => ['scope_id', 'revision', 'note', 'evidence', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

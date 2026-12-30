@@ -40,13 +40,7 @@ class SceneProposalService
                 throw new SceneWorkflowException('SCENE_CONFIRMATION_POLICY_INVALID', '收款门槛须为正金额；合同授信方式须明确无需预收款。');
             }
         }
-        $terms = config('scenes.terms');
-        $policy = config('scenes.commercial_policy');
-        $policyRecord = app(ScenePolicyService::class)->effective('commercial');
-        if ($policyRecord) {
-            $terms = ['version' => $policyRecord['version'], 'text' => $policyRecord['content']['supplier_name']."\n服务联系：".$policyRecord['content']['supplier_contact']."\n".$policyRecord['content']['text']];
-            $policy = ['version' => $policyRecord['version'], 'required_price_codes' => $policyRecord['content']['required_price_codes']];
-        }
+        [$terms, $policy, $policyRecord] = $this->commercialTerms();
         if (empty($terms['version']) || empty($terms['text']) || ! is_array($policy) || empty($policy['version']) || empty($policy['required_price_codes'])) {
             throw new SceneWorkflowException('SCENE_COMMERCIAL_POLICY_MISSING', '商务条款和必需费用尚未配置，不能出具正式报价。', 409);
         }
@@ -74,7 +68,7 @@ class SceneProposalService
                     throw new SceneWorkflowException('SCENE_SCHEDULE_CHANGED', '报价时间必须与当前已评估的需求一致。', 409);
                 }
             }
-            $currency = config('scenes.currency', 'CNY');
+            $currency = $this->billingCurrency();
             $lines = [];
             $codes = [];
             $robotCount = 0;
@@ -438,5 +432,23 @@ class SceneProposalService
     {
         DB::table('scene_quote_decisions')->insert(['quote_id' => $quote->id, 'kind' => $kind, 'principal_scope' => $scope,
             'reason' => $reason, 'terms_hash' => $quote->terms_hash, 'content_hash' => $quote->content_hash, 'created_at' => now('UTC')]);
+    }
+
+    protected function commercialTerms(): array
+    {
+        $terms = config('scenes.terms');
+        $policy = config('scenes.commercial_policy');
+        $policyRecord = app(ScenePolicyService::class)->effective('commercial');
+        if ($policyRecord) {
+            $terms = ['version' => $policyRecord['version'], 'text' => $policyRecord['content']['supplier_name']."\n服务联系：".$policyRecord['content']['supplier_contact']."\n".$policyRecord['content']['text']];
+            $policy = ['version' => $policyRecord['version'], 'required_price_codes' => $policyRecord['content']['required_price_codes']];
+        }
+
+        return [$terms, $policy, $policyRecord];
+    }
+
+    protected function billingCurrency(): string
+    {
+        return config('scenes.currency', 'CNY');
     }
 }

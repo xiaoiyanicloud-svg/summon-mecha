@@ -76,6 +76,13 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.settlements.review' => 'settlement.review',
         'admin.regional.settlements.void' => 'settlement.review',
         'admin.regional.settlements.ack' => 'settlement.ack',
+        'admin.regional.scene.requests' => 'scene.read',
+        'admin.regional.scene.request' => 'scene.read',
+        'admin.regional.scene.proposals' => 'scene.design',
+        'admin.regional.scene.proposal-review' => 'scene.design.review',
+        'admin.regional.scene.quotes' => 'scene.quote',
+        'admin.regional.scene.quote-transition' => 'scene.quote',
+        'admin.regional.scene.quote-review' => 'scene.quote.review',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

@@ -89,6 +89,13 @@ return [
         'admin.regional.settlements.review' => ['POST', 'settlements/{ref}/review', 'settlement.review'],
         'admin.regional.settlements.void' => ['POST', 'settlements/{ref}/void', 'settlement.review'],
         'admin.regional.settlements.ack' => ['POST', 'settlements/{ref}/ack', 'settlement.ack'],
+        'admin.regional.scene.requests' => ['GET', 'requests', 'scene.read'],
+        'admin.regional.scene.request' => ['GET', 'requests/{ref}', 'scene.read'],
+        'admin.regional.scene.proposals' => ['POST', 'requests/{ref}/proposals', 'scene.design'],
+        'admin.regional.scene.proposal-review' => ['POST', 'requests/{ref}/proposal-review', 'scene.design.review'],
+        'admin.regional.scene.quotes' => ['POST', 'requests/{ref}/quotes', 'scene.quote'],
+        'admin.regional.scene.quote-transition' => ['POST', 'requests/{ref}/quote-transition', 'scene.quote'],
+        'admin.regional.scene.quote-review' => ['POST', 'requests/{ref}/quote-review', 'scene.quote.review'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 
