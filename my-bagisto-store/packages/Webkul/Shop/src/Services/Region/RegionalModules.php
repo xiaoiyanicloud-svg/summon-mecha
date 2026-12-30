@@ -147,6 +147,14 @@ final class RegionalModules
                     'reason', 'until_at', 'paused_by', 'review_count', 'created_at', 'updated_at'],
             ],
         ],
+        'market.calendars' => [
+            '2026_12_30_000019_create_market_calendars', ['market.resources'], [
+                'market_resource_links' => ['ref', 'market_id', 'source_id', 'resource_id', 'kind', 'identity_hash',
+                    'created_at'],
+                'market_calendars' => ['ref', 'market_id', 'source_id', 'version', 'approval_ref', 'manifest',
+                    'digest', 'entered_by', 'valid_until', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

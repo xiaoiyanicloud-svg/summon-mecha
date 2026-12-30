@@ -167,8 +167,13 @@
                 const stock=row.stock;
                 if(!desk.resources||!stock)return;
                 const box=add(card,'div',undefined,'pd-card');
-                box.dataset.stock=stock.status;
-                add(box,'b',t.stock_title+' · '+t['stock_'+stock.status]);
+                box.dataset.stock=stock.status||'member';
+                const member=Boolean(stock.kind);
+                if(member) {
+                    add(box,'b',t['calendar_'+stock.kind]+' · '+stock.ref.slice(0,8));
+                    add(box,'small',t.stock_review+' '+stock.review_count);
+                    if(stock.paused)add(box,'div',t.calendar_paused);
+                } else add(box,'b',t.stock_title+' · '+t['stock_'+stock.status]);
                 if(Number.isInteger(stock.available)) {
                     add(box,'div',t.stock_available+' '+stock.available+' · '+t.stock_held+' '+stock.reserved);
                     add(box,'small',t.stock_ledger);
@@ -177,8 +182,8 @@
                 if(stock.paused&&stock.until)add(box,'small',t.until+' '+stock.until);
                 if(!desk.pause||stock.paused)return;
                 const group=add(box,'details');
-                add(group,'summary',t.stock_stop);
-                add(group,'small',t.stock_stop_note);
+                add(group,'summary',member?t.calendar_stop:t.stock_stop);
+                add(group,'small',member?t.calendar_note:t.stock_stop_note);
                 const reason=add(add(group,'label',t.reason),'input');
                 reason.required=true;
                 reason.maxLength=200;
@@ -188,7 +193,7 @@
                 until.dataset.stockUntil='';
                 reason.oninput=until.oninput=()=>{dialog.dataset.unsaved='true'};
                 const buttons=add(group,'div',undefined,'ld-buttons');
-                const button=add(buttons,'button',t.stock_stop,'ld-stop');
+                const button=add(buttons,'button',member?t.calendar_stop:t.stock_stop,'ld-stop');
                 button.type='button';
                 button.dataset.submit='pause';
                 let intent,key;
@@ -196,7 +201,7 @@
                     if(busy||!reason.reportValidity()||!until.reportValidity())return;
                     if(!reason.value.trim())return tell(t.VALIDATION_FAILED,true);
                     const body={version:stock.version,reason:reason.value.trim(),until:until.value?until.value+':00Z':null};
-                    if(!confirm(t.stock_confirm))return;
+                    if(!confirm(member?t.calendar_confirm:t.stock_confirm))return;
                     const next=JSON.stringify(body);
                     if(next!==intent){intent=next;key=crypto.randomUUID()}
                     run(async id=>{
@@ -204,7 +209,7 @@
                         if(id!==generation)return;
                         delete dialog.dataset.unsaved;
                         await details(id,item.ref);
-                        if(id===generation)tell(t.stock_paused+' · '+t.stock_review+' '+(ack.review_count??t.stock_unknown));
+                        if(id===generation)tell((member?t.calendar_paused:t.stock_paused)+' · '+t.stock_review+' '+(ack.review_count??t.stock_unknown));
                     });
                 };
             }
@@ -229,6 +234,7 @@
                         add(card,'span',t['listing_'+row.status],'pd-badge');
                         reviewPrice(card,row);
                         stockCard(card,row,item);
+                        for(const stock of row.members||[])stockCard(card,{stock},item);
                     } else submit(card,'attach',()=>({listing_ref:item.ref,sku_ref:row.sku_ref,source_ref:row.source_ref,
                         capability_ref:row.capability_ref,stock_kind:row.stock_kind,mode:row.mode}));
                 }

@@ -21,7 +21,7 @@ final class MarketIntake
 {
     private const ACTIONS = ['localize' => 'listing.localize', 'source' => 'offer.source',
         'stop_source' => 'offer.stop', 'stop_locale' => 'listing.stop',
-        'prepare_price' => 'pricing.prepare', 'stop_price' => 'pricing.stop'];
+        'calendar' => 'resource.bind', 'prepare_price' => 'pricing.prepare', 'stop_price' => 'pricing.stop'];
 
     public static function apply(Deployment $pin, string $json): array
     {
@@ -51,7 +51,9 @@ final class MarketIntake
             return RegionalCommand::once($command, $scope, $action, $input, static function () use ($actor, $market, $input, $mode, $action) {
                 $row = PartnerRules::market($actor->installation, $market);
                 $data = $input['data'];
-                if (in_array($mode, ['prepare_price', 'stop_price'], true)) {
+                if ($mode === 'calendar') {
+                    $result = MarketCalendar::register($actor, $row, $data);
+                } elseif (in_array($mode, ['prepare_price', 'stop_price'], true)) {
                     $result = PriceBook::record($actor, $row, $mode, $data);
                 } elseif (str_starts_with($mode, 'stop_')) {
                     Shape::fields($data, ['ref']);

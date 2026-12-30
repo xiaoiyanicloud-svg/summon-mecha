@@ -111,6 +111,12 @@ final readonly class AdminInstallation
         return self::intake($pin, 'PC_MARKET_DESK', 'region', 'market.listings');
     }
 
+    public function calendars(string $market): bool
+    {
+        return $this->resources($market, 'read') && ($this->marketPolicy['resources'][$market]['calendar'] ?? null) === true
+            && RegionalModules::installed('market.calendars');
+    }
+
     public function resources(string $market, string $action): bool
     {
         $policy = $this->marketPolicy['resources'][$market] ?? [];

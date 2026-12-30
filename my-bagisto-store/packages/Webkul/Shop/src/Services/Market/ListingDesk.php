@@ -159,6 +159,9 @@ final class ListingDesk
                 'valid_to' => min($facts['authority']['valid_to'], PartnerRules::iso($source->valid_until))];
             if (! $candidate && $desk['resources']) {
                 $summary['stock'] = StockSource::inspect($market, $product, $facts, 1, $actor);
+                if ($actor->installation->calendars($market->code)) {
+                    $summary['members'] = MarketCalendar::linked($market, $source);
+                }
             }
             if (! $candidate && $desk['prices'] && in_array($row->state, ['active', 'ready'], true)) {
                 $summary['price'] = PriceBook::current($market, $listing, $row, 'standard', $actor);

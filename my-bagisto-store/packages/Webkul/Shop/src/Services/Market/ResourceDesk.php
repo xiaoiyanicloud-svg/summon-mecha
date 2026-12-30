@@ -55,6 +55,9 @@ final class ResourceDesk
                 $line = StockSource::policy($market, $source) + ['sku_ref' => $source->sku_ref, 'sku' => $source->sku_code,
                     'stock_kind' => $source->source_kind, 'source_code' => $source->source_code, 'source_status' => $source->status,
                     'review_count' => self::reservations($market, $source)];
+                if ($actor->installation->calendars($market->code)) {
+                    $line['members'] = MarketCalendar::linked($market, $source);
+                }
                 if ($actor->allows($actor->installation->region, $market->code, 'offer.read')) {
                     try {
                         $link = DB::table('local_catalog_links')->where('id', $source->link_id)->sharedLock()->first();
@@ -111,24 +114,37 @@ final class ResourceDesk
             'resource.pause', $intent, static function () use ($market, $ref, $input, $end, $actor, $request) {
                 $scope = ['market_id' => $market->id, 'ref' => $ref];
                 $source = DB::table('market_supply_sources')->where($scope)->first();
-                Guard::check($source && $source->ref === $ref, 404, 'NOT_FOUND');
-                // 同一 SKU 的别名先锁同一条源行，依次追加暂停版本。绝不改动实物、合同及原预约。
-                $identity = ['market_id' => $market->id, 'sku_kind' => $source->sku_kind, 'sku_id' => $source->sku_id];
-                $anchor = DB::table('market_supply_sources')->where($identity)->orderBy('id')->lockForUpdate()->first(['id']);
-                $source = DB::table('market_supply_sources')->where($scope + $identity)->sharedLock()->first();
+                $member = null;
+                if (! $source && $actor->installation->calendars($market->code)) {
+                    $member = DB::table('market_resource_links')->where($scope)->lockForUpdate()->first();
+                    Guard::check($member && $member->ref === $ref, 404, 'NOT_FOUND');
+                    $source = DB::table('market_supply_sources')->where(['market_id' => $market->id, 'id' => $member->source_id])
+                        ->sharedLock()->first();
+                }
+                Guard::check($source && ($member || $source->ref === $ref), 404, 'NOT_FOUND');
+                if ($member) {
+                    $key = MarketCalendar::key($source, $member);
+                    $identity = ['market_id' => $market->id, 'sku_kind' => $key->sku_kind, 'sku_id' => $key->sku_id];
+                    $anchor = DB::table('scene_resources')->where('id', $member->resource_id)->sharedLock()->first(['id']);
+                } else {
+                    // 同一 SKU 的别名先锁同一条源行，依次追加暂停版本。绝不改动实物、合同及原预约。
+                    $identity = ['market_id' => $market->id, 'sku_kind' => $source->sku_kind, 'sku_id' => $source->sku_id];
+                    $anchor = DB::table('market_supply_sources')->where($identity)->orderBy('id')->lockForUpdate()->first(['id']);
+                    $source = DB::table('market_supply_sources')->where($scope + $identity)->sharedLock()->first();
+                }
                 Guard::check($anchor && $source, 409, 'VERSION_CONFLICT');
-                $old = StockSource::policy($market, $source);
+                $old = StockSource::policy($market, $member ? $key : $source);
                 Guard::check($input['version'] === $old['version'], 409, 'VERSION_CONFLICT');
                 Guard::check(! $old['paused'], 409, 'STATE_CONFLICT');
                 $now = PartnerRules::now();
                 Shape::valid($end === null || $end > $now);
-                $count = self::reservations($market, $source);
+                $count = $member ? MarketCalendar::reviewCount($member->resource_id) : self::reservations($market, $source);
                 $version = $old['version'] + 1;
                 $event = (string) Str::uuid();
                 DB::table('market_resource_pauses')->insert($identity + ['ref' => $event, 'source_id' => $source->id,
                     'version' => $version, 'reason' => $input['reason'], 'until_at' => $end,
                     'paused_by' => $actor->adminId, 'review_count' => $count, 'created_at' => $now, 'updated_at' => $now]);
-                AdminAudit::append($actor->subject, $market->code, 'resource.pause', 'stock', $ref, 'success',
+                AdminAudit::append($actor->subject, $market->code, 'resource.pause', $member ? 'calendar' : 'stock', $ref, 'success',
                     'pause', $request->attributes->get('pc.request_id'), ['version' => $version], $event);
 
                 return ['ref' => $ref, 'version' => $version, 'status' => 'paused',
