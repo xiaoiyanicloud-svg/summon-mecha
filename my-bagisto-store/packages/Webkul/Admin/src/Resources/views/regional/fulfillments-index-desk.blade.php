@@ -1,0 +1,98 @@
+@php
+    $definition = [
+        'title' => 'desk_fulfillment',
+        'route' => 'fulfillments.index',
+        'permission' => 'fulfillment.read',
+        'read' => 'PC_FULFILLMENT_MARKETS',
+        'write' => 'PC_FULFILLMENT_FOLLOW_MARKETS',
+        'columns' => ['display_no', 'flow', 'status'],
+        'filters' => ['flow'],
+        'forms' => [
+            [
+                'title' => 'assign_delivery',
+                'permission' => 'fulfillment.assign',
+                'method' => 'POST',
+                'suffix' => '/assign',
+                'fields' => [
+                    ['name' => 'schedule', 'required' => true, 'parse' => 'json', 'type' => 'area', 'max' => 12000],
+                    ['name' => 'resource_refs', 'required' => true, 'parse' => 'list', 'max' => 2400],
+                ],
+                'confirm' => true,
+                'when' => ['status' => ['ready']],
+                'gate' => 'PC_FULFILLMENT_START_MARKETS',
+                'copy' => ['partner_ref' => 'partner_ref', 'capability_ref' => 'capability_ref'],
+                'notice' => 'assign_help',
+            ],
+            [
+                'title' => 'ship_units',
+                'permission' => 'fulfillment.ship',
+                'method' => 'POST',
+                'suffix' => '/ship',
+                'fields' => [
+                    ['name' => 'units', 'required' => true, 'parse' => 'json', 'type' => 'area', 'max' => 12000],
+                    ['name' => 'carrier', 'required' => true],
+                    ['name' => 'tracking_no', 'required' => true],
+                ],
+                'confirm' => true,
+                'when' => ['status' => ['assigned']],
+                'gate' => 'PC_FULFILLMENT_START_MARKETS',
+                'copy' => ['order_ref' => 'order_ref', 'contract_ref' => 'contract_ref'],
+                'notice' => 'ship_help',
+            ],
+            [
+                'title' => 'accept_units',
+                'permission' => 'fulfillment.handover',
+                'method' => 'POST',
+                'suffix' => '/handover',
+                'fields' => [
+                    ['name' => 'unit_refs', 'required' => true, 'parse' => 'list', 'max' => 2400],
+                    ['name' => 'handover_ref', 'required' => true],
+                    ['name' => 'evidence_ref', 'required' => true],
+                ],
+                'confirm' => true,
+                'when' => ['status' => ['shipped']],
+            ],
+            [
+                'title' => 'return_units',
+                'permission' => 'fulfillment.return',
+                'method' => 'POST',
+                'suffix' => '/return',
+                'fields' => [
+                    ['name' => 'units', 'required' => true, 'parse' => 'list', 'max' => 2400],
+                    ['name' => 'evidence_ref', 'required' => true],
+                ],
+                'confirm' => true,
+                'when' => ['status' => ['in_use']],
+            ],
+            [
+                'title' => 'inspect_units',
+                'permission' => 'fulfillment.inspect',
+                'method' => 'POST',
+                'suffix' => '/inspect',
+                'fields' => [
+                    ['name' => 'units', 'required' => true, 'parse' => 'list', 'max' => 2400],
+                    [
+                        'name' => 'inspection_result',
+                        'required' => true,
+                        'options' => ['released', 'maintenance', 'repaired'],
+                    ],
+                    ['name' => 'deductions', 'required' => false, 'parse' => 'json', 'type' => 'area', 'max' => 12000],
+                    ['name' => 'evidence_ref', 'required' => true],
+                ],
+                'confirm' => true,
+                'when' => ['status' => ['in_use', 'inspection', 'maintenance']],
+            ],
+            [
+                'title' => 'finish_delivery',
+                'permission' => 'fulfillment.complete',
+                'method' => 'POST',
+                'suffix' => '/complete',
+                'fields' => [['name' => 'receipt_ref', 'required' => true]],
+                'confirm' => true,
+                'when' => ['status' => ['received', 'returned']],
+            ],
+        ],
+        'inline' => false,
+    ];
+@endphp
+@include('admin::regional.marketdesk', ['panel' => $definition])

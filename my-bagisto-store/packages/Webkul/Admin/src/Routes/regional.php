@@ -18,6 +18,7 @@ use Webkul\Admin\Http\Controllers\Regional\RegionalOrderController;
 use Webkul\Admin\Http\Controllers\Regional\FinanceController;
 use Webkul\Admin\Http\Controllers\Regional\InternationalClaimController;
 use Webkul\Admin\Http\Controllers\Regional\RefundController;
+use Webkul\Admin\Http\Controllers\Regional\FulfillmentController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -75,6 +76,14 @@ Route::get('order-claims', [InternationalClaimController::class, 'claims'])->nam
 Route::post('order-claims/{ref}/review', [InternationalClaimController::class, 'decision'])->whereUuid('ref')->name('refunds.decision');
 Route::post('payments/{ref}/bank-return', [RefundController::class, 'bank'])->whereUuid('ref')->name('refunds.bank');
 Route::post('orders/{ref}/refunds', [RefundController::class, 'store'])->whereUuid('ref')->name('refunds.store');
+Route::get('fulfillments', [FulfillmentController::class, 'read'])->name('fulfillments.index');
+Route::get('fulfillments/{ref}', [FulfillmentController::class, 'read'])->whereUuid('ref')->name('fulfillments.show');
+Route::post('fulfillments/{ref}/assign', [FulfillmentController::class, 'doassign'])->whereUuid('ref')->name('fulfillments.assign');
+Route::post('fulfillments/{ref}/ship', [FulfillmentController::class, 'doship'])->whereUuid('ref')->name('fulfillments.ship');
+Route::post('fulfillments/{ref}/handover', [FulfillmentController::class, 'dohandover'])->whereUuid('ref')->name('fulfillments.handover');
+Route::post('fulfillments/{ref}/return', [FulfillmentController::class, 'doreturn'])->whereUuid('ref')->name('fulfillments.return');
+Route::post('fulfillments/{ref}/inspect', [FulfillmentController::class, 'doinspect'])->whereUuid('ref')->name('fulfillments.inspect');
+Route::post('fulfillments/{ref}/complete', [FulfillmentController::class, 'docomplete'])->whereUuid('ref')->name('fulfillments.complete');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

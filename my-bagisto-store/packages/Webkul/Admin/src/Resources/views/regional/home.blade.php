@@ -78,6 +78,7 @@
                         @include('admin::regional.grants')
                     @endif
                     @include('admin::regional.customers')
+                    @include('admin::regional.fulfillments-index-desk')
                     @include('admin::regional.refunds-claims-desk')
                     @include('admin::regional.finance-cases-desk')
                     @include('admin::regional.finance-payments-desk')

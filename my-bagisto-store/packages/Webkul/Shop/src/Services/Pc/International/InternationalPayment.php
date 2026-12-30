@@ -25,6 +25,17 @@ final class InternationalPayment
         if (! RegionalModules::installed('intl.funds')) {
             return $view;
         }
+        if (RegionalModules::installed('intl.delivery')) {
+            $delivery = DB::table('market_fulfillments')->where(['market_id' => $market->id, 'context_id' => $ctx->id])->first();
+            if ($delivery) {
+                $view['fulfillment_state'] = $delivery->status;
+                if (isset($view['lines'])) {
+                    $view['shipment'] = ['carrier' => $delivery->carrier,
+                        'tracking_no' => $delivery->tracking ? Crypt::decryptString($delivery->tracking) : null,
+                        'schedule' => json_decode($delivery->schedule, true, 4, JSON_THROW_ON_ERROR)];
+                }
+            }
+        }
         $attempt = self::active($order->id, false);
         $blocked = MoneyBook::blocked($order->id);
         $view['payment_state'] = $blocked ? 'reconciling' : (MoneyBook::confirmed($ctx) ? 'confirmed'

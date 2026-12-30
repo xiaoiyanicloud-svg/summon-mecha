@@ -73,6 +73,17 @@ final class FinanceController
                         $out['proof_ref'] = $data['proof_ref'] ?? null;
                     }
 
+                    if (\Webkul\Shop\Services\Region\RegionalModules::installed('intl.refunds')
+                        && $r->status === 'confirmed' && ! $r->original_id) {
+                        $source = DB::table('regional_money_entries')->where('attempt_id', $r->id)
+                            ->whereIn('kind', ['deposit', 'payment'])->first();
+                        if ($source) {
+                            $returned = DB::table('regional_money_entries')->where('original_entry_id', $source->id)->sum('signed_minor');
+                            $held = DB::table('pc_refund_allocations')->where(['source_id' => $source->id, 'status' => 'held'])->sum('amount_minor');
+                            $out['remaining'] = LocalMoney::format($market, $source->signed_minor + (int) $returned - (int) $held);
+                        }
+                    }
+
                     return $out + ['contract_ref' => $contract->ref, 'account_ref' => $account->account_ref,
                         'beneficiary' => $account->beneficiary, 'operation' => $r->operation, 'method' => $r->method,
                         'can_review' => $actor->adminId !== $r->recorded_by, 'amount' => LocalMoney::format($market, $r->amount_minor),

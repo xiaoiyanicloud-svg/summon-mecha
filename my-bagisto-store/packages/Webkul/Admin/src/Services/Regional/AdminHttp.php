@@ -82,6 +82,14 @@ final class AdminHttp
         'POST regional/v1/order-claims/{ref}/review' => 'refunds.decision',
         'POST regional/v1/payments/{ref}/bank-return' => 'refunds.bank',
         'POST regional/v1/orders/{ref}/refunds' => 'refunds.store',
+        'GET regional/v1/fulfillments' => 'fulfillments.index',
+        'GET regional/v1/fulfillments/{ref}' => 'fulfillments.show',
+        'POST regional/v1/fulfillments/{ref}/assign' => 'fulfillments.assign',
+        'POST regional/v1/fulfillments/{ref}/ship' => 'fulfillments.ship',
+        'POST regional/v1/fulfillments/{ref}/handover' => 'fulfillments.handover',
+        'POST regional/v1/fulfillments/{ref}/return' => 'fulfillments.return',
+        'POST regional/v1/fulfillments/{ref}/inspect' => 'fulfillments.inspect',
+        'POST regional/v1/fulfillments/{ref}/complete' => 'fulfillments.complete',
         'GET regional/v1/audits' => 'audits',
     ];
 

@@ -62,6 +62,14 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.refunds.decision' => 'after_sale.review',
         'admin.regional.refunds.bank' => 'finance.review',
         'admin.regional.refunds.store' => 'finance.refund',
+        'admin.regional.fulfillments.index' => 'fulfillment.read',
+        'admin.regional.fulfillments.show' => 'fulfillment.read',
+        'admin.regional.fulfillments.assign' => 'fulfillment.assign',
+        'admin.regional.fulfillments.ship' => 'fulfillment.ship',
+        'admin.regional.fulfillments.handover' => 'fulfillment.handover',
+        'admin.regional.fulfillments.return' => 'fulfillment.return',
+        'admin.regional.fulfillments.inspect' => 'fulfillment.inspect',
+        'admin.regional.fulfillments.complete' => 'fulfillment.complete',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

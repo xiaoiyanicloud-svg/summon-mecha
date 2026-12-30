@@ -91,7 +91,8 @@ final class MarketContract
     {
         $p = $result['settings'];
         $preview = $result['public'];
-        $terms = $preview['contract'] + ['items' => $preview['items'], 'totals' => $preview['totals'],
+        $terms = $preview['contract'] + ['deduction_policy' => $p['deduction_policy'] ?? [],
+            'items' => $preview['items'], 'totals' => $preview['totals'],
             'area_ref' => $preview['area_ref'], 'start_on' => $preview['start_on'], 'last_on' => $preview['last_on'],
             'timezone' => $preview['timezone'], 'approval_ref' => $p['approval_ref']];
         DB::table('pc_market_contracts')->insert(['ref' => (string) Str::uuid(), 'context_id' => $context->id,

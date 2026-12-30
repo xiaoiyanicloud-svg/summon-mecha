@@ -335,6 +335,18 @@ final class RegionalModules
                     'until_at', 'created_at'],
             ],
         ],
+        'intl.delivery' => [
+            '2026_12_30_000042_create_intl_delivery', ['intl.refunds', 'pc.rentals'], [
+                'market_fulfillments' => ['ref', 'market_id', 'context_id', 'partner_id', 'capability_id', 'schedule',
+                    'status', 'version', 'carrier', 'tracking', 'handover_ref', 'receipt_ref', 'assigned_by',
+                    'created_at', 'updated_at'],
+                'market_delivery_units' => ['ref', 'fulfillment_id', 'hold_id', 'rental_id', 'resource_ref',
+                    'serial_hash', 'active_hash', 'serial', 'status', 'shipped_at', 'returned_at', 'inspected_at',
+                    'inspection', 'created_at', 'updated_at'],
+                'market_delivery_actions' => ['fulfillment_id', 'revision', 'action', 'evidence_ref', 'actor_id',
+                    'details', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
