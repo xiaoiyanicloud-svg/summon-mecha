@@ -125,7 +125,15 @@
                                 else if (field.parse === 'boolean') body[field.name] = raw === 'true';
                             } catch { info.textContent = text('invalid'); return; }
                         }
-                        const path = (row && !def.fixed ? '/' + encodeURIComponent(row.ref) : '') + (def.suffix || '');
+                        let suffix = def.suffix || '';
+                        if (suffix.includes('{task}')) {
+                            if (!/^[a-f0-9-]{36}$/.test(body.task_ref) || !Number.isSafeInteger(body.task_version)) return;
+                            suffix = suffix.replace('{task}', encodeURIComponent(body.task_ref));
+                            body.version = body.task_version;
+                            delete body.task_version;
+                            delete body.task_ref;
+                        }
+                        const path = (row && !def.fixed ? '/' + encodeURIComponent(row.ref) : '') + suffix;
                         if (def.confirm && !window.confirm(text(def.title) + ' · ' + market + ' · ' + (row?.ref || ''))) return;
                         key ||= crypto.randomUUID();
                         const id = ++seq;

@@ -23,6 +23,7 @@ use Webkul\Admin\Http\Controllers\Regional\SettlementController;
 use Webkul\Admin\Http\Controllers\Regional\ProposalController;
 use Webkul\Admin\Http\Controllers\Regional\CommitmentController;
 use Webkul\Admin\Http\Controllers\Regional\SkillLicenseController;
+use Webkul\Admin\Http\Controllers\Regional\FieldServiceController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -111,6 +112,14 @@ Route::get('skill-decisions', [SkillLicenseController::class, 'read'])->name('sk
 Route::post('skill-decisions/licenses', [SkillLicenseController::class, 'license'])->name('skills.license');
 Route::post('skill-decisions/claims', [SkillLicenseController::class, 'device'])->name('skills.device');
 Route::post('skill-decisions/{ref}/freeze', [SkillLicenseController::class, 'freeze'])->whereUuid('ref')->name('skills.freeze');
+Route::get('service-tickets', [FieldServiceController::class, 'read'])->name('service.tickets');
+Route::get('service-tickets/{ref}', [FieldServiceController::class, 'read'])->whereUuid('ref')->name('service.tickets.detail');
+Route::post('service-tickets/{ref}/assign', [FieldServiceController::class, 'assignTicket'])->whereUuid('ref')->name('service.tickets.assign');
+Route::post('service-tickets/{ref}/complete', [FieldServiceController::class, 'completeTicket'])->whereUuid('ref')->name('service.tickets.complete');
+Route::get('projects', [FieldServiceController::class, 'projects'])->name('service.projects');
+Route::get('projects/{ref}', [FieldServiceController::class, 'projects'])->whereUuid('ref')->name('service.projects.detail');
+Route::post('projects/{ref}/tasks/{task}/assign', [FieldServiceController::class, 'assignTask'])->whereUuid('ref')->whereUuid('task')->name('service.projects.assign');
+Route::post('projects/{ref}/tasks/{task}/complete', [FieldServiceController::class, 'completeTask'])->whereUuid('ref')->whereUuid('task')->name('service.projects.complete');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

@@ -113,6 +113,14 @@ final class AdminHttp
         'POST regional/v1/skill-decisions/licenses' => 'skills.license',
         'POST regional/v1/skill-decisions/claims' => 'skills.device',
         'POST regional/v1/skill-decisions/{ref}/freeze' => 'skills.freeze',
+        'GET regional/v1/service-tickets' => 'service.tickets',
+        'GET regional/v1/service-tickets/{ref}' => 'service.tickets.detail',
+        'POST regional/v1/service-tickets/{ref}/assign' => 'service.tickets.assign',
+        'POST regional/v1/service-tickets/{ref}/complete' => 'service.tickets.complete',
+        'GET regional/v1/projects' => 'service.projects',
+        'GET regional/v1/projects/{ref}' => 'service.projects.detail',
+        'POST regional/v1/projects/{ref}/tasks/{task}/assign' => 'service.projects.assign',
+        'POST regional/v1/projects/{ref}/tasks/{task}/complete' => 'service.projects.complete',
         'GET regional/v1/audits' => 'audits',
     ];
 
@@ -162,6 +170,7 @@ final class AdminHttp
             if (! str_contains($local, '{') && str_starts_with($local, 'regional/v1/')) {
                 $local = preg_replace('~(?<=/)[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?=/|$)~D', '{ref}', $local);
             }
+            $local = str_replace('regional/v1/projects/{ref}/tasks/{ref}/', 'regional/v1/projects/{ref}/tasks/{task}/', $local);
             $name = self::ROUTES[$method.' '.$local] ?? null;
             if ($name === 'switch.accept' && ($request->query->count() || $request->getRequestUri() !== $path)) {
                 return self::refuse(404);

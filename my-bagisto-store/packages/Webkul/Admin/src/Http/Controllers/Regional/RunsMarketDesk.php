@@ -42,7 +42,7 @@ trait RunsMarketDesk
                 && BusinessScope::visible($actor, $market->code, static::READ_ACTION, static::READ_MARKETS), 403, 'FEATURE_DISABLED');
 
             return RegionalCommand::once($request, ['desk', $actor->installation->region, $actor->subject, $market->code],
-                $action, [$ref, $input], static function () use ($actor, $market, $action, $ref, $write, $input, $request) {
+                $action, $request->route('task') ? [$ref, $request->route('task'), $input] : [$ref, $input], static function () use ($actor, $market, $action, $ref, $write, $input, $request) {
                     $ack = $write($actor, $market, $input);
                     AdminAudit::append($actor->subject, $market->code, $action, static::RESOURCE, $ref ?? ($ack['ref'] ?? null),
                         'allowed', null, $request->attributes->get('pc.request_id'), ['region' => $actor->installation->region]);

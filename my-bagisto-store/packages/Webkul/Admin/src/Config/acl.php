@@ -93,6 +93,14 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.skills.license' => 'skill.license.review',
         'admin.regional.skills.device' => 'skill.device.review',
         'admin.regional.skills.freeze' => 'skill.freeze',
+        'admin.regional.service.tickets' => 'service.read',
+        'admin.regional.service.tickets.detail' => 'service.read',
+        'admin.regional.service.tickets.assign' => 'service.assign',
+        'admin.regional.service.tickets.complete' => 'service.task.complete',
+        'admin.regional.service.projects' => 'service.read',
+        'admin.regional.service.projects.detail' => 'service.read',
+        'admin.regional.service.projects.assign' => 'service.assign',
+        'admin.regional.service.projects.complete' => 'service.task.complete',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

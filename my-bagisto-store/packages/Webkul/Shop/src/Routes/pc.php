@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\ServiceTicketController;
 use Webkul\Shop\Http\Controllers\Pc\SkillPackageController;
 use Webkul\Shop\Http\Controllers\Pc\SkillAccessController;
 use Webkul\Shop\Http\Controllers\Pc\ProjectOrderController;
@@ -33,6 +34,9 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('service-tickets', [ServiceTicketController::class, 'create'])->name('tickets.create');
+            Route::get('service-tickets', [ServiceTicketController::class, 'index'])->name('tickets.index');
+            Route::get('service-tickets/{ref}', [ServiceTicketController::class, 'show'])->whereUuid('ref')->name('tickets.show');
             Route::get('entitlements/{ref}/downloads/{download}', [SkillPackageController::class, 'download'])
                 ->whereUuid('ref')->whereUuid('download')->name('entitlements.download');
             Route::get('entitlements/{ref}', [SkillPackageController::class, 'details'])->whereUuid('ref')->name('entitlements.show');

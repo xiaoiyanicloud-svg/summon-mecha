@@ -411,6 +411,17 @@ final class RegionalModules
                     'created_at'],
             ],
         ],
+        'pc.services' => [
+            '2026_12_30_000050_create_pc_services', ['pc.projects', 'pc.skill_safety'], [
+                'pc_service_tickets' => ['ref', 'market_id', 'area_id', 'customer_id', 'project_id', 'scene_ticket_id',
+                    'claim_id', 'subject_ref', 'purpose', 'description', 'requested_time', 'evidence', 'status',
+                    'version', 'resolution', 'created_at', 'updated_at'],
+                'pc_service_staff' => ['staff_ref', 'created_at'],
+                'service_assignments' => ['ref', 'market_id', 'project_id', 'task_id', 'ticket_id', 'capability_id',
+                    'assignee_ref', 'starts_at', 'ends_at', 'timezone', 'status', 'revision', 'active_key', 'plan',
+                    'evidence', 'created_by', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

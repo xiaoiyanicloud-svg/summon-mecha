@@ -17,7 +17,8 @@ use Webkul\Shop\Services\Region\RegionRuntime;
 
 final class PrivateProof
 {
-    private const PURPOSES = ['inquiry' => 'inquiry', 'corporate' => 'order', 'after_sale' => 'order', 'supplement' => 'request', 'installation' => 'entitlement'];
+    private const PURPOSES = ['inquiry' => 'inquiry', 'corporate' => 'order', 'after_sale' => 'order', 'supplement' => 'request', 'installation' => 'entitlement',
+        'project_service' => 'project', 'device_service' => 'device', 'acceptance' => 'project', 'project_action' => 'project'];
 
     public static function policy(object $market): array
     {
@@ -54,6 +55,17 @@ final class PrivateProof
     private static function owner(Request $request, object $market, ?object $customer, string $purpose, string $ref): string
     {
         Guard::check(isset(self::PURPOSES[$purpose]) && Shape::uuid($ref), 403, 'ACTION_DENIED');
+        if (in_array($purpose, ['project_service', 'device_service', 'acceptance', 'project_action'], true)) {
+            Guard::check($customer !== null && RegionalModules::installed('pc.services'), 403, 'ACTION_DENIED');
+            $context = CustomerRecords::market($request, in_array($purpose, ['acceptance', 'project_action'], true)
+                ? 'PC_PROJECT_ACTION_MARKETS' : 'PC_SERVICE_MARKETS');
+            if ($purpose === 'device_service') {
+                Skills\DeviceRights::requireDevice($context, $customer->id, $ref);
+            } else {
+                Projects\ProjectDetails::resolve($context, $customer->id, $ref, true);
+            }
+            return PcIdentity::fingerprint(Shape::encode([$context->code, $purpose, $customer->id, $ref]));
+        }
         if ($purpose === 'installation') {
             Guard::check($customer !== null && RegionalModules::installed('pc.packages'), 403, 'ACTION_DENIED');
             $market = CustomerRecords::market($request);
