@@ -44,6 +44,7 @@ final class ContextController
             'features' => $area ? $this->directory->features($market, $area) : [],
             'session_state' => PcIdentity::current($request, false) ? 'authenticated' : 'guest',
             'subject_ref' => PcIdentity::fingerprint('browser.'.PcIdentity::subject($request)),
+            'checkout_flows' => \Webkul\Shop\Services\Pc\Orders\CheckoutPolicy::flows($market),
             'advisor' => \Webkul\Shop\Services\Ai\Regional\RegionalAdvisor::capabilities($market),
             'account' => PcIdentity::capabilities($market),
             'inquiries' => \Webkul\Shop\Services\Inquiries\InquiryDesk::options($market),

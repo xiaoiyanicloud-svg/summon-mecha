@@ -107,7 +107,8 @@ final class PublicCatalog
             }
             $ref = $facts['source']->sku_ref;
             $out[] = ['offer_ref' => $offer->ref, 'variant_ref' => $ref, 'mode' => $offer->service_mode,
-                'label' => $labels[$ref] ?? $title, 'flow' => $row->flow, 'named' => isset($labels[$ref])];
+                'label' => $labels[$ref] ?? $title, 'flow' => $row->flow, 'named' => isset($labels[$ref])]
+                + \Webkul\Shop\Services\Pc\Orders\CheckoutPolicy::options($market, $row->flow, $ref);
         }
         // 多个规格不能让用户在相同名称或未审核的内部 SKU 编码中盲选。
         if (count($out) > 1 && (in_array(false, array_column($out, 'named'), true)

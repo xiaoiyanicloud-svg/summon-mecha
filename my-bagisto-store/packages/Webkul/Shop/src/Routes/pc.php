@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\CheckoutController;
 use Webkul\Shop\Http\Controllers\Pc\AdvisorController;
 use Webkul\Shop\Http\Controllers\Pc\ConversionController;
 use Webkul\Shop\Http\Controllers\Pc\ProofController;
@@ -25,6 +26,7 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('orders/preview', [CheckoutController::class, 'preview'])->name('orders.preview');
             Route::post('advisor/events', [AdvisorController::class, 'events'])->name('advisor.events');
             Route::post('advisor/turn', [AdvisorController::class, 'handle'])->name('advisor.turn');
             Route::get('advisor/sessions/{ref}', [AdvisorController::class, 'handle'])->whereUuid('ref')->name('advisor.read');
