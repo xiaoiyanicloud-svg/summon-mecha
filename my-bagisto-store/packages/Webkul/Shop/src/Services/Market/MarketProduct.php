@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Webkul\Shop\Services\Market;
 
 use Illuminate\Support\Facades\DB;
+use Webkul\Shop\Services\Catalog\CatalogFields;
 use Webkul\Shop\Services\Catalog\LocalProduct;
 use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
@@ -55,7 +56,10 @@ final class MarketProduct
         $refs = [];
         foreach (Shape::LOCALES as $language) {
             $line = $entries[$language];
-            Shape::fields($line, ['ref', 'title', 'description', 'seo_title']);
+            Shape::fields($line, array_merge(['ref', 'title', 'description', 'seo_title'], isset($line['technical']) ? ['technical'] : []));
+            $extra = CatalogFields::disclosure($line);
+            $media = $extra['media'] ?? [];
+            unset($extra['media']);
             PartnerRules::label($line['title']);
             PartnerRules::label($line['seo_title']);
             $ref = $line['ref'];
@@ -65,8 +69,8 @@ final class MarketProduct
             Guard::check($line['title'] === $product['titles'][$language], 409, 'TRANSLATION_STALE');
             $refs[] = $ref;
             $record = ['ref' => $ref, 'market_id' => $market->id, 'link_id' => $link->id, 'content_rev' => $revision,
-                'locale' => $language, 'title' => $line['title'], 'body' => ['text' => $line['description']],
-                'seo' => ['title' => $line['seo_title']], 'media' => [], 'reviewer_id' => $author,
+                'locale' => $language, 'title' => $line['title'], 'body' => ['text' => $line['description']] + $extra,
+                'seo' => ['title' => $line['seo_title']], 'media' => $media, 'reviewer_id' => $author,
                 'review_ref' => $product['review']->ref];
             $digest = Shape::digest($record);
             foreach (['body', 'seo', 'media'] as $key) {

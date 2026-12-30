@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\CatalogController;
 use Webkul\Shop\Http\Controllers\Pc\ContextController;
 use Webkul\Shop\Http\Controllers\Pc\SupplyController;
 use Webkul\Shop\Http\Middleware\PcBoundary;
@@ -11,6 +12,11 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
     Route::get('markets', [ContextController::class, 'markets'])->name('markets');
     Route::prefix('{market}')->where(['market' => '[a-z][a-z0-9-]{1,31}'])->group(function () {
         Route::get('service-areas', [ContextController::class, 'areas'])->name('areas');
+        Route::get('categories/tree', [CatalogController::class, 'read'])->name('categories');
+        Route::get('brands', [CatalogController::class, 'read'])->name('brands');
+        Route::get('products', [CatalogController::class, 'read'])->name('products');
+        Route::get('products/{ref}', [CatalogController::class, 'read'])->whereUuid('ref')->name('detail');
+        Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
             Route::post('availability', [SupplyController::class, 'check'])->name('availability');
