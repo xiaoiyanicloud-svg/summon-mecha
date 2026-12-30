@@ -38,7 +38,8 @@ final class RegionalAdvisor
         $flows = array_values(array_filter(array_keys(AdvisorQuestions::ORDER),
             static fn ($key) => ($policy['flows'][$key] ?? false) === true));
 
-        return ['flows' => $flows, 'expires_minutes' => $policy['minutes'] ?? 0];
+        return ['metrics' => ($policy['metrics'] ?? false) === true && RegionalModules::installed('pc.advisor.events'),
+            'flows' => $flows, 'expires_minutes' => $policy['minutes'] ?? 0];
     }
 
     public static function subject(Request $request, object $market, ?object $user): string

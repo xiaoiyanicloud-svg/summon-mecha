@@ -226,6 +226,12 @@ final class RegionalModules
                     'created_at'],
             ],
         ],
+        'pc.advisor.events' => [
+            '2026_12_30_000029_create_pc_advisor_events', ['pc.advisor'], [
+                'advisor_interactions' => ['event_ref', 'session_id', 'event', 'entry', 'flow', 'card_ref',
+                    'intent_hash', 'occurred_at', 'received_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
