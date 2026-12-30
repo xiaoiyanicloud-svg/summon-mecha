@@ -88,6 +88,33 @@ final class RegionalModules
                     'result', 'confirmed_at', 'created_at'],
             ],
         ],
+        'market.coverage' => [
+            '2026_12_30_000013_create_partner_coverage', ['admin.transfers'], [
+                'partner_evidence' => ['ref', 'market_id', 'legal_ref', 'kind', 'claims', 'digest', 'valid_until',
+                    'recorded_by', 'revoked_at', 'created_at'],
+                'partner_obligations' => ['ref', 'market_id', 'legal_ref', 'recorded_by', 'review_event', 'review_at',
+                    'created_at'],
+                'partner_capabilities' => ['ref', 'market_id', 'partner_kind', 'partner_id', 'area_id', 'flow',
+                    'scope_key', 'mode', 'limits', 'evidence_ref', 'agreement_ref', 'status', 'valid_from', 'valid_to',
+                    'reviewer_id', 'created_at', 'updated_at'],
+                'partner_decisions' => ['ref', 'market_id', 'partner_ref', 'actor_ref', 'action', 'evidence_ref',
+                    'reason', 'version', 'created_at'],
+            ],
+        ],
+        'market.partners.cn' => [
+            '2026_12_30_000014_create_merchant_partner_links', ['market.coverage'], [
+                'merchant_partner_links' => ['ref', 'market_id', 'partner_code', 'legal_ref', 'display_name',
+                    'profile', 'merchant_shop_id', 'application_ref', 'agreement_ref', 'applicant_ref', 'status',
+                    'approved_at', 'expires_at', 'row_version', 'created_at', 'updated_at'],
+            ],
+        ],
+        'market.partners.intl' => [
+            '2026_12_30_000015_create_regional_partners', ['market.coverage'], [
+                'regional_partners' => ['ref', 'market_id', 'partner_code', 'legal_ref', 'display_name', 'profile',
+                    'merchant_shop_id', 'application_ref', 'agreement_ref', 'applicant_ref', 'status', 'approved_at',
+                    'expires_at', 'row_version', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
@@ -95,6 +122,9 @@ final class RegionalModules
         $available = [];
         foreach ($names as $name) {
             Deployment::require(isset(self::PLAN[$name]));
+            if (str_starts_with($name, 'market.partners.')) {
+                Deployment::require($name === 'market.partners.'.strtolower(app(RegionRuntime::class)->region));
+            }
             foreach (self::PLAN[$name][1] as $dependency) {
                 Deployment::require(in_array($dependency, $available, true) || self::installed($dependency));
             }

@@ -255,6 +255,27 @@ final readonly class AdminAccess
         return $options;
     }
 
+    public function partnerDesk(?string $active = null): array
+    {
+        $here = $this->installation;
+        $markets = $active === null ? array_keys($this->scopes[$here->region]) : [$active];
+        $desk = [];
+        foreach ($markets as $market) {
+            if (! $this->allows($here->region, $market, 'partner.read') || ! $here->partnerPermission($market, 'read')
+                || ! self::registered('partners.index', 'partner.read') || ! self::registered('partners.show', 'partner.read')) {
+                continue;
+            }
+            $row = ['market' => $market, 'region' => $here->region, 'register' => $here->partnerPermission($market, 'register')];
+            foreach (['create', 'review', 'capability'] as $step) {
+                $row[$step] = $this->allows($here->region, $market, 'partner.'.$step)
+                    && self::registered('partners.'.$step, 'partner.'.$step) && ($row['register'] || $step === 'review');
+            }
+            $desk[] = $row;
+        }
+
+        return $desk;
+    }
+
     public function catalogDesk(?string $active = null): array
     {
         $here = $this->installation;
@@ -286,9 +307,10 @@ final readonly class AdminAccess
             $context['scope'] = $access->fingerprint();
             $context['destinations'] = $access->destinations();
             $context['controls'] = $access->controls();
+            $context['partnerDesk'] = $access->partnerDesk();
             $context['catalogDesk'] = $access->catalogDesk();
 
-            return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] || $context['catalogDesk'] ? $context : null;
+            return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] || $context['catalogDesk'] || $context['partnerDesk'] ? $context : null;
         } catch (Throwable) {
             // 附加上下文不可用只隐藏新入口。禁止在旧登录或页面渲染中访问海外服务。
             return null;

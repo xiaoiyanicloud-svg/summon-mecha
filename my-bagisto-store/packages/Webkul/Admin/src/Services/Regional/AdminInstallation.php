@@ -81,18 +81,39 @@ final readonly class AdminInstallation
 
     public static function forIntake(Deployment $pin, bool $localCatalog = false): self
     {
+        return self::intake($pin, $localCatalog ? 'PC_CATALOG_LOCAL_DESK' : 'PC_CATALOG_DESK',
+            $localCatalog ? 'region' : 'publisher_region', $localCatalog ? 'catalog.local' : 'catalog.records');
+    }
+
+    public static function forPartnerRecords(Deployment $pin): self
+    {
+        return self::intake($pin, 'PC_PARTNER_DESK', 'region', 'market.partners.'.strtolower($pin->value('region')));
+    }
+
+    private static function intake(Deployment $pin, string $deskName, string $regionKey, string $module): self
+    {
         $region = $pin->value('region');
-        $desk = json_decode((string) getenv($localCatalog ? 'PC_CATALOG_LOCAL_DESK' : 'PC_CATALOG_DESK', true), true, 4, JSON_THROW_ON_ERROR);
+        $desk = json_decode((string) getenv($deskName, true), true, 4, JSON_THROW_ON_ERROR);
         Deployment::require(PHP_SAPI === 'cli' && app(RegionRuntime::class)->role === 'deploy' && ! $pin->stagingRecovery()
-            && ($desk[$localCatalog ? 'region' : 'publisher_region'] ?? null) === $region && ($desk['environment'] ?? null) === $pin->value('environment')
+            && ($desk[$regionKey] ?? null) === $region && ($desk['environment'] ?? null) === $pin->value('environment')
             && is_string($desk['issuer'] ?? null) && preg_match('/^[A-Za-z0-9.-]{1,80}$/D', $desk['issuer'])
             && is_string($desk['market'] ?? null) && preg_match('/^[a-z][a-z0-9-]{1,31}$/D', $desk['market'])
-            && RegionalModules::installed($localCatalog ? 'catalog.local' : 'catalog.records') && RegionalModules::installed('admin.transfers')
+            && RegionalModules::installed($module) && RegionalModules::installed('admin.transfers')
             && DB::table('region_identity')->where(['id' => 1, 'instance_tag' => $pin->value('uuid'), 'region' => $region,
                 'schema_rev' => RegionalSchema::REVISION, 'environment' => $pin->value('environment')])
                 ->whereNotNull('verified_at')->count() === 1 && DB::table('region_identity')->count() === 1);
 
         return new self($region, $desk['issuer'], '', [$region => [$desk['market']]], [], [], []);
+    }
+
+    public function partnerPermission(string $market, string $action): bool
+    {
+        $policy = $this->marketPolicy['partners'][$market] ?? [];
+
+        return in_array($action, ['read', 'register'], true) && ($policy[$action] ?? null) === true
+            && in_array($market, $this->markets[$this->region], true)
+            && RegionalModules::installed('market.partners.'.strtolower($this->region))
+            && RegionalModules::installed('market.coverage') && RegionalModules::installed('admin.transfers');
     }
 
     public function localCatalog(): bool

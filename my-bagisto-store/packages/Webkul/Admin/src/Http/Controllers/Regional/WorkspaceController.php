@@ -103,6 +103,7 @@ final class WorkspaceController
             'destinations' => $access->destinations($market),
             'canExport' => $access->mayExport($market),
             'controls' => $access->controls($market),
+            'partnerDesk' => $access->partnerDesk($market),
             'catalogDesk' => $access->catalogDesk($market),
             'region' => $region, 'scope' => $scope, 'tableKey' => 'regional.'.hash('sha256', $scope.'|'.$market.'|'.$module),
             'manage' => array_values(array_filter($access->management(), fn ($pair) => $pair === [$region, $market])),

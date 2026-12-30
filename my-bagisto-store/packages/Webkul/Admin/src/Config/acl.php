@@ -17,6 +17,11 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.masters.show' => 'catalog.master.read',
         'admin.regional.masters.publish' => 'catalog.master.publish',
         'admin.regional.masters.withdraw' => 'catalog.master.withdraw',
+        'admin.regional.partners.index' => 'partner.read',
+        'admin.regional.partners.show' => 'partner.read',
+        'admin.regional.partners.create' => 'partner.create',
+        'admin.regional.partners.review' => 'partner.review',
+        'admin.regional.partners.capability' => 'partner.capability',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

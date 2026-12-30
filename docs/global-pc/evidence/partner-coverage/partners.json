@@ -1,0 +1,745 @@
+{
+  "legacy": {
+    "before": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ],
+    "rollback": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "cn": {
+    "noCsrf": [
+      419,
+      419,
+      419
+    ],
+    "before": {
+      "ref": "c113ea8c-a9ae-4024-9ce8-93a3e3ae86d4",
+      "display_name": "QA test-cn",
+      "status": "approved",
+      "version": 2,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "coverage": [],
+      "review_count": 0,
+      "obligations": [],
+      "next_cursor": null,
+      "application_ref": "35dd87c2-b44c-4035-b704-2acecb5cf995",
+      "agreement_ref": "bb3a224b-199e-40d8-8ca4-25f079c2e1ed",
+      "proposals": [
+        {
+          "city": "City0",
+          "input": {
+            "area_ref": "04e42b92-03f4-11f2-ac6a-047c16cab58e",
+            "flow": "rent",
+            "limits": {
+              "max_units": 2,
+              "parts_refs": [
+                "1263bc70-640e-4046-9250-3af7a994454c"
+              ],
+              "staff_refs": [
+                "38ce96c0-e5c0-419e-95c0-6284edfbcee9",
+                "f7d3455b-d896-479a-8a11-9b5e67ff515d"
+              ]
+            },
+            "mode": "onsite",
+            "scope_key": "07fa8a30-6b93-4ea8-91f0-10eb96e1725a",
+            "valid_from": "2021-01-01T00:00:00Z",
+            "valid_to": "2098-01-01T00:00:00Z",
+            "evidence_ref": "5b9c4ac0-27d2-47f3-9e62-21a69d0449eb"
+          }
+        }
+      ]
+    },
+    "enabled": {
+      "ref": "c113ea8c-a9ae-4024-9ce8-93a3e3ae86d4",
+      "display_name": "QA test-cn",
+      "status": "approved",
+      "version": 3,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "coverage": [
+        {
+          "ref": "a110085b-f07d-4d26-9b45-7cc578c19de4",
+          "city": "City0",
+          "flow": "rent",
+          "scope_key": "07fa8a30-6b93-4ea8-91f0-10eb96e1725a",
+          "mode": "onsite",
+          "valid_from": "2021-01-01T00:00:00Z",
+          "valid_to": "2098-01-01T00:00:00Z",
+          "eligible": true,
+          "reason": null,
+          "max_units": 2,
+          "staff": 2,
+          "parts": 1
+        }
+      ],
+      "review_count": 0,
+      "obligations": [],
+      "next_cursor": null,
+      "application_ref": "35dd87c2-b44c-4035-b704-2acecb5cf995",
+      "agreement_ref": "bb3a224b-199e-40d8-8ca4-25f079c2e1ed",
+      "proposals": []
+    },
+    "checks": {
+      "eligible": {
+        "partner_ref": "c113ea8c-a9ae-4024-9ce8-93a3e3ae86d4",
+        "capability_ref": "a110085b-f07d-4d26-9b45-7cc578c19de4",
+        "version": 3,
+        "valid_to": "2098-01-01T00:00:00Z",
+        "max_units": 2
+      },
+      "units": "CAPACITY_EXCEEDED",
+      "mode": "AREA_INACTIVE",
+      "scope": "CAPABILITY_INACTIVE",
+      "other": "AREA_INACTIVE",
+      "wrong": "FEATURE_DISABLED"
+    },
+    "disabled": {
+      "closed": "FEATURE_DISABLED"
+    },
+    "late": [
+      1,
+      1
+    ],
+    "revoked": {
+      "live": "EVIDENCE_INACTIVE"
+    },
+    "pause": {
+      "replayed": false,
+      "ref": "c113ea8c-a9ae-4024-9ce8-93a3e3ae86d4",
+      "status": "paused",
+      "version": 4,
+      "affected": 1,
+      "flagged": 0
+    },
+    "stopped": {
+      "now": "PARTNER_INACTIVE"
+    },
+    "after": {
+      "ref": "c113ea8c-a9ae-4024-9ce8-93a3e3ae86d4",
+      "display_name": "QA test-cn",
+      "status": "paused",
+      "version": 4,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "coverage": [
+        {
+          "ref": "a110085b-f07d-4d26-9b45-7cc578c19de4",
+          "city": "City0",
+          "flow": "rent",
+          "scope_key": "07fa8a30-6b93-4ea8-91f0-10eb96e1725a",
+          "mode": "onsite",
+          "valid_from": "2021-01-01T00:00:00Z",
+          "valid_to": "2098-01-01T00:00:00Z",
+          "eligible": false,
+          "reason": "PARTNER_INACTIVE",
+          "max_units": 2,
+          "staff": 2,
+          "parts": 1
+        }
+      ],
+      "review_count": 2,
+      "obligations": [
+        {
+          "ref": "f1f20ff4-ac9d-42c2-af6f-5878544f51b3",
+          "review_at": "2026-12-30T01:56:27Z"
+        },
+        {
+          "ref": "074b891e-5842-4fe6-b29b-84ab0dce8c80",
+          "review_at": "2026-12-30T01:56:28Z"
+        }
+      ],
+      "next_cursor": null,
+      "application_ref": "35dd87c2-b44c-4035-b704-2acecb5cf995",
+      "agreement_ref": "bb3a224b-199e-40d8-8ca4-25f079c2e1ed",
+      "proposals": []
+    },
+    "denied": [
+      "ACTION_DENIED",
+      "EVIDENCE_INACTIVE",
+      "INVALID_REQUEST",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "STATE_CONFLICT",
+      "EVIDENCE_INACTIVE",
+      "VALIDATION_FAILED",
+      "SHOP_INELIGIBLE",
+      "IDEMPOTENCY_CONFLICT",
+      "ACTION_DENIED",
+      "PARTNER_INACTIVE",
+      "STATE_CONFLICT",
+      "EVIDENCE_INACTIVE",
+      "VERSION_CONFLICT",
+      "EVIDENCE_INACTIVE",
+      "EVIDENCE_INACTIVE",
+      "EVIDENCE_INACTIVE",
+      "EVIDENCE_INACTIVE",
+      "AREA_INACTIVE",
+      "AREA_INACTIVE",
+      "AREA_INACTIVE",
+      "SHOP_INELIGIBLE",
+      "VERSION_CONFLICT",
+      "STATE_CONFLICT",
+      "FEATURE_DISABLED",
+      "FEATURE_DISABLED",
+      "FEATURE_DISABLED",
+      "EVIDENCE_USED",
+      "ACTION_DENIED"
+    ],
+    "state": {
+      "marketIds": [
+        {
+          "id": 1,
+          "market_id": 1,
+          "status": "paused",
+          "row_version": 4
+        }
+      ],
+      "capacities": [
+        {
+          "partner_id": 1,
+          "market_id": 1,
+          "partner_kind": "merchant_shop",
+          "status": "suspended"
+        }
+      ],
+      "decisions": [
+        {
+          "action": "create",
+          "version": 1
+        },
+        {
+          "action": "approve",
+          "version": 2
+        },
+        {
+          "action": "capability",
+          "version": 3
+        },
+        {
+          "action": "pause",
+          "version": 4
+        }
+      ],
+      "open": [
+        {
+          "market_id": 1,
+          "flagged": 1
+        },
+        {
+          "market_id": 1,
+          "flagged": 1
+        }
+      ],
+      "contactLeak": 0,
+      "audit": [
+        {
+          "action": "partner.capability",
+          "result": "denied",
+          "n": 11
+        },
+        {
+          "action": "partner.capability",
+          "result": "success",
+          "n": 1
+        },
+        {
+          "action": "partner.create",
+          "result": "denied",
+          "n": 7
+        },
+        {
+          "action": "partner.create",
+          "result": "success",
+          "n": 1
+        },
+        {
+          "action": "partner.obligation",
+          "result": "success",
+          "n": 2
+        },
+        {
+          "action": "partner.read",
+          "result": "denied",
+          "n": 3
+        },
+        {
+          "action": "partner.record",
+          "result": "success",
+          "n": 3
+        },
+        {
+          "action": "partner.review",
+          "result": "denied",
+          "n": 5
+        },
+        {
+          "action": "partner.review",
+          "result": "success",
+          "n": 2
+        },
+        {
+          "action": "partner.revoke",
+          "result": "success",
+          "n": 1
+        }
+      ],
+      "legacy": [
+        {
+          "status": "pending_shipment",
+          "contract_status": "signed"
+        }
+      ],
+      "intents": 1,
+      "otherRegistry": false
+    }
+  },
+  "intl": {
+    "noCsrf": [
+      419,
+      419,
+      419
+    ],
+    "before": {
+      "ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+      "display_name": "QA test-a",
+      "status": "approved",
+      "version": 2,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "coverage": [],
+      "review_count": 0,
+      "obligations": [],
+      "next_cursor": null,
+      "application_ref": "bfe9455f-ec21-4def-af3c-2e4062a64313",
+      "agreement_ref": "89720332-19c5-46d3-9de0-83b08e260869",
+      "proposals": [
+        {
+          "city": "City0",
+          "input": {
+            "area_ref": "0bc6f190-03f4-11f2-a4e7-047c16cab58e",
+            "flow": "rent",
+            "limits": {
+              "max_units": 2,
+              "parts_refs": [
+                "5a6e90f9-f0cb-4ea4-8e4d-65471c8ab485"
+              ],
+              "staff_refs": [
+                "06855f4a-b837-436d-bba6-d2d5f27a00bc",
+                "9d6bd40f-8ed5-4a0d-adac-1db99efa24e5"
+              ]
+            },
+            "mode": "onsite",
+            "scope_key": "07fa8a30-6b93-4ea8-91f0-10eb96e1725a",
+            "valid_from": "2021-01-01T00:00:00Z",
+            "valid_to": "2098-01-01T00:00:00Z",
+            "evidence_ref": "93f0c927-c250-40b1-bdb1-c5bb84271ac0"
+          }
+        }
+      ]
+    },
+    "enabled": {
+      "ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+      "display_name": "QA test-a",
+      "status": "approved",
+      "version": 3,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "coverage": [
+        {
+          "ref": "b8f16e9b-7d29-4eb7-abb6-8fd29b786f00",
+          "city": "City0",
+          "flow": "rent",
+          "scope_key": "07fa8a30-6b93-4ea8-91f0-10eb96e1725a",
+          "mode": "onsite",
+          "valid_from": "2021-01-01T00:00:00Z",
+          "valid_to": "2098-01-01T00:00:00Z",
+          "eligible": true,
+          "reason": null,
+          "max_units": 2,
+          "staff": 2,
+          "parts": 1
+        }
+      ],
+      "review_count": 0,
+      "obligations": [],
+      "next_cursor": null,
+      "application_ref": "bfe9455f-ec21-4def-af3c-2e4062a64313",
+      "agreement_ref": "89720332-19c5-46d3-9de0-83b08e260869",
+      "proposals": []
+    },
+    "checks": {
+      "eligible": {
+        "partner_ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+        "capability_ref": "b8f16e9b-7d29-4eb7-abb6-8fd29b786f00",
+        "version": 3,
+        "valid_to": "2098-01-01T00:00:00Z",
+        "max_units": 2
+      },
+      "units": "CAPACITY_EXCEEDED",
+      "mode": "AREA_INACTIVE",
+      "scope": "CAPABILITY_INACTIVE",
+      "other": "AREA_INACTIVE",
+      "wrong": "FEATURE_DISABLED"
+    },
+    "disabled": {
+      "closed": "FEATURE_DISABLED"
+    },
+    "expiry": {
+      "before": {
+        "short": {
+          "partner_ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+          "capability_ref": "ea0da619-acca-4b03-b1d4-837cb9605fd2",
+          "version": 4,
+          "valid_to": "2026-12-30T01:58:33Z",
+          "max_units": 2
+        },
+        "long": {
+          "partner_ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+          "capability_ref": "b8f16e9b-7d29-4eb7-abb6-8fd29b786f00",
+          "version": 4,
+          "valid_to": "2098-01-01T00:00:00Z",
+          "max_units": 2
+        }
+      },
+      "after": {
+        "short": "CAPABILITY_INACTIVE",
+        "long": {
+          "partner_ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+          "capability_ref": "b8f16e9b-7d29-4eb7-abb6-8fd29b786f00",
+          "version": 4,
+          "valid_to": "2098-01-01T00:00:00Z",
+          "max_units": 2
+        }
+      },
+      "valid_to": "2026-12-30T01:58:33Z"
+    },
+    "race": [
+      {
+        "status": 200,
+        "result": {
+          "replayed": false,
+          "ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+          "status": "paused",
+          "version": 5,
+          "affected": 2,
+          "flagged": 1
+        }
+      },
+      {
+        "status": 409,
+        "result": "VERSION_CONFLICT"
+      }
+    ],
+    "pause": {
+      "replayed": false,
+      "ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+      "status": "paused",
+      "version": 5,
+      "affected": 2,
+      "flagged": 1
+    },
+    "stopped": {
+      "now": "PARTNER_INACTIVE"
+    },
+    "after": {
+      "ref": "e38c090a-9085-4217-b8eb-67ea680f2a01",
+      "display_name": "QA test-a",
+      "status": "paused",
+      "version": 5,
+      "expires_at": "2099-01-01T00:00:00Z",
+      "coverage": [
+        {
+          "ref": "b8f16e9b-7d29-4eb7-abb6-8fd29b786f00",
+          "city": "City0",
+          "flow": "rent",
+          "scope_key": "07fa8a30-6b93-4ea8-91f0-10eb96e1725a",
+          "mode": "onsite",
+          "valid_from": "2021-01-01T00:00:00Z",
+          "valid_to": "2098-01-01T00:00:00Z",
+          "eligible": false,
+          "reason": "PARTNER_INACTIVE",
+          "max_units": 2,
+          "staff": 2,
+          "parts": 1
+        },
+        {
+          "ref": "ea0da619-acca-4b03-b1d4-837cb9605fd2",
+          "city": "City0",
+          "flow": "rent",
+          "scope_key": "62ba2c86-959e-4379-a886-a4d074f1c020",
+          "mode": "onsite",
+          "valid_from": "2021-01-01T00:00:00Z",
+          "valid_to": "2026-12-30T01:58:33Z",
+          "eligible": false,
+          "reason": "PARTNER_INACTIVE",
+          "max_units": 2,
+          "staff": 2,
+          "parts": 1
+        }
+      ],
+      "review_count": 1,
+      "obligations": [
+        {
+          "ref": "3be01bff-0f23-4d53-b943-66619b464192",
+          "review_at": "2026-12-30T01:58:47Z"
+        }
+      ],
+      "next_cursor": null,
+      "application_ref": "bfe9455f-ec21-4def-af3c-2e4062a64313",
+      "agreement_ref": "89720332-19c5-46d3-9de0-83b08e260869",
+      "proposals": []
+    },
+    "renew": {
+      "old": "CAPABILITY_INACTIVE"
+    },
+    "denied": [
+      "ACTION_DENIED",
+      "EVIDENCE_INACTIVE",
+      "INVALID_REQUEST",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "STATE_CONFLICT",
+      "EVIDENCE_INACTIVE",
+      "VALIDATION_FAILED",
+      "ACTION_DENIED",
+      "PARTNER_INACTIVE",
+      "STATE_CONFLICT",
+      "NOT_FOUND",
+      "NOT_FOUND",
+      "NOT_FOUND",
+      "NOT_FOUND",
+      "CURSOR_STALE",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "EVIDENCE_INACTIVE",
+      "VERSION_CONFLICT",
+      "EVIDENCE_INACTIVE",
+      "EVIDENCE_INACTIVE",
+      "EVIDENCE_INACTIVE",
+      "EVIDENCE_INACTIVE",
+      "AREA_INACTIVE",
+      "AREA_INACTIVE",
+      "AREA_INACTIVE",
+      "VERSION_CONFLICT",
+      "VALIDATION_FAILED",
+      503,
+      503,
+      503,
+      "EVIDENCE_USED",
+      "EVIDENCE_INACTIVE",
+      "ACTION_DENIED"
+    ],
+    "state": {
+      "marketIds": [
+        {
+          "id": 1,
+          "market_id": 1,
+          "status": "approved",
+          "row_version": 6
+        },
+        {
+          "id": 2,
+          "market_id": 2,
+          "status": "pending",
+          "row_version": 1
+        },
+        {
+          "id": 3,
+          "market_id": 1,
+          "status": "rejected",
+          "row_version": 2
+        }
+      ],
+      "capacities": [
+        {
+          "partner_id": 1,
+          "market_id": 1,
+          "partner_kind": "regional",
+          "status": "suspended"
+        },
+        {
+          "partner_id": 1,
+          "market_id": 1,
+          "partner_kind": "regional",
+          "status": "suspended"
+        }
+      ],
+      "decisions": [
+        {
+          "action": "create",
+          "version": 1
+        },
+        {
+          "action": "create",
+          "version": 1
+        },
+        {
+          "action": "create",
+          "version": 1
+        },
+        {
+          "action": "reject",
+          "version": 2
+        },
+        {
+          "action": "approve",
+          "version": 2
+        },
+        {
+          "action": "capability",
+          "version": 3
+        },
+        {
+          "action": "capability",
+          "version": 4
+        },
+        {
+          "action": "pause",
+          "version": 5
+        },
+        {
+          "action": "approve",
+          "version": 6
+        }
+      ],
+      "open": [
+        {
+          "market_id": 1,
+          "flagged": 1
+        }
+      ],
+      "contactLeak": 0,
+      "audit": [
+        {
+          "action": "partner.capability",
+          "result": "success",
+          "n": 2
+        },
+        {
+          "action": "partner.create",
+          "result": "success",
+          "n": 3
+        },
+        {
+          "action": "partner.obligation",
+          "result": "success",
+          "n": 1
+        },
+        {
+          "action": "partner.record",
+          "result": "success",
+          "n": 7
+        },
+        {
+          "action": "partner.review",
+          "result": "success",
+          "n": 4
+        }
+      ],
+      "legacy": [],
+      "intents": 0,
+      "otherRegistry": false
+    }
+  },
+  "browser": [
+    {
+      "slug": "domestic-coverage",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "履约伙伴",
+      "blocked": 0
+    },
+    {
+      "slug": "intl-approval",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "履约伙伴",
+      "blocked": 0
+    },
+    {
+      "slug": "intl-coverage",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "履约伙伴",
+      "blocked": 0
+    },
+    {
+      "slug": "intl-paused-zh_CN",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "履约伙伴",
+      "blocked": 4
+    },
+    {
+      "slug": "intl-paused-en",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "Fulfilment partners",
+      "blocked": 4
+    },
+    {
+      "slug": "intl-paused-ja",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "履行パートナー",
+      "blocked": 4
+    }
+  ]
+}

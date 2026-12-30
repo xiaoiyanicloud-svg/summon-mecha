@@ -30,6 +30,11 @@ return [
         'admin.regional.masters.show' => ['GET', 'masters/{ref}', 'catalog.master.read'],
         'admin.regional.masters.publish' => ['POST', 'masters/{ref}/publish', 'catalog.master.publish'],
         'admin.regional.masters.withdraw' => ['POST', 'masters/{ref}/withdraw', 'catalog.master.withdraw'],
+        'admin.regional.partners.index' => ['GET', 'partners', 'partner.read'],
+        'admin.regional.partners.show' => ['GET', 'partners/{ref}', 'partner.read'],
+        'admin.regional.partners.create' => ['POST', 'partners', 'partner.create'],
+        'admin.regional.partners.review' => ['POST', 'partners/{ref}/review', 'partner.review'],
+        'admin.regional.partners.capability' => ['PUT', 'partners/{ref}/capabilities', 'partner.capability'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

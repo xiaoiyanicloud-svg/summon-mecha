@@ -71,6 +71,9 @@
                     @if ($manage)
                         @include('admin::regional.grants')
                     @endif
+                    @if ($partnerDesk)
+                        @include('admin::regional.partners')
+                    @endif
                     @if ($catalogDesk)
                         @include('admin::regional.masters')
                     @endif
