@@ -15,6 +15,7 @@ use Webkul\Shop\Services\Market\MarketCeiling;
 use Webkul\Shop\Services\Market\PartnerRules;
 use Webkul\Shop\Services\Pc\CustomerRecords;
 use Webkul\Shop\Services\Pc\PcIdentity;
+use Webkul\Shop\Services\Pc\Migration\WriterFence;
 use Webkul\Shop\Services\Region\MarketDirectory;
 use Webkul\Shop\Services\Region\RegionalEvents;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
@@ -145,6 +146,7 @@ final class InquiryDesk
             static function () use ($request, $input, $options, $customer, $market, $kind, $flow, $contact, $source, $message, $lang, $project, $submission) {
                 Guard::check(in_array($kind, $options['kinds'] ?? [], true), 403, 'FEATURE_DISABLED');
                 Guard::check(($input['consent_rev'] ?? '') === $options['consent_rev'], 409, 'RECONFIRM_REQUIRED');
+                $partition = WriterFence::enter($market, $kind, $request);
                 $area = self::area($market, $input['area_ref'] ?? null, $flow);
                 $facts = ['message' => $message];
                 if (isset($input['partner_role'])) {
@@ -166,6 +168,11 @@ final class InquiryDesk
                 }
                 $digest = PcIdentity::fingerprint(Shape::encode($intent));
                 self::guardKey($project ? PcIdentity::fingerprint(self::ORIGIN.'|'.$submission) : $digest);
+                if ($project && RegionalModules::installed('pc.migration')) {
+                    $held = DB::table('legacy_import_map')->where(['source' => 'website.contact', 'kind' => 'submission',
+                        'source_ref_hash' => hash('sha256', "website.contact\0submission\0".$submission)])->lockForUpdate()->first();
+                    Guard::check(! $held, 409, $held?->tombstone ? 'SUBMISSION_DELETED' : 'SUBMISSION_CONFLICT');
+                }
                 $now = now('UTC');
                 $q = DB::table('pc_inquiries')->where('origin_key', self::ORIGIN);
                 if ($project) {
@@ -182,6 +189,7 @@ final class InquiryDesk
                         Guard::check(self::owns($request, $old, $customer), 409, 'SUBMISSION_CONFLICT');
                     } else {
                         DB::table('pc_inquiries')->where('id', $old->id)->increment('dup_count', 1, ['last_merged_at' => $now]);
+                        WriterFence::changed($partition, $old->ref, 'merge');
                     }
 
                     return ['ref' => $old->ref, 'merged' => ! $project, 'matched' => $project];
@@ -198,6 +206,7 @@ final class InquiryDesk
                     'catalog_rev' => $proof['catalog_rev'] ?? null, 'knowledge_rev' => $proof['knowledge_rev'] ?? null,
                     'guest_proof_hash' => $secret ? PcIdentity::fingerprint($secret) : null,
                     'guest_expires_at' => $secret ? $now->copy()->addDay() : null, 'created_at' => $now, 'updated_at' => $now]);
+                WriterFence::changed($partition, $ref, 'accepted');
                 if ($secret) {
                     DB::afterCommit(static function () use ($request, $ref, $secret) {
                         $known = $request->session()->get('pc_inquiries', []);

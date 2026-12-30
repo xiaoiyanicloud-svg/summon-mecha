@@ -76,7 +76,16 @@ final class MigrationBatches
             $row = $q->where('ref', $ref)->sharedLock()->first();
             Guard::check($row !== null, 404, 'NOT_FOUND');
 
-            return self::summary($row) + ['manifest_digest' => $row->manifest_digest, 'start_mark' => $row->start_mark];
+            $extra = [];
+            if (RegionalModules::installed('pc.writer')) {
+                $partition = DB::table('legacy_source_partitions')->where(['source' => $row->source, 'market_id' => $market->id,
+                    'partition_key' => $row->partition_key])->sharedLock()->first();
+                Guard::check($partition !== null, 409, 'SOURCE_MISSING');
+                $extra = ['active_writer' => $partition->writer, 'current_epoch' => $partition->writer_epoch,
+                    'current_batch' => $partition->batch_ref] + WriterFence::delta($partition->id);
+            }
+
+            return self::summary($row) + $extra + ['manifest_digest' => $row->manifest_digest, 'start_mark' => $row->start_mark];
         }
         Shape::valid(! array_diff(array_keys($input), ['cursor', 'limit']));
 

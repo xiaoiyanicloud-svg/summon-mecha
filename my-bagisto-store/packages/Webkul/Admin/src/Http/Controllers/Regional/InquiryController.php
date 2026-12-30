@@ -13,6 +13,7 @@ use Webkul\Admin\Services\Regional\AdminAccess;
 use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 use Webkul\Shop\Services\Inquiries\InquiryDesk;
 use Webkul\Shop\Services\Pc\CustomerRecords;
+use Webkul\Shop\Services\Pc\Migration\WriterFence;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
 use Webkul\Shop\Services\Region\RegionalModules;
 use Webkul\User\Models\Admin;
@@ -118,7 +119,7 @@ final class InquiryController
             Shape::valid(! array_diff(array_keys($input), ['status', 'stage', 'reason', 'note', 'reply', 'owner_ref', 'version']));
             $row = self::rows($market)->where('ref', $ref)->lockForUpdate()->first();
             Guard::check($row !== null, 404, 'NOT_FOUND');
-            Guard::check($row->origin_key !== 'website.contact', 409, 'LEGACY_READ_ONLY');
+            $partition = WriterFence::enter($market, $row->kind, null, $row->origin_key === 'website.contact');
             Guard::check(($input['version'] ?? null) === $row->version, 409, 'VERSION_CONFLICT');
             $status = $input['status'] ?? '';
             $project = $row->kind === 'project';
@@ -152,6 +153,8 @@ final class InquiryController
             Guard::check(DB::table('pc_inquiries')->where(['id' => $row->id, 'market_id' => $market->id, 'version' => $row->version])
                 ->update(['first_followed_at' => $first, 'first_quoted_at' => $quote, 'status' => $status, 'stage' => $stage,
                     'assignee_id' => $owner, 'updated_at' => $now, 'version' => $row->version + 1]) === 1, 409, 'VERSION_CONFLICT');
+
+            WriterFence::changed($partition, $ref, 'follow');
 
             return ['ref' => $ref, 'status' => $status, 'version' => $row->version + 1, 'seq' => $seq,
                 'first_contact_at' => $first, 'first_quote_at' => $quote];

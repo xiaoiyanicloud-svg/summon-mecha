@@ -459,6 +459,15 @@ final class RegionalModules
                     'watermark', 'batch_ref', 'updated_at'],
             ],
         ],
+        'pc.writer' => [
+            '2026_12_30_000055_create_pc_writer', ['pc.migration'], [
+                'legacy_writer_transfers' => ['ref', 'partition_id', 'from_writer', 'writer', 'writer_epoch',
+                    'batch_ref', 'approval_ref', 'operator_ref', 'reviewer_ref', 'evidence_ref', 'source_digest',
+                    'approval_digest', 'gateway_digest', 'delta_count', 'delta_digest', 'applied_at'],
+                'legacy_writer_changes' => ['partition_id', 'writer_epoch', 'seq', 'inquiry_ref', 'action', 'digest',
+                    'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
