@@ -284,6 +284,12 @@ final class RegionalModules
                     'expires_at', 'bank_digest', 'notice_ref', 'notice_id', 'proof_ref', 'created_at', 'updated_at'],
             ],
         ],
+        'pc.claims' => [
+            '2026_12_30_000037_create_pc_claims', ['pc.assets'], [
+                'pc_after_sale_claims' => ['market_id', 'order_id', 'order_item_id', 'after_sale_id', 'quantity',
+                    'max_minor', 'evidence_refs', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

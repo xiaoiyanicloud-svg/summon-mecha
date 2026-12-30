@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\OrderClaimController;
 use Webkul\Shop\Http\Controllers\Pc\OrderPaymentController;
 use Webkul\Shop\Http\Controllers\Pc\CancelOrderController;
 use Webkul\Shop\Http\Controllers\Pc\CheckoutController;
@@ -28,6 +29,8 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('orders/{ref}/after-sales', [OrderClaimController::class, 'store'])->whereUuid('ref')->name('orders.claims.store');
+            Route::get('after-sales/{ref}', [OrderClaimController::class, 'show'])->whereUuid('ref')->name('orders.claims.show');
             Route::post('orders/{ref}/payment-attempts', [OrderPaymentController::class, 'start'])->whereUuid('ref')->name('orders.payments.start');
             Route::post('orders/{ref}/corporate-notices', [OrderPaymentController::class, 'notice'])->whereUuid('ref')->name('orders.corporate.notice');
             Route::get('orders/{ref}/payment-attempts/{attempt}', [OrderPaymentController::class, 'query'])->whereUuid('ref')->whereUuid('attempt')->name('orders.payments.query');

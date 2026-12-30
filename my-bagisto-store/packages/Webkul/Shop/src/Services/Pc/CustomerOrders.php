@@ -76,7 +76,9 @@ final class CustomerOrders
                 'phone' => CustomerRecords::masked((object) ['email' => null, 'phone' => $destination->phone])['phone']] : null;
         }
 
-        return Orders\OrderLedger::decorate($market, $row, $out);
+        $out = Orders\OrderLedger::decorate($market, $row, $out);
+
+        return $detail ? Orders\DomesticAfterSales::details($market, $row, $out) : $out;
     }
 
     public static function dates(Builder $query, array $input): void
