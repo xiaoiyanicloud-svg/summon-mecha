@@ -1,0 +1,307 @@
+{
+  "refused": {
+    "role": "ACTION_DENIED",
+    "self": "ACTION_DENIED",
+    "incomplete": "VALIDATION_FAILED",
+    "market": "ACTION_DENIED",
+    "digest": "VERSION_CONFLICT",
+    "expanded": "ACTION_DENIED",
+    "overpost": "VALIDATION_FAILED",
+    "foreign": "NOT_FOUND",
+    "outbox": "REGION_UNAVAILABLE",
+    "stale": "VERSION_CONFLICT",
+    "key": "IDEMPOTENCY_CONFLICT",
+    "paused": "FEATURE_DISABLED",
+    "scope": "STATE_CONFLICT",
+    "repeat": "VERSION_CONFLICT"
+  },
+  "screens": [
+    {
+      "name": "author",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "review",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "comparison",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "withdrawn",
+      "width": 1024,
+      "overflow": 0
+    }
+  ],
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "abroadBefore": {
+    "present": [],
+    "audits": []
+  },
+  "eventFailure": {
+    "versions": [],
+    "cursor": 0,
+    "receipts": 0,
+    "events": 0,
+    "private": 0,
+    "decisions": 0,
+    "draft": "pending"
+  },
+  "first": {
+    "replayed": false,
+    "ref": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+    "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+    "status": "published",
+    "version": 2,
+    "event_id": "f0154633-1749-4730-9f6f-251e710a226d",
+    "release_version": 1
+  },
+  "second": {
+    "replayed": false,
+    "ref": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+    "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+    "status": "published",
+    "version": 4,
+    "event_id": "e7beac91-665a-45f5-bdce-e39ccab31143",
+    "release_version": 2
+  },
+  "concurrency": {
+    "processes": 2,
+    "sessions": 2,
+    "applied": 1,
+    "replayed": 1
+  },
+  "skill": {
+    "replayed": false,
+    "ref": "947e940f-970c-4e39-bfc4-b89b1784be21",
+    "master_uuid": "947e940f-970c-4e39-bfc4-b89b1784be21",
+    "status": "published",
+    "version": 2,
+    "event_id": "d0c2ed75-f93d-45ce-bfe4-a92567f141bf",
+    "release_version": 1
+  },
+  "preStop": {
+    "versions": [
+      {
+        "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+        "version": 1,
+        "stream_seq": 1,
+        "event_id": "f0154633-1749-4730-9f6f-251e710a226d",
+        "action": "publish",
+        "digest": "f30b0c85693b3292f386bc86ebea727dc272dd92a9a826defc33a0c6612f452e",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "catalog.publish",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      },
+      {
+        "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+        "version": 2,
+        "stream_seq": 2,
+        "event_id": "e7beac91-665a-45f5-bdce-e39ccab31143",
+        "action": "publish",
+        "digest": "81c7266cc4ea73fa96158f91e1f9c4ad9e886986d713c5d0e9211af496327a62",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "catalog.publish",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      },
+      {
+        "master_uuid": "947e940f-970c-4e39-bfc4-b89b1784be21",
+        "version": 1,
+        "stream_seq": 3,
+        "event_id": "d0c2ed75-f93d-45ce-bfe4-a92567f141bf",
+        "action": "publish",
+        "digest": "9000ad6c0e8847b24efb0a96cf0f75c94636182e7ccab9b760358b4b70070ffe",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "skill.release.publish",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      }
+    ],
+    "cursor": 3,
+    "receipts": 3,
+    "events": 3,
+    "private": 0,
+    "decisions": 3
+  },
+  "browser": "159.0.8154.113",
+  "withdrawn": {
+    "replayed": false,
+    "ref": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+    "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+    "status": "withdrawn",
+    "version": 6,
+    "event_id": "6ffe57c3-3dab-4acb-889d-b50275640782",
+    "withdrawn_version": 3
+  },
+  "skillWithdrawal": {
+    "replayed": false,
+    "ref": "947e940f-970c-4e39-bfc4-b89b1784be21",
+    "master_uuid": "947e940f-970c-4e39-bfc4-b89b1784be21",
+    "status": "withdrawn",
+    "version": 3,
+    "event_id": "d95f43ba-4a0a-43ac-914f-0f5c4254042e",
+    "withdrawn_version": 2
+  },
+  "after": {
+    "versions": [
+      {
+        "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+        "version": 1,
+        "stream_seq": 1,
+        "event_id": "f0154633-1749-4730-9f6f-251e710a226d",
+        "action": "publish",
+        "digest": "f30b0c85693b3292f386bc86ebea727dc272dd92a9a826defc33a0c6612f452e",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "catalog.publish",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      },
+      {
+        "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+        "version": 2,
+        "stream_seq": 2,
+        "event_id": "e7beac91-665a-45f5-bdce-e39ccab31143",
+        "action": "publish",
+        "digest": "81c7266cc4ea73fa96158f91e1f9c4ad9e886986d713c5d0e9211af496327a62",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "catalog.publish",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      },
+      {
+        "master_uuid": "947e940f-970c-4e39-bfc4-b89b1784be21",
+        "version": 1,
+        "stream_seq": 3,
+        "event_id": "d0c2ed75-f93d-45ce-bfe4-a92567f141bf",
+        "action": "publish",
+        "digest": "9000ad6c0e8847b24efb0a96cf0f75c94636182e7ccab9b760358b4b70070ffe",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "skill.release.publish",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      },
+      {
+        "master_uuid": "84610acc-9e37-42bc-a8e0-6e341d4e1751",
+        "version": 3,
+        "stream_seq": 4,
+        "event_id": "6ffe57c3-3dab-4acb-889d-b50275640782",
+        "action": "withdraw",
+        "digest": "6f9f368431ebf2c693ec7506cfd7bd06d858fa9ffcc497675457319c1f7ae686",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "catalog.withdraw",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      },
+      {
+        "master_uuid": "947e940f-970c-4e39-bfc4-b89b1784be21",
+        "version": 2,
+        "stream_seq": 5,
+        "event_id": "d95f43ba-4a0a-43ac-914f-0f5c4254042e",
+        "action": "withdraw",
+        "digest": "df45d64728efb259ec6d29ad4427cffc2d3f01770a6d4227c31635f7d5819a4a",
+        "local_key": 1,
+        "matched_version": 1,
+        "event_type": "skill.release.withdraw",
+        "matched_digest": 1,
+        "undelivered": 1,
+        "independent": 1,
+        "audited": 1,
+        "intl_scope": "[\"display\"]"
+      }
+    ],
+    "cursor": 5,
+    "receipts": 5,
+    "events": 5,
+    "private": 0,
+    "decisions": 5
+  },
+  "abroadAfter": {
+    "present": [],
+    "audits": []
+  },
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

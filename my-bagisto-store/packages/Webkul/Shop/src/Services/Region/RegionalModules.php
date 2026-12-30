@@ -55,6 +55,17 @@ final class RegionalModules
                     'digest', 'status', 'row_version', 'created_at', 'updated_at'],
             ],
         ],
+        'catalog.stream' => [
+            '2026_12_30_000008_create_catalog_sync_cursors', ['catalog.versions'], [
+                'catalog_sync_cursors' => ['stream', 'consumer', 'contiguous_seq', 'last_event_id', 'last_ok_at',
+                    'gap_from', 'last_error', 'lease_until', 'row_version', 'created_at', 'updated_at'],
+            ],
+        ],
+        'catalog.approval' => [
+            '2026_12_30_000009_create_catalog_release_decisions', ['catalog.records', 'catalog.stream'], [
+                'catalog_release_decisions' => ['event_id', 'draft_ref', 'reviewer_ref', 'release_note', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

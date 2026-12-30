@@ -16,6 +16,8 @@ Route::put('grants/{ref}', [GrantController::class, 'update'])->whereUuid('ref')
 Route::post('switch', [GrantController::class, 'issue'])->name('switch');
 Route::get('masters', [MasterController::class, 'index'])->name('masters.index');
 Route::get('masters/{ref}', [MasterController::class, 'show'])->whereUuid('ref')->name('masters.show');
+Route::post('masters/{ref}/publish', [MasterController::class, 'publish'])->whereUuid('ref')->name('masters.publish');
+Route::post('masters/{ref}/withdraw', [MasterController::class, 'withdraw'])->whereUuid('ref')->name('masters.withdraw');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

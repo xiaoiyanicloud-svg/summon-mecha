@@ -15,6 +15,8 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.exports.file' => 'regional.audit.export',
         'admin.regional.masters.index' => 'catalog.master.read',
         'admin.regional.masters.show' => 'catalog.master.read',
+        'admin.regional.masters.publish' => 'catalog.master.publish',
+        'admin.regional.masters.withdraw' => 'catalog.master.withdraw',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Services\Regional\AdminAccess;
 use Webkul\Shop\Services\Region\PcCursor;
+use Webkul\Shop\Services\Region\RegionalModules;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
 
 final class MasterDirectory
@@ -50,7 +51,7 @@ final class MasterDirectory
                 $record = $base->where('master_uuid', $ref)->first();
                 Guard::check($record && $record->master_uuid === $ref, 404, 'NOT_FOUND');
 
-                return self::views(collect([$record]), true)[0];
+                return self::views(collect([$record]), true, $actor)[0];
             }
             $rev = (string) (clone $base)->sum('row_version');
             $cursor = new PcCursor($request, $actor->fingerprint(), 'masters-v1.'.$rev, $actor->installation->region);
@@ -84,7 +85,7 @@ final class MasterDirectory
             $rows = $base->orderBy('id', $sort === 'newest' ? 'desc' : 'asc')->limit((int) $limit + 1)->get();
             $batch = $rows->take((int) $limit);
 
-            return ['items' => self::views($batch, false), 'next_cursor' => $rows->count() > (int) $limit
+            return ['items' => self::views($batch, false, $actor), 'next_cursor' => $rows->count() > (int) $limit
                 ? $cursor->issue((int) $batch->last()->id) : null];
         });
     }
@@ -99,7 +100,7 @@ final class MasterDirectory
         return $data;
     }
 
-    private static function views($rows, bool $detail): array
+    private static function views($rows, bool $detail, AdminAccess $actor): array
     {
         if ($rows->isEmpty()) {
             return [];
@@ -116,6 +117,9 @@ final class MasterDirectory
         $receipts = $releases->isEmpty() ? collect() : DB::table('business_event_receipts')
             ->whereIn('event_id', $releases->pluck('event_id'))->whereIn('consumer', ['catalog.applied.CN', 'catalog.applied.INTL'])
             ->get(['event_id', 'consumer'])->groupBy('event_id');
+        $notes = $detail && $releases->isNotEmpty() && RegionalModules::installed('catalog.approval')
+            ? DB::table('catalog_release_decisions')->whereIn('event_id', $releases->pluck('event_id'))->pluck('release_note', 'event_id')
+            : collect();
         $history = $releases->groupBy('master_uuid');
         $items = [];
         foreach ($rows as $record) {
@@ -131,6 +135,7 @@ final class MasterDirectory
                 'approved_scope' => (object) [], 'receipts' => [],
             ];
             if ($detail) {
+                $item['own_draft'] = $draft->author_ref === $actor->subject;
                 $item += ['draft_ref' => $draft->ref, 'candidate' => $data, 'releases' => []];
             }
             $versions = $history->get($record->master_uuid, collect());
@@ -162,6 +167,7 @@ final class MasterDirectory
                         'version' => $release->version, 'event_id' => $release->event_id,
                         'action' => $release->action, 'published_at' => str_replace(' ', 'T', $release->published_at).'Z',
                         'digest' => $release->digest, 'scope' => $scope, 'receipts' => $progress,
+                        'release_note' => $notes->get($release->event_id),
                         'payload' => $published ? $body : null,
                     ];
                 }

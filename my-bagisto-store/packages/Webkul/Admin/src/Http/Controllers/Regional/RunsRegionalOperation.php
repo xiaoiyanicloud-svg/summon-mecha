@@ -16,7 +16,7 @@ use Webkul\Shop\Services\Region\RegionalFailure as Guard;
 
 trait RunsRegionalOperation
 {
-    private function run(Request $request, string $action, string $method, callable $execute): JsonResponse
+    private function run(Request $request, string $action, string $method, callable $execute, int $success = 200): JsonResponse
     {
         $id = $request->attributes->get('pc.request_id') ?? (string) Str::uuid();
         $request->attributes->set('pc.request_id', $id);
@@ -40,7 +40,7 @@ trait RunsRegionalOperation
                 $data = DB::transaction(fn () => $execute($actor->locked(), $input), 3);
             }
 
-            return PcResponse::data($request, $data)->header('X-Admin-Scope', $actor->fingerprint())
+            return PcResponse::data($request, $data, $success)->header('X-Admin-Scope', $actor->fingerprint())
                 ->header('Referrer-Policy', 'no-referrer');
         } catch (Guard $failure) {
             try {

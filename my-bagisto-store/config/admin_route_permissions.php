@@ -28,6 +28,8 @@ return [
         'admin.regional.exports.file' => ['GET', 'audits/exports/{ref}/file', 'regional.audit.export'],
         'admin.regional.masters.index' => ['GET', 'masters', 'catalog.master.read'],
         'admin.regional.masters.show' => ['GET', 'masters/{ref}', 'catalog.master.read'],
+        'admin.regional.masters.publish' => ['POST', 'masters/{ref}/publish', 'catalog.master.publish'],
+        'admin.regional.masters.withdraw' => ['POST', 'masters/{ref}/withdraw', 'catalog.master.withdraw'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

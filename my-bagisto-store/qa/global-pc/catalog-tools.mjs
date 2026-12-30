@@ -20,6 +20,7 @@ export function publisher(t, password, users, release = false) {
   const {pin} = registration(t)
   const modules = ['catalog.versions','catalog.records']
   if (t.region === 'cn') {
+    if (release) modules.push('catalog.stream','catalog.approval')
     assert.equal(deploy(t, { ...pin, modules:['catalog.records'] }, null, true), 'REGION_UNAVAILABLE')
     for (const status of ['installed','verified']) {
       const result = deploy(t, { ...pin, modules })

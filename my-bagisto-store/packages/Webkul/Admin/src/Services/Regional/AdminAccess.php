@@ -255,6 +255,25 @@ final readonly class AdminAccess
         return $options;
     }
 
+    public function catalogDesk(?string $active = null): array
+    {
+        $here = $this->installation;
+        $market = $here->masterMarket();
+        if (! $market || ($active !== null && $active !== $market)
+            || ! $this->allows($here->region, $market, 'catalog.master.read')
+            || ! self::registered('masters.index', 'catalog.master.read') || ! self::registered('masters.show', 'catalog.master.read')) {
+            return [];
+        }
+        $desk = ['market' => $market];
+        foreach (['publish', 'withdraw'] as $action) {
+            $key = 'catalog.master.'.$action;
+            $desk[$action] = $here->catalogAction($action)
+                && $this->allows($here->region, $market, $key) && self::registered('masters.'.$action, $key);
+        }
+
+        return $desk;
+    }
+
     public static function header(Request $request): ?array
     {
         try {
@@ -267,8 +286,9 @@ final readonly class AdminAccess
             $context['scope'] = $access->fingerprint();
             $context['destinations'] = $access->destinations();
             $context['controls'] = $access->controls();
+            $context['catalogDesk'] = $access->catalogDesk();
 
-            return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] ? $context : null;
+            return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] || $context['catalogDesk'] ? $context : null;
         } catch (Throwable) {
             // 附加上下文不可用只隐藏新入口。禁止在旧登录或页面渲染中访问海外服务。
             return null;

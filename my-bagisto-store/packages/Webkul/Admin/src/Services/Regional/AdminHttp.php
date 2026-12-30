@@ -35,6 +35,8 @@ final class AdminHttp
         'GET regional/v1/audits/exports/{ref}/file' => 'exports.file',
         'GET regional/v1/masters' => 'masters.index',
         'GET regional/v1/masters/{ref}' => 'masters.show',
+        'POST regional/v1/masters/{ref}/publish' => 'masters.publish',
+        'POST regional/v1/masters/{ref}/withdraw' => 'masters.withdraw',
         'GET regional/v1/audits' => 'audits',
     ];
 
@@ -65,8 +67,8 @@ final class AdminHttp
             if (preg_match('~^regional/v1/audits/exports/[a-f0-9-]{36}(/file)?$~D', $local, $matches)) {
                 $local = 'regional/v1/audits/exports/{ref}'.($matches[1] ?? '');
             }
-            if (preg_match('~^regional/v1/masters/[a-f0-9-]{36}$~D', $local)) {
-                $local = 'regional/v1/masters/{ref}';
+            if (preg_match('~^regional/v1/masters/[a-f0-9-]{36}(/publish|/withdraw)?$~D', $local, $matches)) {
+                $local = 'regional/v1/masters/{ref}'.($matches[1] ?? '');
             }
             $name = self::ROUTES[$method.' '.$local] ?? null;
             if ($name === 'switch.accept' && ($request->query->count() || $request->getRequestUri() !== $path)) {

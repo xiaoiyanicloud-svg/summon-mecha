@@ -105,6 +105,20 @@ final readonly class AdminInstallation
             && RegionalModules::installed('admin.transfers') ? $market : null;
     }
 
+    public function catalogAction(string $action): bool
+    {
+        return in_array($action, ['publish', 'withdraw'], true) && ($this->catalog[$action] ?? null) === true
+            && $this->masterMarket() !== null && RegionalModules::installed('catalog.stream')
+            && RegionalModules::installed('catalog.approval');
+    }
+
+    public function catalogCap(string $region): array
+    {
+        $values = $this->catalog['caps'][$region] ?? [];
+
+        return is_array($values) && array_is_list($values) ? $values : [];
+    }
+
     public function interactive(): bool
     {
         return ($this->transfers['interactive'] ?? false) === true && $this->signing() && $this->exchange();
