@@ -47,4 +47,19 @@ final class DomesticEngine extends TobOrderController
             return $calculated;
         });
     }
+
+    public function place(object $customer, array $data): int
+    {
+        Guard::check(! core()->getConfigData('emails.general.notifications.emails.general.notifications.new_order'),
+            409, 'NOTIFICATION_REVIEW_REQUIRED');
+        $saved = $this->asCustomer($customer, function () use ($data) {
+            $response = $this->storeWithinTransaction(Request::create('/', 'POST', $data));
+            Guard::check($response->isSuccessful(), 409, 'RECONFIRM_REQUIRED');
+
+            return $response->getData(true);
+        });
+        Guard::check(($saved['success'] ?? false) && is_int($saved['order_id'] ?? null), 409, 'STATE_CONFLICT');
+
+        return $saved['order_id'];
+    }
 }

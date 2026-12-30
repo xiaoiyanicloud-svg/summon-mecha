@@ -26,6 +26,7 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('orders', [CheckoutController::class, 'store'])->name('orders.store');
             Route::post('orders/preview', [CheckoutController::class, 'preview'])->name('orders.preview');
             Route::post('advisor/events', [AdvisorController::class, 'events'])->name('advisor.events');
             Route::post('advisor/turn', [AdvisorController::class, 'handle'])->name('advisor.turn');

@@ -160,11 +160,14 @@ final class DomesticPricing
         $totals = ['currency' => 'CNY', 'exponent' => 2, 'goods_minor' => (string) $goods, 'discount_minor' => '0',
             'tax_extra_minor' => '0', 'delivery_minor' => '0', 'service_minor' => '0', 'order_due_minor' => (string) $goods,
             'deposit_separate_minor' => (string) $deposit, 'funds_required_minor' => (string) ($goods + $deposit)];
+        $methods = DomesticMethods::active($market, $methods);
         $warnings = $address ? [] : ['ADDRESS_REQUIRED'];
         if (! $methods) {
             $warnings[] = 'PAYMENT_UNAVAILABLE';
         }
-        $public = compact('items', 'totals', 'warnings', 'flow') + ['price_versions' => $versions,
+        $public = compact('items', 'totals', 'warnings', 'flow') + [
+            'can_submit' => (bool) ($settings['create'] ?? false) && $methods && $address
+                && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.orders'),'price_versions' => $versions,
             'allowed_methods' => array_keys($methods), 'timezone' => $area->timezone, 'area_ref' => $area->ref,
             'start_on' => $raw['startDate'] ?? null, 'last_on' => $states[0]['calendar']['schedule']['last_on'] ?? null,
             'end_exclusive' => $raw['endDate'] ?? null, 'address_ref' => $input['address_ref'] ?? null];

@@ -255,6 +255,16 @@ final class RegionalModules
                     'knowledge_rev', 'received_at'],
             ],
         ],
+        'pc.orders' => [
+            '2026_12_30_000033_create_pc_orders', ['pc.assets', 'market.listings'], [
+                'pc_order_contexts' => ['ref', 'order_id', 'market_id', 'area_id', 'source', 'flow', 'channel_id',
+                    'customer_id', 'submission_hash', 'preview_digest', 'policy_rev', 'terms_hash', 'currency',
+                    'exponent', 'totals', 'service_timezone', 'source_quote_id', 'invoice_requested', 'created_at'],
+                'pc_order_line_snapshots' => ['order_item_id', 'context_id', 'offer_id', 'source_line_key',
+                    'sku_snapshot', 'quantity', 'unit', 'rate_rev', 'amounts', 'schedule', 'terms', 'digest',
+                    'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

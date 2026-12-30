@@ -11,6 +11,8 @@ use Webkul\Shop\Services\Ops\OperationLogger;
 /** 只注册已有明确处理器的事件。区内执行和获准的跨区发布分开登记。 */
 final readonly class RegionalEventPolicy
 {
+    public const ORDER_CREATED = 'order.created';
+
     public const INQUIRY_RECEIVED = 'inquiry.received';
 
     public const MARKET_AUDIT = 'market.audit';
@@ -38,7 +40,7 @@ final readonly class RegionalEventPolicy
         if (($signal['schema_version'] ?? 0) !== 1) {
             return 'VERSION';
         }
-        if (! in_array($signal['purpose'] ?? '', [self::MARKET_AUDIT, self::INQUIRY_RECEIVED], true)) {
+        if (! in_array($signal['purpose'] ?? '', [self::MARKET_AUDIT, self::INQUIRY_RECEIVED, self::ORDER_CREATED], true)) {
             return 'PURPOSE';
         }
         if (count($signal) !== 6 || ! is_string($signal['event_id'] ?? null) || ! Str::isUuid($signal['event_id'])
@@ -60,8 +62,9 @@ final readonly class RegionalEventPolicy
         }
         $purpose = $payload['purpose'] ?? '';
         $inquiry = $purpose === self::INQUIRY_RECEIVED;
-        $type = $inquiry ? 'pc_inquiry' : 'business_market';
-        if ((! $inquiry && $purpose !== self::MARKET_AUDIT) || $row->event_type !== 'pc.'.$purpose) {
+        $order = $purpose === self::ORDER_CREATED;
+        $type = $order ? 'pc_order' : ($inquiry ? 'pc_inquiry' : 'business_market');
+        if ((! $inquiry && ! $order && $purpose !== self::MARKET_AUDIT) || $row->event_type !== 'pc.'.$purpose) {
             return 'PURPOSE';
         }
         if (count($payload) !== 12 || ($payload['event_id'] ?? null) !== $row->event_id || ! Str::isUuid($row->event_id)
@@ -73,6 +76,15 @@ final readonly class RegionalEventPolicy
             return 'FACT';
         }
         $market = $this->markets->find($payload['market']);
+        if ($order) {
+            if (! $market || ! RegionalModules::installed('pc.orders') || $payload['aggregate_seq'] !== 1
+                || ! DB::table('pc_order_contexts')->where(['id' => $row->aggregate_id, 'market_id' => $market->id,
+                    'ref' => $payload['ref'] ?? null])->exists()) {
+                return 'FACT';
+            }
+
+            return $this->pin->eventAllowed($action, $market->code, $purpose) ? null : 'SCOPE';
+        }
         if ($inquiry) {
             if (! $market || ! RegionalModules::installed('pc.inquiries') || $payload['aggregate_seq'] !== 1
                 || ! DB::table('pc_inquiries')->where(['id' => $row->aggregate_id, 'market_id' => $market->id,
@@ -92,6 +104,14 @@ final readonly class RegionalEventPolicy
 
     public function apply(array $event): void
     {
+        if ($event['purpose'] === self::ORDER_CREATED) {
+            $this->audit->logOrFail('system', null, 'pc.order.created', 'pc_order', null, [
+                'region' => $this->runtime->region, 'market' => $event['market'], 'ref' => $event['ref'],
+                'event_id' => $event['event_id'], 'digest' => $event['digest'],
+            ]);
+
+            return;
+        }
         if ($event['purpose'] === self::INQUIRY_RECEIVED) {
             $row = DB::table('pc_inquiries')->where(['id' => $event['aggregate_id'], 'ref' => $event['ref']])
                 ->lockForUpdate()->first();

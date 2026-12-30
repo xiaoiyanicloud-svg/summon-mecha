@@ -39,13 +39,18 @@ final readonly class RegionalEvents
         $this->record($code, $id, RegionalEventPolicy::MARKET_AUDIT);
     }
 
+    public function recordOrder(string $code, object $context): void
+    {
+        $this->record($code, (string) Str::uuid(), RegionalEventPolicy::ORDER_CREATED, $context);
+    }
+
     public function recordInquiry(string $code, object $inquiry): void
     {
         Deployment::require(! $inquiry->spam && ! $inquiry->deleted_at);
         $this->record($code, (string) Str::uuid(), RegionalEventPolicy::INQUIRY_RECEIVED, $inquiry);
     }
 
-    private function record(string $code, string $id, string $purpose, ?object $inquiry = null): void
+    private function record(string $code, string $id, string $purpose, ?object $aggregate = null): void
     {
         Deployment::require(config('pc.events_enabled') === true && config('pc.events_accept') === true
             && DB::transactionLevel() > 0 && Str::isUuid($id) && strtolower($id) === $id
@@ -59,12 +64,12 @@ final readonly class RegionalEvents
             'aggregate_type' => 'business_market', 'aggregate_id' => (int) $market->id,
             'aggregate_seq' => (int) $market->policy_rev, 'occurred_at' => $now->toIso8601String(),
         ];
-        if ($inquiry) {
-            Deployment::require($market->id === $inquiry->market_id);
-            $payload['aggregate_type'] = 'pc_inquiry';
-            $payload['aggregate_id'] = (int) $inquiry->id;
+        if ($aggregate) {
+            Deployment::require($market->id === $aggregate->market_id);
+            $payload['aggregate_type'] = $purpose === RegionalEventPolicy::ORDER_CREATED ? 'pc_order' : 'pc_inquiry';
+            $payload['aggregate_id'] = (int) $aggregate->id;
             $payload['aggregate_seq'] = 1;
-            $payload['ref'] = $inquiry->ref;
+            $payload['ref'] = $aggregate->ref;
         }
         $payload['digest'] = RegionalEventPolicy::digest($payload);
         try {

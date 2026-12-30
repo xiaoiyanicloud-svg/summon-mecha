@@ -25,4 +25,10 @@ final class CheckoutController
             return PreviewBook::issue($request, $customer, $input, $result);
         });
     }
+
+    public function store(Request $request): JsonResponse
+    {
+        return $this->respond($request, static fn (string $code, array $input) =>
+            \Webkul\Shop\Services\Pc\Orders\DomesticCheckout::submit($request, $input), 201);
+    }
 }
