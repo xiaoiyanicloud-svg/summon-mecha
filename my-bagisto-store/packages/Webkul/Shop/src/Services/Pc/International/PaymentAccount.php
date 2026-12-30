@@ -114,6 +114,19 @@ final class PaymentAccount
         return $p;
     }
 
+    public static function open(object $market, object $account): bool
+    {
+        $p = self::bound($market, $account);
+        if (($p['start'] ?? false) !== true) {
+            return false;
+        }
+        if ($account->provider === 'bank') {
+            return in_array($market->code, explode(',', (string) getenv('PC_BANK_NOTICE_MARKETS', true)), true);
+        }
+
+        return GatewayTransport::enabled($market, $account);
+    }
+
     public static function resolve(object $market, object $contract, string $method, bool $new): object
     {
         $terms = $contract->methods[$method] ?? null;
@@ -125,7 +138,7 @@ final class PaymentAccount
             && in_array($account->state, ['approved', 'paused'], true), 409, 'ACCOUNT_MISMATCH');
         $p = self::bound($market, $account);
         Guard::check(in_array($method, $p['methods'], true) && (! $new || ($account->state === 'approved'
-            && $account->accept_new && $account->version === $terms['version'] && ($p['start'] ?? false) === true
+            && $account->accept_new && $account->version === $terms['version'] && self::open($market, $account)
             && $account->valid_until > PartnerRules::now())), 409, 'PAYMENT_UNAVAILABLE');
 
         return $account;

@@ -22,7 +22,7 @@ final class BankReview
         [$order, $ctx, $contract, $totals] = MoneyBook::order($market, $found->order_id);
         $attempt = DB::table('payment_attempts')->where($where)->lockForUpdate()->sole();
         Guard::check($attempt->version === $input['version'], 409, 'VERSION_CONFLICT');
-        Guard::check($attempt->operation === 'bank' && $attempt->method === 'corporate', 409, 'STATE_CONFLICT');
+        Guard::check(in_array($attempt->operation, ['bank', 'bank_deposit'], true) && $attempt->method === 'corporate', 409, 'STATE_CONFLICT');
         $account = PaymentAccount::resolve($market, $contract, 'corporate', false);
         Guard::check($attempt->account_id === $account->id, 409, 'ACCOUNT_MISMATCH');
         $decision = $record ? 'record' : $input['decision'];
@@ -44,7 +44,7 @@ final class BankReview
                 && hash_equals(Crypt::decryptString($attempt->review), Shape::digest($proof)), 409, 'EVIDENCE_REQUIRED');
             $update += ['status' => 'rejected', 'reviewed_by' => $actor->adminId];
         } else {
-            $expected = LocalMoney::format($market, (int) $totals['funds_required_minor']);
+            $expected = LocalMoney::format($market, (int) $totals[MoneyBook::chargeField($attempt->operation)]);
             $amount = $proof['amount'] ?? [];
             if (($proof['result'] ?? null) !== 'received' || ! is_array($amount)
                 || Shape::digest($amount) !== Shape::digest($expected)) {

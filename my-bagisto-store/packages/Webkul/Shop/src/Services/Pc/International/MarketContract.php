@@ -63,7 +63,7 @@ final class MarketContract
                 && ($choice['kind'] === 'review' ? RegionalModules::installed('intl.funds')
                     : (bool) $row->accept_callbacks && RegionalModules::installed('intl.gateway'))) {
                 try {
-                    if ((PaymentAccount::bound($market, $row)['start'] ?? false) !== true) {
+                    if (! PaymentAccount::open($market, $row)) {
                         continue;
                     }
                 } catch (Guard) {

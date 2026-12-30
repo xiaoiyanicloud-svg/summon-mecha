@@ -85,15 +85,24 @@ final class MoneyBook
             'reviewer_id' => $reviewer, 'created_at' => now('UTC')]);
     }
 
+    public static function chargeField(string $operation): string
+    {
+        Guard::check(in_array($operation, ['bank', 'charge', 'bank_deposit', 'charge_deposit'], true), 409, 'STATE_CONFLICT');
+
+        return str_ends_with($operation, '_deposit') ? 'deposit_separate_minor' : 'order_due_minor';
+    }
+
     public static function credit(object $market, object $attempt, string $tx, array $money,
         string $occurred, ?int $reviewer, ?int $receipt): array
     {
         [$order, $ctx, $contract, $totals] = self::order($market, $attempt->order_id);
         $account = PaymentAccount::resolve($market, $contract, $attempt->method, false);
-        $expected = LocalMoney::format($market, (int) $totals['funds_required_minor']);
+        $field = self::chargeField($attempt->operation);
+        $deposit = $field === 'deposit_separate_minor';
+        $expected = LocalMoney::format($market, (int) $totals[$field]);
         $fact = Shape::digest(['incoming', $tx]);
         if ($account->id !== $attempt->account_id || $attempt->market_id !== $market->id
-            || ! in_array($attempt->operation, ['bank', 'charge'], true) || $attempt->currency !== $market->currency
+            || (int) $expected['amount_minor'] < 1 || $attempt->currency !== $market->currency
             || $attempt->exponent !== $market->exponent || (string) $attempt->amount_minor !== $expected['amount_minor']
             || Shape::digest($money) !== Shape::digest($expected)) {
             return self::dispute($market, $attempt, 'FUNDS_MISMATCH', $expected, $money);
@@ -108,20 +117,20 @@ final class MoneyBook
 
             return self::dispute($market, $attempt, 'TRANSFER_REUSED', $expected, ['fact' => $fact]);
         }
-        if ($order->status !== 'pending' || ! in_array($attempt->status, ['recorded', 'pending', 'processing', 'unknown'], true)
+        if ($order->status !== ($deposit ? 'pending_payment' : 'pending') || ! in_array($attempt->status, ['recorded', 'pending', 'processing', 'unknown'], true)
             || DB::table('pc_order_cancellations')->where('context_id', $ctx->id)->lockForUpdate()->first()
-            || self::blocked($order->id) || DB::table('regional_money_entries')->where('order_id', $order->id)->lockForUpdate()->first()) {
+            || self::blocked($order->id) || DB::table('regional_money_entries')->where('order_id', $order->id)
+                ->where('kind', $deposit ? 'deposit' : 'payment')->lockForUpdate()->first()
+            || ($deposit && self::summary($order->id)['payment'] !== (int) $totals['order_due_minor'])) {
             return self::dispute($market, $attempt, 'LATE_OR_CONFLICTING_RECEIPT', $expected, ['fact' => $fact, 'status' => $order->status]);
         }
-        foreach (['payment' => 'order_due_minor', 'deposit' => 'deposit_separate_minor'] as $kind => $field) {
-            if ((int) $totals[$field] > 0) {
-                self::append($attempt, $fact, $kind, (int) $totals[$field], $occurred, $reviewer, $receipt);
-            }
-        }
+        self::append($attempt, $fact, $deposit ? 'deposit' : 'payment', (int) $totals[$field], $occurred, $reviewer, $receipt);
         DB::table('payment_attempts')->where('id', $attempt->id)->update(['status' => 'confirmed',
-            'provider_ref' => $attempt->operation === 'bank' ? $fact : $tx, 'reviewed_by' => $reviewer,
+            'provider_ref' => str_starts_with($attempt->operation, 'bank') ? $fact : $tx, 'reviewed_by' => $reviewer,
             'version' => $attempt->version + 1, 'updated_at' => now('UTC')]);
-        DB::table('orders')->where('id', $order->id)->update(['status' => 'processing', 'updated_at' => now('UTC')]);
+        DB::table('orders')->where('id', $order->id)->update([
+            'status' => $deposit || (int) $totals['deposit_separate_minor'] === 0 ? 'processing' : 'pending_payment',
+            'updated_at' => now('UTC')]);
 
         return ['ref' => $attempt->ref, 'status' => 'confirmed'];
     }

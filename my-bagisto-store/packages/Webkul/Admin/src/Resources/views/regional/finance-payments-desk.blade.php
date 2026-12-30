@@ -18,7 +18,7 @@
                     ['name' => 'reason', 'required' => true, 'type' => 'area'],
                 ],
                 'confirm' => true,
-                'when' => ['status' => ['submitted', 'awaiting_transfer'], 'operation' => ['bank']],
+                'when' => ['status' => ['submitted', 'awaiting_transfer'], 'operation' => ['bank', 'bank_deposit']],
             ],
             [
                 'title' => 'review_funds',

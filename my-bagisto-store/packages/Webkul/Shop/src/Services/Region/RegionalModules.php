@@ -319,6 +319,12 @@ final class RegionalModules
                     'reason', 'created_at'],
             ],
         ],
+        'intl.gateway' => [
+            '2026_12_30_000040_create_intl_gateway', ['intl.funds'], [
+                'pc_gateway_dispatches' => ['attempt_id', 'market_id', 'operation', 'status', 'payload', 'digest',
+                    'next_at', 'lease_ref', 'lease_until', 'tries', 'last_error', 'updated_at', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

@@ -66,7 +66,7 @@ final class FinanceController
                     $context = DB::table('pc_order_contexts')->where(['market_id' => $market->id, 'order_id' => $r->order_id])->sole();
                     $contract = MarketContract::read($context);
                     $account = DB::table('market_payment_accounts')->where(['market_id' => $market->id, 'id' => $r->account_id])->sole();
-                    if ($r->operation === 'bank' && $r->proof) {
+                    if (in_array($r->operation, ['bank', 'bank_deposit'], true) && $r->proof) {
                         $data = json_decode(Crypt::decryptString($r->proof), true, 8, JSON_THROW_ON_ERROR);
                         $out['reference_tail'] = '••••'.substr($data['bank_reference'], -4);
                         $out['transferred_at'] = $data['transferred_at'];

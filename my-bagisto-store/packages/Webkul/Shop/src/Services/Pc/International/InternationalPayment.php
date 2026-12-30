@@ -18,7 +18,7 @@ use Webkul\Shop\Services\Region\RegionalModules;
 
 final class InternationalPayment
 {
-    public const OPEN = ['awaiting_transfer', 'submitted', 'recorded', 'pending', 'processing', 'unknown', 'confirmed'];
+    public const OPEN = ['awaiting_transfer', 'submitted', 'recorded', 'pending', 'processing', 'unknown'];
 
     public static function decorate(object $market, object $order, object $ctx, object $contract, array $view): array
     {
@@ -32,9 +32,15 @@ final class InternationalPayment
         if (! isset($view['lines'])) {
             return $view;
         }
+        $view['payment_part'] = $order->status === 'pending_payment' ? 'deposit' : 'payment';
+        $paid = MoneyBook::summary($order->id);
+        if ((int) $contract->terms['totals']['deposit_separate_minor'] > 0) {
+            $view['deposits'][] = ['amount' => LocalMoney::format($market, (int) $contract->terms['totals']['deposit_separate_minor']),
+                'confirmed' => $paid['deposit'] > 0, 'returned' => $paid['deposit'] > 0 && $paid['deposit'] === -$paid['deposit_return']];
+        }
         if ($attempt) {
             $view['payment_attempt'] = $attempt->ref;
-        } elseif (! $blocked && ! $view['cancel_request'] && $order->status === 'pending') {
+        } elseif (! $blocked && ! $view['cancel_request'] && in_array($order->status, ['pending', 'pending_payment'], true)) {
             foreach (array_keys($contract->methods) as $name) {
                 try {
                     PaymentAccount::resolve($market, $contract, $name, true);
@@ -53,7 +59,7 @@ final class InternationalPayment
 
     private static function active(int $id, bool $lock): ?object
     {
-        return DB::table('payment_attempts')->where('order_id', $id)->whereIn('operation', ['bank', 'charge'])
+        return DB::table('payment_attempts')->where('order_id', $id)->whereIn('operation', ['bank', 'charge', 'bank_deposit', 'charge_deposit'])
             ->whereIn('status', self::OPEN)->orderByDesc('id')->when($lock, fn ($q) => $q->lockForUpdate())->first();
     }
 
@@ -64,17 +70,18 @@ final class InternationalPayment
         Guard::check($market->runtime_region === 'INTL' && RegionalModules::installed('intl.funds'), 403, 'FEATURE_DISABLED');
         $owned = CustomerRecords::locate(CustomerRecords::owned($market, $customer->id, 'orders'), $market, 'orders', $ref, true);
         [$order, $ctx, $contract, $totals] = MoneyBook::order($market, $owned->id);
-        $amount = LocalMoney::format($market, (int) $totals['funds_required_minor']);
+        $amount = LocalMoney::format($market, (int) $totals[$order->status === 'pending_payment'
+            ? 'deposit_separate_minor' : 'order_due_minor']);
         if ($action === 'query') {
             Shape::valid(! $input && Shape::uuid($attempt));
         } else {
             $ack = PcIdentity::once($request, $customer, 'orders.payment.'.$action, [$ref, $input],
                 static function () use ($action, $request, $ref, $market, $input, $order, $ctx, $contract, $amount) {
                     Guard::check(($input['version'] ?? null) === CustomerRecords::version($order)
-                        && $order->status === 'pending', 409, 'VERSION_CONFLICT');
+                        && in_array($order->status, ['pending', 'pending_payment'], true), 409, 'VERSION_CONFLICT');
                     $active = self::active($order->id, true);
                     if ($action === 'notice') {
-                        Guard::check($active && $active->operation === 'bank' && $active->status === 'awaiting_transfer',
+                        Guard::check($active && in_array($active->operation, ['bank', 'bank_deposit'], true) && $active->status === 'awaiting_transfer',
                             409, 'PAYMENT_UNAVAILABLE');
 
                         return self::notice($market, $request, $ref, $active, $contract, $input, $amount);
@@ -93,13 +100,19 @@ final class InternationalPayment
                     Guard::check($bank || RegionalModules::installed('intl.gateway'), 409, 'PAYMENT_UNAVAILABLE');
                     $id = (string) Str::uuid();
                     $expiration = min(strtotime($account->valid_until.' UTC'), time() + 1800);
+                    Guard::check((int) $amount['amount_minor'] > 0, 409, 'AMOUNT_MISMATCH');
+                    $operation = ($bank ? 'bank' : 'charge').($order->status === 'pending_payment' ? '_deposit' : '');
                     $attemptId = DB::table('payment_attempts')->insertGetId(['ref' => $id, 'market_id' => $market->id,
-                        'order_id' => $order->id, 'account_id' => $account->id, 'operation' => $bank ? 'bank' : 'charge',
+                        'order_id' => $order->id, 'account_id' => $account->id, 'operation' => $operation,
                         'attempt_key' => PcIdentity::fingerprint($request->header('Idempotency-Key')),
                         'merchant_order_no' => 'I'.str_replace('-', '', $id), 'method' => $input['method'],
                         'amount_minor' => (int) $amount['amount_minor'], 'currency' => $market->currency, 'exponent' => $market->exponent,
                         'status' => $bank ? 'awaiting_transfer' : 'pending', 'expires_at' => gmdate('Y-m-d H:i:s', $expiration),
                         'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
+
+                    if (! $bank) {
+                        GatewayWorker::enqueue($market, $account, $attemptId);
+                    }
 
                     return ['attempt_ref' => $id];
                 });
@@ -109,7 +122,9 @@ final class InternationalPayment
             $attempt = $ack['attempt_ref'];
         }
         $row = DB::table('payment_attempts')->where(['market_id' => $market->id, 'ref' => $attempt,
-            'order_id' => $order->id])->whereIn('operation', ['charge', 'bank'])->sharedLock()->first();
+            'order_id' => $order->id])->whereIn('operation', ['bank', 'charge', 'bank_deposit', 'charge_deposit'])->sharedLock()->first();
+        Guard::check($row !== null, 404, 'NOT_FOUND');
+        $amount = LocalMoney::format($market, (int) $totals[MoneyBook::chargeField($row->operation)]);
         Guard::check($row && $row->currency === $market->currency && $row->exponent === $market->exponent
             && (string) $row->amount_minor === $amount['amount_minor'], 404, 'NOT_FOUND');
         $status = match ($row->status) {
@@ -117,7 +132,7 @@ final class InternationalPayment
         };
         $next = null;
         $report = $row->status === 'awaiting_transfer';
-        if (MoneyBook::blocked($order->id) || ($report && ($row->expires_at <= PartnerRules::now() || $order->status !== 'pending'
+        if (MoneyBook::blocked($order->id) || ($report && ($row->expires_at <= PartnerRules::now() || ! in_array($order->status, ['pending', 'pending_payment'], true)
             || DB::table('pc_order_cancellations')->where('context_id', $ctx->id)->exists()))) {
             $status = 'reconciling';
         } elseif ($report) {
@@ -133,6 +148,7 @@ final class InternationalPayment
         }
 
         return ['attempt_ref' => $row->ref, 'amount' => $amount, 'status' => $status, 'state' => $status,
+            'part' => str_ends_with($row->operation, '_deposit') ? 'deposit' : 'payment',
             'next_action' => $next, 'can_report' => $report && self::notices($market),
             'expires_at' => PartnerRules::iso($row->expires_at), 'updated_at' => PartnerRules::iso($row->updated_at)];
     }
