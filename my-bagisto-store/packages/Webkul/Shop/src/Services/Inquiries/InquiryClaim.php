@@ -49,7 +49,18 @@ final class InquiryClaim
         }
         if ($user && $row->customer_id === $user->id) {
             $data['links'] = DB::table('inquiry_links')->where('inquiry_id', $row->id)->get(['target_kind', 'target_ref', 'linked_at'])->all();
-            $data['requests'] = RegionalRequests::choices($market, $row->flow);
+            if ($row->kind === 'partner') {
+                $data['cooperation'] = CooperationIntake::options($market);
+                if (RegionalModules::installed('pc.cooperation')) {
+                    foreach ($data['links'] as $link) {
+                        if ($link->target_kind === 'cooperation') {
+                            $link->status = CooperationIntake::status($market, $user, $link->target_ref);
+                        }
+                    }
+                }
+            } else {
+                $data['requests'] = RegionalRequests::choices($market, $row->flow);
+            }
         }
 
         return $data;

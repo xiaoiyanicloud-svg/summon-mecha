@@ -207,6 +207,13 @@ final class RegionalModules
                     'revision_ref', 'scene_ref', 'origin', 'consent_rev', 'intent_hash', 'created_at'],
             ],
         ],
+        'pc.cooperation' => [
+            '2026_12_30_000027_create_pc_cooperation', ['pc.conversions', 'market.coverage'], [
+                'pc_cooperation_intakes' => ['ref', 'market_id', 'area_id', 'customer_id', 'legacy_id', 'kind',
+                    'contact_ref', 'fingerprint', 'snapshot', 'status', 'legal_ref', 'evidence_ref', 'reason',
+                    'reviewer_ref', 'reviewed_at', 'version', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

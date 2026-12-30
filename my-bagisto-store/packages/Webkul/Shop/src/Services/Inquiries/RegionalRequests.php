@@ -82,6 +82,9 @@ final class RegionalRequests
             Guard::check($row->customer_id === $user->id && $row->origin_key === InquiryDesk::ORIGIN, 403, 'OWNERSHIP_REQUIRED');
         }
         $target = $input['target_kind'] ?? 'scene_request';
+        if ($target === 'cooperation' && $row) {
+            return CooperationIntake::submit($request, $market, $user, $row, $input);
+        }
         Shape::valid($target === 'scene_request' && (! $row || $row->kind !== 'partner'));
         Shape::valid(! array_diff(array_keys($input), ['version', 'target_kind', 'contact', 'consent_rev', 'facts', 'confirmation',
             'original_text', 'scene_revision_ref', 'scene_ref', 'area_ref', 'flow']));

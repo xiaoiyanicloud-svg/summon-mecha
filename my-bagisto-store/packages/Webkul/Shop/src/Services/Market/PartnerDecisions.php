@@ -97,6 +97,14 @@ final class PartnerDecisions
         Guard::check($refs->count() === 1, 409, 'EVIDENCE_INACTIVE');
         $application = PartnerEvidence::proof($market, $input['legal_ref'], 'application', $refs[0]);
         $app = $application['claims'];
+        if ($market->runtime_region === 'INTL' && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.cooperation')) {
+            $case = DB::table('pc_cooperation_intakes')->where('market_id', $market->id)
+                ->where(fn ($q) => $q->where('ref', $refs[0])->orWhere('contact_ref', $app['contact_ref']))->sharedLock()->first();
+            if ($case) {
+                Guard::check($case->ref === $refs[0] && $case->status === 'verified' && $case->evidence_ref === $refs[0]
+                    && $case->legal_ref === $input['legal_ref'] && $case->contact_ref === $app['contact_ref'], 409, 'APPLICATION_UNVERIFIED');
+            }
+        }
         foreach (['type', 'display_name', 'contact_ref'] as $field) {
             Guard::check($input[$field] === $app[$field], 409, 'EVIDENCE_INACTIVE');
         }

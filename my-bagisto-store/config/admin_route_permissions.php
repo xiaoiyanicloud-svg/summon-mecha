@@ -49,6 +49,9 @@ return [
         'admin.regional.inquiries.index' => ['GET', 'inquiries', 'inquiry.read'],
         'admin.regional.inquiries.show' => ['GET', 'inquiries/{ref}', 'inquiry.read'],
         'admin.regional.inquiries.follow' => ['POST', 'inquiries/{ref}/followups', 'inquiry.follow'],
+        'admin.regional.cooperations.index' => ['GET', 'partner-applications', 'partner.read'],
+        'admin.regional.cooperations.show' => ['GET', 'partner-applications/{ref}', 'partner.read'],
+        'admin.regional.cooperations.review' => ['POST', 'partner-applications/{ref}/review', 'partner.review'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

@@ -56,6 +56,9 @@ final class AdminHttp
         'GET regional/v1/inquiries' => 'inquiries.index',
         'GET regional/v1/inquiries/{ref}' => 'inquiries.show',
         'POST regional/v1/inquiries/{ref}/followups' => 'inquiries.follow',
+        'GET regional/v1/partner-applications' => 'cooperations.index',
+        'GET regional/v1/partner-applications/{ref}' => 'cooperations.show',
+        'POST regional/v1/partner-applications/{ref}/review' => 'cooperations.review',
         'GET regional/v1/audits' => 'audits',
     ];
 

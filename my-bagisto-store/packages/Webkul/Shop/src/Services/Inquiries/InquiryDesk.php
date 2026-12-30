@@ -123,7 +123,7 @@ final class InquiryDesk
     public static function accept(Request $request, object $market, ?object $customer, array $input): array
     {
         Shape::valid(! array_diff(array_keys($input), ['kind', 'contact', 'message', 'source', 'locale', 'area_ref', 'flow',
-            'consent_rev', 'project', 'submission_id', 'website']));
+            'consent_rev', 'project', 'submission_id', 'website', 'partner_role']));
         $options = self::options($market);
         $kind = $input['kind'] ?? '';
         $flow = $input['flow'] ?? null;
@@ -144,6 +144,10 @@ final class InquiryDesk
                 Guard::check(($input['consent_rev'] ?? '') === $options['consent_rev'], 409, 'RECONFIRM_REQUIRED');
                 $area = self::area($market, $input['area_ref'] ?? null, $flow);
                 $facts = ['message' => $message];
+                if (isset($input['partner_role'])) {
+                    Shape::valid($kind === 'partner');
+                    $facts['partner_role'] = self::plain($input['partner_role'], 80);
+                }
                 if ($project) {
                     $facts['project'] = self::project($market, $input);
                 }
@@ -151,6 +155,9 @@ final class InquiryDesk
                 $spam = trim($input['website'] ?? '') !== '' || $rate > 30 || preg_match_all('~https?://~i', $message) > 8;
                 $intent = $project ? [$market->code, $area->ref, $flow, $contact, $lang, $facts]
                     : [$market->code, $contact['email'], $source, $kind, $lang, $message, $spam];
+                if (isset($facts['partner_role'])) {
+                    $intent[] = $facts['partner_role'];
+                }
                 $digest = PcIdentity::fingerprint(Shape::encode($intent));
                 self::guardKey($project ? PcIdentity::fingerprint(self::ORIGIN.'|'.$submission) : $digest);
                 $now = now('UTC');
