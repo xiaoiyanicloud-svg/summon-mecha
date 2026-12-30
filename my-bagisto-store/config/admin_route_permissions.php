@@ -26,6 +26,8 @@ return [
         'admin.regional.exports.create' => ['POST', 'audits/exports', 'regional.audit.export'],
         'admin.regional.exports.status' => ['GET', 'audits/exports/{ref}', 'regional.audit.export'],
         'admin.regional.exports.file' => ['GET', 'audits/exports/{ref}/file', 'regional.audit.export'],
+        'admin.regional.masters.index' => ['GET', 'masters', 'catalog.master.read'],
+        'admin.regional.masters.show' => ['GET', 'masters/{ref}', 'catalog.master.read'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

@@ -41,6 +41,20 @@ final class RegionalModules
                     'created_at', 'expires_at', 'finished_at', 'purged_at'],
             ],
         ],
+        'catalog.versions' => [
+            '2026_12_30_000006_create_master_releases', [], [
+                'master_releases' => ['master_uuid', 'version', 'stream_seq', 'event_id', 'action', 'schema_version',
+                    'payload', 'digest', 'approved_actor_ref', 'published_at', 'valid_until', 'reason', 'created_at'],
+            ],
+        ],
+        'catalog.records' => [
+            '2026_12_30_000007_create_master_records', ['catalog.versions', 'admin.transfers'], [
+                'master_records' => ['master_uuid', 'kind', 'source_key', 'market_key', 'current_version', 'status',
+                    'owner_id', 'row_version', 'created_at', 'updated_at'],
+                'master_drafts' => ['ref', 'record_id', 'base_version', 'input_version', 'author_ref', 'payload',
+                    'digest', 'status', 'row_version', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

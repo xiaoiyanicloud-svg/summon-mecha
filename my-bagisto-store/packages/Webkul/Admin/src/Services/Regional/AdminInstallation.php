@@ -21,6 +21,7 @@ final readonly class AdminInstallation
         public array $markets,
         private array $transfers,
         private array $marketPolicy,
+        private array $catalog,
     ) {}
 
     public static function enabled(): bool
@@ -69,13 +70,39 @@ final readonly class AdminInstallation
                 'schema_rev' => RegionalSchema::REVISION])->whereNotNull('verified_at')->exists()
             && DB::table('region_identity')->count() === 1 && RegionalModules::installed('admin.access'));
 
-        $install = new self($pin['region'], $pin['issuer'], $origin, $pin['markets'], $pin['transfers'] ?? [], $pin['market_policy'] ?? []);
+        $install = new self($pin['region'], $pin['issuer'], $origin, $pin['markets'], $pin['transfers'] ?? [], $pin['market_policy'] ?? [], $pin['catalog'] ?? []);
         if ($accepting) {
             $other = $install->peer($install->other());
             Deployment::require($install->exchange() && $request->headers->get('Origin') === $other['source']);
         }
 
         return $install;
+    }
+
+    public static function forIntake(Deployment $pin): self
+    {
+        $region = $pin->value('region');
+        $desk = json_decode((string) getenv('PC_CATALOG_DESK', true), true, 4, JSON_THROW_ON_ERROR);
+        Deployment::require(PHP_SAPI === 'cli' && app(RegionRuntime::class)->role === 'deploy' && ! $pin->stagingRecovery()
+            && ($desk['publisher_region'] ?? null) === $region && ($desk['environment'] ?? null) === $pin->value('environment')
+            && is_string($desk['issuer'] ?? null) && preg_match('/^[A-Za-z0-9.-]{1,80}$/D', $desk['issuer'])
+            && is_string($desk['market'] ?? null) && preg_match('/^[a-z][a-z0-9-]{1,31}$/D', $desk['market'])
+            && RegionalModules::installed('catalog.records') && RegionalModules::installed('admin.transfers')
+            && DB::table('region_identity')->where(['id' => 1, 'instance_tag' => $pin->value('uuid'), 'region' => $region,
+                'schema_rev' => RegionalSchema::REVISION, 'environment' => $pin->value('environment')])
+                ->whereNotNull('verified_at')->count() === 1 && DB::table('region_identity')->count() === 1);
+
+        return new self($region, $desk['issuer'], '', [$region => [$desk['market']]], [], [], []);
+    }
+
+    public function masterMarket(): ?string
+    {
+        $market = $this->catalog['market'] ?? null;
+
+        return ($this->catalog['review'] ?? null) === true && ($this->catalog['publisher_region'] ?? null) === $this->region
+            && is_string($market) && in_array($market, $this->markets[$this->region], true)
+            && RegionalModules::installed('catalog.records') && RegionalModules::installed('catalog.versions')
+            && RegionalModules::installed('admin.transfers') ? $market : null;
     }
 
     public function interactive(): bool

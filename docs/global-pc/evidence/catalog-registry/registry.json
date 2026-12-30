@@ -1,0 +1,314 @@
+{
+  "denied": [
+    {
+      "id": "sales_count",
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "id": "inventory",
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "id": "price",
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "id": "customer",
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "id": "file_path",
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "id": "hash",
+      "error": "ACTION_DENIED"
+    },
+    {
+      "id": "switch",
+      "error": "ACTION_DENIED"
+    },
+    {
+      "id": "expired",
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "id": "reader",
+      "error": "ACTION_DENIED"
+    },
+    {
+      "id": "identity",
+      "error": "ACTION_DENIED"
+    },
+    {
+      "id": "reuse",
+      "error": "IDEMPOTENCY_CONFLICT"
+    },
+    {
+      "id": "version",
+      "error": "VERSION_CONFLICT"
+    },
+    {
+      "id": "same-source",
+      "error": "STATE_CONFLICT"
+    }
+  ],
+  "read": {
+    "first": {
+      "master_uuid": "fd100d42-b913-4ed6-b3a9-b466628d7e04",
+      "version": 1,
+      "kind": "model",
+      "source": "registry",
+      "state": "pending",
+      "current_version": 0,
+      "titles": {
+        "en": "Test model",
+        "ja": "試験機",
+        "zh": "合成机型"
+      },
+      "draft_status": "pending",
+      "digest": "32ac733d07bb5247636d65287558f66425e21e7e2816a3202162bf5da17f0405",
+      "valid_until": "2099-01-01T00:00:00Z",
+      "proposed_scope": {
+        "CN": [
+          "display",
+          "sale"
+        ],
+        "INTL": [
+          "display"
+        ]
+      },
+      "missing_locales": [],
+      "approved_scope": {},
+      "receipts": [],
+      "draft_ref": "c5514206-653a-43ed-9b33-9855c337c140",
+      "candidate": {
+        "kind": "model",
+        "master_uuid": "fd100d42-b913-4ed6-b3a9-b466628d7e04",
+        "schema": 1,
+        "scope": {
+          "CN": [
+            "display",
+            "sale"
+          ],
+          "INTL": [
+            "display"
+          ]
+        },
+        "technical": {
+          "brand_ref": "ae176dae-bd24-4923-9858-14cc9385eaca",
+          "category_ref": "339153c5-d2a4-49a0-961c-19cd07860966",
+          "model_code": "QA-X1"
+        },
+        "titles": {
+          "en": "Test model",
+          "ja": "試験機",
+          "zh": "合成机型"
+        },
+        "valid_until": "2099-01-01T00:00:00Z",
+        "version": 1
+      },
+      "releases": []
+    },
+    "second": {
+      "master_uuid": "f673ecf1-3676-4849-b21a-8b5b6aab0ea4",
+      "version": 1,
+      "kind": "model",
+      "source": "proposal",
+      "state": "pending",
+      "current_version": 0,
+      "titles": {
+        "en": "Test model",
+        "zh": "合成机型"
+      },
+      "draft_status": "pending",
+      "digest": "2ea6e91ab946118f5dc8c681a98aad081c3f70c6e1194f236a882cb24c077b85",
+      "valid_until": "2099-01-01T00:00:00Z",
+      "proposed_scope": {
+        "CN": [
+          "display",
+          "sale"
+        ],
+        "INTL": [
+          "display"
+        ]
+      },
+      "missing_locales": [
+        "ja"
+      ],
+      "approved_scope": {},
+      "receipts": []
+    },
+    "media": {
+      "kind": "media",
+      "master_uuid": "654b9381-8806-4a1c-baed-7d6478eded46",
+      "schema": 1,
+      "scope": {
+        "CN": [
+          "display",
+          "sale"
+        ],
+        "INTL": [
+          "display"
+        ]
+      },
+      "technical": {
+        "asset_ref": "5ebcbd62-abdc-4626-bf05-ad52a4c05121",
+        "content_sha256": "50d858e0985ecc7f60418aaf0cc5ab587f42c2570a884095a9e8ccacd0f6545c",
+        "license_ref": "5a9e1fc8-5895-41d6-a40a-2c697e5a1081",
+        "mime": "image/webp",
+        "role": "public_media"
+      },
+      "titles": {
+        "en": "Test model",
+        "ja": "試験機",
+        "zh": "合成机型"
+      },
+      "valid_until": "2099-01-01T00:00:00Z",
+      "version": 1
+    },
+    "freeze": {
+      "master_uuid": "f673ecf1-3676-4849-b21a-8b5b6aab0ea4",
+      "version": 4,
+      "draft_ref": "3c3a130a-dc05-44cc-aa77-595206ecd1b4",
+      "digest": "5c4e8347dd25e3c7d586b317a776b0d4b3af44fdc2dc08354d60fc27703ce80d",
+      "status": "frozen",
+      "replayed": false
+    }
+  },
+  "actors": [
+    {
+      "name": "reviewer",
+      "status": 200,
+      "stale": 409,
+      "changedMarket": 403
+    },
+    {
+      "name": "dual-region-manager",
+      "status": 403
+    },
+    {
+      "name": "other-installation",
+      "status": 503
+    },
+    {
+      "name": "review-off",
+      "status": 503
+    }
+  ],
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "browser": "159.0.8154.113",
+  "intl": {
+    "present": [],
+    "audits": []
+  },
+  "cn": {
+    "present": [
+      "master_drafts",
+      "master_records",
+      "master_releases"
+    ],
+    "audits": {
+      "denied": 9,
+      "frozen": 2,
+      "pending": 4
+    },
+    "bindings": [
+      [
+        "author_ref",
+        "admin_identity_links",
+        "subject"
+      ],
+      [
+        "owner_id",
+        "admins",
+        "id"
+      ],
+      [
+        "record_id",
+        "master_records",
+        "id"
+      ]
+    ],
+    "records": [
+      {
+        "master_uuid": "fd100d42-b913-4ed6-b3a9-b466628d7e04",
+        "kind": "model",
+        "current_version": 0,
+        "status": "pending",
+        "row_version": 1
+      },
+      {
+        "master_uuid": "f673ecf1-3676-4849-b21a-8b5b6aab0ea4",
+        "kind": "model",
+        "current_version": 0,
+        "status": "frozen",
+        "row_version": 4
+      },
+      {
+        "master_uuid": "654b9381-8806-4a1c-baed-7d6478eded46",
+        "kind": "media",
+        "current_version": 0,
+        "status": "pending",
+        "row_version": 1
+      }
+    ],
+    "drafts": {
+      "frozen": 2,
+      "pending": 2
+    },
+    "published": 0,
+    "unexpected": 0
+  },
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

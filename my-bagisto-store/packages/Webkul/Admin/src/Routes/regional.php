@@ -5,6 +5,7 @@ use Webkul\Admin\Http\Controllers\Regional\ContextController;
 use Webkul\Admin\Http\Controllers\Regional\ExchangeController;
 use Webkul\Admin\Http\Controllers\Regional\ExportController;
 use Webkul\Admin\Http\Controllers\Regional\GrantController;
+use Webkul\Admin\Http\Controllers\Regional\MasterController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -13,6 +14,8 @@ Route::put('markets/{ref}/features', [MarketsController::class, 'update'])->wher
 Route::get('grants', [GrantController::class, 'index'])->name('grants.index');
 Route::put('grants/{ref}', [GrantController::class, 'update'])->whereUuid('ref')->name('grants.update');
 Route::post('switch', [GrantController::class, 'issue'])->name('switch');
+Route::get('masters', [MasterController::class, 'index'])->name('masters.index');
+Route::get('masters/{ref}', [MasterController::class, 'show'])->whereUuid('ref')->name('masters.show');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');
