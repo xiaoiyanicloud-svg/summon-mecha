@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Webkul\Shop\Services\Region;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Webkul\Shop\Services\Ops\OperationLogger;
 
 /** 只注册已有明确处理器的事件。区内执行和获准的跨区发布分开登记。 */
 final readonly class RegionalEventPolicy
 {
+    public const INQUIRY_RECEIVED = 'inquiry.received';
+
     public const MARKET_AUDIT = 'market.audit';
 
     public function __construct(
@@ -35,7 +38,7 @@ final readonly class RegionalEventPolicy
         if (($signal['schema_version'] ?? 0) !== 1) {
             return 'VERSION';
         }
-        if (($signal['purpose'] ?? '') !== self::MARKET_AUDIT) {
+        if (! in_array($signal['purpose'] ?? '', [self::MARKET_AUDIT, self::INQUIRY_RECEIVED], true)) {
             return 'PURPOSE';
         }
         if (count($signal) !== 6 || ! is_string($signal['event_id'] ?? null) || ! Str::isUuid($signal['event_id'])
@@ -55,11 +58,14 @@ final readonly class RegionalEventPolicy
         if (($payload['schema_version'] ?? 0) !== 1 || (int) $row->schema_version !== 1) {
             return 'VERSION';
         }
-        if (($payload['purpose'] ?? '') !== self::MARKET_AUDIT || $row->event_type !== 'pc.'.self::MARKET_AUDIT) {
+        $purpose = $payload['purpose'] ?? '';
+        $inquiry = $purpose === self::INQUIRY_RECEIVED;
+        $type = $inquiry ? 'pc_inquiry' : 'business_market';
+        if ((! $inquiry && $purpose !== self::MARKET_AUDIT) || $row->event_type !== 'pc.'.$purpose) {
             return 'PURPOSE';
         }
         if (count($payload) !== 12 || ($payload['event_id'] ?? null) !== $row->event_id || ! Str::isUuid($row->event_id)
-            || ($payload['aggregate_type'] ?? null) !== 'business_market' || $row->aggregate_type !== 'business_market'
+            || ($payload['aggregate_type'] ?? null) !== $type || $row->aggregate_type !== $type
             || ($payload['aggregate_id'] ?? null) !== (int) $row->aggregate_id
             || ($payload['aggregate_seq'] ?? null) !== (int) $row->aggregate_seq
             || ! is_string($payload['occurred_at'] ?? null) || ! is_string($payload['market'] ?? null)
@@ -67,6 +73,15 @@ final readonly class RegionalEventPolicy
             return 'FACT';
         }
         $market = $this->markets->find($payload['market']);
+        if ($inquiry) {
+            if (! $market || ! RegionalModules::installed('pc.inquiries') || $payload['aggregate_seq'] !== 1
+                || ! DB::table('pc_inquiries')->where(['id' => $row->aggregate_id, 'market_id' => $market->id,
+                    'ref' => $payload['ref'] ?? null, 'spam' => false])->exists()) {
+                return 'FACT';
+            }
+
+            return $this->pin->eventAllowed($action, $market->code, $purpose) ? null : 'SCOPE';
+        }
         if (! $market || (int) $market->id !== $payload['aggregate_id'] || $market->ref !== ($payload['ref'] ?? '')
             || $payload['aggregate_seq'] < 1 || (int) $market->policy_rev < $payload['aggregate_seq']) {
             return 'MARKET';
@@ -77,6 +92,17 @@ final readonly class RegionalEventPolicy
 
     public function apply(array $event): void
     {
+        if ($event['purpose'] === self::INQUIRY_RECEIVED) {
+            $row = DB::table('pc_inquiries')->where(['id' => $event['aggregate_id'], 'ref' => $event['ref']])
+                ->lockForUpdate()->first();
+            Deployment::require($row !== null);
+            if (! $row->deleted_at && ! $row->spam) {
+                DB::table('pc_inquiry_notices')->insert(['inquiry_id' => $row->id, 'event_id' => $event['event_id'],
+                    'created_at' => now('UTC')]);
+            }
+
+            return;
+        }
         Deployment::require($event['purpose'] === self::MARKET_AUDIT);
         $this->audit->logOrFail('system', null, 'pc.market.policy_recorded', 'business_market', null, [
             'region' => $this->runtime->region, 'market' => $event['market'], 'ref' => $event['ref'],

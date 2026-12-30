@@ -44,6 +44,7 @@ final class ContextController
             'features' => $area ? $this->directory->features($market, $area) : [],
             'session_state' => PcIdentity::current($request, false) ? 'authenticated' : 'guest',
             'account' => PcIdentity::capabilities($market),
+            'inquiries' => \Webkul\Shop\Services\Inquiries\InquiryDesk::options($market),
             'csrf_token' => $request->session()->token(), 'policy_rev' => (string) $market->policy_rev,
         ]);
     }

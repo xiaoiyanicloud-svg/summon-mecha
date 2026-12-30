@@ -173,6 +173,17 @@ final class RegionalModules
                 'pc_asset_scopes' => ['market_id', 'customer_id', 'kind', 'record_id', 'area_id', 'updated_at'],
             ],
         ],
+        'pc.inquiries' => [
+            '2026_12_30_000023_create_pc_inquiries', ['pc.identity'], [
+                'pc_inquiries' => ['ref', 'market_id', 'area_id', 'kind', 'flow', 'origin_key', 'source', 'locale',
+                    'spam', 'received_at', 'dup_count', 'last_merged_at', 'customer_id', 'guest_proof_hash',
+                    'guest_expires_at', 'submission_id', 'fingerprint', 'contact', 'facts', 'consent_rev',
+                    'catalog_rev', 'knowledge_rev', 'stage', 'status', 'assignee_id', 'first_followed_at',
+                    'first_quoted_at', 'deleted_at', 'version', 'created_at', 'updated_at'],
+                'pc_inquiry_locks' => ['fingerprint', 'created_at'],
+                'pc_inquiry_notices' => ['inquiry_id', 'event_id', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

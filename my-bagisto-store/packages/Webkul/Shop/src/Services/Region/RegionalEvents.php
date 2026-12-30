@@ -36,7 +36,17 @@ final readonly class RegionalEvents
 
     public function recordMarket(string $code, string $id): void
     {
-        $purpose = RegionalEventPolicy::MARKET_AUDIT;
+        $this->record($code, $id, RegionalEventPolicy::MARKET_AUDIT);
+    }
+
+    public function recordInquiry(string $code, object $inquiry): void
+    {
+        Deployment::require(! $inquiry->spam && ! $inquiry->deleted_at);
+        $this->record($code, (string) Str::uuid(), RegionalEventPolicy::INQUIRY_RECEIVED, $inquiry);
+    }
+
+    private function record(string $code, string $id, string $purpose, ?object $inquiry = null): void
+    {
         Deployment::require(config('pc.events_enabled') === true && config('pc.events_accept') === true
             && DB::transactionLevel() > 0 && Str::isUuid($id) && strtolower($id) === $id
             && $this->pin->eventAllowed('publish', $code, $purpose));
@@ -49,6 +59,13 @@ final readonly class RegionalEvents
             'aggregate_type' => 'business_market', 'aggregate_id' => (int) $market->id,
             'aggregate_seq' => (int) $market->policy_rev, 'occurred_at' => $now->toIso8601String(),
         ];
+        if ($inquiry) {
+            Deployment::require($market->id === $inquiry->market_id);
+            $payload['aggregate_type'] = 'pc_inquiry';
+            $payload['aggregate_id'] = (int) $inquiry->id;
+            $payload['aggregate_seq'] = 1;
+            $payload['ref'] = $inquiry->ref;
+        }
         $payload['digest'] = RegionalEventPolicy::digest($payload);
         try {
             DB::table('business_outbox')->insert([
@@ -63,7 +80,8 @@ final readonly class RegionalEvents
             Deployment::require($existing !== null);
             $fact = $this->fact($existing);
             Deployment::require($this->policy->invalid($existing, $fact, 'publish') === null
-                && $fact['market'] === $code && $fact['aggregate_seq'] === $payload['aggregate_seq']);
+                && $fact['market'] === $code && $fact['purpose'] === $purpose && $fact['ref'] === $payload['ref']
+                && $fact['aggregate_seq'] === $payload['aggregate_seq']);
 
             return;
         }

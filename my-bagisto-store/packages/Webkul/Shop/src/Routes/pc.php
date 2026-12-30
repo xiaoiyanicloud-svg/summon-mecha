@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\InquiryController;
 use Webkul\Shop\Http\Controllers\Pc\CustomerController;
 use Webkul\Shop\Http\Controllers\Pc\AccountController;
 use Webkul\Shop\Http\Controllers\Pc\CatalogController;
@@ -21,6 +22,9 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::get('inquiries', [InquiryController::class, 'handle'])->name('inquiries.index');
+            Route::get('inquiries/{ref}', [InquiryController::class, 'handle'])->whereUuid('ref')->name('inquiries.show');
+            Route::post('inquiries', [InquiryController::class, 'handle'])->name('inquiries.accept');
             Route::get('me', [CustomerController::class, 'handle'])->name('me');
             Route::get('me/addresses', [CustomerController::class, 'handle'])->name('addresses');
             Route::post('me/addresses', [CustomerController::class, 'handle'])->name('address.add');

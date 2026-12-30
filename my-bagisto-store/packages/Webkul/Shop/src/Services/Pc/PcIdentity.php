@@ -69,10 +69,13 @@ final class PcIdentity
     {
         $session = $request->session();
         $scope = $session->get('scope');
+        // 只允许本市场匿名凭证随一次登录进入认领步骤。登出、换主体不继承。
+        $receipts = $customer && ! $session->has('customer_id') ? $session->get('pc_inquiries', []) : [];
         $session->invalidate();
         $session->regenerateToken();
         $session->put('scope', $scope);
         if ($customer) {
+            $session->put('pc_inquiries', $receipts);
             $session->put(['customer_id' => $customer->id, 'pc_binding' => self::binding($customer)]);
         }
     }
