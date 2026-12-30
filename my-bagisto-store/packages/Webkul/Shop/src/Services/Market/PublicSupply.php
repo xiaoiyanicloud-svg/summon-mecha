@@ -98,7 +98,7 @@ final class PublicSupply
             || ($p['currency'] ?? null) !== $market->currency || ! Shape::uuid($p['approval_ref'] ?? null)
             || ! is_int($p['revision'] ?? null) || $p['revision'] < 1 || ! is_array($p['methods'] ?? null)
             || ! is_string($p['valid_until'] ?? null) || ! preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/D', $p['valid_until'])
-            || PartnerRules::date($p['valid_until']) <= PartnerRules::now() || ! in_array($flow, ['buy', 'parts', 'rent'], true)) {
+            || PartnerRules::date($p['valid_until']) <= PartnerRules::now() || ! in_array($flow, ['buy', 'parts', 'rent', 'skills'], true)) {
             return null;
         }
         $methods = [];

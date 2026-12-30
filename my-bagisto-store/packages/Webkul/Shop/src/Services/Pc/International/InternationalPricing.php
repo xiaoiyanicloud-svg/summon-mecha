@@ -26,7 +26,7 @@ final class InternationalPricing
         foreach ($selection as $productId => $entry) {
             $item = $entry['item'];
             Shape::valid(! isset($item['rental_plan_ref']));
-            $plan = array_intersect_key($input, array_flip(['area_ref', 'flow', 'mode', 'duration_days', 'start_on']));
+            $plan = array_intersect_key($input, array_flip(['area_ref', 'flow', 'mode', 'duration_days', 'start_on', 'device_ref']));
             $plan['quantity'] = $item['quantity'];
             if ($flow === 'parts') {
                 $fit = CheckoutPolicy::options($market, $flow, $item['variant_ref'])['fit'];
@@ -37,10 +37,10 @@ final class InternationalPricing
                 Shape::valid(! isset($item['compatibility']));
             }
             $state = app(Availability::class)->assess($market->code, ['public_id' => $entry['id'], 'plan' => $plan,
-                'variant_ref' => $item['variant_ref'], 'offer_ref' => $item['offer_ref']]);
+                'variant_ref' => $item['variant_ref'], 'offer_ref' => $item['offer_ref']], '', $customer?->id);
             Guard::check($state['decision']['decision'] === 'CHECKOUT' && $state['market']->id === $market->id
                 && $state['listing']->product_id === $productId && $state['offer']->id === $entry['offer_id']
-                && $state['offer']->source_kind === 'warehouse', 409, 'RECONFIRM_REQUIRED');
+                && $state['offer']->source_kind === ($flow === 'skills' ? 'service' : 'warehouse'), 409, 'RECONFIRM_REQUIRED');
             $area ??= $state['area'];
             $provider ??= [$state['facts']['partner']->id, $state['facts']['cap']->id, $state['offer']->source_key];
             Guard::check($provider === [$state['facts']['partner']->id, $state['facts']['cap']->id, $state['offer']->source_key]

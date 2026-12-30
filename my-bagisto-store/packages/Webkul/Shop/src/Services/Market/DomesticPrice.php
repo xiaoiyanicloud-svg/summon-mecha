@@ -21,7 +21,7 @@ final class DomesticPrice
         $fallback = PricingTerms::inquiry($flow);
         if ($market->runtime_region !== 'CN' || $market->currency !== 'CNY' || $market->exponent !== 2
             || $quantity < 1 || $days < 1 || (! $rent && ($days !== 1 || $plan !== null))
-            || ! in_array($flow, ['rent', 'buy', 'parts'], true)) {
+            || ! in_array($flow, ['rent', 'buy', 'parts', 'skills'], true)) {
             return $fallback;
         }
         if ($offer->sku_kind === 'merchant_sku' && $offer->source_kind === 'merchant') {
@@ -51,7 +51,8 @@ final class DomesticPrice
             $amount = $origin['unit'];
             $deposit = $origin['deposit'];
             $revision = [$sku->version, $ext->version, $plan, $days];
-        } elseif ($offer->sku_kind === 'product' && $offer->source_kind === 'warehouse' && ! $rent
+        } elseif ((($offer->sku_kind === 'product' && $offer->source_kind === 'warehouse' && ! $rent)
+            || ($flow === 'skills' && $offer->sku_kind === 'service' && $offer->source_kind === 'service'))
             && $listing->product_id === $offer->sku_id && core()->getCurrentChannel()?->id === $market->channel_id) {
             $product = app(ProductRepository::class)->find($listing->product_id);
             if (! $product || $product->type !== 'simple') {

@@ -66,7 +66,8 @@ final class DomesticCheckout
                 $market, $customer, $input, $preview, $submission, $previewKey);
         }
         $selection = DomesticPricing::selection($market, $choice);
-        Guard::check(RegionalModules::installed('pc.transfers') && SharedInventory::admitted($market->channel_id, array_keys($selection)),
+        Guard::check(RegionalModules::installed('pc.transfers') && ($choice['flow'] === 'skills'
+            || SharedInventory::admitted($market->channel_id, array_keys($selection))),
             403, 'FEATURE_DISABLED');
         foreach (array_keys($selection) as $id) {
             DB::table('products')->where('id', $id)->lockForUpdate()->first();
@@ -109,6 +110,9 @@ final class DomesticCheckout
             $item = $public['items'][$i];
             Guard::check($line->product_id === $state['listing']->product_id && (int) $line->qty_ordered === $item['quantity']
                 && CustomerOrders::amount($line->total, 'CNY', 2)['amount_minor'] === $item['line_minor'], 409, 'RECONFIRM_REQUIRED');
+            if ($choice['flow'] === 'skills') {
+                \Webkul\Shop\Services\Pc\Skills\SkillPurchase::attach($market, $context, $line, $state['skill']);
+            }
             if ($choice['flow'] === 'rent') {
                 $merchant = DB::table('merchant_orders')->where(['bagisto_order_id' => $id,
                     'product_id' => $line->product_id, 'sku_id' => $state['offer']->sku_id, 'fulfillment_type' => 'rental'])

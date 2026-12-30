@@ -20,7 +20,7 @@ final class MarketContract
         $p = $config[$market->code][$flow] ?? null;
         if (app(RegionRuntime::class)->region !== 'INTL' || ! is_array($p) || ($p['region'] ?? '') !== 'INTL'
             || ($p['currency'] ?? null) !== $market->currency || ($p['exponent'] ?? null) !== $market->exponent
-            || ! in_array($flow, ['rent', 'buy', 'parts'], true) || ($p['preview'] ?? false) !== true
+            || ! in_array($flow, ['rent', 'buy', 'parts', 'skills'], true) || ($p['preview'] ?? false) !== true
             || ($new && ($p['create'] ?? false) !== true) || ! is_int($p['revision'] ?? null) || $p['revision'] < 1
             || ! RegionalModules::installed('intl.orders')) {
             return null;

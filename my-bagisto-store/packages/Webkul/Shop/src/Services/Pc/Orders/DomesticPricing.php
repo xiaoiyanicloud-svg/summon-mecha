@@ -33,11 +33,15 @@ final class DomesticPricing
     public static function selection(object $market, array $input): array
     {
         Shape::valid(! array_diff(array_keys($input), ['flow', 'area_ref', 'mode', 'items', 'start_on',
-            'duration_days', 'address_ref', 'coupon_code', 'approval_ref']) && Shape::uuid($input['area_ref'] ?? null)
-            && in_array($input['flow'] ?? null, ['buy', 'rent', 'parts'], true)
-            && in_array($input['mode'] ?? null, ['shipping', 'onsite'], true)
+            'duration_days', 'address_ref', 'coupon_code', 'approval_ref', 'device_ref']) && Shape::uuid($input['area_ref'] ?? null)
+            && in_array($input['flow'] ?? null, ['buy', 'rent', 'parts', 'skills'], true)
+            && in_array($input['mode'] ?? null, $input['flow'] === 'skills' ? ['onsite', 'remote'] : ['shipping', 'onsite'], true)
             && is_array($input['items'] ?? null) && array_is_list($input['items']) && count($input['items']) >= 1
             && count($input['items']) <= 20);
+        Shape::valid($input['flow'] === 'skills'
+            ? Shape::uuid($input['device_ref'] ?? null) && count($input['items']) === 1
+                && ($input['items'][0]['quantity'] ?? 0) === 1 && ! isset($input['approval_ref'])
+            : ! isset($input['device_ref']));
         $rent = $input['flow'] === 'rent';
         Shape::valid($rent ? isset($input['start_on'], $input['duration_days']) :
             ! array_intersect(array_keys($input), ['start_on', 'duration_days']));
@@ -77,12 +81,12 @@ final class DomesticPricing
         $states = $lines = $versions = $revisions = $items = [];
         $days = $input['duration_days'] ?? 1;
         $expires = gmdate('Y-m-d\TH:i:s\Z', time() + 60);
-        $type = $flow === 'parts' ? 'accessory' : $flow;
+        $type = ['parts' => 'accessory', 'skills' => 'skill'][$flow] ?? $flow;
         $methods = $seller = $area = null;
         foreach ($selection as $productId => $entry) {
             $item = $entry['item'];
             $variant = $item['variant_ref'];
-            $plan = array_intersect_key($input, array_flip(['area_ref', 'flow', 'mode', 'duration_days', 'start_on']));
+            $plan = array_intersect_key($input, array_flip(['area_ref', 'flow', 'mode', 'duration_days', 'start_on', 'device_ref']));
             $plan['quantity'] = $item['quantity'];
             $options = CheckoutPolicy::options($market, $flow, $variant);
             if ($flow === 'parts') {
@@ -93,7 +97,7 @@ final class DomesticPricing
                 Shape::valid(! isset($item['compatibility']));
             }
             $state = app(Availability::class)->assess($market->code, ['public_id' => $entry['id'], 'plan' => $plan,
-                'variant_ref' => $variant, 'offer_ref' => $item['offer_ref']]);
+                'variant_ref' => $variant, 'offer_ref' => $item['offer_ref']], '', $customer?->id);
             Guard::check($state['decision']['decision'] === 'CHECKOUT' && $state['listing']->product_id === $productId
                 && $entry['offer_id'] === $state['offer']->id, 409, 'RECONFIRM_REQUIRED');
             $offer = $state['offer'];
@@ -125,6 +129,9 @@ final class DomesticPricing
         if ($flow === 'rent') {
             $raw['startDate'] = $input['start_on'];
             $raw['endDate'] = $states[0]['calendar']['schedule']['end_exclusive'];
+        }
+        if ($flow === 'skills') {
+            $raw['device_id'] = $states[0]['skill']['device_id'];
         }
         $calc = app(DomesticEngine::class)->calculate($customer, $market, $raw);
         Guard::check(count($calc['preview_lines']) === count($states), 409, 'RECONFIRM_REQUIRED');
@@ -169,7 +176,7 @@ final class DomesticPricing
             'can_submit' => (bool) ($settings['create'] ?? false) && $methods && $address
                 && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.transfers')
                 && ($flow !== 'rent' || RentalAllocations::enabled($market))
-                && SharedInventory::admitted($market->channel_id, array_keys($selection)),'price_versions' => $versions,
+                && ($flow === 'skills' || SharedInventory::admitted($market->channel_id, array_keys($selection))), 'price_versions' => $versions,
             'allowed_methods' => array_keys($methods), 'timezone' => $area->timezone, 'area_ref' => $area->ref,
             'start_on' => $raw['startDate'] ?? null, 'last_on' => $states[0]['calendar']['schedule']['last_on'] ?? null,
             'end_exclusive' => $raw['endDate'] ?? null, 'address_ref' => $input['address_ref'] ?? null];

@@ -393,6 +393,17 @@ final class RegionalModules
                     'actor', 'proof_hash', 'created_at'],
             ],
         ],
+        'pc.packages' => [
+            '2026_12_30_000048_create_pc_packages', ['pc.skills', 'pc.orders', 'pc.proofs'], [
+                'pc_skill_purchases' => ['ref', 'market_id', 'context_id', 'order_item_id', 'entitlement_id',
+                    'claim_id', 'grant_id', 'proof_hash', 'created_at'],
+                'pc_skill_acknowledgments' => ['ref', 'market_id', 'customer_id', 'entitlement_id', 'claim_id',
+                    'grant_id', 'original_id', 'digest', 'expires_at', 'created_at'],
+                'pc_skill_deliveries' => ['ref', 'market_id', 'entitlement_id', 'acknowledgment_id', 'download_ref',
+                    'asset_ref', 'digest', 'scope_hash', 'status', 'expires_at', 'served_at', 'created_at'],
+                'pc_installation_reports' => ['ref', 'delivery_id', 'result', 'evidence', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

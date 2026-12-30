@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\SkillPackageController;
 use Webkul\Shop\Http\Controllers\Pc\SkillAccessController;
 use Webkul\Shop\Http\Controllers\Pc\ProjectOrderController;
 use Webkul\Shop\Http\Controllers\Pc\ProjectQuoteController;
@@ -32,6 +33,12 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::get('entitlements/{ref}/downloads/{download}', [SkillPackageController::class, 'download'])
+                ->whereUuid('ref')->whereUuid('download')->name('entitlements.download');
+            Route::get('entitlements/{ref}', [SkillPackageController::class, 'details'])->whereUuid('ref')->name('entitlements.show');
+            Route::post('entitlements/{ref}/risk-acknowledgments', [SkillPackageController::class, 'acknowledge'])->whereUuid('ref')->name('entitlements.acknowledge');
+            Route::post('entitlements/{ref}/delivery', [SkillPackageController::class, 'delivery'])->whereUuid('ref')->name('entitlements.delivery');
+            Route::post('entitlements/{ref}/installation-report', [SkillPackageController::class, 'report'])->whereUuid('ref')->name('entitlements.report');
             Route::get('skills/{ref}/eligibility', [SkillAccessController::class, 'handle'])->whereUuid('ref')->name('skills.eligibility');
             Route::post('quotes/{ref}/convert', [ProjectOrderController::class, 'convert'])->whereUuid('ref')->name('quotes.convert');
             Route::get('projects/{ref}', [ProjectOrderController::class, 'show'])->whereUuid('ref')->name('projects.show');

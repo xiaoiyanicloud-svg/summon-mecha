@@ -16,7 +16,7 @@ final class CheckoutPolicy
         $settings = json_decode((string) getenv('PC_CHECKOUT_POLICY', true), true, 12);
         $p = $settings[$market->code][$flow] ?? null;
         if (! is_array($p) || ($p['region'] ?? '') !== 'CN' || app(\Webkul\Shop\Services\Region\RegionRuntime::class)->region !== 'CN'
-            || $market->currency !== 'CNY' || $market->exponent !== 2 || ! in_array($flow, ['rent', 'buy', 'parts'], true)
+            || $market->currency !== 'CNY' || $market->exponent !== 2 || ! in_array($flow, ['rent', 'buy', 'parts', 'skills'], true)
             || ($p['preview'] ?? false) !== true || ($new && ($p['create'] ?? false) !== true)
             || ! Shape::uuid($p['approval_ref'] ?? null) || ! is_int($p['revision'] ?? null) || $p['revision'] < 1) {
             return null;
@@ -27,7 +27,7 @@ final class CheckoutPolicy
 
     public static function flows(object $market): array
     {
-        return array_values(array_filter(['buy', 'rent', 'parts'], static fn ($f) => self::read($market, $f) !== null));
+        return array_values(array_filter(['buy', 'rent', 'parts', 'skills'], static fn ($f) => self::read($market, $f) !== null));
     }
 
     public static function options(object $market, string $flow, string $variant): array

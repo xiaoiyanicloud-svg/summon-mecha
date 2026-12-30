@@ -43,8 +43,10 @@ final class SupplyController
 
     public function check(Request $request): JsonResponse
     {
-        return $this->respond($request, function (string $code, array $values) {
-            $state = $this->availability->assess($code, $values);
+        return $this->respond($request, function (string $code, array $values) use ($request) {
+            $owner = ($values['plan']['flow'] ?? '') === 'skills' && isset($values['plan']['device_ref'])
+                ? \Webkul\Shop\Services\Pc\PcIdentity::current($request)->id : null;
+            $state = $this->availability->assess($code, $values, '', $owner);
 
             return Availability::projection($state);
         });

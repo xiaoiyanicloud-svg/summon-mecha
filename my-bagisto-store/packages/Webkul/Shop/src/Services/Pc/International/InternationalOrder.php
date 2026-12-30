@@ -51,7 +51,9 @@ final class InternationalOrder
                 'sku' => $product->sku, 'name' => $state['product']['titles']['en'] ?? $product->sku,
                 'qty_ordered' => $item['quantity'], 'price' => $unit, 'base_price' => $unit, 'total' => $line,
                 'base_total' => $line, 'tax_amount' => $tax, 'base_tax_amount' => $tax,
-                'additional' => ['pc_source' => 'pc.intl', 'line' => $item['offer_ref']]];
+                'additional' => ['pc_source' => 'pc.intl', 'line' => $item['offer_ref']]
+                    + (isset($state['skill']) ? ['skill' => ['device_id' => $state['skill']['device_id'],
+                        'version_id' => $state['skill']['version_id']]] : [])];
         }
         $order = self::write($market, $customer, $public['flow'], $public['totals'], $location, $lines, $preview['input']['mode']);
         $context = OrderLedger::context($market, $order, $result['area'], $public['flow'], 'pc.intl', $submission,
@@ -61,14 +63,18 @@ final class InternationalOrder
         foreach ($saved as $i => $line) {
             $state = $result['states'][$i];
             $item = $public['items'][$i];
-            $held = DB::table('product_ordered_inventories')->where(['product_id' => $line->product_id,
-                'channel_id' => $market->channel_id])->lockForUpdate()->sole();
-            Guard::check($line->product_id === $lines[$i]['product_id'] && $item['quantity'] === (int) $line->qty_ordered
-                && $held->qty === $state['stock']['reserved'] + $item['quantity'], 409, 'STOCK_CONFLICT');
-            DB::table('pc_market_holds')->insert(['context_id' => $context->id, 'order_item_id' => $line->id,
-                'product_id' => $line->product_id, 'inventory_source_id' => (int) $state['offer']->source_key,
-                'partner_id' => $state['facts']['partner']->id, 'capability_id' => $state['facts']['cap']->id,
-                'quantity' => $item['quantity'], 'status' => 'held', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
+            if ($public['flow'] === 'skills') {
+                \Webkul\Shop\Services\Pc\Skills\SkillPurchase::attach($market, $context, $line, $state['skill']);
+            } else {
+                $held = DB::table('product_ordered_inventories')->where(['product_id' => $line->product_id,
+                    'channel_id' => $market->channel_id])->lockForUpdate()->sole();
+                Guard::check($line->product_id === $lines[$i]['product_id'] && $item['quantity'] === (int) $line->qty_ordered
+                    && $held->qty === $state['stock']['reserved'] + $item['quantity'], 409, 'STOCK_CONFLICT');
+                DB::table('pc_market_holds')->insert(['context_id' => $context->id, 'order_item_id' => $line->id,
+                    'product_id' => $line->product_id, 'inventory_source_id' => (int) $state['offer']->source_key,
+                    'partner_id' => $state['facts']['partner']->id, 'capability_id' => $state['facts']['cap']->id,
+                    'quantity' => $item['quantity'], 'status' => 'held', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
+            }
             if ($public['flow'] === 'rent') {
                 RentalAllocations::reserve($market, $context, $line, $state, null);
             }
@@ -107,7 +113,7 @@ final class InternationalOrder
             $amounts[$column] = $amounts['base_'.$column] = LocalMoney::decimal($market, $value);
         }
         $order = app(OrderRepository::class)->create($amounts + [
-            'order_type' => $flow === 'parts' ? 'accessory' : $flow, 'customer_type' => Customer::class,
+            'order_type' => ['parts' => 'accessory', 'skills' => 'skill'][$flow] ?? $flow, 'customer_type' => Customer::class,
             'customer_id' => $customer->id, 'customer_email' => $customer->email, 'is_guest' => false,
             'customer_first_name' => $location['first_name'], 'customer_last_name' => $location['last_name'],
             'channel_id' => $market->channel_id, 'channel_name' => $channel->code, 'channel_type' => Channel::class,
@@ -156,13 +162,18 @@ final class InternationalOrder
     public static function release(object $context): void
     {
         $rows = DB::table('pc_market_holds')->where('context_id', $context->id)->orderBy('product_id')->lockForUpdate()->get();
-        Guard::check($rows->isNotEmpty() && $rows->every(fn ($h) => $h->status === 'held'), 409, 'STOCK_CONFLICT');
+        if ($context->flow === 'skills') {
+            Guard::check($rows->isEmpty() && DB::table('order_items')->where('order_id', $context->order_id)
+                ->whereRaw('COALESCE(qty_canceled, 0) = 0 AND COALESCE(qty_shipped, 0) = 0')->update(['qty_canceled' => 1]) === 1,
+                409, 'STATE_CONFLICT');
+        }
+        Guard::check(($rows->isNotEmpty() || $context->flow === 'skills') && $rows->every(fn ($h) => $h->status === 'held'), 409, 'STOCK_CONFLICT');
         foreach ($rows as $hold) {
             Guard::check(DB::table('product_ordered_inventories')->where(['product_id' => $hold->product_id,
                 'channel_id' => $context->channel_id])->where('qty', '>=', $hold->quantity)->decrement('qty', $hold->quantity) === 1,
                 409, 'STOCK_CONFLICT');
             Guard::check(DB::table('order_items')->where(['id' => $hold->order_item_id, 'order_id' => $context->order_id,
-                'qty_shipped' => 0, 'qty_canceled' => 0])->update(['qty_canceled' => $hold->quantity]) === 1, 409, 'STOCK_CONFLICT');
+                ])->whereRaw('COALESCE(qty_shipped, 0) = 0 AND COALESCE(qty_canceled, 0) = 0')->update(['qty_canceled' => $hold->quantity]) === 1, 409, 'STOCK_CONFLICT');
         }
         DB::table('pc_market_holds')->where('context_id', $context->id)->update(['status' => 'released', 'updated_at' => now('UTC')]);
         if ($context->flow === 'rent') {

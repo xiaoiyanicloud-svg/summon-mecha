@@ -42,7 +42,7 @@ final class DomesticEngine extends TobOrderController
             Guard::check(is_array($calculated), 409, 'RECONFIRM_REQUIRED');
             Guard::check($calculated['channel']->id === $market->channel_id && $calculated['base_currency'] === 'CNY'
                 && $calculated['customer']?->id === $customer?->id && ! $calculated['scene_context']
-                && ! $calculated['is_custom'] && ! $calculated['is_skill'], 409, 'QUOTE_REQUIRED');
+                && ! $calculated['is_custom'] && (bool) $calculated['is_skill'] === ($input['type'] === 'skill'), 409, 'QUOTE_REQUIRED');
 
             return $calculated;
         });

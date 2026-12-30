@@ -42,7 +42,7 @@ final class Availability
         return $plan;
     }
 
-    public function assess(string $code, array $request, string $method = ''): array
+    public function assess(string $code, array $request, string $method = '', ?int $skillOwner = null): array
     {
         Shape::valid(! array_diff(array_keys($request), ['public_id', 'variant_ref', 'offer_ref', 'plan'])
             && Shape::uuid($request['public_id'] ?? null) && is_array($request['plan'] ?? null));
@@ -109,10 +109,10 @@ final class Availability
             return $this->result($base, 'INQUIRY', 'SELECT_OFFER', ['offer_ref']);
         }
 
-        return $this->evaluate($choices[0], $method);
+        return $this->evaluate($choices[0], $method, $skillOwner);
     }
 
-    private function evaluate(array $state, string $method): array
+    private function evaluate(array $state, string $method, ?int $skillOwner): array
     {
         $market = $state['market'];
         $listing = $state['listing'];
@@ -146,7 +146,14 @@ final class Availability
             return $this->result($state, 'INQUIRY', 'DELIVERY_REVIEW');
         }
         if ($flow === 'skills') {
-            return $this->result($state, 'INQUIRY', 'LICENSE_REVIEW', isset($plan['device_ref']) ? [] : ['device_ref']);
+            if (! $skillOwner || ! isset($plan['device_ref'])) {
+                return $this->result($state, 'INQUIRY', 'LICENSE_REVIEW', ['device_ref']);
+            }
+            try {
+                $state['skill'] = \Webkul\Shop\Services\Pc\Skills\SkillPurchase::validate($market, $skillOwner, $state);
+            } catch (Guard $e) {
+                return $this->result($state, 'INQUIRY', 'LICENSE_REVIEW');
+            }
         }
         $price = PriceBook::current($market, $listing, $state['offer'], 'standard', null, $units, $days);
         $state['price'] = $price;
@@ -246,7 +253,7 @@ final class Availability
             $state['ceiling'] ?? null, $state['area']->timezone ?? null, $state['area']->valid_to ?? null,
             $state['facts']['cap']->evidence_ref ?? null, $state['facts']['source']->evidence_ref ?? null,
             $state['facts']['source']->valid_until ?? null, $state['facts']['authority'] ?? null, $state['stock'] ?? null, $state['price'] ?? null,
-            $state['calendar']['evidence'] ?? null, $state['policy'] ?? null, $decision, $reason]);
+            $state['calendar']['evidence'] ?? null, $state['policy'] ?? null, ...array_values($state['skill'] ?? []), $decision, $reason]);
         $visiblePrice = $state['price'] ?? null;
         if ($decision !== 'CHECKOUT' && ($visiblePrice['kind'] ?? null) === 'transaction') {
             $visiblePrice = null;

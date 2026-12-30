@@ -18,7 +18,6 @@ use Webkul\Shop\Services\Pc\PcIdentity;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
 use Webkul\Shop\Services\Region\RegionalModules;
 use Webkul\Shop\Services\SkillDelivery\CompatibilityService;
-use Webkul\Shop\Services\SkillDelivery\SkillEligibility;
 use Webkul\Shop\Services\SkillDelivery\SkillMarketService;
 
 final class SkillAccess
@@ -106,7 +105,7 @@ final class SkillAccess
             if (isset($input['offer_ref'])) {
                 $selection['offer_ref'] = $input['offer_ref'];
             }
-            $supply = app(Availability::class)->assess($market->code, $selection);
+            $supply = app(Availability::class)->assess($market->code, $selection, '', $owner->id);
             $result['purchasable'] = $p['purchase'] && $supply['decision']['decision'] === 'CHECKOUT';
             $result['reasons'] = $result['purchasable'] ? [] : $supply['decision']['reason_codes'];
             $result['allowed_channels'] = $p['download'] ? ['app'] : [];
@@ -114,15 +113,17 @@ final class SkillAccess
                 ->where('product_id', $listing->product_id)->where('device_id', $match['device']->id);
             foreach ($query->get() as $record) {
                 $entitlement = SkillEntitlement::query()->find($record->id);
-                if ($entitlement && $entitlement->isUsable() && ! $entitlement->isTrial()
-                    && $entitlement->delivery_channel === 'app' && app(SkillEligibility::class)->funded($entitlement)
-                    && app(SkillEligibility::class)->device($entitlement, $match['binding']->did, true)) {
-                    $result['purchasable'] = false;
-                    $result['reasons'] = ['ALREADY_OWNED'];
-                    $result['entitlement_ref'] = CustomerRecords::ref($market, 'entitlements', $record->id);
-                    $result['deliverable'] = $p['download'] && self::enabled($market, 'PC_SKILL_DELIVERY_MARKETS');
-                    break;
+                if (! $entitlement || ! $entitlement->isUsable() || $entitlement->isTrial()) {
+                    continue;
                 }
+                $result['purchasable'] = false;
+                $result['reasons'] = ['ALREADY_OWNED'];
+                $result['entitlement_ref'] = CustomerRecords::ref($market, 'entitlements', $record->id);
+                if (RegionalModules::installed('pc.packages')) {
+                    SkillRights::inspect($market, $owner->id, $entitlement, $input['device_ref']);
+                    $result['deliverable'] = self::enabled($market, 'PC_SKILL_DELIVERY_MARKETS');
+                }
+                break;
             }
         } catch (Guard $e) {
             $result['reasons'] = [$e->status === 404 ? 'DEVICE_UNAVAILABLE' : $e->reason];
