@@ -93,3 +93,32 @@ PC_ADMIN_DEPLOYMENT 的 catalog 需显式配置 review=true、publisher_region �
 停 PC_CATALOG_ASSET_ACCEPT 和 PC_CATALOG_ASSET_VERIFY，保留 PC_CATALOG_ASSET_FREEZE、紧急撤回、审计及既有接收事实。按受影响市场和版本冻结，原 ref 重试不重复操作。冻结不可通过重新导入同版解除。复核未影响的素材、原站代理、手机端与国内后台。恢复需重新核验现行批准版本，不因回退恢复已失效的许可。
 
 在 Q 下分别执行 node catalog-assets.mjs B绝对路径 证据父目录 和 node catalog-media.mjs W绝对路径。前者使用合成数据及私有文件，后者通过 W 的 global-pc-lab.mjs 配置全新站点副本与回环上游。真实许可、实际用户取包与交付、跨区投递分别验收。
+
+## 目录专用事件和接收回执
+
+### 运行进程与权限
+
+沿用 catalog.v1 这一条批准流，一个部署环境只指定一个发布方。发布端安装 catalog.approval，所有接收方（含兼任接收方的发布区）在 catalog.stream 与 catalog.assets 之后加装 catalog.consumer。000012 增 catalog_inbox。stream_seq、event_id、主档 UUID 与版本组合分别唯一，另按 confirmed_at 与 stream_seq 索引。技术投影沿用 master_releases，发布区核对原件，外区只追加已核验副本。每区只有本区数据库身份，不能切换成指定的远端连接。
+
+| 进程 | 入口和开关 | 本区读权限之外所需权限 |
+| --- | --- | --- |
+| 发布方内网服务 | PC_PROCESS_ROLE=http，专用 bootstrap/region-catalog-internal.php，PC_CATALOG_INTERNAL=true。普通发布页另需 PC_CATALOG_FEED=true | catalog_sync_cursors 插入更新、business_event_receipts 插入、business_outbox 更新 |
+| 接收方独立进程 | PC_PROCESS_ROLE=worker，PC_CATALOG_WORKER=true，独立运行 php bootstrap/region-catalog-worker.php。普通接收另需 PC_CATALOG_CONSUME=true | catalog_sync_cursors 与 catalog_inbox 插入更新，master_releases 与 business_event_receipts 插入，local_catalog_links 与 catalog_asset_receipts 更新 |
+
+两岗都需启用 PC_REGION_ENABLED 和预检通过的区域配置。仅在独立进程的密钥配置中注入 PC_CATALOG_SERVICE，环境字段 environment，指定发布区 publisher、该区内网 ops_host 对应的 host，以及 channels。channels 以 CN 或 INTL 为键，包含各自独立的 request 和 reply 两个 32 字节随机密钥，均为 64 位小写十六进制。接收进程只持有本区的通道。不得与管理、登录、探针或应用密钥复用。内网网关限制服务来源和请求大小，固定转发到该入口，校验证书，不转发浏览器凭证、用户信息或代理来源头。
+
+### 技术接口
+
+- RL03 为 GET /internal/region/v1/catalog/releases。consumer 必填，cursor 为上次确认的连续位置，默认 0。limit 为 1 到 48，默认 24。withdrawals=1 只取安全撤回，使用独立位置。对正常页，非授权范围内的记录只占一个序号，标记 omitted，不外发主档标识或内容。返回 stream、consumer、cursor、next_cursor、high_water、withdrawals、complete 和 items。完整性标记指当前读取窗口内是否到达发布水位，不表示空包可以删除旧记录。
+- 实际投递逐条核对主档、版本、事件、类型、结构、摘要、用途、匿名批准引用和发布时间。只允许 catalog.publish、catalog.withdraw、skill.release.publish 和 skill.release.withdraw。发布方本地的数字聚合 ID 仅与 business_outbox 核对。非目标区不能取到来源键、经办人、审批说明、库存、销售或设备资料。业务表不作整行导出。
+- RL04 为 POST /internal/region/v1/catalog/receipts，JSON 传 consumer、event_id、stream_seq、result、local_revision、digest 和可选 gap_from。result 使用已保存的动作 publish 或 withdraw，local_revision 为对应主档正式版本。返回 accepted 与 contiguous_seq。每个目标分别以 catalog.applied.加区域名登记。所有目标的回执已登记才设置对应 outbox 的 processed_at。发布区本身属于目标时也必须有本地签收。
+- 服务身份由 CatalogChannel 按环境、主机、方向、双方区域、方法、路径、秒级时间、随机数、规范化请求及响应共同签名。X-Catalog-Time、X-Catalog-Nonce、X-Catalog-Signature 仅供内网，20 秒校验窗口。回包为 data 和 signature，绑定此次请求。接收端执行固定 HTTPS 访问，禁止重定向、代理、Cookie 和用户头。连接 1 秒、总计 3 秒超时。未授权访问隐藏为 404，超限 429，版本冲突 409，未就绪 503。禁止记录密钥、完整报文及私有技术内容。
+
+### 租约与恢复
+
+1. 由本区受管进程周期触发单次 Worker。每次先领 90 秒租约，行版本识别旧进程。撤回与普通页每批最多各 12 个序号，回执最多 12 个。积压时按回执和水位重复运行。部署时另行确认轮询间隔、对时、告警、容量和密钥交接。退出 1 需检查错误码，依赖不可用时退避后重试。
+2. withdrawals 水位只代表撤回扫描进度，receiver 才是本区连续进度。先到的撤回先落本区版本，禁用不高于撤回版本的商品映射和素材，并记 gap_from。普通页需逐序号补齐，不允许直接跳到撤回所在位置。原本获准且已撤回的旧版补到时只留历史。乱序插入不会把旧版认作新版本。
+3. 在同一事务中写入接收凭据 catalog.received.加区域名、技术版本、去重记录和对应水位。提交后才在网络上确认。应答丢失时以未确认的原记录重发。崩溃时待租约超时后重新领取，不能手工推进连续水位或修改摘要。同版冲突以 VERSION_CONFLICT 留在 receiver.last_error，暂停普通接收。先核查发布原件、接收记录和合法审批，再按独立恢复方案处理，禁止覆盖历史或重置撤回。
+4. 局部回退先停 PC_CATALOG_FEED 和 PC_CATALOG_CONSUME。保留内网端点、撤回扫描、已受理回执、既有去重和审计。紧急停单个进程前先确认仍有获批撤回路径。复核原场景队列与原国内请求。故障恢复后先比较两区水位、缺口、撤回、待签收和许可，再恢复普通接收。不得把国际请求转向国内经营入口。
+
+在 Q 下执行 node catalog-stream.mjs B绝对路径 证据父目录。测试使用独立接收进程，本批回环桥承载签名请求到真实隔离 HTTP 服务，不访问线上主机。真实 TLS、正式服务账号、生产调度与密钥交接需另验。

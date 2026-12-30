@@ -93,6 +93,8 @@ function bootstrap(t) {
     ['stock', 'SELECT'],
     ['events', 'SELECT'],
     ['staff', 'SELECT'],
+    ['feed', 'SELECT'],
+    ['catalog', 'SELECT'],
     ['deploy', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, TRIGGER'],
     ['app', 'SELECT, INSERT, UPDATE, DELETE'],
     ['schema', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES'],
@@ -106,6 +108,11 @@ function bootstrap(t) {
     const tables = role === 'stock' ? { product_inventories: 'UPDATE' } : role === 'events' ? {
       business_outbox: 'INSERT, UPDATE', business_event_receipts: 'INSERT', operation_log: 'INSERT',
       jobs: 'INSERT, UPDATE, DELETE', failed_jobs: 'INSERT'
+    } : role === 'feed' ? {
+      business_event_receipts: 'INSERT', business_outbox: 'UPDATE', catalog_sync_cursors: 'INSERT, UPDATE'
+    } : role === 'catalog' ? {
+      catalog_sync_cursors: 'INSERT, UPDATE', catalog_inbox: 'INSERT, UPDATE', business_event_receipts: 'INSERT',
+      master_releases: 'INSERT', local_catalog_links: 'UPDATE', catalog_asset_receipts: 'UPDATE'
     } : role === 'staff' ? {
       business_markets: 'UPDATE', market_features: 'INSERT, UPDATE',
       admin_audit_exports: 'INSERT, UPDATE',
@@ -126,7 +133,7 @@ function bootstrap(t) {
 }
 
 export function phpEnv(t, role = 'app') {
-  requireFact(['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff'].includes(role), 'ROLE')
+  requireFact(['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff', 'feed', 'catalog'].includes(role), 'ROLE')
   const { name, password } = t.accounts[role]
   const { region, port, uuid, pid, root, batch, serverId } = t
   return {
@@ -230,6 +237,10 @@ export async function withLab(work) {
       requireFact(verified.ok, 'STOCK_ID_' + verified.code)
       const consumer = probe(t, phpEnv(t, 'events'))
       requireFact(consumer.ok, 'EVENTS_ID_' + consumer.code)
+      for (const role of ['feed','catalog']) {
+        const result = probe(t, phpEnv(t, role))
+        requireFact(result.ok, 'CATALOG_ID_' + role + '_' + result.code)
+      }
       const staff = probe(t, phpEnv(t, 'staff'))
       requireFact(staff.ok, 'STAFF_ID_' + staff.code)
     }

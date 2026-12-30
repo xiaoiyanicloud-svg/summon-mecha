@@ -1,0 +1,533 @@
+{
+  "denied": [
+    "Cookie",
+    "Origin",
+    "Authorization",
+    "X-Catalog-Signature",
+    "X-Catalog-Time",
+    "Host",
+    "audience"
+  ],
+  "checks": {
+    "concurrent": "BUSY",
+    "signature": "REPLY_INVALID",
+    "conflict": "VERSION_CONFLICT",
+    "quarantined": "VERSION_CONFLICT",
+    "safetyWhileHeld": "VERSION_CONFLICT"
+  },
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "initial": {
+    "safety": {
+      "cursor": 1,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 1,
+      "complete": true,
+      "added": 1,
+      "gap_from": null
+    },
+    "confirmed": 1
+  },
+  "scene": {
+    "ok": true,
+    "idle": "idle",
+    "denied": 7
+  },
+  "busyAndLost": "REPLY_INVALID",
+  "barrier": {
+    "cursors": [
+      {
+        "consumer": "receiver",
+        "contiguous_seq": 0,
+        "gap_from": 1,
+        "last_error": "REPLY_INVALID"
+      },
+      {
+        "consumer": "withdrawals",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      }
+    ],
+    "releases": [
+      {
+        "stream_seq": 3,
+        "version": 3,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 5,
+        "version": 2,
+        "action": "withdraw"
+      }
+    ],
+    "current": [
+      {
+        "stream_seq": 3,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 5,
+        "action": "withdraw"
+      }
+    ],
+    "receipts": [
+      {
+        "consumer": "catalog.received.INTL",
+        "total": 2
+      }
+    ],
+    "inbox": [
+      {
+        "stream_seq": 3,
+        "result": "withdraw",
+        "confirmed": 0
+      },
+      {
+        "stream_seq": 5,
+        "result": "withdraw",
+        "confirmed": 0
+      }
+    ],
+    "links": [],
+    "outbox": []
+  },
+  "retry": {
+    "safety": {
+      "cursor": 7,
+      "complete": true,
+      "added": 0,
+      "gap_from": 1
+    },
+    "changes": null,
+    "confirmed": 2
+  },
+  "stopped": {
+    "safety": {
+      "cursor": 7,
+      "complete": true,
+      "added": 1,
+      "gap_from": 2
+    },
+    "changes": null,
+    "confirmed": 1
+  },
+  "completed": {
+    "safety": {
+      "cursor": 7,
+      "complete": true,
+      "added": 0,
+      "gap_from": 1
+    },
+    "changes": {
+      "cursor": 7,
+      "complete": true,
+      "added": 4,
+      "gap_from": null
+    },
+    "confirmed": 4
+  },
+  "local": {
+    "safety": {
+      "cursor": 7,
+      "complete": true,
+      "added": 0,
+      "gap_from": 2
+    },
+    "changes": {
+      "cursor": 7,
+      "complete": true,
+      "added": 2,
+      "gap_from": null
+    },
+    "confirmed": 2
+  },
+  "beforeReplay": {
+    "cursors": [
+      {
+        "consumer": "receiver",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "withdrawals",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      }
+    ],
+    "releases": [
+      {
+        "stream_seq": 1,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 2,
+        "version": 2,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 3,
+        "version": 3,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 4,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 5,
+        "version": 2,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 7,
+        "version": 1,
+        "action": "publish"
+      }
+    ],
+    "current": [
+      {
+        "stream_seq": 3,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 5,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 7,
+        "action": "publish"
+      }
+    ],
+    "receipts": [
+      {
+        "consumer": "catalog.received.INTL",
+        "total": 6
+      }
+    ],
+    "inbox": [
+      {
+        "stream_seq": 1,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 2,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 3,
+        "result": "withdraw",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 4,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 5,
+        "result": "withdraw",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 6,
+        "result": "omitted",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 7,
+        "result": "publish",
+        "confirmed": 1
+      }
+    ],
+    "links": [],
+    "outbox": []
+  },
+  "replay": {
+    "safety": {
+      "cursor": 7,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 7,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "confirmed": 0
+  },
+  "source": {
+    "cursors": [
+      {
+        "consumer": "confirmed.CN",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "confirmed.INTL",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "publisher",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "receiver",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "withdrawals",
+        "contiguous_seq": 7,
+        "gap_from": null,
+        "last_error": null
+      }
+    ],
+    "releases": [
+      {
+        "stream_seq": 1,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 2,
+        "version": 2,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 3,
+        "version": 3,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 4,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 5,
+        "version": 2,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 6,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 7,
+        "version": 1,
+        "action": "publish"
+      }
+    ],
+    "current": [
+      {
+        "stream_seq": 3,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 5,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 6,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 7,
+        "action": "publish"
+      }
+    ],
+    "receipts": [
+      {
+        "consumer": "catalog.applied.CN",
+        "total": 4
+      },
+      {
+        "consumer": "catalog.applied.INTL",
+        "total": 6
+      },
+      {
+        "consumer": "catalog.received.CN",
+        "total": 4
+      }
+    ],
+    "inbox": [
+      {
+        "stream_seq": 1,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 2,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 3,
+        "result": "withdraw",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 4,
+        "result": "omitted",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 5,
+        "result": "omitted",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 6,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 7,
+        "result": "omitted",
+        "confirmed": 1
+      }
+    ],
+    "links": [
+      {
+        "local_id": 511,
+        "state": "withdrawn",
+        "withdrawn_version": 3,
+        "row_version": 2
+      }
+    ],
+    "outbox": [
+      {
+        "event_type": "catalog.publish",
+        "done": 1
+      },
+      {
+        "event_type": "catalog.publish",
+        "done": 1
+      },
+      {
+        "event_type": "catalog.withdraw",
+        "done": 1
+      },
+      {
+        "event_type": "skill.release.publish",
+        "done": 1
+      },
+      {
+        "event_type": "skill.release.withdraw",
+        "done": 1
+      },
+      {
+        "event_type": "catalog.publish",
+        "done": 1
+      },
+      {
+        "event_type": "catalog.publish",
+        "done": 1
+      }
+    ]
+  },
+  "conflict": {
+    "position": {
+      "consumer": "receiver",
+      "contiguous_seq": 7,
+      "gap_from": null,
+      "last_error": "VERSION_CONFLICT"
+    },
+    "receipts": [
+      {
+        "consumer": "catalog.received.INTL",
+        "total": 6
+      }
+    ],
+    "inbox": 7
+  },
+  "afterSafety": {
+    "position": {
+      "consumer": "receiver",
+      "contiguous_seq": 7,
+      "gap_from": 8,
+      "last_error": "VERSION_CONFLICT"
+    },
+    "barrier": {
+      "stream_seq": 9,
+      "result": "withdraw",
+      "confirmed": 1
+    },
+    "confirmed": {
+      "consumer": "confirmed.INTL",
+      "contiguous_seq": 7,
+      "gap_from": 8,
+      "last_error": null
+    }
+  },
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

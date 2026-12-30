@@ -39,7 +39,7 @@ function target(): array
     demand(is_array($expect) && in_array($expect['region'] ?? null, ['cn', 'intl'], true), 'REGION');
     $r = $expect['region'];
     demand(getenv('PC_QA_REGION') === $r, 'REGION');
-    demand(in_array($expect['role'] ?? '', ['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff'], true), 'ROLE');
+    demand(in_array($expect['role'] ?? '', ['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff', 'feed', 'catalog'], true), 'ROLE');
     demand((bool) preg_match('/^[a-f0-9]{32}$/D', $expect['batch'] ?? ''), 'BATCH');
     $account = 'qa_'.$r.'_'.$expect['role'].'_'.substr($expect['batch'], 0, 8);
     demand(getenv('DB_USERNAME') === $account && strlen((string) getenv('DB_PASSWORD')) >= 32, 'ACCOUNT');
@@ -85,7 +85,7 @@ function prove(PDO $pdo, array $e): array
         && canonical($row['pid_file']) === canonical($e['dir'].'/service.pid'), 'STORAGE');
 
     $grants = $pdo->query('SHOW GRANTS')->fetchAll(PDO::FETCH_COLUMN);
-    $wanted = in_array($e['role'], ['region', 'stock', 'events', 'staff'], true) ? ['SELECT'] : ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+    $wanted = in_array($e['role'], ['region', 'stock', 'events', 'staff', 'feed', 'catalog'], true) ? ['SELECT'] : ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
     if ($e['role'] === 'schema') {
         $wanted = array_merge($wanted, ['CREATE', 'ALTER', 'DROP', 'INDEX', 'REFERENCES']);
     }
@@ -96,6 +96,15 @@ function prove(PDO $pdo, array $e): array
     $usage = $local = 0;
     $tables = match ($e['role']) {
         'stock' => ['product_inventories' => ['UPDATE']],
+        'feed' => [
+            'business_event_receipts' => ['INSERT'], 'business_outbox' => ['UPDATE'],
+            'catalog_sync_cursors' => ['INSERT', 'UPDATE'],
+        ],
+        'catalog' => [
+            'catalog_sync_cursors' => ['INSERT', 'UPDATE'], 'catalog_inbox' => ['INSERT', 'UPDATE'],
+            'business_event_receipts' => ['INSERT'], 'master_releases' => ['INSERT'],
+            'local_catalog_links' => ['UPDATE'], 'catalog_asset_receipts' => ['UPDATE'],
+        ],
         'staff' => [
             'business_markets' => ['UPDATE'], 'market_features' => ['INSERT', 'UPDATE'],
             'admin_audit_exports' => ['INSERT', 'UPDATE'],

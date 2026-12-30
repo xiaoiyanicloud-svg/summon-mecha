@@ -82,6 +82,12 @@ final class RegionalModules
                     'received_at', 'frozen_at'],
             ],
         ],
+        'catalog.consumer' => [
+            '2026_12_30_000012_create_catalog_inbox', ['catalog.assets', 'catalog.stream'], [
+                'catalog_inbox' => ['stream_seq', 'event_id', 'master_uuid', 'version', 'digest', 'fingerprint',
+                    'result', 'confirmed_at', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
