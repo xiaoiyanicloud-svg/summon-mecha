@@ -167,7 +167,8 @@ final class DomesticPricing
         }
         $public = compact('items', 'totals', 'warnings', 'flow') + [
             'can_submit' => (bool) ($settings['create'] ?? false) && $methods && $address
-                && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.orders'),'price_versions' => $versions,
+                && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.cancellations')
+                && SharedInventory::admitted($market->channel_id, array_keys($selection)),'price_versions' => $versions,
             'allowed_methods' => array_keys($methods), 'timezone' => $area->timezone, 'area_ref' => $area->ref,
             'start_on' => $raw['startDate'] ?? null, 'last_on' => $states[0]['calendar']['schedule']['last_on'] ?? null,
             'end_exclusive' => $raw['endDate'] ?? null, 'address_ref' => $input['address_ref'] ?? null];

@@ -65,6 +65,7 @@ class EventServiceProvider extends ServiceProvider
         ],
 
         'sales.order.cancel.after' => [
+            [\Webkul\Shop\Services\Pc\Orders\SharedInventory::class, 'afterCancelled'],
             [Order::class, 'afterCanceled'],
 
             // 订单取消 → 对称撤销技能授权

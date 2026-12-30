@@ -59,6 +59,8 @@ final class DomesticCheckout
         Guard::check(! DB::table('pc_order_contexts')->where(['market_id' => $market->id, 'customer_id' => $customer->id,
             'preview_digest' => $previewKey])->lockForUpdate()->first(), 409, 'PREVIEW_CONSUMED');
         $selection = DomesticPricing::selection($market, $choice);
+        Guard::check(RegionalModules::installed('pc.cancellations') && SharedInventory::admitted($market->channel_id, array_keys($selection)),
+            403, 'FEATURE_DISABLED');
         foreach (array_keys($selection) as $id) {
             DB::table('products')->where('id', $id)->lockForUpdate()->first();
             foreach (['product_inventories', 'product_ordered_inventories', 'merchant_product_exts', 'merchant_product_skus',

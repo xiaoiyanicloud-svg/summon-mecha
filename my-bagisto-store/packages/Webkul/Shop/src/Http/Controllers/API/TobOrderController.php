@@ -478,6 +478,10 @@ class TobOrderController extends APIController
                     $invQuery->lockForUpdate();
                 }
                 $availInv = (int) $invQuery->get(['qty'])->sum('qty');
+                // 只在获准共售的正式下单中核对渠道预占。原预览与未启用渠道仍沿用原数量。
+                if ($forWrite && getenv('PC_SHARED_INVENTORY', true)) {
+                    $availInv = \Webkul\Shop\Services\Pc\Orders\SharedInventory::available((int) $channel->id, (int) $product->id, $availInv);
+                }
                 $availableStock = $availInv;
                 if ($availInv < $line['qty']) {
                     return $this->fail(ApiErrorCode::ORDER_VALIDATION_FAILED, "「{$product->name}」库存不足（当前可用 {$availInv} 台）。", 422);

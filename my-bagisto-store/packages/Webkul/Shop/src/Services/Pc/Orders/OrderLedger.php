@@ -74,6 +74,14 @@ final class OrderLedger
             if ($row->invoice_requested) {
                 $view['invoice_preference'] = 'registered';
             }
+            if ($row->source === 'pc.cn' && RegionalModules::installed('pc.cancellations')) {
+                $case = DB::table('pc_order_cancellations')->where('context_id', $row->id)->first();
+                $view['cancel_request'] = $case?->status;
+                if (! $case && in_array($order->status, ['pending', 'pending_payment'], true)
+                    && in_array($market->code, explode(',', (string) getenv('PC_CANCEL_MARKETS', true)), true)) {
+                    $view['allowed_actions'][] = 'cancel';
+                }
+            }
             $snapshots = DB::table('pc_order_line_snapshots')->where('context_id', $row->id)->get();
             $lookup = [];
             foreach ($snapshots as $saved) {

@@ -265,6 +265,11 @@ final class RegionalModules
                     'created_at'],
             ],
         ],
+        'pc.cancellations' => [
+            '2026_12_30_000034_create_pc_cancellations', ['pc.orders'], [
+                'pc_order_cancellations' => ['ref', 'context_id', 'status', 'reason', 'created_at', 'released_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

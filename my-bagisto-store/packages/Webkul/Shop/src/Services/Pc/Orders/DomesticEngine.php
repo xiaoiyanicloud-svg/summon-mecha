@@ -62,4 +62,14 @@ final class DomesticEngine extends TobOrderController
 
         return $saved['order_id'];
     }
+
+    public function cancelOwned(object $customer, int $id): void
+    {
+        $this->asCustomer($customer, function () use ($id) {
+            $response = app(\Webkul\Shop\Http\Controllers\API\OrderController::class)->cancel(Request::create('/', 'POST'), $id);
+            Guard::check(($response->getData(true)['success'] ?? null) === true, 409, 'STATE_CONFLICT');
+
+            return [];
+        });
+    }
 }
