@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\AccountController;
 use Webkul\Shop\Http\Controllers\Pc\CatalogController;
 use Webkul\Shop\Http\Controllers\Pc\ContextController;
 use Webkul\Shop\Http\Controllers\Pc\SupplyController;
@@ -19,6 +20,11 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('auth/login', [AccountController::class, 'handle'])->name('login');
+            Route::post('auth/register', [AccountController::class, 'handle'])->name('register');
+            Route::post('auth/logout', [AccountController::class, 'handle'])->name('logout');
+            Route::post('auth/password-reset', [AccountController::class, 'handle'])->name('reset');
+            Route::post('auth/link', [AccountController::class, 'handle'])->name('link');
             Route::post('availability', [SupplyController::class, 'check'])->name('availability');
             Route::get('context', [ContextController::class, 'context'])->name('context');
         });

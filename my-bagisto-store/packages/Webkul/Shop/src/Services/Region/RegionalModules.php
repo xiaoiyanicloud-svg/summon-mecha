@@ -161,6 +161,13 @@ final class RegionalModules
                     'revision', 'approval_ref', 'digest', 'valid_until', 'updated_at'],
             ],
         ],
+        'pc.identity' => [
+            '2026_12_30_000021_create_pc_identity', [], [
+                'pc_customer_links' => ['ref', 'market_id', 'customer_id', 'consent_rev', 'created_at', 'updated_at'],
+                'pc_identity_challenges' => ['ref', 'market_id', 'customer_id', 'purpose', 'target_hash', 'scope_hash',
+                    'proof_hash', 'binding_hash', 'delivery', 'expires_at', 'consumed_at', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

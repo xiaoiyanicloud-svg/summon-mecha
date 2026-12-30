@@ -7,6 +7,7 @@ namespace Webkul\Shop\Http\Controllers\Pc;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Webkul\Shop\Services\Pc\PcIdentity;
 use Webkul\Shop\Services\Region\MarketDirectory;
 use Webkul\Shop\Services\Region\PcCursor;
 use Webkul\Shop\Services\Region\PcResponse;
@@ -41,7 +42,8 @@ final class ContextController
             'area' => $area ? $this->directory->presentArea($market, $area, $locale) : null,
             'currency' => ['code' => $market->currency, 'exponent' => (int) $market->exponent],
             'features' => $area ? $this->directory->features($market, $area) : [],
-            'session_state' => $request->session()->has('customer_id') ? 'authenticated' : 'guest',
+            'session_state' => PcIdentity::current($request, false) ? 'authenticated' : 'guest',
+            'account' => PcIdentity::capabilities($market),
             'csrf_token' => $request->session()->token(), 'policy_rev' => (string) $market->policy_rev,
         ]);
     }
