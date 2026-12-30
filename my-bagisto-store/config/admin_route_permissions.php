@@ -46,6 +46,9 @@ return [
         'admin.regional.resources.pause' => ['POST', 'resources/{ref}/pause', 'resource.pause'],
         'admin.regional.customers.index' => ['GET', 'customers', 'customer.read'],
         'admin.regional.customers.show' => ['GET', 'customers/{ref}', 'customer.read'],
+        'admin.regional.inquiries.index' => ['GET', 'inquiries', 'inquiry.read'],
+        'admin.regional.inquiries.show' => ['GET', 'inquiries/{ref}', 'inquiry.read'],
+        'admin.regional.inquiries.follow' => ['POST', 'inquiries/{ref}/followups', 'inquiry.follow'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

@@ -237,7 +237,11 @@ final class InquiryDesk
             $missing[] = 'area_ref';
         }
 
-        return ['ref' => $row->ref, 'kind' => $row->kind, 'flow' => $row->flow, 'status' => $row->status,
+        $reply = RegionalModules::installed('pc.followups')
+            ? DB::table('inquiry_followups')->where('inquiry_id', $row->id)->whereNotNull('reply')->orderByDesc('seq')->value('reply')
+            : null;
+
+        return ['reply' => $reply ? Crypt::decryptString($reply) : null, 'ref' => $row->ref, 'kind' => $row->kind, 'flow' => $row->flow, 'status' => $row->status,
             'source' => $row->source, 'stage' => $row->stage, 'received_at' => $row->received_at,
             'claimed' => $row->customer_id !== null, 'version' => (int) $row->version, 'missing' => $missing];
     }

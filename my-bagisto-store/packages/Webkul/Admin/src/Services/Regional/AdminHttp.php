@@ -53,6 +53,9 @@ final class AdminHttp
         'POST regional/v1/resources/{ref}/pause' => 'resources.pause',
         'GET regional/v1/customers' => 'customers.index',
         'GET regional/v1/customers/{ref}' => 'customers.show',
+        'GET regional/v1/inquiries' => 'inquiries.index',
+        'GET regional/v1/inquiries/{ref}' => 'inquiries.show',
+        'POST regional/v1/inquiries/{ref}/followups' => 'inquiries.follow',
         'GET regional/v1/audits' => 'audits',
     ];
 

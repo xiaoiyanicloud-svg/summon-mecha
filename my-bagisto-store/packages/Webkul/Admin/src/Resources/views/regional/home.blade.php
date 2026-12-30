@@ -78,6 +78,7 @@
                         @include('admin::regional.grants')
                     @endif
                     @include('admin::regional.customers')
+                    @include('admin::regional.inquiries-index-desk')
                     @if ($listingDesk)
                         @include('admin::regional.listings')
                     @endif

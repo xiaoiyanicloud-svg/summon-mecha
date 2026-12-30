@@ -10,6 +10,7 @@ use Webkul\Admin\Http\Controllers\Regional\PartnerController;
 use Webkul\Admin\Http\Controllers\Regional\ListingController;
 use Webkul\Admin\Http\Controllers\Regional\ResourceController;
 use Webkul\Admin\Http\Controllers\Regional\CustomerController;
+use Webkul\Admin\Http\Controllers\Regional\InquiryController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -38,6 +39,9 @@ Route::get('resources', [ResourceController::class, 'index'])->name('resources.i
 Route::post('resources/{ref}/pause', [ResourceController::class, 'pause'])->whereUuid('ref')->name('resources.pause');
 Route::get('customers', [CustomerController::class, 'read'])->name('customers.index');
 Route::get('customers/{ref}', [CustomerController::class, 'read'])->whereUuid('ref')->name('customers.show');
+Route::get('inquiries', [InquiryController::class, 'read'])->name('inquiries.index');
+Route::get('inquiries/{ref}', [InquiryController::class, 'read'])->whereUuid('ref')->name('inquiries.show');
+Route::post('inquiries/{ref}/followups', [InquiryController::class, 'follow'])->whereUuid('ref')->name('inquiries.follow');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

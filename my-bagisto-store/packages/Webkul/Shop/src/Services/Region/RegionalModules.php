@@ -191,6 +191,12 @@ final class RegionalModules
                     'revoked_at', 'sealed_at', 'created_at', 'updated_at'],
             ],
         ],
+        'pc.followups' => [
+            '2026_12_30_000025_create_pc_followups', ['pc.inquiries', 'admin.transfers'], [
+                'inquiry_followups' => ['inquiry_id', 'seq', 'actor_id', 'actor_ref', 'owner_ref', 'from_status',
+                    'to_status', 'from_stage', 'to_stage', 'reason', 'note', 'reply', 'occurred_at', 'event_id'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

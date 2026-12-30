@@ -33,6 +33,9 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.resources.pause' => 'resource.pause',
         'admin.regional.customers.index' => 'customer.read',
         'admin.regional.customers.show' => 'customer.read',
+        'admin.regional.inquiries.index' => 'inquiry.read',
+        'admin.regional.inquiries.show' => 'inquiry.read',
+        'admin.regional.inquiries.follow' => 'inquiry.follow',
         'admin.regional.audits' => 'regional.audit',
     ];
 }
