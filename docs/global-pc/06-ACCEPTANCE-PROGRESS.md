@@ -5,9 +5,9 @@
 <a id="board"></a>
 ## 1. 当前状态
 
-**工程进度 · 2026-12-30（UTC+8）**　已验收 29 / 83 张工程任务，4 / 12 个阶段。另有 7 张已开发待验收，剩余 47 张待开发。负责人于 2026-12-30 明确要求先完成开发，全部开发完成后停工，须等负责人确认方能启动验收。原先已做的技术自测与本次待验范围分开计数。保留隔离边界和本地分支提交，禁止真实业务、推送、合并、生产迁移或上线。
+**工程进度 · 2026-12-30（UTC+8）**　已验收 29 / 83 张工程任务，4 / 12 个阶段。另有 8 张已开发待验收，剩余 46 张待开发。负责人于 2026-12-30 明确要求先完成开发，全部开发完成后停工，须等负责人确认方能启动验收。原先已做的技术自测与本次待验范围分开计数。保留隔离边界和本地分支提交，禁止真实业务、推送、合并、生产迁移或上线。
 
-**当前指针**　[P05-B.2](./05-ENGINEERING-TASKS.md#p05-b-2)。W 新增 V04–V09 业务选择与摘要，按 04 第 4 节分别呈现日期、交期、固件、验收、兼容和工单分流。 最近开发记录见 [P05-B.1](./evidence/P05-B.1.md)。
+**当前指针**　[P05-C.1](./05-ENGINEERING-TASKS.md#p05-c-1)。S/Services/Catalog、Routes/pc.php 增只读查询。 最近开发记录见 [P05-B.2](./evidence/P05-B.2.md)。
 
 | 阶段 | 状态 | 验收卡数 | 首卡或下张待办 | 责任人/复核人 | 最近回执与阻塞 |
 | --- | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@
 | [P02](./05-ENGINEERING-TASKS.md#p02) 同一后台切区与权限 | 已验收 | 6 / 6 | [P03-A.1](./05-ENGINEERING-TASKS.md#p03-a-1) | Codex / 待复核 | [P02-C.2](./evidence/P02-C.2.md) |
 | [P03](./05-ENGINEERING-TASKS.md#p03) 共享技术资料与本地商品映射 | 已验收 | 6 / 6 | [P04-A.1](./05-ENGINEERING-TASKS.md#p04-a-1) | Codex / 待复核 | [P03-C.2](./evidence/P03-C.2.md) |
 | [P04](./05-ENGINEERING-TASKS.md#p04) 区域上架、伙伴、定价、库存与可交付判断 | 待验收 | 3 / 7 | [P05-A.1](./05-ENGINEERING-TASKS.md#p05-a-1) | Codex / 待验收 | [P04-C.2](./evidence/P04-C.2.md) |
-| [P05](./05-ENGINEERING-TASKS.md#p05) 官网产品中心与六类 PC 页面 | 进行中 | 0 / 7 | [P05-B.2](./05-ENGINEERING-TASKS.md#p05-b-2) | Codex / 待验收 | [P05-B.1](./evidence/P05-B.1.md) |
+| [P05](./05-ENGINEERING-TASKS.md#p05) 官网产品中心与六类 PC 页面 | 进行中 | 0 / 7 | [P05-C.1](./05-ENGINEERING-TASKS.md#p05-c-1) | Codex / 待验收 | [P05-B.2](./evidence/P05-B.2.md) |
 | [P06](./05-ENGINEERING-TASKS.md#p06) 区域账号、官网询盘、合作申请与跟进 | 未启动 | 0 / 7 | [P06-A.1](./05-ENGINEERING-TASKS.md#p06-a-1) | — | — |
 | [P07](./05-ENGINEERING-TASKS.md#p07) 国内与国际小召 | 未启动 | 0 / 6 | [P07-A.1](./05-ENGINEERING-TASKS.md#p07-a-1) | — | — |
 | [P08](./05-ENGINEERING-TASKS.md#p08) 国内 PC 交易与旧端兼容 | 未启动 | 0 / 7 | [P08-A.1](./05-ENGINEERING-TASKS.md#p08-a-1) | — | — |
@@ -46,7 +46,7 @@
 | P04-B | [P04-B.1](./05-ENGINEERING-TASKS.md#p04-b-1) 价格来源 → [P04-B.2](./05-ENGINEERING-TASKS.md#p04-b-2) 库存与锁源 → [P04-B.3](./05-ENGINEERING-TASKS.md#p04-b-3) 租期和跨业务资源 | 1 | 2、3 待验收 Codex | [P04-B.1](./evidence/P04-B.1.md)、[P04-B.2](./evidence/P04-B.2.md)、[P04-B.3](./evidence/P04-B.3.md) |
 | P04-C | [P04-C.1](./05-ENGINEERING-TASKS.md#p04-c-1) 统一判断 → [P04-C.2](./05-ENGINEERING-TASKS.md#p04-c-2) 共用样本 | — | 1、2 待验收 Codex | [P04-C.1](./evidence/P04-C.1.md)、[P04-C.2](./evidence/P04-C.2.md) |
 | P05-A | [P05-A.1](./05-ENGINEERING-TASKS.md#p05-a-1) 三语导航 → [P05-A.2](./05-ENGINEERING-TASKS.md#p05-a-2) 六入口及地区 | — | 1、2 待验收 Codex | [P05-A.1](./evidence/P05-A.1.md)、[P05-A.2](./evidence/P05-A.2.md) |
-| P05-B | [P05-B.1](./05-ENGINEERING-TASKS.md#p05-b-1) 列表及详情模板 → [P05-B.2](./05-ENGINEERING-TASKS.md#p05-b-2) 六服务页面 | — | 1 待验收 Codex | [P05-B.1](./evidence/P05-B.1.md) |
+| P05-B | [P05-B.1](./05-ENGINEERING-TASKS.md#p05-b-1) 列表及详情模板 → [P05-B.2](./05-ENGINEERING-TASKS.md#p05-b-2) 六服务页面 | — | 1、2 待验收 Codex | [P05-B.1](./evidence/P05-B.1.md)、[P05-B.2](./evidence/P05-B.2.md) |
 | P05-C | [P05-C.1](./05-ENGINEERING-TASKS.md#p05-c-1) 完整目录接口 → [P05-C.2](./05-ENGINEERING-TASKS.md#p05-c-2) 公开渲染及索引 → [P05-C.3](./05-ENGINEERING-TASKS.md#p05-c-3) 发布组合演练 | — | — | — |
 | P06-A | [P06-A.1](./05-ENGINEERING-TASKS.md#p06-a-1) PC 身份 → [P06-A.2](./05-ENGINEERING-TASKS.md#p06-a-2) 客户中心与国际客户查询 | — | — | — |
 | P06-B | [P06-B.1](./05-ENGINEERING-TASKS.md#p06-b-1) 询盘受理与去重 → [P06-B.2](./05-ENGINEERING-TASKS.md#p06-b-2) 原表单与回执 → [P06-B.3](./05-ENGINEERING-TASKS.md#p06-b-3) 运营跟进 | — | — | — |
@@ -81,7 +81,7 @@
 
 | 维度 | 可复核进度 | 范围 |
 | --- | --- | --- |
-| 工程代码 | P01–P11 工程卡已验收 22 / 76，另有 7 张待验收 | P00 基线与隔离 7 / 7。卡数包含测试工具和演练准备，开发完成不计为已验收 |
+| 工程代码 | P01–P11 工程卡已验收 22 / 76，另有 8 张待验收 | P00 基线与隔离 7 / 7。卡数包含测试工具和演练准备，开发完成不计为已验收 |
 | 隔离环境 | 通过 19 / 90，失败 0，阻塞 2，未执行 69，不适用 0 | 按 90 项总验收清单统计，含需要真实条件的项目。参见逐卡回执的子项结果 |
 | 手机兼容 | T02 通过 0 / 7，失败 0，阻塞 2，未执行 5，不适用 0 | [H5、旧接口及已知差异](./evidence/P00-B.1.md)。App 和微信需分别真机确认 |
 | 国内后台 | T03 通过 3 / 5，失败 0，阻塞 0，未执行 2，不适用 0 | [普通与 all 浏览器基线](./evidence/P00-B.2.md)。独立统计原后台与新增切区 |

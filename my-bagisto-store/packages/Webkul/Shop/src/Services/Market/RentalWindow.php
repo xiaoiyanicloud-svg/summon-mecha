@@ -31,6 +31,7 @@ final class RentalWindow
             throw new Guard(422, 'INVALID_PERIOD');
         }
 
-        return $schedule + ['start_on' => $date, 'end_exclusive' => $end->format('Y-m-d'), 'billable_days' => $days];
+        return $schedule + ['start_on' => $date, 'last_on' => $end->modify('-1 day')->format('Y-m-d'),
+            'end_exclusive' => $end->format('Y-m-d'), 'billable_days' => $days];
     }
 }

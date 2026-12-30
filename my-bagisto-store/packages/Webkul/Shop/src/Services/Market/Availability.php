@@ -194,6 +194,8 @@ final class Availability
     {
         return $state['decision'] + ['area_ref' => $state['area']->ref ?? null,
             'timezone' => $state['area']->timezone ?? null, 'start_on' => $state['calendar']['schedule']['start_on'] ?? null,
+            'last_on' => $state['calendar']['schedule']['last_on'] ?? null,
+            'totals' => $state['decision']['decision'] === 'CHECKOUT' ? ($state['totals'] ?? null) : null,
             'end_exclusive' => $state['calendar']['schedule']['end_exclusive'] ?? null,
             'variant_ref' => $state['offer']->sku_ref ?? null];
     }
