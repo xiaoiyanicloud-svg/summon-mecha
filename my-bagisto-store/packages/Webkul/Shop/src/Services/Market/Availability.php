@@ -189,6 +189,22 @@ final class Availability
         return $this->result($state, 'CHECKOUT', 'SUPPLY_VERIFIED');
     }
 
+    /** 对外只投影同一事务中的快照。没有用于跨请求或跨主体的缓存。 */
+    public static function projection(array $state): array
+    {
+        return $state['decision'] + ['area_ref' => $state['area']->ref ?? null,
+            'timezone' => $state['area']->timezone ?? null, 'start_on' => $state['calendar']['schedule']['start_on'] ?? null,
+            'end_exclusive' => $state['calendar']['schedule']['end_exclusive'] ?? null,
+            'variant_ref' => $state['offer']->sku_ref ?? null];
+    }
+
+    public static function requireFresh(array $state, string $expected, string $expires): void
+    {
+        Guard::check(preg_match('/^[0-9a-f]{64}$/D', $expected) && hash_equals($state['decision']['evidence_rev'], $expected)
+            && PartnerRules::date($expires) > PartnerRules::now()
+            && PartnerRules::date($state['decision']['expires_at']) > PartnerRules::now(), 409, 'RECONFIRM_REQUIRED');
+    }
+
     private function result(array $state, string $decision, string $reason, array $missing = []): array
     {
         $market = $state['market'];
@@ -197,7 +213,7 @@ final class Availability
         $product = $state['product'];
         $now = gmdate('Y-m-d\TH:i:s\Z');
         $end = gmdate('Y-m-d\TH:i:s\Z', time() + 60);
-        foreach ([$state['facts']['authority']['valid_to'] ?? null, $state['facts']['source']->valid_until ?? null,
+        foreach ([$state['area']->valid_to ?? null, $state['facts']['authority']['valid_to'] ?? null, $state['facts']['source']->valid_until ?? null,
             $state['price']['valid_until'] ?? null, $listing->live_to, $state['policy']['valid_until'] ?? null] as $until) {
             if ($until) {
                 $end = min($end, PartnerRules::iso($until));
@@ -205,7 +221,9 @@ final class Availability
         }
         $revision = Shape::digest([$market->runtime_region, $market->code, $market->policy_rev, $listing->ref,
             $listing->release_rev, $listing->row_version, $product['review']->digest, $state['plan'], $offer->ref ?? null,
-            $state['facts']['authority'] ?? null, $state['stock'] ?? null, $state['price'] ?? null,
+            $state['ceiling'] ?? null, $state['area']->timezone ?? null, $state['area']->valid_to ?? null,
+            $state['facts']['cap']->evidence_ref ?? null, $state['facts']['source']->evidence_ref ?? null,
+            $state['facts']['source']->valid_until ?? null, $state['facts']['authority'] ?? null, $state['stock'] ?? null, $state['price'] ?? null,
             $state['calendar']['evidence'] ?? null, $state['policy'] ?? null, $decision, $reason]);
         $visiblePrice = $state['price'] ?? null;
         if ($decision !== 'CHECKOUT' && ($visiblePrice['kind'] ?? null) === 'transaction') {

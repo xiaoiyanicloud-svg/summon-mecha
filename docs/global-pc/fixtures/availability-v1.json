@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "automatic_seed": false,
+  "name": "global-pc-supply-v1",
+  "clock": "single-snapshot-utc",
+  "effective_window": [
+    "2027-03-01T00:00:00Z",
+    "2027-03-01T00:01:00Z"
+  ],
+  "time_rule": "Bind all adapters to the same isolated snapshot and effective instant. No clock or eligibility fields enter public requests.",
+  "consumers": [
+    "catalog",
+    "advisor",
+    "scene",
+    "quote",
+    "preview",
+    "order"
+  ],
+  "locales": [
+    "zh",
+    "en",
+    "ja"
+  ],
+  "ids": {
+    "product": 501,
+    "scope": "00000000-0000-4000-8000-000000000501",
+    "model_version": 1
+  },
+  "contexts": [
+    {
+      "region": "CN",
+      "market": "test-cn",
+      "timezone": "Asia/Shanghai",
+      "revision": 1,
+      "synthetic_conditions": {
+        "ceiling": "full",
+        "approved_local_partner": true,
+        "approved_sku_in_one_channel": true,
+        "independent_stock": 7,
+        "verified_units": 2,
+        "staff_complete": true,
+        "license": [
+          "display",
+          "sale",
+          "delivery"
+        ],
+        "isolated_payment_only": true,
+        "valid_until": "2027-04-01T00:00:00Z"
+      },
+      "input": {
+        "public_id": "00000000-0000-4000-8000-000000000001",
+        "variant_ref": "00000000-0000-4000-8000-000000000002",
+        "offer_ref": "00000000-0000-4000-8000-000000000003",
+        "plan": {
+          "flow": "rent",
+          "area_ref": "00000000-0000-4000-8000-000000000004",
+          "mode": "onsite",
+          "quantity": 2,
+          "start_on": "2027-03-13",
+          "duration_days": 3
+        }
+      },
+      "expected": {
+        "decision": "CHECKOUT",
+        "unit": "unit_day",
+        "money": {
+          "currency": "CNY",
+          "exponent": 2,
+          "amount_minor": "12345"
+        },
+        "end_exclusive": "2027-03-16",
+        "hours": 72,
+        "allowed_actions": [
+          "preview"
+        ]
+      }
+    },
+    {
+      "region": "INTL",
+      "market": "test-a",
+      "timezone": "America/New_York",
+      "revision": 1,
+      "synthetic_conditions": {
+        "ceiling": "full",
+        "approved_local_partner": true,
+        "approved_sku_in_one_channel": true,
+        "independent_stock": 7,
+        "verified_units": 2,
+        "staff_complete": true,
+        "license": [
+          "display",
+          "sale",
+          "delivery"
+        ],
+        "isolated_payment_only": true,
+        "valid_until": "2027-04-01T00:00:00Z"
+      },
+      "input": {
+        "public_id": "00000000-0000-4000-8000-000000000101",
+        "variant_ref": "00000000-0000-4000-8000-000000000102",
+        "offer_ref": "00000000-0000-4000-8000-000000000103",
+        "plan": {
+          "flow": "rent",
+          "area_ref": "00000000-0000-4000-8000-000000000104",
+          "mode": "onsite",
+          "quantity": 2,
+          "start_on": "2027-03-13",
+          "duration_days": 3
+        }
+      },
+      "expected": {
+        "decision": "CHECKOUT",
+        "unit": "unit_day",
+        "money": {
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": "12345"
+        },
+        "end_exclusive": "2027-03-16",
+        "hours": 71,
+        "allowed_actions": [
+          "preview"
+        ]
+      }
+    },
+    {
+      "region": "INTL",
+      "market": "test-b",
+      "timezone": "Asia/Tokyo",
+      "revision": 1,
+      "synthetic_conditions": {
+        "ceiling": "full",
+        "approved_local_partner": true,
+        "approved_sku_in_one_channel": true,
+        "independent_stock": 7,
+        "verified_units": 2,
+        "staff_complete": true,
+        "license": [
+          "display",
+          "sale",
+          "delivery"
+        ],
+        "isolated_payment_only": true,
+        "valid_until": "2027-04-01T00:00:00Z"
+      },
+      "input": {
+        "public_id": "00000000-0000-4000-8000-000000000201",
+        "variant_ref": "00000000-0000-4000-8000-000000000202",
+        "offer_ref": "00000000-0000-4000-8000-000000000203",
+        "plan": {
+          "flow": "rent",
+          "area_ref": "00000000-0000-4000-8000-000000000204",
+          "mode": "onsite",
+          "quantity": 2,
+          "start_on": "2027-03-13",
+          "duration_days": 3
+        }
+      },
+      "expected": {
+        "decision": "CHECKOUT",
+        "unit": "unit_day",
+        "money": {
+          "currency": "JPY",
+          "exponent": 0,
+          "amount_minor": "18951"
+        },
+        "end_exclusive": "2027-03-16",
+        "hours": 72,
+        "allowed_actions": [
+          "preview"
+        ]
+      }
+    }
+  ],
+  "changes": [
+    {
+      "change": "remove_area",
+      "expected": "ASK_LOCATION",
+      "actions": [
+        "ask_area"
+      ],
+      "price": null
+    },
+    {
+      "change": "display_only",
+      "expected": "INFO_ONLY",
+      "price": null
+    },
+    {
+      "change": "suspend_partner",
+      "expected": "UNAVAILABLE",
+      "price": null
+    },
+    {
+      "change": "schedule_conflict",
+      "expected": "INQUIRY",
+      "reason": "SCHEDULE_UNVERIFIED",
+      "price": null
+    },
+    {
+      "change": "remove_payment",
+      "expected": "QUOTE",
+      "price": null
+    },
+    {
+      "change": "stop_price",
+      "expected": "QUOTE",
+      "price": null
+    },
+    {
+      "change": "pause_sku",
+      "expected": "UNAVAILABLE",
+      "price": null
+    },
+    {
+      "change": "withdraw_display_license",
+      "expected": "NOT_FOUND",
+      "status": 404,
+      "price": null
+    },
+    {
+      "change": "restore_old_digest_after_withdrawal",
+      "expected": "NOT_FOUND",
+      "status": 404,
+      "price": null
+    },
+    {
+      "change": "publish_new_version_without_review",
+      "expected": "NOT_FOUND",
+      "status": 404,
+      "price": null
+    }
+  ]
+}
