@@ -31,6 +31,8 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.offers.prices' => 'pricing.write',
         'admin.regional.resources.index' => 'resource.read',
         'admin.regional.resources.pause' => 'resource.pause',
+        'admin.regional.customers.index' => 'customer.read',
+        'admin.regional.customers.show' => 'customer.read',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

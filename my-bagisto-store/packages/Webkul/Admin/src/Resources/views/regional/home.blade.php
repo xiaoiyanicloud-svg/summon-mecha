@@ -4,6 +4,12 @@
         <style>
             .sm-region { --line:var(--sm-border);--panel:white;--ink:#142847;--muted:#566882;color:var(--ink);font-size:14px }
             .dark .sm-region { --panel:#111a2c;--ink:#e5edff;--line:#304054;--muted:#adbbd0 }
+            .sm-region [data-business-work] dialog,.sm-region [data-customer-work] dialog { margin:auto;background:var(--panel);color:var(--ink);width:min(900px,94vw);max-height:86vh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:24px }
+            .sm-region dialog::backdrop { background:#0b173766 }
+            .sm-region :is([data-business-work],[data-customer-work]) dialog :is(form,article) { display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 }
+            .sm-region :is([data-business-work],[data-customer-work]) :is(input,textarea) { background:var(--panel);color:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;max-width:100% }
+            .sm-region :is([data-business-work],[data-customer-work]) [data-list] { display:grid;overflow-wrap:anywhere }
+            .sm-region :is([data-business-work],[data-customer-work]) [data-list] button { text-align:start;border-bottom:1px solid var(--line) }
             .sm-region [data-stale] { margin:20px auto;padding:24px;max-width:540px;background:var(--panel);border:1px solid var(--line);border-radius:10px }
             .sm-region [hidden] { display:none!important }
             .sm-region header, .sm-region nav, .sm-region section { background:var(--panel);border:1px solid var(--line) }
@@ -71,6 +77,7 @@
                     @if ($manage)
                         @include('admin::regional.grants')
                     @endif
+                    @include('admin::regional.customers')
                     @if ($listingDesk)
                         @include('admin::regional.listings')
                     @endif

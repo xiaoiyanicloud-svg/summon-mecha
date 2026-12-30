@@ -168,6 +168,11 @@ final class RegionalModules
                     'proof_hash', 'binding_hash', 'delivery', 'expires_at', 'consumed_at', 'created_at'],
             ],
         ],
+        'pc.assets' => [
+            '2026_12_30_000022_create_pc_assets', ['pc.identity'], [
+                'pc_asset_scopes' => ['market_id', 'customer_id', 'kind', 'record_id', 'area_id', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

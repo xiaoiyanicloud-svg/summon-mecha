@@ -51,6 +51,8 @@ final class AdminHttp
         'POST regional/v1/offers/{ref}/prices' => 'offers.prices',
         'GET regional/v1/resources' => 'resources.index',
         'POST regional/v1/resources/{ref}/pause' => 'resources.pause',
+        'GET regional/v1/customers' => 'customers.index',
+        'GET regional/v1/customers/{ref}' => 'customers.show',
         'GET regional/v1/audits' => 'audits',
     ];
 
@@ -95,6 +97,10 @@ final class AdminHttp
             }
             if (preg_match('~^regional/v1/masters/[a-f0-9-]{36}(/publish|/withdraw)?$~D', $local, $matches)) {
                 $local = 'regional/v1/masters/{ref}'.($matches[1] ?? '');
+            }
+            // UUID 只替换整段，方法、完整模板和路由名仍须匹配封闭名单。
+            if (! str_contains($local, '{') && str_starts_with($local, 'regional/v1/')) {
+                $local = preg_replace('~(?<=/)[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?=/|$)~D', '{ref}', $local);
             }
             $name = self::ROUTES[$method.' '.$local] ?? null;
             if ($name === 'switch.accept' && ($request->query->count() || $request->getRequestUri() !== $path)) {

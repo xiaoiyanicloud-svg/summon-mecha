@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\CustomerController;
 use Webkul\Shop\Http\Controllers\Pc\AccountController;
 use Webkul\Shop\Http\Controllers\Pc\CatalogController;
 use Webkul\Shop\Http\Controllers\Pc\ContextController;
@@ -20,6 +21,15 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::get('me', [CustomerController::class, 'handle'])->name('me');
+            Route::get('me/addresses', [CustomerController::class, 'handle'])->name('addresses');
+            Route::post('me/addresses', [CustomerController::class, 'handle'])->name('address.add');
+            Route::put('me/addresses/{ref}', [CustomerController::class, 'handle'])->whereUuid('ref')->name('address.update');
+            Route::get('me/assets', [CustomerController::class, 'handle'])->name('assets');
+            Route::post('me/favorites', [CustomerController::class, 'handle'])->name('favorite.add');
+            Route::delete('me/favorites/{ref}', [CustomerController::class, 'handle'])->whereUuid('ref')->name('favorite.remove');
+            Route::get('orders', [CustomerController::class, 'handle'])->name('orders.index');
+            Route::get('orders/{ref}', [CustomerController::class, 'handle'])->whereUuid('ref')->name('orders.show');
             Route::post('auth/login', [AccountController::class, 'handle'])->name('login');
             Route::post('auth/register', [AccountController::class, 'handle'])->name('register');
             Route::post('auth/logout', [AccountController::class, 'handle'])->name('logout');

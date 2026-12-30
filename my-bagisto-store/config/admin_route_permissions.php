@@ -44,6 +44,8 @@ return [
         'admin.regional.offers.prices' => ['POST', 'offers/{ref}/prices', 'pricing.write'],
         'admin.regional.resources.index' => ['GET', 'resources', 'resource.read'],
         'admin.regional.resources.pause' => ['POST', 'resources/{ref}/pause', 'resource.pause'],
+        'admin.regional.customers.index' => ['GET', 'customers', 'customer.read'],
+        'admin.regional.customers.show' => ['GET', 'customers/{ref}', 'customer.read'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 
