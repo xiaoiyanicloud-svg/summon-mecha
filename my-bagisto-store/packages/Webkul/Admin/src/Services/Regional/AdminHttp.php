@@ -90,6 +90,12 @@ final class AdminHttp
         'POST regional/v1/fulfillments/{ref}/return' => 'fulfillments.return',
         'POST regional/v1/fulfillments/{ref}/inspect' => 'fulfillments.inspect',
         'POST regional/v1/fulfillments/{ref}/complete' => 'fulfillments.complete',
+        'GET regional/v1/settlements' => 'settlements.index',
+        'GET regional/v1/settlements/{ref}' => 'settlements.show',
+        'POST regional/v1/settlements/{ref}/prepare' => 'settlements.prepare',
+        'POST regional/v1/settlements/{ref}/review' => 'settlements.review',
+        'POST regional/v1/settlements/{ref}/void' => 'settlements.void',
+        'POST regional/v1/settlements/{ref}/ack' => 'settlements.ack',
         'GET regional/v1/audits' => 'audits',
     ];
 

@@ -83,6 +83,12 @@ return [
         'admin.regional.fulfillments.return' => ['POST', 'fulfillments/{ref}/return', 'fulfillment.return'],
         'admin.regional.fulfillments.inspect' => ['POST', 'fulfillments/{ref}/inspect', 'fulfillment.inspect'],
         'admin.regional.fulfillments.complete' => ['POST', 'fulfillments/{ref}/complete', 'fulfillment.complete'],
+        'admin.regional.settlements.index' => ['GET', 'settlements', 'settlement.read'],
+        'admin.regional.settlements.show' => ['GET', 'settlements/{ref}', 'settlement.read'],
+        'admin.regional.settlements.prepare' => ['POST', 'settlements/{ref}/prepare', 'settlement.prepare'],
+        'admin.regional.settlements.review' => ['POST', 'settlements/{ref}/review', 'settlement.review'],
+        'admin.regional.settlements.void' => ['POST', 'settlements/{ref}/void', 'settlement.review'],
+        'admin.regional.settlements.ack' => ['POST', 'settlements/{ref}/ack', 'settlement.ack'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

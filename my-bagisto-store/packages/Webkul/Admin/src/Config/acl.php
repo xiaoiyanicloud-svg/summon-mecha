@@ -70,6 +70,12 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.fulfillments.return' => 'fulfillment.return',
         'admin.regional.fulfillments.inspect' => 'fulfillment.inspect',
         'admin.regional.fulfillments.complete' => 'fulfillment.complete',
+        'admin.regional.settlements.index' => 'settlement.read',
+        'admin.regional.settlements.show' => 'settlement.read',
+        'admin.regional.settlements.prepare' => 'settlement.prepare',
+        'admin.regional.settlements.review' => 'settlement.review',
+        'admin.regional.settlements.void' => 'settlement.review',
+        'admin.regional.settlements.ack' => 'settlement.ack',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

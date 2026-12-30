@@ -347,6 +347,17 @@ final class RegionalModules
                     'details', 'created_at'],
             ],
         ],
+        'intl.settlements' => [
+            '2026_12_30_000043_create_intl_settlements', ['intl.delivery'], [
+                'pc_partner_settlements' => ['ref', 'market_id', 'fulfillment_id', 'partner_id', 'agreement_ref',
+                    'revision', 'version', 'currency', 'exponent', 'delta_minor', 'expected_minor', 'snapshot',
+                    'facts_digest', 'status', 'preparer_id', 'reviewer_id', 'evidence_ref', 'created_at', 'updated_at'],
+                'pc_partner_settlement_items' => ['settlement_id', 'entry_id', 'kind', 'signed_minor', 'basis_minor',
+                    'created_at'],
+                'pc_settlement_notices' => ['ref', 'settlement_id', 'recipient_ref', 'status', 'digest', 'proof_ref',
+                    'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

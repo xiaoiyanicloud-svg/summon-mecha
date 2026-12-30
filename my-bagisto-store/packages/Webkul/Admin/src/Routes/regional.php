@@ -19,6 +19,7 @@ use Webkul\Admin\Http\Controllers\Regional\FinanceController;
 use Webkul\Admin\Http\Controllers\Regional\InternationalClaimController;
 use Webkul\Admin\Http\Controllers\Regional\RefundController;
 use Webkul\Admin\Http\Controllers\Regional\FulfillmentController;
+use Webkul\Admin\Http\Controllers\Regional\SettlementController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -84,6 +85,12 @@ Route::post('fulfillments/{ref}/handover', [FulfillmentController::class, 'dohan
 Route::post('fulfillments/{ref}/return', [FulfillmentController::class, 'doreturn'])->whereUuid('ref')->name('fulfillments.return');
 Route::post('fulfillments/{ref}/inspect', [FulfillmentController::class, 'doinspect'])->whereUuid('ref')->name('fulfillments.inspect');
 Route::post('fulfillments/{ref}/complete', [FulfillmentController::class, 'docomplete'])->whereUuid('ref')->name('fulfillments.complete');
+Route::get('settlements', [SettlementController::class, 'read'])->name('settlements.index');
+Route::get('settlements/{ref}', [SettlementController::class, 'read'])->whereUuid('ref')->name('settlements.show');
+Route::post('settlements/{ref}/prepare', [SettlementController::class, 'prepare'])->whereUuid('ref')->name('settlements.prepare');
+Route::post('settlements/{ref}/review', [SettlementController::class, 'review'])->whereUuid('ref')->name('settlements.review');
+Route::post('settlements/{ref}/void', [SettlementController::class, 'void'])->whereUuid('ref')->name('settlements.void');
+Route::post('settlements/{ref}/ack', [SettlementController::class, 'ack'])->whereUuid('ref')->name('settlements.ack');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');
