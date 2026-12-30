@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\ProofController;
 use Webkul\Shop\Http\Controllers\Pc\InquiryController;
 use Webkul\Shop\Http\Controllers\Pc\CustomerController;
 use Webkul\Shop\Http\Controllers\Pc\AccountController;
@@ -22,6 +23,8 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('attachments', [ProofController::class, 'upload'])->name('proofs.create');
+            Route::get('attachments/{ref}', [ProofController::class, 'read'])->whereUuid('ref')->name('proofs.read');
             Route::get('inquiries', [InquiryController::class, 'handle'])->name('inquiries.index');
             Route::get('inquiries/{ref}', [InquiryController::class, 'handle'])->whereUuid('ref')->name('inquiries.show');
             Route::post('inquiries', [InquiryController::class, 'handle'])->name('inquiries.accept');

@@ -184,6 +184,13 @@ final class RegionalModules
                 'pc_inquiry_notices' => ['inquiry_id', 'event_id', 'created_at'],
             ],
         ],
+        'pc.proofs' => [
+            '2026_12_30_000024_create_pc_proofs', ['pc.inquiries'], [
+                'pc_private_attachments' => ['ref', 'market_id', 'owner_type', 'owner_ref', 'subject_hash', 'purpose',
+                    'object_key', 'digest', 'bytes', 'media_type', 'scan_state', 'policy_rev', 'expires_at',
+                    'revoked_at', 'sealed_at', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

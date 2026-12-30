@@ -43,8 +43,10 @@ final class ContextController
             'currency' => ['code' => $market->currency, 'exponent' => (int) $market->exponent],
             'features' => $area ? $this->directory->features($market, $area) : [],
             'session_state' => PcIdentity::current($request, false) ? 'authenticated' : 'guest',
+            'subject_ref' => PcIdentity::fingerprint('browser.'.PcIdentity::subject($request)),
             'account' => PcIdentity::capabilities($market),
             'inquiries' => \Webkul\Shop\Services\Inquiries\InquiryDesk::options($market),
+            'attachments' => \Webkul\Shop\Services\Pc\PrivateProof::policy($market),
             'csrf_token' => $request->session()->token(), 'policy_rev' => (string) $market->policy_rev,
         ]);
     }

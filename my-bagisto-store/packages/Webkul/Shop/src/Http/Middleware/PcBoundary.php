@@ -23,7 +23,9 @@ final class PcBoundary
         if (RateLimiter::increment($key, 60) > 1800) {
             return PcResponse::error($request, 429, 'RATE_LIMITED')->header('Retry-After', '60');
         }
-        if ($request->getRealMethod() !== 'GET' && ! $request->isJson()) {
+        $proof = $request->route()->getName() === 'region.pc.proofs.create' && $request->getRealMethod() === 'POST'
+            && str_starts_with(strtolower((string) $request->header('Content-Type')), 'multipart/form-data;');
+        if ($request->getRealMethod() !== 'GET' && ! $proof && ! $request->isJson()) {
             return PcResponse::error($request, 415, 'INVALID_REQUEST');
         }
         if ($request->getMethod() !== $request->getRealMethod()
