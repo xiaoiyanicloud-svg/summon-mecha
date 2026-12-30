@@ -432,6 +432,15 @@ final class RegionalModules
                     'evidence_ref', 'evidence_hash', 'record_id', 'decision', 'created_at'],
             ],
         ],
+        'region.metrics' => [
+            '2026_12_30_000052_create_region_metrics', ['pc.inquiries', 'pc.orders'], [
+                'regional_metric_snapshots' => ['region', 'market_id', 'day', 'timezone', 'currency_key', 'metric',
+                    'definition_version', 'revision', 'value', 'as_of', 'coverage', 'digest'],
+                'regional_metric_refreshes' => ['market_id', 'day', 'definition_version', 'definition_digest',
+                    'refreshed_at'],
+                'regional_metric_definitions' => ['market_id', 'definition_version', 'digest', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
