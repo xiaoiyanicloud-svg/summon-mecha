@@ -441,6 +441,12 @@ final class RegionalModules
                 'regional_metric_definitions' => ['market_id', 'definition_version', 'digest', 'created_at'],
             ],
         ],
+        'hq.summary' => [
+            '2026_12_30_000053_create_hq_summary', ['region.metrics', 'admin.transfers'], [
+                'hq_metric_receipts' => ['region', 'market', 'day', 'definition_version', 'payload', 'digest',
+                    'checked_at', 'offline_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

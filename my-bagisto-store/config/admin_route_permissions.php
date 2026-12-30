@@ -125,6 +125,7 @@ return [
         'admin.regional.service.reviews.record' => ['POST', 'project-reviews/{ref}/record', 'service.record'],
         'admin.regional.service.reviews.verify' => ['POST', 'project-reviews/{ref}/verify', 'service.verify'],
         'admin.regional.service.reviews.settle' => ['POST', 'project-reviews/{ref}/settle', 'service.settle'],
+        'admin.regional.hq.summary' => ['GET', 'hq/summary', 'hq.summary'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

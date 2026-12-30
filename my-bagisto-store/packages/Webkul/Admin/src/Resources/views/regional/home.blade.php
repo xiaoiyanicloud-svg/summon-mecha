@@ -77,6 +77,7 @@
                     @if ($manage)
                         @include('admin::regional.grants')
                     @endif
+                    @include('admin::regional.headquarters', ['hqMarket' => $market])
                     @include('admin::regional.customers')
                     @include('admin::regional.service-reviews-desk')
                     @include('admin::regional.service-projects-desk')

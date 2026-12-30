@@ -25,6 +25,7 @@ use Webkul\Admin\Http\Controllers\Regional\CommitmentController;
 use Webkul\Admin\Http\Controllers\Regional\SkillLicenseController;
 use Webkul\Admin\Http\Controllers\Regional\FieldServiceController;
 use Webkul\Admin\Http\Controllers\Regional\ProjectReviewController;
+use Webkul\Admin\Http\Controllers\Regional\HeadquartersController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -132,6 +133,7 @@ Route::post('project-reviews/{ref}/resolve', [ProjectReviewController::class, 'r
 Route::post('project-reviews/{ref}/record', [ProjectReviewController::class, 'record'])->whereUuid('ref')->name('service.reviews.record');
 Route::post('project-reviews/{ref}/verify', [ProjectReviewController::class, 'verify'])->whereUuid('ref')->name('service.reviews.verify');
 Route::post('project-reviews/{ref}/settle', [ProjectReviewController::class, 'settle'])->whereUuid('ref')->name('service.reviews.settle');
+Route::get('hq/summary', [HeadquartersController::class, 'summary'])->name('hq.summary');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

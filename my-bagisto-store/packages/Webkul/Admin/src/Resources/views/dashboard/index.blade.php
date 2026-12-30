@@ -3,6 +3,10 @@
         @lang('admin::app.dashboard.index.title')
     </x-slot>
 
+    @if (getenv('PC_HQ_SUMMARY', true) === 'true')
+        @include('admin::regional.headquarters', ['hqMarket' => null])
+    @endif
+
     <!-- User Details Section -->
     <div class="mb-5 flex items-center justify-between gap-4 max-sm:flex-wrap">
         <div class="grid gap-1.5">

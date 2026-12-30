@@ -112,6 +112,7 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.service.reviews.record' => 'service.record',
         'admin.regional.service.reviews.verify' => 'service.verify',
         'admin.regional.service.reviews.settle' => 'service.settle',
+        'admin.regional.hq.summary' => 'hq.summary',
         'admin.regional.audits' => 'regional.audit',
     ];
 }
