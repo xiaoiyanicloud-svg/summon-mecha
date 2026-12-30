@@ -447,6 +447,18 @@ final class RegionalModules
                     'checked_at', 'offline_at'],
             ],
         ],
+        'pc.migration' => [
+            '2026_12_30_000054_create_pc_migration', ['pc.followups'], [
+                'migration_batches' => ['ref', 'source', 'market_id', 'partition_key', 'start_mark', 'end_mark',
+                    'manifest_digest', 'totals', 'state', 'checked_by', 'checked_at', 'writer_epoch', 'created_at'],
+                'legacy_import_map' => ['source', 'market_id', 'partition_key', 'source_ref_hash', 'source_rev',
+                    'kind', 'target_ref', 'batch_ref', 'source_digest', 'tombstone', 'writer', 'applied_at'],
+                'legacy_followup_entries' => ['inquiry_id', 'seq', 'kind', 'prior', 'status', 'reason', 'occurred_at',
+                    'digest'],
+                'legacy_source_partitions' => ['source', 'market_id', 'partition_key', 'writer_epoch', 'writer',
+                    'watermark', 'batch_ref', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

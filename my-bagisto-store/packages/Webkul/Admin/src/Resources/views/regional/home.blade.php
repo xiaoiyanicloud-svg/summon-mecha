@@ -79,6 +79,7 @@
                     @endif
                     @include('admin::regional.headquarters', ['hqMarket' => $market])
                     @include('admin::regional.customers')
+                    @include('admin::regional.migration-index-desk')
                     @include('admin::regional.service-reviews-desk')
                     @include('admin::regional.service-projects-desk')
                     @include('admin::regional.service-tickets-desk')

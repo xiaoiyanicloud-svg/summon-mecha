@@ -92,6 +92,10 @@ final class InquiryController
                     'previous_stage' => $f->from_stage, 'stage' => $f->to_stage, 'reason' => $f->reason,
                     'note' => $f->note ? Crypt::decryptString($f->note) : null,
                     'reply' => $f->reply ? Crypt::decryptString($f->reply) : null])->all();
+            if ($row->origin_key === 'website.contact' && RegionalModules::installed('pc.migration')) {
+                $info['legacy_history'] = DB::table('legacy_followup_entries')->where('inquiry_id', $row->id)
+                    ->orderBy('seq')->get(['seq', 'kind', 'prior', 'status', 'reason', 'occurred_at'])->all();
+            }
             if ($actor->allows($actor->installation->region, $market->code, 'inquiry.contact')) {
                 foreach (['contact', 'facts'] as $field) {
                     $info[$field] = json_decode(Crypt::decryptString($row->{$field}), true, 20, JSON_THROW_ON_ERROR);
@@ -114,6 +118,7 @@ final class InquiryController
             Shape::valid(! array_diff(array_keys($input), ['status', 'stage', 'reason', 'note', 'reply', 'owner_ref', 'version']));
             $row = self::rows($market)->where('ref', $ref)->lockForUpdate()->first();
             Guard::check($row !== null, 404, 'NOT_FOUND');
+            Guard::check($row->origin_key !== 'website.contact', 409, 'LEGACY_READ_ONLY');
             Guard::check(($input['version'] ?? null) === $row->version, 409, 'VERSION_CONFLICT');
             $status = $input['status'] ?? '';
             $project = $row->kind === 'project';

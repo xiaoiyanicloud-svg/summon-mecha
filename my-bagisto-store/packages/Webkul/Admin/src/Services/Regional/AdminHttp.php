@@ -133,6 +133,8 @@ final class AdminHttp
         'POST regional/v1/project-reviews/{ref}/verify' => 'service.reviews.verify',
         'POST regional/v1/project-reviews/{ref}/settle' => 'service.reviews.settle',
         'GET regional/v1/hq/summary' => 'hq.summary',
+        'GET regional/v1/migration-batches' => 'migration.index',
+        'GET regional/v1/migration-batches/{ref}/reconciliation' => 'migration.reconciliation',
         'GET regional/v1/audits' => 'audits',
     ];
 

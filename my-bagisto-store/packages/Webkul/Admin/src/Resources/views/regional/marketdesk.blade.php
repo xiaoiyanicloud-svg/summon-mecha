@@ -154,7 +154,7 @@
                 const id = ++seq;
                 detail.replaceChildren(); info.textContent = text('pending');
                 try {
-                    const row = spec.inline ? item : await call('/' + encodeURIComponent(item.ref));
+                    const row = spec.inline ? item : await call('/' + encodeURIComponent(item.ref) + (spec.detailSuffix || ''));
                     if (id !== seq || !dialog.open) return;
                     info.textContent = '';
                     detail.append(describe(row));

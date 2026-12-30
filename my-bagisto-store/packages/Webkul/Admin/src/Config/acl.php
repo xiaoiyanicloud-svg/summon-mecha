@@ -113,6 +113,8 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.service.reviews.verify' => 'service.verify',
         'admin.regional.service.reviews.settle' => 'service.settle',
         'admin.regional.hq.summary' => 'hq.summary',
+        'admin.regional.migration.index' => 'migration.audit',
+        'admin.regional.migration.reconciliation' => 'migration.audit',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

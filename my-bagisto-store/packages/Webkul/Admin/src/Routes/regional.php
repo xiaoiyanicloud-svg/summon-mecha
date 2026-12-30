@@ -26,6 +26,7 @@ use Webkul\Admin\Http\Controllers\Regional\SkillLicenseController;
 use Webkul\Admin\Http\Controllers\Regional\FieldServiceController;
 use Webkul\Admin\Http\Controllers\Regional\ProjectReviewController;
 use Webkul\Admin\Http\Controllers\Regional\HeadquartersController;
+use Webkul\Admin\Http\Controllers\Regional\MigrationController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -134,6 +135,8 @@ Route::post('project-reviews/{ref}/record', [ProjectReviewController::class, 're
 Route::post('project-reviews/{ref}/verify', [ProjectReviewController::class, 'verify'])->whereUuid('ref')->name('service.reviews.verify');
 Route::post('project-reviews/{ref}/settle', [ProjectReviewController::class, 'settle'])->whereUuid('ref')->name('service.reviews.settle');
 Route::get('hq/summary', [HeadquartersController::class, 'summary'])->name('hq.summary');
+Route::get('migration-batches', [MigrationController::class, 'read'])->name('migration.index');
+Route::get('migration-batches/{ref}/reconciliation', [MigrationController::class, 'read'])->whereUuid('ref')->name('migration.reconciliation');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

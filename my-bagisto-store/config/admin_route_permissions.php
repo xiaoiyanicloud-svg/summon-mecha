@@ -126,6 +126,8 @@ return [
         'admin.regional.service.reviews.verify' => ['POST', 'project-reviews/{ref}/verify', 'service.verify'],
         'admin.regional.service.reviews.settle' => ['POST', 'project-reviews/{ref}/settle', 'service.settle'],
         'admin.regional.hq.summary' => ['GET', 'hq/summary', 'hq.summary'],
+        'admin.regional.migration.index' => ['GET', 'migration-batches', 'migration.audit'],
+        'admin.regional.migration.reconciliation' => ['GET', 'migration-batches/{ref}/reconciliation', 'migration.audit'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 
