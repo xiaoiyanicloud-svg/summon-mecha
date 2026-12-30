@@ -144,7 +144,8 @@ final class MarketCalendar
 
     public static function reviewCount(int $resourceId): int
     {
-        return DB::table('scene_reservations')->where('resource_id', $resourceId)->whereNull('returned_at')
+        return \Webkul\Shop\Services\Pc\Orders\RentalAllocations::count($resourceId)
+            + DB::table('scene_reservations')->where('resource_id', $resourceId)->whereNull('returned_at')
             ->where(fn ($q) => $q->where('state', 'confirmed')->orWhere(fn ($h) => $h->where('state', 'held')
                 ->where('hold_expires_at', '>', PartnerRules::now())))->count();
     }
@@ -222,6 +223,9 @@ final class MarketCalendar
 
     private static function unavailable(object $resource, array $interval, string $now): bool
     {
+        if (\Webkul\Shop\Services\Pc\Orders\RentalAllocations::blocked($resource, $interval)) {
+            return true;
+        }
         $reservations = DB::table('scene_reservations')->where('resource_id', $resource->id);
         if (in_array($resource->kind, ['robot', 'accessory'], true) && (clone $reservations)
             ->where('state', 'confirmed')->where('occupies_until', '<=', $now)->whereNull('returned_at')

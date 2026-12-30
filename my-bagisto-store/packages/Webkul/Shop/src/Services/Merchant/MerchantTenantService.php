@@ -1811,6 +1811,9 @@ class MerchantTenantService
                     throw new RuntimeException('VALIDATION_ERROR:序列号对应多个档案或与运单号相同，请复核。', 422);
                 }
                 app(\Webkul\Shop\Services\Scenes\SceneAssetGuard::class)->forShipment($bindings->first(), (int) $order->product_id);
+                if (getenv('PC_RENTAL_LINKS', true)) {
+                    \Webkul\Shop\Services\Pc\Orders\RentalAllocations::shipment($order, $bindings->first());
+                }
                 if (! DB::table('merchant_order_devices')->insertOrIgnore([
                     'binding_id' => $bindings->first(),
                     'merchant_order_id' => $order->id, 'serial' => $serial, 'occupied_serial' => $serial,
@@ -1917,6 +1920,9 @@ class MerchantTenantService
             $order->version = (int) $order->version + 1;
             $order->save();
 
+            if (getenv('PC_RENTAL_LINKS', true)) {
+                \Webkul\Shop\Services\Pc\Orders\RentalAllocations::returned((int) $order->id);
+            }
             $this->ops->logOrFail(
                 OperationLog::ACTOR_CUSTOMER,
                 $actorId,
@@ -2052,6 +2058,9 @@ class MerchantTenantService
                 }
             }
 
+            if (getenv('PC_RENTAL_LINKS', true)) {
+                \Webkul\Shop\Services\Pc\Orders\RentalAllocations::returned((int) $order->id);
+            }
             $this->ops->logOrFail(
                 OperationLog::ACTOR_CUSTOMER,
                 $actorId,
@@ -2739,6 +2748,9 @@ class MerchantTenantService
                         $ext->version += 1;
                         $ext->save();
 
+                        if (getenv('PC_RENTAL_LINKS', true) && $ticket->merchant_order_id) {
+                            \Webkul\Shop\Services\Pc\Orders\RentalAllocations::returned((int) $ticket->merchant_order_id);
+                        }
                         $ticket->maintenance_released = true;
                         $ticket->locks_maintenance_stock = false;
 

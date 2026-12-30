@@ -127,6 +127,7 @@ final class SharedInventory
             $line->qty_canceled = $line->qty_ordered;
             $line->save();
         }
+        RentalAllocations::cancel($context);
         DB::table('pc_order_cancellations')->where('context_id', $context->id)->where('status', 'pending_review')
             ->update(['status' => 'canceled', 'released_at' => now('UTC')]);
     }

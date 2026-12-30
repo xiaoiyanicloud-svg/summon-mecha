@@ -174,6 +174,9 @@ class SceneReservationService
             if ($r->kind === 'robot' && ! in_array((int) $r->binding_id, $bindings, true)) {
                 throw new SceneWorkflowException('SCENE_RESOURCE_UNASSESSED', '预留设备未包含在当前任务评估中。', 409);
             }
+            if (getenv('PC_RENTAL_LINKS', true) && \Webkul\Shop\Services\Pc\Orders\RentalAllocations::blocked($r, $interval)) {
+                throw new SceneWorkflowException('SCENE_RESOURCE_CONFLICT', '资源已被本区租赁订单占用。', 409);
+            }
             $collision = DB::table('scene_reservations')->where('resource_id', $r->id)
                 ->where('occupies_from', '<', $interval['occupies_until'])->where('occupies_until', '>', $interval['occupies_from'])
                 ->where(fn ($q) => $q->where('state', 'confirmed')->orWhere(fn ($q) => $q->where('state', 'held')->where('hold_expires_at', '>', now('UTC'))));

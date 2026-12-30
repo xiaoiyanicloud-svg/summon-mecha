@@ -270,6 +270,14 @@ final class RegionalModules
                 'pc_order_cancellations' => ['ref', 'context_id', 'status', 'reason', 'created_at', 'released_at'],
             ],
         ],
+        'pc.rentals' => [
+            '2026_12_30_000035_create_pc_rentals', ['pc.orders', 'market.calendars'], [
+                'pc_rental_allocations' => ['ref', 'context_id', 'order_item_id', 'resource_id', 'resource_rev',
+                    'binding_id', 'merchant_order_id', 'kind', 'link_ref', 'source_id', 'occupies_from',
+                    'occupies_until', 'service_end', 'status', 'shipped_at', 'returned_at', 'inspected_at',
+                    'inspection_result', 'damage_minor', 'overdue_minor', 'released_at', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

@@ -58,6 +58,7 @@ final class DomesticCheckout
         $previewKey = Shape::digest([$customer->id, $input['preview_ref']]);
         Guard::check(! DB::table('pc_order_contexts')->where(['market_id' => $market->id, 'customer_id' => $customer->id,
             'preview_digest' => $previewKey])->lockForUpdate()->first(), 409, 'PREVIEW_CONSUMED');
+        Guard::check($choice['flow'] !== 'rent' || RentalAllocations::enabled($market), 403, 'SCHEDULE_DISABLED');
         $selection = DomesticPricing::selection($market, $choice);
         Guard::check(RegionalModules::installed('pc.cancellations') && SharedInventory::admitted($market->channel_id, array_keys($selection)),
             403, 'FEATURE_DISABLED');
@@ -102,6 +103,14 @@ final class DomesticCheckout
             $item = $public['items'][$i];
             Guard::check($line->product_id === $state['listing']->product_id && (int) $line->qty_ordered === $item['quantity']
                 && CustomerOrders::amount($line->total, 'CNY', 2)['amount_minor'] === $item['line_minor'], 409, 'RECONFIRM_REQUIRED');
+            if ($choice['flow'] === 'rent') {
+                $merchant = DB::table('merchant_orders')->where(['bagisto_order_id' => $id,
+                    'product_id' => $line->product_id, 'sku_id' => $state['offer']->sku_id, 'fulfillment_type' => 'rental'])
+                    ->lockForUpdate()->sole();
+                Guard::check($merchant->qty === $item['quantity']
+                    && (string) $merchant->deposit_cents === $item['deposit_minor'], 409, 'STATE_CONFLICT');
+                RentalAllocations::reserve($market, $context, $line, $state, $merchant->id);
+            }
             OrderLedger::line($context, $line, $state['offer']->id, $item['offer_ref'], $item, $item['unit'],
                 $public['price_versions'][$i], $state['totals'], $state['calendar']['schedule'] ?? null,
                 ['evidence_rev' => $state['decision']['evidence_rev'], 'mode' => $state['plan']['mode'],

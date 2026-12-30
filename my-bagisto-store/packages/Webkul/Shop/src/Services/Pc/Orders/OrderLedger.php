@@ -71,6 +71,9 @@ final class OrderLedger
         $view['flow'] = $row->flow;
         $view['totals'] += json_decode($row->totals, true, 12, JSON_THROW_ON_ERROR);
         if (isset($view['lines'])) {
+            if ($row->flow === 'rent') {
+                $view['rental_units'] = RentalAllocations::publicUnits($row);
+            }
             if ($row->invoice_requested) {
                 $view['invoice_preference'] = 'registered';
             }
