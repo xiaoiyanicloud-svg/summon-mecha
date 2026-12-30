@@ -68,13 +68,19 @@ final class SharedInventory
         return $active ? max(0, $stock - max(0, $reserved)) : $stock;
     }
 
-    public static function unsettled(int $order): bool
+    public static function unsettled(int $order, bool $includeAttempt = true): bool
     {
         $children = DB::table('merchant_orders')->where('bagisto_order_id', $order)->orderBy('id')->lockForUpdate()->pluck('id');
         $references = ['order:'.$order];
         foreach ($children as $id) {
             $references[] = 'merchant:'.$id;
             $references[] = 'deposit:'.$id;
+        }
+
+        if ($includeAttempt && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.transfers')
+            && DB::table('pc_bank_intents as i')->join('pc_order_contexts as c', 'c.id', '=', 'i.context_id')
+                ->where('c.order_id', $order)->lockForUpdate()->first(['i.id'])) {
+            return true;
         }
 
         return DB::table('merchant_cash_records')->whereIn('active_key', $references)->lockForUpdate()->first() !== null

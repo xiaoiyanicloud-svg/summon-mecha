@@ -28,4 +28,25 @@ final class DomesticMethods
 
         return $available;
     }
+
+    public static function frozen(object $market, object $context): array
+    {
+        $available = null;
+        foreach (DB::table('pc_order_line_snapshots')->where('context_id', $context->id)->orderBy('id')->get() as $line) {
+            $terms = json_decode($line->terms, true, 12, JSON_THROW_ON_ERROR);
+            $methods = $terms['methods'] ?? [];
+            if ($available !== null && Shape::digest($available) !== Shape::digest($methods)) {
+                return [];
+            }
+            $available = $methods;
+        }
+        if (! $available) {
+            return [];
+        }
+        $policy = \Webkul\Shop\Services\Market\PublicSupply::policy($market, $context->flow);
+        $current = self::active($market, $policy['methods'] ?? []);
+
+        return array_filter($current, static fn ($v, $k) => isset($available[$k])
+            && Shape::digest($available[$k]) === Shape::digest($v), ARRAY_FILTER_USE_BOTH);
+    }
 }

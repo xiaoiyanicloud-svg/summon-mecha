@@ -60,7 +60,7 @@ final class DomesticCheckout
             'preview_digest' => $previewKey])->lockForUpdate()->first(), 409, 'PREVIEW_CONSUMED');
         Guard::check($choice['flow'] !== 'rent' || RentalAllocations::enabled($market), 403, 'SCHEDULE_DISABLED');
         $selection = DomesticPricing::selection($market, $choice);
-        Guard::check(RegionalModules::installed('pc.cancellations') && SharedInventory::admitted($market->channel_id, array_keys($selection)),
+        Guard::check(RegionalModules::installed('pc.transfers') && SharedInventory::admitted($market->channel_id, array_keys($selection)),
             403, 'FEATURE_DISABLED');
         foreach (array_keys($selection) as $id) {
             DB::table('products')->where('id', $id)->lockForUpdate()->first();

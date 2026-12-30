@@ -149,7 +149,7 @@ final class DomesticPricing
                 409, 'RECONFIRM_REQUIRED');
             $goods += (int) $amounts['goods_minor'];
             $deposit += (int) $amounts['deposit_separate_minor'];
-            Guard::check($goods + $deposit <= 999999999999, 422, 'AMOUNT_OUT_OF_RANGE');
+            Guard::check($goods + $deposit <= 9999999999, 422, 'AMOUNT_OUT_OF_RANGE');
             $states[$i]['totals'] = $amounts;
             $items[] = $entry['item'] + ['unit_minor' => (string) $unit, 'unit' => $rate['unit'],
                 'line_minor' => $amounts['goods_minor'], 'deposit_minor' => $amounts['deposit_separate_minor'],
@@ -167,7 +167,7 @@ final class DomesticPricing
         }
         $public = compact('items', 'totals', 'warnings', 'flow') + [
             'can_submit' => (bool) ($settings['create'] ?? false) && $methods && $address
-                && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.cancellations')
+                && \Webkul\Shop\Services\Region\RegionalModules::installed('pc.transfers')
                 && ($flow !== 'rent' || RentalAllocations::enabled($market))
                 && SharedInventory::admitted($market->channel_id, array_keys($selection)),'price_versions' => $versions,
             'allowed_methods' => array_keys($methods), 'timezone' => $area->timezone, 'area_ref' => $area->ref,

@@ -278,6 +278,12 @@ final class RegionalModules
                     'inspection_result', 'damage_minor', 'overdue_minor', 'released_at', 'created_at'],
             ],
         ],
+        'pc.transfers' => [
+            '2026_12_30_000036_create_pc_transfers', ['pc.cancellations'], [
+                'pc_bank_intents' => ['ref', 'context_id', 'method', 'account_digest', 'approval_ref', 'amount_minor',
+                    'expires_at', 'bank_digest', 'notice_ref', 'notice_id', 'proof_ref', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

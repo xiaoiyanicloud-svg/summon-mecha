@@ -85,6 +85,7 @@ final class OrderLedger
                     $view['allowed_actions'][] = 'cancel';
                 }
             }
+            $view = DomesticPayment::decorate($market, $order, $row, $view);
             $snapshots = DB::table('pc_order_line_snapshots')->where('context_id', $row->id)->get();
             $lookup = [];
             foreach ($snapshots as $saved) {

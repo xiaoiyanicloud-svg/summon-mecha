@@ -17,7 +17,7 @@ use Webkul\Shop\Services\Region\RegionRuntime;
 
 final class PrivateProof
 {
-    private const PURPOSES = ['inquiry' => 'inquiry'];
+    private const PURPOSES = ['inquiry' => 'inquiry', 'corporate' => 'order', 'after_sale' => 'order'];
 
     public static function policy(object $market): array
     {
@@ -54,12 +54,26 @@ final class PrivateProof
     private static function owner(Request $request, object $market, ?object $customer, string $purpose, string $ref): string
     {
         Guard::check(isset(self::PURPOSES[$purpose]) && Shape::uuid($ref), 403, 'ACTION_DENIED');
+        if (self::PURPOSES[$purpose] === 'order') {
+            Guard::check($customer !== null, 401, 'AUTH_REQUIRED');
+            $market = CustomerRecords::market($request);
+            $order = CustomerRecords::locate(CustomerRecords::owned($market, $customer->id, 'orders'), $market, 'orders', $ref, true);
+
+            return PcIdentity::fingerprint(Shape::encode([$market->code, $purpose, $customer->id, $order->id]));
+        }
         if ($purpose === 'inquiry') {
             $row = InquiryDesk::find($request, $market, $customer, $ref, true);
 
             return PcIdentity::fingerprint('inquiry:'.$row->ref);
         }
         throw new Guard(403, 'ACTION_DENIED');
+    }
+
+    public static function checked(Request $request, mixed $ref, string $purpose, string $owner): void
+    {
+        Shape::valid(Shape::uuid($ref));
+        $result = self::read($request, $ref, ['purpose' => $purpose, 'owner_ref' => $owner, 'download' => '1']);
+        Guard::check($result['status'] === 'clean', 403, 'SCAN_REQUIRED');
     }
 
     public static function upload(Request $request): array
