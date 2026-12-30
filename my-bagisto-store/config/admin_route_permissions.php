@@ -71,6 +71,10 @@ return [
         'admin.regional.finance.review' => ['POST', 'payments/{ref}/review', 'finance.review'],
         'admin.regional.finance.cases' => ['GET', 'reconciliation', 'finance.read'],
         'admin.regional.finance.resolve' => ['POST', 'reconciliation/{ref}/resolve', 'finance.resolve'],
+        'admin.regional.refunds.claims' => ['GET', 'order-claims', 'after_sale.read'],
+        'admin.regional.refunds.decision' => ['POST', 'order-claims/{ref}/review', 'after_sale.review'],
+        'admin.regional.refunds.bank' => ['POST', 'payments/{ref}/bank-return', 'finance.review'],
+        'admin.regional.refunds.store' => ['POST', 'orders/{ref}/refunds', 'finance.refund'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

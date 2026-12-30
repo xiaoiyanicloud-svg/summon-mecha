@@ -58,6 +58,10 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.finance.review' => 'finance.review',
         'admin.regional.finance.cases' => 'finance.read',
         'admin.regional.finance.resolve' => 'finance.resolve',
+        'admin.regional.refunds.claims' => 'after_sale.read',
+        'admin.regional.refunds.decision' => 'after_sale.review',
+        'admin.regional.refunds.bank' => 'finance.review',
+        'admin.regional.refunds.store' => 'finance.refund',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

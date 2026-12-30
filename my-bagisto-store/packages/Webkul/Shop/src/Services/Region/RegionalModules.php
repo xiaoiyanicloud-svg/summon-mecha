@@ -325,6 +325,16 @@ final class RegionalModules
                     'next_at', 'lease_ref', 'lease_until', 'tries', 'last_error', 'updated_at', 'created_at'],
             ],
         ],
+        'intl.refunds' => [
+            '2026_12_30_000041_create_intl_refunds', ['intl.funds', 'pc.claims'], [
+                'pc_refund_allocations' => ['attempt_id', 'source_id', 'order_item_id', 'after_sale_id', 'quantity',
+                    'amount_minor', 'kind', 'status', 'created_at', 'updated_at'],
+                'pc_statement_rows' => ['market_id', 'account_id', 'row_digest', 'batch_ref', 'provider_tx', 'kind',
+                    'signed_minor', 'currency', 'exponent', 'occurred_at', 'entry_id', 'status', 'created_at'],
+                'pc_statement_batches' => ['ref', 'account_id', 'digest', 'matched', 'differences', 'from_at',
+                    'until_at', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

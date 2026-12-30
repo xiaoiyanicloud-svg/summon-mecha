@@ -54,7 +54,7 @@ final class InternationalPayment
             }
         }
 
-        return $view;
+        return InternationalClaims::decorate($market, $order, $ctx, $view);
     }
 
     private static function active(int $id, bool $lock): ?object

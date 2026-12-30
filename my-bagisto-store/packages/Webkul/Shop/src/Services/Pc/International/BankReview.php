@@ -22,6 +22,10 @@ final class BankReview
         [$order, $ctx, $contract, $totals] = MoneyBook::order($market, $found->order_id);
         $attempt = DB::table('payment_attempts')->where($where)->lockForUpdate()->sole();
         Guard::check($attempt->version === $input['version'], 409, 'VERSION_CONFLICT');
+        if (! $record && in_array($attempt->operation, ['refund', 'deposit_return'], true)
+            && \Webkul\Shop\Services\Region\RegionalModules::installed('intl.refunds')) {
+            return RefundOrder::review($actor, $market, $attempt, $contract, $input);
+        }
         Guard::check(in_array($attempt->operation, ['bank', 'bank_deposit'], true) && $attempt->method === 'corporate', 409, 'STATE_CONFLICT');
         $account = PaymentAccount::resolve($market, $contract, 'corporate', false);
         Guard::check($attempt->account_id === $account->id, 409, 'ACCOUNT_MISMATCH');

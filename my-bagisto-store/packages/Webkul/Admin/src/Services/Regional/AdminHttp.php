@@ -78,6 +78,10 @@ final class AdminHttp
         'POST regional/v1/payments/{ref}/review' => 'finance.review',
         'GET regional/v1/reconciliation' => 'finance.cases',
         'POST regional/v1/reconciliation/{ref}/resolve' => 'finance.resolve',
+        'GET regional/v1/order-claims' => 'refunds.claims',
+        'POST regional/v1/order-claims/{ref}/review' => 'refunds.decision',
+        'POST regional/v1/payments/{ref}/bank-return' => 'refunds.bank',
+        'POST regional/v1/orders/{ref}/refunds' => 'refunds.store',
         'GET regional/v1/audits' => 'audits',
     ];
 

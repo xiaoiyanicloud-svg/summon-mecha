@@ -109,6 +109,9 @@ final class GatewayInbox
             return MoneyBook::dispute($market, $attempt, 'PROVIDER_MISMATCH', $expected,
                 ['operation' => $doc['operation'], 'amount' => $money, 'receipt' => $receipt]);
         }
+        if ($return && RegionalModules::installed('intl.refunds')) {
+            return RefundOrder::provider($market, $attempt, $doc, $receipt);
+        }
         if ($return) {
             return MoneyBook::dispute($market, $attempt, 'UNMAPPED_REFUND', $expected, ['receipt' => $receipt]);
         }

@@ -16,6 +16,8 @@ use Webkul\Admin\Http\Controllers\Regional\AdvisorKnowledgeController;
 use Webkul\Admin\Http\Controllers\Regional\AdvisorPolicyController;
 use Webkul\Admin\Http\Controllers\Regional\RegionalOrderController;
 use Webkul\Admin\Http\Controllers\Regional\FinanceController;
+use Webkul\Admin\Http\Controllers\Regional\InternationalClaimController;
+use Webkul\Admin\Http\Controllers\Regional\RefundController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -69,6 +71,10 @@ Route::post('payments/{ref}/record', [FinanceController::class, 'record'])->wher
 Route::post('payments/{ref}/review', [FinanceController::class, 'review'])->whereUuid('ref')->name('finance.review');
 Route::get('reconciliation', [FinanceController::class, 'reconciliation'])->name('finance.cases');
 Route::post('reconciliation/{ref}/resolve', [FinanceController::class, 'resolve'])->whereUuid('ref')->name('finance.resolve');
+Route::get('order-claims', [InternationalClaimController::class, 'claims'])->name('refunds.claims');
+Route::post('order-claims/{ref}/review', [InternationalClaimController::class, 'decision'])->whereUuid('ref')->name('refunds.decision');
+Route::post('payments/{ref}/bank-return', [RefundController::class, 'bank'])->whereUuid('ref')->name('refunds.bank');
+Route::post('orders/{ref}/refunds', [RefundController::class, 'store'])->whereUuid('ref')->name('refunds.store');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');
