@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Webkul\Admin\Services\Regional\AdminAccess;
 use Webkul\Admin\Services\Regional\AdminAudit;
 use Webkul\Admin\Services\Regional\AdminInstallation;
+use Webkul\Shop\Services\Catalog\CatalogPublication;
 use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 use Webkul\Shop\Services\Region\Deployment;
 use Webkul\Shop\Services\Region\RegionalCommand;
@@ -21,6 +22,7 @@ final class MarketIntake
 {
     private const ACTIONS = ['localize' => 'listing.localize', 'source' => 'offer.source',
         'stop_source' => 'offer.stop', 'stop_locale' => 'listing.stop',
+        'web_publish' => 'listing.publish', 'web_revoke' => 'listing.withdraw',
         'calendar' => 'resource.bind', 'prepare_price' => 'pricing.prepare', 'stop_price' => 'pricing.stop'];
 
     public static function apply(Deployment $pin, string $json): array
@@ -51,7 +53,9 @@ final class MarketIntake
             return RegionalCommand::once($command, $scope, $action, $input, static function () use ($actor, $market, $input, $mode, $action) {
                 $row = PartnerRules::market($actor->installation, $market);
                 $data = $input['data'];
-                if ($mode === 'calendar') {
+                if (in_array($mode, ['web_publish', 'web_revoke'], true)) {
+                    $result = CatalogPublication::apply($actor, $row, $data, $mode === 'web_revoke', $input['ref']);
+                } elseif ($mode === 'calendar') {
                     $result = MarketCalendar::register($actor, $row, $data);
                 } elseif (in_array($mode, ['prepare_price', 'stop_price'], true)) {
                     $result = PriceBook::record($actor, $row, $mode, $data);

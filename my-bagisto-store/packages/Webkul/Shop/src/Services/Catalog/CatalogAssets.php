@@ -101,6 +101,15 @@ final class CatalogAssets
         }, 3);
     }
 
+    public static function publicRelease(string $uuid, string $region, string $expires): array
+    {
+        $body = self::release($uuid, $region, 'display');
+        Guard::check(MasterPayload::permits($body, 'CN', 'display', $expires)
+            && MasterPayload::permits($body, 'INTL', 'display', $expires), 403, 'LICENSE_DENIED');
+
+        return $body;
+    }
+
     private static function release(string $uuid, string $region, mixed $purpose): array
     {
         Guard::check(in_array($purpose, ['display', 'delivery'], true));

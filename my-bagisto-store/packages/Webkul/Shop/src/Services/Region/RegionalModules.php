@@ -155,6 +155,12 @@ final class RegionalModules
                     'digest', 'entered_by', 'valid_until', 'created_at'],
             ],
         ],
+        'catalog.aliases' => [
+            '2026_12_30_000020_create_catalog_aliases', ['market.listings'], [
+                'catalog_url_aliases' => ['locale', 'path', 'link_id', 'market_id', 'kind', 'canonical_path', 'status',
+                    'revision', 'approval_ref', 'digest', 'valid_until', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
