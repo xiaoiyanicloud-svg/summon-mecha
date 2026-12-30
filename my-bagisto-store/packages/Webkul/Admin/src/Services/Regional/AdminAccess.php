@@ -255,6 +255,32 @@ final readonly class AdminAccess
         return $options;
     }
 
+    public function listingDesk(?string $active = null): array
+    {
+        $here = $this->installation;
+        $markets = $active === null ? array_keys($this->scopes[$here->region]) : [$active];
+        $desk = [];
+        foreach ($markets as $market) {
+            if (! $this->allows($here->region, $market, 'listing.read') || ! $here->listings($market, 'read')
+                || ! self::registered('listings.index', 'listing.read')) {
+                continue;
+            }
+            $row = ['market' => $market, 'region' => $here->region];
+            foreach (['create', 'publish', 'withdraw'] as $step) {
+                $row[$step] = $this->allows($here->region, $market, 'listing.'.$step)
+                    && self::registered('listings.'.$step, 'listing.'.$step)
+                    && ($step === 'withdraw' || $here->listings($market, 'write'));
+            }
+            $row['offers'] = $this->allows($here->region, $market, 'offer.read')
+                && self::registered('offers.index', 'offer.read');
+            $row['attach'] = $row['offers'] && $this->allows($here->region, $market, 'offer.create')
+                && self::registered('offers.create', 'offer.create') && $here->listings($market, 'write');
+            $desk[] = $row;
+        }
+
+        return $desk;
+    }
+
     public function partnerDesk(?string $active = null): array
     {
         $here = $this->installation;
@@ -307,10 +333,11 @@ final readonly class AdminAccess
             $context['scope'] = $access->fingerprint();
             $context['destinations'] = $access->destinations();
             $context['controls'] = $access->controls();
+            $context['listingDesk'] = $access->listingDesk();
             $context['partnerDesk'] = $access->partnerDesk();
             $context['catalogDesk'] = $access->catalogDesk();
 
-            return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] || $context['catalogDesk'] || $context['partnerDesk'] ? $context : null;
+            return count($context['allowed_regions']) > 1 || $context['manage'] || $context['controls'] || $context['catalogDesk'] || $context['partnerDesk'] || $context['listingDesk'] ? $context : null;
         } catch (Throwable) {
             // 附加上下文不可用只隐藏新入口。禁止在旧登录或页面渲染中访问海外服务。
             return null;

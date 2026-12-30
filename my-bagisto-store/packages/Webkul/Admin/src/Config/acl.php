@@ -22,6 +22,12 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.partners.create' => 'partner.create',
         'admin.regional.partners.review' => 'partner.review',
         'admin.regional.partners.capability' => 'partner.capability',
+        'admin.regional.listings.index' => 'listing.read',
+        'admin.regional.listings.create' => 'listing.create',
+        'admin.regional.listings.publish' => 'listing.publish',
+        'admin.regional.listings.withdraw' => 'listing.withdraw',
+        'admin.regional.offers.index' => 'offer.read',
+        'admin.regional.offers.create' => 'offer.create',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

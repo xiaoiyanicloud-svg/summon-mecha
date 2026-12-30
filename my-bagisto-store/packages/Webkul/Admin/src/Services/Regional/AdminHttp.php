@@ -42,6 +42,12 @@ final class AdminHttp
         'POST regional/v1/partners' => 'partners.create',
         'POST regional/v1/partners/{ref}/review' => 'partners.review',
         'PUT regional/v1/partners/{ref}/capabilities' => 'partners.capability',
+        'GET regional/v1/listings' => 'listings.index',
+        'POST regional/v1/listings' => 'listings.create',
+        'POST regional/v1/listings/{ref}/publish' => 'listings.publish',
+        'POST regional/v1/listings/{ref}/withdraw' => 'listings.withdraw',
+        'GET regional/v1/offers' => 'offers.index',
+        'POST regional/v1/offers' => 'offers.create',
         'GET regional/v1/audits' => 'audits',
     ];
 
@@ -71,6 +77,9 @@ final class AdminHttp
             }
             if (preg_match('~^regional/v1/audits/exports/[a-f0-9-]{36}(/file)?$~D', $local, $matches)) {
                 $local = 'regional/v1/audits/exports/{ref}'.($matches[1] ?? '');
+            }
+            if (preg_match('~^regional/v1/listings/[a-f0-9-]{36}/(publish|withdraw)$~D', $local, $matches)) {
+                $local = 'regional/v1/listings/{ref}/'.$matches[1];
             }
             if (preg_match('~^regional/v1/partners/[a-f0-9-]{36}(/review|/capabilities)?$~D', $local, $matches)) {
                 $local = 'regional/v1/partners/{ref}'.($matches[1] ?? '');

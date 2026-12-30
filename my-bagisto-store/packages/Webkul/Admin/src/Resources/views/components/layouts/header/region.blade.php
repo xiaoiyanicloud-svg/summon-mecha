@@ -28,6 +28,9 @@
         @if (! empty($context['destinations']))
             @include('admin::regional.switch', ['destinations' => $context['destinations'], 'scope' => $context['scope']])
         @endif
+        @if (! empty($context['listingDesk']))
+            @include('admin::regional.listings', ['listingDesk' => $context['listingDesk'], 'scope' => $context['scope']])
+        @endif
         @if (! empty($context['partnerDesk']))
             @include('admin::regional.partners', ['partnerDesk' => $context['partnerDesk'], 'scope' => $context['scope']])
         @endif

@@ -16,7 +16,9 @@ final class CatalogAuthority
     {
         Guard::check(MasterPayload::uuid($uuid) && $version > 0 && in_array($purpose, MasterPayload::USES, true)
             && RegionalModules::installed('catalog.consumer'), 503, 'CATALOG_UNAVAILABLE');
-        $region = app(RegionRuntime::class)->region;
+        $region = app()->bound(RegionRuntime::class) ? app(RegionRuntime::class)->region
+            : request()->attributes->get(\Webkul\Admin\Services\Regional\AdminAccess::class)?->installation->region;
+        Guard::check(in_array($region, ['CN', 'INTL'], true), 503, 'REGION_UNAVAILABLE');
         $age = filter_var(getenv('PC_CATALOG_MAX_AGE_SECONDS', true), FILTER_VALIDATE_INT);
         Guard::check($age && $age > 0 && $age <= 86400, 503, 'CATALOG_UNAVAILABLE');
 

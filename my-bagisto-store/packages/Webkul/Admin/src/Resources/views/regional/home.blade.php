@@ -71,6 +71,9 @@
                     @if ($manage)
                         @include('admin::regional.grants')
                     @endif
+                    @if ($listingDesk)
+                        @include('admin::regional.listings')
+                    @endif
                     @if ($partnerDesk)
                         @include('admin::regional.partners')
                     @endif

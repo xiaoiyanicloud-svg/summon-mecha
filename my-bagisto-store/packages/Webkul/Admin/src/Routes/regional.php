@@ -7,6 +7,7 @@ use Webkul\Admin\Http\Controllers\Regional\ExportController;
 use Webkul\Admin\Http\Controllers\Regional\GrantController;
 use Webkul\Admin\Http\Controllers\Regional\MasterController;
 use Webkul\Admin\Http\Controllers\Regional\PartnerController;
+use Webkul\Admin\Http\Controllers\Regional\ListingController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -24,6 +25,12 @@ Route::get('partners/{ref}', [PartnerController::class, 'show'])->whereUuid('ref
 Route::post('partners', [PartnerController::class, 'create'])->name('partners.create');
 Route::post('partners/{ref}/review', [PartnerController::class, 'review'])->whereUuid('ref')->name('partners.review');
 Route::put('partners/{ref}/capabilities', [PartnerController::class, 'capability'])->whereUuid('ref')->name('partners.capability');
+Route::get('listings', [ListingController::class, 'index'])->name('listings.index');
+Route::post('listings', [ListingController::class, 'create'])->name('listings.create');
+Route::post('listings/{ref}/publish', [ListingController::class, 'publish'])->whereUuid('ref')->name('listings.publish');
+Route::post('listings/{ref}/withdraw', [ListingController::class, 'withdraw'])->whereUuid('ref')->name('listings.withdraw');
+Route::get('offers', [ListingController::class, 'offers'])->name('offers.index');
+Route::post('offers', [ListingController::class, 'attach'])->name('offers.create');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

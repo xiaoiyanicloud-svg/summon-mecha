@@ -108,6 +108,7 @@ function prove(PDO $pdo, array $e): array
         'staff' => [
             'business_markets' => ['UPDATE'], 'market_features' => ['INSERT', 'UPDATE'],
             'admin_audit_exports' => ['INSERT', 'UPDATE'],
+            'site_listings' => ['INSERT', 'UPDATE'], 'market_offers' => ['INSERT', 'UPDATE'], 'listing_decisions' => ['INSERT'],
             ($e['region'] === 'cn' ? 'merchant_partner_links' : 'regional_partners') => ['INSERT', 'UPDATE'],
             'partner_capabilities' => ['INSERT', 'UPDATE'], 'partner_decisions' => ['INSERT'], 'partner_obligations' => ['UPDATE'],
             'admin_switch_sessions' => ['INSERT', 'UPDATE'],

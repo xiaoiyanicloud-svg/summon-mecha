@@ -1,0 +1,567 @@
+{
+  "legacy": {
+    "before": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ],
+    "rollback": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "cn": {
+    "denied": [
+      "ACTION_DENIED",
+      "VALIDATION_FAILED",
+      "TRANSLATION_STALE",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "CAPABILITY_INACTIVE",
+      "VALIDATION_FAILED",
+      "EVIDENCE_USED",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "INVALID_REQUEST",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "VALIDATION_FAILED",
+      "TRANSLATION_STALE",
+      "STATE_CONFLICT",
+      "SOURCE_INELIGIBLE",
+      "CAPABILITY_INACTIVE",
+      "CAPABILITY_INACTIVE",
+      "SOURCE_INELIGIBLE",
+      "ACTION_DENIED",
+      "NO_SUPPLY",
+      "STATE_CONFLICT",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "VERSION_CONFLICT",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "STATE_CONFLICT",
+      "VALIDATION_FAILED",
+      "FEATURE_DISABLED",
+      "FEATURE_DISABLED",
+      "FEATURE_DISABLED",
+      "VERSION_CONFLICT"
+    ],
+    "noCsrf": [
+      419,
+      419,
+      419,
+      419
+    ],
+    "ceiling": "display",
+    "published": {
+      "listings": [
+        {
+          "id": 1,
+          "product_id": 501,
+          "market_id": 1,
+          "status": "published",
+          "row_version": 3,
+          "release_rev": 1
+        }
+      ],
+      "offers": [
+        {
+          "id": 1,
+          "market_id": 1,
+          "source_kind": "merchant",
+          "sku_kind": "merchant_sku",
+          "price_source": "domestic",
+          "state": "active"
+        }
+      ],
+      "decisions": [
+        {
+          "action": "create",
+          "version": 1,
+          "release_rev": 0
+        },
+        {
+          "action": "attach",
+          "version": 2,
+          "release_rev": 0
+        },
+        {
+          "action": "publish",
+          "version": 3,
+          "release_rev": 1
+        }
+      ],
+      "sources": [
+        {
+          "status": "approved"
+        }
+      ],
+      "locales": [
+        {
+          "locale": "zh",
+          "status": "approved"
+        },
+        {
+          "locale": "en",
+          "status": "approved"
+        },
+        {
+          "locale": "ja",
+          "status": "approved"
+        }
+      ],
+      "links": [
+        {
+          "origin": "local_only",
+          "state": "unlisted"
+        }
+      ],
+      "events": 0,
+      "product": [
+        {
+          "locale": "en",
+          "status": 1,
+          "price": "119.0000"
+        },
+        {
+          "locale": "ja",
+          "status": 1,
+          "price": "119.0000"
+        },
+        {
+          "locale": "zh_CN",
+          "status": 1,
+          "price": "119.0000"
+        }
+      ]
+    },
+    "final": {
+      "listings": [
+        {
+          "id": 1,
+          "product_id": 501,
+          "market_id": 1,
+          "status": "withdrawn",
+          "row_version": 4,
+          "release_rev": 2
+        }
+      ],
+      "offers": [
+        {
+          "id": 1,
+          "market_id": 1,
+          "source_kind": "merchant",
+          "sku_kind": "merchant_sku",
+          "price_source": "domestic",
+          "state": "withdrawn"
+        }
+      ],
+      "decisions": [
+        {
+          "action": "create",
+          "version": 1,
+          "release_rev": 0
+        },
+        {
+          "action": "attach",
+          "version": 2,
+          "release_rev": 0
+        },
+        {
+          "action": "publish",
+          "version": 3,
+          "release_rev": 1
+        },
+        {
+          "action": "withdraw",
+          "version": 4,
+          "release_rev": 2
+        }
+      ],
+      "sources": [
+        {
+          "status": "revoked"
+        }
+      ],
+      "locales": [
+        {
+          "locale": "zh",
+          "status": "approved"
+        },
+        {
+          "locale": "en",
+          "status": "approved"
+        },
+        {
+          "locale": "ja",
+          "status": "revoked"
+        }
+      ],
+      "links": [
+        {
+          "origin": "local_only",
+          "state": "unlisted"
+        }
+      ],
+      "events": 0,
+      "product": [
+        {
+          "locale": "en",
+          "status": 1,
+          "price": "119.0000"
+        },
+        {
+          "locale": "ja",
+          "status": 1,
+          "price": "119.0000"
+        },
+        {
+          "locale": "zh_CN",
+          "status": 1,
+          "price": "119.0000"
+        }
+      ]
+    }
+  },
+  "intl": {
+    "denied": [
+      "ACTION_DENIED",
+      "VALIDATION_FAILED",
+      "TRANSLATION_STALE",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "CAPABILITY_INACTIVE",
+      "VALIDATION_FAILED",
+      "EVIDENCE_USED",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "INVALID_REQUEST",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "VALIDATION_FAILED",
+      "TRANSLATION_STALE",
+      "NOT_FOUND",
+      "NOT_FOUND",
+      "STATE_CONFLICT",
+      "SOURCE_INELIGIBLE",
+      "CAPABILITY_INACTIVE",
+      "CAPABILITY_INACTIVE",
+      "SOURCE_INELIGIBLE",
+      "ACTION_DENIED",
+      "NOT_FOUND",
+      "NOT_FOUND",
+      "NOT_FOUND",
+      "NO_SUPPLY",
+      "STATE_CONFLICT",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "ACTION_DENIED",
+      "VERSION_CONFLICT",
+      "SOURCE_INELIGIBLE",
+      "SOURCE_INELIGIBLE",
+      "STATE_CONFLICT",
+      "VALIDATION_FAILED",
+      503,
+      503,
+      503
+    ],
+    "noCsrf": [
+      419,
+      419,
+      419,
+      419
+    ],
+    "ceiling": "display",
+    "published": {
+      "listings": [
+        {
+          "id": 1,
+          "product_id": 501,
+          "market_id": 1,
+          "status": "published",
+          "row_version": 3,
+          "release_rev": 1
+        }
+      ],
+      "offers": [
+        {
+          "id": 1,
+          "market_id": 1,
+          "source_kind": "warehouse",
+          "sku_kind": "product",
+          "price_source": "regional",
+          "state": "active"
+        }
+      ],
+      "decisions": [
+        {
+          "action": "create",
+          "version": 1,
+          "release_rev": 0
+        },
+        {
+          "action": "attach",
+          "version": 2,
+          "release_rev": 0
+        },
+        {
+          "action": "publish",
+          "version": 3,
+          "release_rev": 1
+        }
+      ],
+      "sources": [
+        {
+          "status": "approved"
+        }
+      ],
+      "locales": [
+        {
+          "locale": "zh",
+          "status": "approved"
+        },
+        {
+          "locale": "en",
+          "status": "approved"
+        },
+        {
+          "locale": "ja",
+          "status": "approved"
+        }
+      ],
+      "links": [
+        {
+          "origin": "local_only",
+          "state": "unlisted"
+        }
+      ],
+      "events": 0,
+      "product": [
+        {
+          "locale": "en",
+          "status": 1,
+          "price": "235.0000"
+        },
+        {
+          "locale": "ja",
+          "status": 1,
+          "price": "235.0000"
+        },
+        {
+          "locale": "zh_CN",
+          "status": 1,
+          "price": "235.0000"
+        }
+      ]
+    },
+    "race": [
+      {
+        "status": 200,
+        "result": {
+          "replayed": false,
+          "ref": "fbbd8c84-34af-4387-8621-0422b46b10ec",
+          "version": 4,
+          "status": "withdrawn",
+          "release_rev": 2
+        }
+      },
+      {
+        "status": 409,
+        "result": "VERSION_CONFLICT"
+      }
+    ],
+    "final": {
+      "listings": [
+        {
+          "id": 1,
+          "product_id": 501,
+          "market_id": 1,
+          "status": "withdrawn",
+          "row_version": 4,
+          "release_rev": 2
+        }
+      ],
+      "offers": [
+        {
+          "id": 1,
+          "market_id": 1,
+          "source_kind": "warehouse",
+          "sku_kind": "product",
+          "price_source": "regional",
+          "state": "withdrawn"
+        }
+      ],
+      "decisions": [
+        {
+          "action": "create",
+          "version": 1,
+          "release_rev": 0
+        },
+        {
+          "action": "attach",
+          "version": 2,
+          "release_rev": 0
+        },
+        {
+          "action": "publish",
+          "version": 3,
+          "release_rev": 1
+        },
+        {
+          "action": "withdraw",
+          "version": 4,
+          "release_rev": 2
+        }
+      ],
+      "sources": [
+        {
+          "status": "revoked"
+        }
+      ],
+      "locales": [
+        {
+          "locale": "zh",
+          "status": "approved"
+        },
+        {
+          "locale": "en",
+          "status": "approved"
+        },
+        {
+          "locale": "ja",
+          "status": "revoked"
+        }
+      ],
+      "links": [
+        {
+          "origin": "local_only",
+          "state": "unlisted"
+        }
+      ],
+      "events": 0,
+      "product": [
+        {
+          "locale": "en",
+          "status": 1,
+          "price": "235.0000"
+        },
+        {
+          "locale": "ja",
+          "status": 1,
+          "price": "235.0000"
+        },
+        {
+          "locale": "zh_CN",
+          "status": 1,
+          "price": "235.0000"
+        }
+      ]
+    }
+  },
+  "browser": [
+    {
+      "slug": "cn-source",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品上架",
+      "blocked": 0
+    },
+    {
+      "slug": "cn-review-zh_CN",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品上架",
+      "blocked": 0
+    },
+    {
+      "slug": "cn-stop",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品上架",
+      "blocked": 1
+    },
+    {
+      "slug": "intl-source",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品上架",
+      "blocked": 0
+    },
+    {
+      "slug": "intl-review-en",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "Listings",
+      "blocked": 0
+    },
+    {
+      "slug": "intl-review-ja",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品掲載",
+      "blocked": 0
+    }
+  ]
+}

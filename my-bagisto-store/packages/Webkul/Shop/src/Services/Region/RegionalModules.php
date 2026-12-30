@@ -115,6 +115,23 @@ final class RegionalModules
                     'expires_at', 'row_version', 'created_at', 'updated_at'],
             ],
         ],
+        'market.listings' => [
+            '2026_12_30_000016_create_market_listings', ['market.coverage', 'catalog.local'], [
+                'catalog_localizations' => ['ref', 'market_id', 'link_id', 'content_rev', 'locale', 'title', 'body',
+                    'seo', 'media', 'status', 'reviewer_id', 'review_ref', 'digest', 'created_at'],
+                'market_supply_sources' => ['ref', 'market_id', 'link_id', 'capability_id', 'sku_ref', 'sku_kind',
+                    'sku_id', 'sku_code', 'seller_key', 'source_kind', 'source_key', 'source_code', 'evidence_ref',
+                    'checked_by', 'status', 'valid_until', 'created_at'],
+                'site_listings' => ['ref', 'market_id', 'channel_id', 'product_id', 'link_id', 'review_ref', 'flow',
+                    'release_rev', 'status', 'live_from', 'live_to', 'reviewed_by', 'rank', 'created_by',
+                    'translation_refs', 'row_version', 'created_at', 'updated_at'],
+                'market_offers' => ['ref', 'market_id', 'listing_id', 'capability_id', 'source_id', 'sku_kind',
+                    'sku_id', 'seller_key', 'source_kind', 'source_key', 'price_source', 'service_mode', 'state',
+                    'created_by', 'created_at', 'updated_at'],
+                'listing_decisions' => ['ref', 'market_id', 'listing_id', 'action', 'actor_ref', 'version',
+                    'release_rev', 'reason', 'effective_at', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

@@ -8,7 +8,7 @@ import {cleanEnv,here} from './lab.mjs'
 // 附加排版检查只使用本卡的 Blade 搜索表单、样式和翻译。完整后台交互由 partners.mjs 验证。
 const admin=path.resolve(here,'../../packages/Webkul/Admin/src/Resources')
 const blade=fs.readFileSync(path.join(admin,'views/regional/partners.blade.php'),'utf8')
-const style=blade.match(/<style>[\s\S]*?<\/style>/)[0]
+const style=fs.readFileSync(path.join(admin,'views/regional/review-panel-style.blade.php'),'utf8').match(/<style>[\s\S]*?<\/style>/)[0]
 const form=blade.match(/<form data-partner-find>[\s\S]*?<\/form>/)[0]
 const results=[]
 const metrics=await browserSession({allowed:[],width:1024,height:900},async page=>{

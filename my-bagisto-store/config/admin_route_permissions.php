@@ -35,6 +35,12 @@ return [
         'admin.regional.partners.create' => ['POST', 'partners', 'partner.create'],
         'admin.regional.partners.review' => ['POST', 'partners/{ref}/review', 'partner.review'],
         'admin.regional.partners.capability' => ['PUT', 'partners/{ref}/capabilities', 'partner.capability'],
+        'admin.regional.listings.index' => ['GET', 'listings', 'listing.read'],
+        'admin.regional.listings.create' => ['POST', 'listings', 'listing.create'],
+        'admin.regional.listings.publish' => ['POST', 'listings/{ref}/publish', 'listing.publish'],
+        'admin.regional.listings.withdraw' => ['POST', 'listings/{ref}/withdraw', 'listing.withdraw'],
+        'admin.regional.offers.index' => ['GET', 'offers', 'offer.read'],
+        'admin.regional.offers.create' => ['POST', 'offers', 'offer.create'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

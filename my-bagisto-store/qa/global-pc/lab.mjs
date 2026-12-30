@@ -116,6 +116,7 @@ function bootstrap(t) {
     } : role === 'staff' ? {
       business_markets: 'UPDATE', market_features: 'INSERT, UPDATE',
       admin_audit_exports: 'INSERT, UPDATE',
+      site_listings: 'INSERT, UPDATE', market_offers: 'INSERT, UPDATE', listing_decisions: 'INSERT',
       [t.region === 'cn' ? 'merchant_partner_links' : 'regional_partners']: 'INSERT, UPDATE',
       partner_capabilities: 'INSERT, UPDATE', partner_decisions: 'INSERT', partner_obligations: 'UPDATE',
       admin_region_grants: 'UPDATE', admin_identity_links: 'UPDATE', admin_switch_tickets: 'INSERT, UPDATE',

@@ -106,6 +106,20 @@ final readonly class AdminInstallation
         return new self($region, $desk['issuer'], '', [$region => [$desk['market']]], [], [], []);
     }
 
+    public static function forMarketRecords(Deployment $pin): self
+    {
+        return self::intake($pin, 'PC_MARKET_DESK', 'region', 'market.listings');
+    }
+
+    public function listings(string $market, string $step): bool
+    {
+        $policy = $this->marketPolicy['listings'][$market] ?? [];
+
+        return in_array($step, ['read', 'write'], true) && ($policy[$step] ?? null) === true
+            && in_array($market, $this->markets[$this->region], true) && RegionalModules::installed('market.listings')
+            && RegionalModules::installed('catalog.local') && RegionalModules::installed('admin.transfers');
+    }
+
     public function partnerPermission(string $market, string $action): bool
     {
         $policy = $this->marketPolicy['partners'][$market] ?? [];

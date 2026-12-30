@@ -100,6 +100,14 @@ final class MarketDirectory
         if ($market->status !== 'published' || ($area && ! $this->validArea($market, $area))) {
             return [];
         }
+        return self::approvedFeatures($market, $area, $this->deployment->permitsFeature(...));
+    }
+
+    public static function approvedFeatures(object $market, ?object $area, callable $permit, bool $lock = false): array
+    {
+        if ($market->status !== 'published' || ($area && ($market->id !== $area->market_id || $area->status !== 'published'))) {
+            return [];
+        }
         $now = gmdate('Y-m-d H:i:s');
         $layers = $area ? ['*', $area->area_code] : ['*'];
         $rows = DB::table('market_features')->where('market_id', $market->id)
@@ -107,14 +115,16 @@ final class MarketDirectory
             ->where('effective_at', '<=', $now)
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', $now))
             ->whereIn('flow', self::FLOWS)->whereIn('feature', ['display', 'consult', 'quote', 'order', 'fulfill'])
-            ->get(['entry', 'area_key', 'flow', 'feature', 'enabled']);
+            ->when($lock, fn ($q) => $q->sharedLock())
+            ->get(['entry', 'area_key', 'flow', 'feature', 'enabled', 'value']);
         $flags = [];
         foreach ($rows as $row) {
             // MySQL 默认排序规则忽略大小写，授权键还要逐字匹配。
             if ($row->entry !== 'pc' || ! in_array($row->area_key, $layers, true)
                 || ! in_array($row->flow, self::FLOWS, true)
                 || ! in_array($row->feature, ['display', 'consult', 'quote', 'order', 'fulfill'], true)
-                || ! $this->deployment->permitsFeature($row->flow, $row->feature)
+                || ! $permit($row->flow, $row->feature)
+                || json_decode((string) $row->value, true) !== ['schema' => 1]
                 || (! $market->seller_org_ref && in_array($row->feature, ['order', 'fulfill'], true))) {
                 continue;
             }
