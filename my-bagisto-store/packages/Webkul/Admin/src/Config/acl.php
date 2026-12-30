@@ -45,6 +45,9 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.advisor.publish' => 'advisor.publish',
         'admin.regional.advisor.withdraw' => 'advisor.withdraw',
         'admin.regional.advisor.reindex' => 'advisor.reindex',
+        'admin.regional.advisor.tools' => 'advisor.policy',
+        'admin.regional.advisor.tools.create' => 'advisor.policy',
+        'admin.regional.advisor.tools.update' => 'advisor.policy',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

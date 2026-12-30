@@ -241,6 +241,14 @@ final class RegionalModules
                     'indexed_at'],
             ],
         ],
+        'advisor.tools' => [
+            '2026_12_30_000031_create_advisor_tools', ['pc.advisor', 'admin.transfers'], [
+                'advisor_tool_policies' => ['ref', 'market_id', 'role_key', 'tool', 'action', 'allowed', 'scope',
+                    'policy_version', 'expires_at', 'reason', 'author_ref', 'created_at', 'updated_at'],
+                'advisor_policy_history' => ['policy_ref', 'policy_version', 'market_id', 'scope', 'allowed',
+                    'actor_ref', 'reason', 'occurred_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

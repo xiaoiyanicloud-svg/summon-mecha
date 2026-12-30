@@ -65,6 +65,9 @@ final class AdminHttp
         'POST regional/v1/advisor/knowledge/publish' => 'advisor.publish',
         'POST regional/v1/advisor/knowledge/{ref}/withdraw' => 'advisor.withdraw',
         'POST regional/v1/advisor/knowledge/{ref}/reindex' => 'advisor.reindex',
+        'GET regional/v1/advisor/tools' => 'advisor.tools',
+        'POST regional/v1/advisor/tools' => 'advisor.tools.create',
+        'PUT regional/v1/advisor/tools/{ref}' => 'advisor.tools.update',
         'GET regional/v1/audits' => 'audits',
     ];
 

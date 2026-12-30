@@ -13,6 +13,7 @@ use Webkul\Admin\Http\Controllers\Regional\CustomerController;
 use Webkul\Admin\Http\Controllers\Regional\InquiryController;
 use Webkul\Admin\Http\Controllers\Regional\PartnerApplicationController;
 use Webkul\Admin\Http\Controllers\Regional\AdvisorKnowledgeController;
+use Webkul\Admin\Http\Controllers\Regional\AdvisorPolicyController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -53,6 +54,9 @@ Route::post('advisor/knowledge/drafts', [AdvisorKnowledgeController::class, 'dra
 Route::post('advisor/knowledge/publish', [AdvisorKnowledgeController::class, 'publish'])->name('advisor.publish');
 Route::post('advisor/knowledge/{ref}/withdraw', [AdvisorKnowledgeController::class, 'withdraw'])->whereUuid('ref')->name('advisor.withdraw');
 Route::post('advisor/knowledge/{ref}/reindex', [AdvisorKnowledgeController::class, 'reindex'])->whereUuid('ref')->name('advisor.reindex');
+Route::get('advisor/tools', [AdvisorPolicyController::class, 'read'])->name('advisor.tools');
+Route::post('advisor/tools', [AdvisorPolicyController::class, 'save'])->name('advisor.tools.create');
+Route::put('advisor/tools/{ref}', [AdvisorPolicyController::class, 'save'])->whereUuid('ref')->name('advisor.tools.update');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

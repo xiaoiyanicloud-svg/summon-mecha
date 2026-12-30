@@ -38,7 +38,8 @@ final class RegionalAdvisor
         $flows = array_values(array_filter(array_keys(AdvisorQuestions::ORDER),
             static fn ($key) => ($policy['flows'][$key] ?? false) === true));
 
-        return ['metrics' => ($policy['metrics'] ?? false) === true && RegionalModules::installed('pc.advisor.events'),
+        return ['model_consent_rev' => $policy ? AdvisorModel::consent($market) : null,
+            'metrics' => ($policy['metrics'] ?? false) === true && RegionalModules::installed('pc.advisor.events'),
             'flows' => $flows, 'expires_minutes' => $policy['minutes'] ?? 0];
     }
 
@@ -90,7 +91,23 @@ final class RegionalAdvisor
             'catalog_version' => null, 'knowledge_version' => null] + $questions;
 
         $policy = self::policy($market);
-        $domains = array_filter(AdvisorKnowledge::DOMAINS, static fn ($k) => ($policy['knowledge'][$k] ?? false) === true);
+        $grants = AdvisorTools::grants($market, $row->customer_id ? 'customer' : 'guest', $row->flow);
+        $domains = array_filter(AdvisorKnowledge::DOMAINS, static fn ($k) => isset($grants[$k.'.read']));
+        if (isset($grants['model.extract']) && $row->consent_rev && $row->consent_rev === AdvisorModel::consent($market)
+            && $grants['model.extract'] === ($state['model_policy'] ?? 0)) {
+            $result['mode'] = $state['mode'] ?? 'local';
+        } elseif (($state['mode'] ?? null) === 'assisted') {
+            $result['proposed'] = [];
+            $result['conflicts'] = array_values(array_filter($result['conflicts'], static fn ($v) => ! isset($v['evidence'])));
+            $result['invalidated'][] = 'model';
+        }
+        if (isset($state['order_query']) && isset($grants['order.status'])) {
+            try {
+                $result['order'] = AdvisorTools::order(request(), $row, $grants, $state['order_query']);
+            } catch (Guard) {
+                $result['reason_codes'][] = 'TOOL_DENIED';
+            }
+        }
         $result['knowledge'] = AdvisorKnowledge::search($market, $row->flow, $locale, $state, $domains);
         $result['knowledge_version'] = $result['knowledge'] ? max(array_column($result['knowledge'], 'knowledge_version')) : null;
 
@@ -118,11 +135,11 @@ final class RegionalAdvisor
         $turn = $input['turn_ref'] ?? null;
         $ref = $input['session_ref'] ?? null;
         Shape::valid(! array_diff(array_keys($input), ['turn_ref', 'session_ref', 'version', 'locale', 'flow', 'utterance',
-            'answer', 'skipped', 'area_ref', 'model_consent']) && Shape::uuid($turn)
+            'answer', 'skipped', 'area_ref', 'model_consent', 'tool']) && Shape::uuid($turn)
             && ($ref === null ? ! isset($input['version']) : (Shape::uuid($ref) && is_int($input['version'] ?? null)))
             && is_string($flow) && isset(AdvisorQuestions::ORDER[$flow]) && in_array($locale, Shape::LOCALES, true)
             && is_array($input['skipped'] ?? []) && array_is_list($input['skipped'] ?? []) && count($input['skipped'] ?? []) <= 24
-            && is_string($input['utterance'] ?? '') && (trim($input['utterance'] ?? '') !== '' || isset($input['answer']) || ! empty($input['skipped'])));
+            && is_string($input['utterance'] ?? '') && (trim($input['utterance'] ?? '') !== '' || isset($input['answer']) || ! empty($input['skipped']) || isset($input['tool'])));
         Guard::check(($policy['flows'][$flow] ?? false) === true, 403, 'FEATURE_DISABLED');
         $user = PcIdentity::current($request, false, true);
         $scope = self::subject($request, $market, $user);
@@ -147,11 +164,24 @@ final class RegionalAdvisor
         $previous = $row ? self::state($row) : [];
         $history = $row ? json_decode(Crypt::decryptString($row->history), true, 12, JSON_THROW_ON_ERROR) : [];
         $state = AdvisorFacts::reduce($previous, $input, $area, $moved);
+        $grants = AdvisorTools::grants($market, $user ? 'customer' : 'guest', $flow);
+        if (isset($input['tool'])) {
+            Guard::check($row && $user && $area && ! $state['location_required'] && ! $moved && ! isset($input['model_consent']),
+                403, 'TOOL_DENIED');
+            AdvisorTools::order($request, $row, $grants, $input['tool']);
+            $state['order_query'] = $input['tool'];
+        }
+        $model = AdvisorModel::extract($request, $market, $scope, $grants, $input, $state);
+        if ($model['candidates']) {
+            $state = AdvisorFacts::reduce($previous, $input, $area, $moved, $model['candidates']);
+        }
+        $state['mode'] = $model['mode'];
+        $state['model_policy'] = $grants['model.extract'] ?? 0;
         $state['last_text'] = trim($input['utterance'] ?? '');
         $state['original'] = $previous['original'] ?? trim($input['utterance'] ?? '');
         $history[] = ['version' => $version, 'utterance' => trim($input['utterance'] ?? ''),
             'answered' => $input['answer']['field'] ?? null, 'at' => $now->toIso8601ZuluString()];
-        $values = ['locale' => $locale, 'area_id' => $area?->id, 'version' => $version,
+        $values = ['consent_rev' => $model['consent'], 'locale' => $locale, 'area_id' => $area?->id, 'version' => $version,
             'facts' => Crypt::encryptString(Shape::encode($state)), 'history' => Crypt::encryptString(Shape::encode(array_slice($history, -12))),
             'updated_at' => $now];
         if ($row) {
@@ -168,6 +198,7 @@ final class RegionalAdvisor
         DB::table('advisor_turn_keys')->where($where)->update(['session_ref' => $ref, 'version' => $version]);
         DB::table('advisor_decisions')->insert(['session_id' => $current->id, 'turn_ref' => $turn, 'session_version' => $version,
             'request_id' => $request->attributes->get('pc.request_id') ?: (string) Str::uuid(), 'created_at' => $now,
+            'tool_policy_rev' => $grants ? max($grants) : 0,
             'knowledge_rev' => $result['knowledge_version'], 'evidence_refs' => Shape::encode(array_column($result['knowledge'], 'release_ref')),
             'decision' => $result['stage'], 'reason_codes' => Shape::encode($result['reason_codes']),
             'duration_ms' => (int) ((hrtime(true) - $start) / 1000000)]);

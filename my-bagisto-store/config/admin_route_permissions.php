@@ -58,6 +58,9 @@ return [
         'admin.regional.advisor.publish' => ['POST', 'advisor/knowledge/publish', 'advisor.publish'],
         'admin.regional.advisor.withdraw' => ['POST', 'advisor/knowledge/{ref}/withdraw', 'advisor.withdraw'],
         'admin.regional.advisor.reindex' => ['POST', 'advisor/knowledge/{ref}/reindex', 'advisor.reindex'],
+        'admin.regional.advisor.tools' => ['GET', 'advisor/tools', 'advisor.policy'],
+        'admin.regional.advisor.tools.create' => ['POST', 'advisor/tools', 'advisor.policy'],
+        'admin.regional.advisor.tools.update' => ['PUT', 'advisor/tools/{ref}', 'advisor.policy'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 
