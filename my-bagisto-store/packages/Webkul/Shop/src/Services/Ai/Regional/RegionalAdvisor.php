@@ -111,6 +111,17 @@ final class RegionalAdvisor
         $result['knowledge'] = AdvisorKnowledge::search($market, $row->flow, $locale, $state, $domains);
         $result['knowledge_version'] = $result['knowledge'] ? max(array_column($result['knowledge'], 'knowledge_version')) : null;
 
+        $result['verification'] = app(AdvisorSupply::class)->lookup($market, $area, $row->flow, $state, $grants);
+        $result['reason_codes'] = $result['verification']['reason_codes'];
+        $card = $result['verification']['cards'][0] ?? null;
+        if ($card) {
+            $result['catalog_version'] = $card['catalog_version'];
+        }
+        if ($replayed && ($state['supply_rev'] ?? null) !== ($card['evidence_rev'] ?? null)) {
+            $result['invalidated'][] = 'candidateOptions';
+            $result['reason_codes'][] = 'RECONFIRM_REQUIRED';
+        }
+
         return $result;
     }
 
@@ -135,7 +146,7 @@ final class RegionalAdvisor
         $turn = $input['turn_ref'] ?? null;
         $ref = $input['session_ref'] ?? null;
         Shape::valid(! array_diff(array_keys($input), ['turn_ref', 'session_ref', 'version', 'locale', 'flow', 'utterance',
-            'answer', 'skipped', 'area_ref', 'model_consent', 'tool']) && Shape::uuid($turn)
+            'answer', 'skipped', 'area_ref', 'model_consent', 'tool', 'selection']) && Shape::uuid($turn)
             && ($ref === null ? ! isset($input['version']) : (Shape::uuid($ref) && is_int($input['version'] ?? null)))
             && is_string($flow) && isset(AdvisorQuestions::ORDER[$flow]) && in_array($locale, Shape::LOCALES, true)
             && is_array($input['skipped'] ?? []) && array_is_list($input['skipped'] ?? []) && count($input['skipped'] ?? []) <= 24
@@ -175,6 +186,7 @@ final class RegionalAdvisor
         if ($model['candidates']) {
             $state = AdvisorFacts::reduce($previous, $input, $area, $moved, $model['candidates']);
         }
+        $state['selection'] = AdvisorSupply::selection($input, $state, $previous, $moved);
         $state['mode'] = $model['mode'];
         $state['model_policy'] = $grants['model.extract'] ?? 0;
         $state['last_text'] = trim($input['utterance'] ?? '');
@@ -194,12 +206,15 @@ final class RegionalAdvisor
         }
         $current = self::session($market, $user, $scope, $ref);
         $result = self::view($market, $area, $current, $state, $locale, false);
-        DB::table('advisor_sessions')->where('id', $current->id)->update(['knowledge_rev' => $result['knowledge_version']]);
+        $state['supply_rev'] = $result['verification']['cards'][0]['evidence_rev'] ?? null;
+        DB::table('advisor_sessions')->where('id', $current->id)->update(['knowledge_rev' => $result['knowledge_version'],
+            'facts' => Crypt::encryptString(Shape::encode($state))]);
         DB::table('advisor_turn_keys')->where($where)->update(['session_ref' => $ref, 'version' => $version]);
         DB::table('advisor_decisions')->insert(['session_id' => $current->id, 'turn_ref' => $turn, 'session_version' => $version,
             'request_id' => $request->attributes->get('pc.request_id') ?: (string) Str::uuid(), 'created_at' => $now,
             'tool_policy_rev' => $grants ? max($grants) : 0,
-            'knowledge_rev' => $result['knowledge_version'], 'evidence_refs' => Shape::encode(array_column($result['knowledge'], 'release_ref')),
+            'knowledge_rev' => $result['knowledge_version'], 'evidence_refs' => Shape::encode(array_merge(
+                array_column($result['knowledge'], 'release_ref'), array_column($result['verification']['cards'], 'public_id'))),
             'decision' => $result['stage'], 'reason_codes' => Shape::encode($result['reason_codes']),
             'duration_ms' => (int) ((hrtime(true) - $start) / 1000000)]);
 

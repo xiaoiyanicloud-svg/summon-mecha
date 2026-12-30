@@ -188,6 +188,9 @@ final class AdvisorQuestions
         $facts = $state['confirmed'];
         $skipped = $state['skipped'];
         $order = self::ORDER[$flow];
+        if (empty($state['selection']) && in_array($flow, ['rent', 'buy'], true)) {
+            $order[] = 'model';
+        }
         if (($facts['ownership'] ?? null) === 'owned') {
             $order = array_merge(['model', 'firmware', 'sdkAccess', 'hardwareTest'], array_diff($order, ['ownership', 'quantity', 'budget']));
         }

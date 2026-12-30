@@ -205,6 +205,11 @@ final class AdvisorFacts
             unset($confirmed['firmware']);
             $invalid = [...$invalid, 'skillVerification', 'candidateOptions'];
         }
+        foreach (['firmware', 'taskGoal', 'serviceOnly', 'sdkAccess', 'hardwareTest'] as $key) {
+            if (isset($before[$key]) && ($confirmed[$key] ?? null) !== $before[$key]) {
+                $invalid = [...$invalid, 'skillVerification', 'candidateOptions', 'schedule'];
+            }
+        }
         foreach (['quantity', 'durationDays', 'rawDate'] as $key) {
             if (isset($before[$key]) && $before[$key] !== ($confirmed[$key] ?? null)) {
                 $invalid = [...$invalid, 'costEstimate', 'rateEstimate', 'schedule'];
