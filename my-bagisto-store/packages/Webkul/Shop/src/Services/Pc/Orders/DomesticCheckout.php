@@ -19,7 +19,9 @@ final class DomesticCheckout
     {
         $market = CustomerRecords::market($request);
         $customer = PcIdentity::current($request, true, true);
-        Guard::check($market->runtime_region === 'CN' && RegionalModules::installed('pc.orders'), 403, 'FEATURE_DISABLED');
+        Guard::check(($market->runtime_region === 'CN'
+            || ($market->runtime_region === 'INTL' && RegionalModules::installed('intl.orders')))
+            && RegionalModules::installed('pc.orders'), 403, 'FEATURE_DISABLED');
         Shape::valid(! array_diff(array_keys($input), ['preview_ref', 'terms_hash', 'confirmation', 'contact',
             'address_ref', 'invoice_preference']) && Shape::uuid($input['preview_ref'] ?? null)
             && is_string($input['terms_hash'] ?? null) && ($input['confirmation'] ?? null) === true
@@ -59,6 +61,10 @@ final class DomesticCheckout
         Guard::check(! DB::table('pc_order_contexts')->where(['market_id' => $market->id, 'customer_id' => $customer->id,
             'preview_digest' => $previewKey])->lockForUpdate()->first(), 409, 'PREVIEW_CONSUMED');
         Guard::check($choice['flow'] !== 'rent' || RentalAllocations::enabled($market), 403, 'SCHEDULE_DISABLED');
+        if ($market->runtime_region === 'INTL') {
+            return \Webkul\Shop\Services\Pc\International\InternationalOrder::create(
+                $market, $customer, $input, $preview, $submission, $previewKey);
+        }
         $selection = DomesticPricing::selection($market, $choice);
         Guard::check(RegionalModules::installed('pc.transfers') && SharedInventory::admitted($market->channel_id, array_keys($selection)),
             403, 'FEATURE_DISABLED');

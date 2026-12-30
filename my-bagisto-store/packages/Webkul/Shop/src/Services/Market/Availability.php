@@ -82,7 +82,7 @@ final class Availability
         if ($limit['ceiling'] === 'display') {
             return $this->result($base, 'INFO_ONLY', 'DISPLAY_ONLY');
         }
-        if (isset($plan['model_ref']) && $product['model'] !== $plan['model_ref']) {
+        if ($flow !== 'parts' && isset($plan['model_ref']) && $product['model'] !== $plan['model_ref']) {
             return $this->result($base, 'UNAVAILABLE', 'MODEL_MISMATCH');
         }
         $offers = $query->where(['c.area_id' => $area->id, 'o.service_mode' => $plan['mode']])->orderBy('o.id')
@@ -193,6 +193,16 @@ final class Availability
             }
 
             return $this->result($state, $quote ? 'QUOTE' : 'INQUIRY', 'PRICE_REVIEW');
+        }
+        if ($market->runtime_region === 'INTL') {
+            $contract = \Webkul\Shop\Services\Pc\International\MarketContract::policy($market, $flow);
+            $methods = $contract && $contract['seller_ref'] === $state['offer']->seller_key
+                ? \Webkul\Shop\Services\Pc\International\MarketContract::methods($market, $contract, $policy['methods']) : [];
+            if (! $methods || ($method !== '' && ! isset($methods[$method]))) {
+                return $this->result($state, $quote ? 'QUOTE' : 'INQUIRY', 'SALES_REVIEW');
+            }
+            $policy['methods'] = array_intersect_key($policy['methods'], $methods);
+            $policy['contract_revision'] = Shape::digest([$contract, $methods]);
         }
         $state['policy'] = $policy;
 

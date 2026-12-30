@@ -72,13 +72,21 @@ final class CustomerOrders
                 }
             }
             $destination = DB::table('addresses')->where(['order_id' => $row->id, 'address_type' => 'order_shipping'])->first();
+            if (! $destination && $local) {
+                // 旧 TOB 可能将同一收货地址同时写成两份账单地址。只有两份内容相同才展示。
+                $locations = DB::table('addresses')->where(['order_id' => $row->id, 'address_type' => 'order_billing'])
+                    ->limit(3)->get(['country', 'city', 'phone', 'address', 'state', 'postcode']);
+                if ($locations->count() === 2 && (array) $locations[0] === (array) $locations[1]) {
+                    $destination = $locations[0];
+                }
+            }
             $out['delivery'] = $destination ? ['country' => $destination->country, 'city' => $destination->city,
                 'phone' => CustomerRecords::masked((object) ['email' => null, 'phone' => $destination->phone])['phone']] : null;
         }
 
         $out = Orders\OrderLedger::decorate($market, $row, $out);
 
-        return $detail ? Orders\DomesticAfterSales::details($market, $row, $out) : $out;
+        return $detail && $local ? Orders\DomesticAfterSales::details($market, $row, $out) : $out;
     }
 
     public static function dates(Builder $query, array $input): void

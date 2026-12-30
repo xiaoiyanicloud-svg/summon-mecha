@@ -70,6 +70,9 @@ final class OrderLedger
         $view['source'] = $row->source;
         $view['flow'] = $row->flow;
         $view['totals'] += json_decode($row->totals, true, 12, JSON_THROW_ON_ERROR);
+        if ($market->runtime_region === 'INTL' && $row->source === 'pc.intl') {
+            $view = \Webkul\Shop\Services\Pc\International\MarketContract::decorate($market, $order, $row, $view);
+        }
         if (isset($view['lines'])) {
             if ($row->flow === 'rent') {
                 $view['rental_units'] = RentalAllocations::publicUnits($row);
@@ -85,7 +88,9 @@ final class OrderLedger
                     $view['allowed_actions'][] = 'cancel';
                 }
             }
-            $view = DomesticPayment::decorate($market, $order, $row, $view);
+            if ($market->runtime_region === 'CN') {
+                $view = DomesticPayment::decorate($market, $order, $row, $view);
+            }
             $snapshots = DB::table('pc_order_line_snapshots')->where('context_id', $row->id)->get();
             $lookup = [];
             foreach ($snapshots as $saved) {

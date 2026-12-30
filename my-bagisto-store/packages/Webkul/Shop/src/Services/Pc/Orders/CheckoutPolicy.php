@@ -10,6 +10,9 @@ final class CheckoutPolicy
 {
     public static function read(object $market, string $flow, bool $new = false): ?array
     {
+        if (app(\Webkul\Shop\Services\Region\RegionRuntime::class)->region === 'INTL') {
+            return \Webkul\Shop\Services\Pc\International\MarketContract::policy($market, $flow, $new);
+        }
         $settings = json_decode((string) getenv('PC_CHECKOUT_POLICY', true), true, 12);
         $p = $settings[$market->code][$flow] ?? null;
         if (! is_array($p) || ($p['region'] ?? '') !== 'CN' || app(\Webkul\Shop\Services\Region\RegionRuntime::class)->region !== 'CN'

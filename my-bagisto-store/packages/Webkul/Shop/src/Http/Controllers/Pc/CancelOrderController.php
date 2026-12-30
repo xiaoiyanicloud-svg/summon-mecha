@@ -30,6 +30,9 @@ final class CancelOrderController
             Shape::fields($input, ['version', 'reason']);
             Shape::valid(is_string($input['version']) && is_string($input['reason']) && trim($input['reason']) !== ''
                 && mb_strlen($input['reason']) <= 500);
+            if ($market->runtime_region === 'INTL' && RegionalModules::installed('intl.funds')) {
+                return \Webkul\Shop\Services\Pc\International\InternationalOrder::cancel($request, $market, $customer, $ref, $input);
+            }
             Guard::check($market->runtime_region === 'CN' && RegionalModules::installed('pc.cancellations'), 403, 'FEATURE_DISABLED');
             $order = CustomerRecords::locate(CustomerRecords::owned($market, $customer->id, 'orders'), $market, 'orders', $ref, true);
             $context = OrderLedger::find($market, $order, true);

@@ -290,6 +290,18 @@ final class RegionalModules
                     'max_minor', 'evidence_refs', 'created_at'],
             ],
         ],
+        'intl.orders' => [
+            '2026_12_30_000038_create_intl_orders', ['market.prices', 'pc.rentals', 'pc.cancellations'], [
+                'market_payment_accounts' => ['account_ref', 'market_id', 'provider', 'merchant_digest',
+                    'credentials_ref', 'currencies', 'methods', 'beneficiary', 'legal_ref', 'approval_ref', 'state',
+                    'accept_new', 'accept_callbacks', 'valid_until', 'version', 'recorded_by', 'reviewed_by',
+                    'created_at', 'updated_at'],
+                'pc_market_contracts' => ['ref', 'context_id', 'market_id', 'template_ref', 'template_rev',
+                    'seller_ref', 'payee_ref', 'price_versions', 'terms', 'methods', 'digest', 'accepted_at'],
+                'pc_market_holds' => ['context_id', 'order_item_id', 'product_id', 'inventory_source_id', 'partner_id',
+                    'capability_id', 'quantity', 'status', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
@@ -297,7 +309,7 @@ final class RegionalModules
         $available = [];
         foreach ($names as $name) {
             Deployment::require(isset(self::PLAN[$name]));
-            if ($name === 'market.prices') {
+            if ($name === 'market.prices' || str_starts_with($name, 'intl.')) {
                 Deployment::require(app(RegionRuntime::class)->region === 'INTL');
             }
             if (str_starts_with($name, 'market.partners.')) {

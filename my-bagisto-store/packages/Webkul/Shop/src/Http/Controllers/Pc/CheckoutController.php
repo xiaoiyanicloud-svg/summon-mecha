@@ -20,7 +20,9 @@ final class CheckoutController
         return $this->respond($request, static function (string $code, array $input) use ($request) {
             $market = CustomerRecords::market($request);
             $customer = PcIdentity::current($request, false);
-            $result = DomesticPricing::calculate($market, $customer, $input);
+            $result = $market->runtime_region === 'INTL'
+                ? \Webkul\Shop\Services\Pc\International\InternationalPricing::calculate($market, $customer, $input)
+                : DomesticPricing::calculate($market, $customer, $input);
 
             return PreviewBook::issue($request, $customer, $input, $result);
         });
