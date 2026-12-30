@@ -5,9 +5,9 @@
 <a id="board"></a>
 ## 1. 当前状态
 
-**工程进度 · 2026-12-30（UTC+8）**　已验收 29 / 83 张工程任务，4 / 12 个阶段。另有 18 张已开发待验收，剩余 36 张待开发。负责人于 2026-12-30 明确要求先完成开发，全部开发完成后停工，须等负责人确认方能启动验收。原先已做的技术自测与本次待验范围分开计数。保留隔离边界和本地分支提交，禁止真实业务、推送、合并、生产迁移或上线。
+**工程进度 · 2026-12-30（UTC+8）**　已验收 29 / 83 张工程任务，4 / 12 个阶段。另有 19 张已开发待验收，剩余 35 张待开发。负责人于 2026-12-30 明确要求先完成开发，全部开发完成后停工，须等负责人确认方能启动验收。原先已做的技术自测与本次待验范围分开计数。保留隔离边界和本地分支提交，禁止真实业务、推送、合并、生产迁移或上线。
 
-**当前指针**　[P07-A.1](./05-ENGINEERING-TASKS.md#p07-a-1)。对照 W/server/advisor/facts.js、state.js、planner.js、questions.js、index.js、extract-local.js，在 S/Services/Ai 增统一状态及提问服务。 最近开发记录见 [P06-C.2](./evidence/P06-C.2.md)。
+**当前指针**　[P07-A.2](./05-ENGINEERING-TASKS.md#p07-a-2)。W/assets/js/main.js、server/advisor/index.js、server/recommend.js 适配 V10，事件与回执分开。 最近开发记录见 [P07-A.1](./evidence/P07-A.1.md)。
 
 | 阶段 | 状态 | 验收卡数 | 首卡或下张待办 | 责任人/复核人 | 最近回执与阻塞 |
 | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@
 | [P04](./05-ENGINEERING-TASKS.md#p04) 区域上架、伙伴、定价、库存与可交付判断 | 待验收 | 3 / 7 | [P05-A.1](./05-ENGINEERING-TASKS.md#p05-a-1) | Codex / 待验收 | [P04-C.2](./evidence/P04-C.2.md) |
 | [P05](./05-ENGINEERING-TASKS.md#p05) 官网产品中心与六类 PC 页面 | 待验收 | 0 / 7 | [P06-A.1](./05-ENGINEERING-TASKS.md#p06-a-1) | Codex / 待验收 | [P05-C.3](./evidence/P05-C.3.md) |
 | [P06](./05-ENGINEERING-TASKS.md#p06) 区域账号、官网询盘、合作申请与跟进 | 待验收 | 0 / 7 | [P07-A.1](./05-ENGINEERING-TASKS.md#p07-a-1) | Codex / 待验收 | [P06-C.2](./evidence/P06-C.2.md) |
-| [P07](./05-ENGINEERING-TASKS.md#p07) 国内与国际小召 | 未启动 | 0 / 6 | [P07-A.1](./05-ENGINEERING-TASKS.md#p07-a-1) | — | — |
+| [P07](./05-ENGINEERING-TASKS.md#p07) 国内与国际小召 | 进行中 | 0 / 6 | [P07-A.2](./05-ENGINEERING-TASKS.md#p07-a-2) | Codex / 待验收 | [P07-A.1](./evidence/P07-A.1.md) |
 | [P08](./05-ENGINEERING-TASKS.md#p08) 国内 PC 交易与旧端兼容 | 未启动 | 0 / 7 | [P08-A.1](./05-ENGINEERING-TASKS.md#p08-a-1) | — | — |
 | [P09](./05-ENGINEERING-TASKS.md#p09) 国际订单、支付、退款与合作交付 | 未启动 | 0 / 8 | [P09-A.1](./05-ENGINEERING-TASKS.md#p09-a-1) | — | — |
 | [P10](./05-ENGINEERING-TASKS.md#p10) 正式报价、技能升级、现场部署与运维 | 未启动 | 0 / 8 | [P10-A.1](./05-ENGINEERING-TASKS.md#p10-a-1) | — | — |
@@ -51,7 +51,7 @@
 | P06-A | [P06-A.1](./05-ENGINEERING-TASKS.md#p06-a-1) PC 身份 → [P06-A.2](./05-ENGINEERING-TASKS.md#p06-a-2) 客户中心与国际客户查询 | — | 1、2 待验收 Codex | [P06-A.1](./evidence/P06-A.1.md)、[P06-A.2](./evidence/P06-A.2.md) |
 | P06-B | [P06-B.1](./05-ENGINEERING-TASKS.md#p06-b-1) 询盘受理与去重 → [P06-B.2](./05-ENGINEERING-TASKS.md#p06-b-2) 原表单与回执 → [P06-B.3](./05-ENGINEERING-TASKS.md#p06-b-3) 运营跟进 | — | 1、2、3 待验收 Codex | [P06-B.1](./evidence/P06-B.1.md)、[P06-B.2](./evidence/P06-B.2.md)、[P06-B.3](./evidence/P06-B.3.md) |
 | P06-C | [P06-C.1](./05-ENGINEERING-TASKS.md#p06-c-1) 认领与正式需求 → [P06-C.2](./05-ENGINEERING-TASKS.md#p06-c-2) 合作申请分流 | — | 1、2 待验收 Codex | [P06-C.1](./evidence/P06-C.1.md)、[P06-C.2](./evidence/P06-C.2.md) |
-| P07-A | [P07-A.1](./05-ENGINEERING-TASKS.md#p07-a-1) 事实与轮次对照 → [P07-A.2](./05-ENGINEERING-TASKS.md#p07-a-2) 接口兼容与草稿 | — | — | — |
+| P07-A | [P07-A.1](./05-ENGINEERING-TASKS.md#p07-a-1) 事实与轮次对照 → [P07-A.2](./05-ENGINEERING-TASKS.md#p07-a-2) 接口兼容与草稿 | — | 1 待验收 Codex | [P07-A.1](./evidence/P07-A.1.md) |
 | P07-B | [P07-B.1](./05-ENGINEERING-TASKS.md#p07-b-1) 知识与索引 → [P07-B.2](./05-ENGINEERING-TASKS.md#p07-b-2) 模型与工具限制 | — | — | — |
 | P07-C | [P07-C.1](./05-ENGINEERING-TASKS.md#p07-c-1) 当地供应证据 → [P07-C.2](./05-ENGINEERING-TASKS.md#p07-c-2) 询盘交接 | — | — | — |
 | P08-A | [P08-A.1](./05-ENGINEERING-TASKS.md#p08-a-1) 只读预览 → [P08-A.2](./05-ENGINEERING-TASKS.md#p08-a-2) 历史单双向读取 | — | — | — |
@@ -81,7 +81,7 @@
 
 | 维度 | 可复核进度 | 范围 |
 | --- | --- | --- |
-| 工程代码 | P01–P11 工程卡已验收 22 / 76，另有 18 张待验收 | P00 基线与隔离 7 / 7。卡数包含测试工具和演练准备，开发完成不计为已验收 |
+| 工程代码 | P01–P11 工程卡已验收 22 / 76，另有 19 张待验收 | P00 基线与隔离 7 / 7。卡数包含测试工具和演练准备，开发完成不计为已验收 |
 | 隔离环境 | 通过 19 / 90，失败 0，阻塞 2，未执行 69，不适用 0 | 按 90 项总验收清单统计，含需要真实条件的项目。参见逐卡回执的子项结果 |
 | 手机兼容 | T02 通过 0 / 7，失败 0，阻塞 2，未执行 5，不适用 0 | [H5、旧接口及已知差异](./evidence/P00-B.1.md)。App 和微信需分别真机确认 |
 | 国内后台 | T03 通过 3 / 5，失败 0，阻塞 0，未执行 2，不适用 0 | [普通与 all 浏览器基线](./evidence/P00-B.2.md)。独立统计原后台与新增切区 |

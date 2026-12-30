@@ -214,6 +214,18 @@ final class RegionalModules
                     'reviewer_ref', 'reviewed_at', 'version', 'created_at', 'updated_at'],
             ],
         ],
+        'pc.advisor' => [
+            '2026_12_30_000028_create_pc_advisor', ['pc.identity'], [
+                'advisor_sessions' => ['ref', 'market_id', 'area_id', 'customer_id', 'subject_hash', 'locale', 'flow',
+                    'facts', 'history', 'consent_rev', 'knowledge_rev', 'version', 'expires_at', 'ended_at',
+                    'created_at', 'updated_at'],
+                'advisor_decisions' => ['session_id', 'turn_ref', 'session_version', 'knowledge_rev',
+                    'tool_policy_rev', 'evidence_refs', 'decision', 'reason_codes', 'request_id', 'duration_ms',
+                    'created_at'],
+                'advisor_turn_keys' => ['scope_hash', 'turn_ref', 'intent_hash', 'session_ref', 'version',
+                    'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

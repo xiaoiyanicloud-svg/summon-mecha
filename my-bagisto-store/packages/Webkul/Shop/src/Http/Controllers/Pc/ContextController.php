@@ -44,6 +44,7 @@ final class ContextController
             'features' => $area ? $this->directory->features($market, $area) : [],
             'session_state' => PcIdentity::current($request, false) ? 'authenticated' : 'guest',
             'subject_ref' => PcIdentity::fingerprint('browser.'.PcIdentity::subject($request)),
+            'advisor' => \Webkul\Shop\Services\Ai\Regional\RegionalAdvisor::capabilities($market),
             'account' => PcIdentity::capabilities($market),
             'inquiries' => \Webkul\Shop\Services\Inquiries\InquiryDesk::options($market),
             'attachments' => \Webkul\Shop\Services\Pc\PrivateProof::policy($market),
