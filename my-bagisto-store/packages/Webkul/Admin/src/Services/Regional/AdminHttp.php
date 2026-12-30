@@ -59,6 +59,12 @@ final class AdminHttp
         'GET regional/v1/partner-applications' => 'cooperations.index',
         'GET regional/v1/partner-applications/{ref}' => 'cooperations.show',
         'POST regional/v1/partner-applications/{ref}/review' => 'cooperations.review',
+        'GET regional/v1/advisor/knowledge' => 'advisor.knowledge',
+        'GET regional/v1/advisor/knowledge/{ref}' => 'advisor.knowledge.show',
+        'POST regional/v1/advisor/knowledge/drafts' => 'advisor.draft',
+        'POST regional/v1/advisor/knowledge/publish' => 'advisor.publish',
+        'POST regional/v1/advisor/knowledge/{ref}/withdraw' => 'advisor.withdraw',
+        'POST regional/v1/advisor/knowledge/{ref}/reindex' => 'advisor.reindex',
         'GET regional/v1/audits' => 'audits',
     ];
 

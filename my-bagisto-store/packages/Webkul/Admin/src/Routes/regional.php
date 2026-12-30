@@ -12,6 +12,7 @@ use Webkul\Admin\Http\Controllers\Regional\ResourceController;
 use Webkul\Admin\Http\Controllers\Regional\CustomerController;
 use Webkul\Admin\Http\Controllers\Regional\InquiryController;
 use Webkul\Admin\Http\Controllers\Regional\PartnerApplicationController;
+use Webkul\Admin\Http\Controllers\Regional\AdvisorKnowledgeController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -46,6 +47,12 @@ Route::post('inquiries/{ref}/followups', [InquiryController::class, 'follow'])->
 Route::get('partner-applications', [PartnerApplicationController::class, 'read'])->name('cooperations.index');
 Route::get('partner-applications/{ref}', [PartnerApplicationController::class, 'read'])->whereUuid('ref')->name('cooperations.show');
 Route::post('partner-applications/{ref}/review', [PartnerApplicationController::class, 'review'])->whereUuid('ref')->name('cooperations.review');
+Route::get('advisor/knowledge', [AdvisorKnowledgeController::class, 'read'])->name('advisor.knowledge');
+Route::get('advisor/knowledge/{ref}', [AdvisorKnowledgeController::class, 'read'])->whereUuid('ref')->name('advisor.knowledge.show');
+Route::post('advisor/knowledge/drafts', [AdvisorKnowledgeController::class, 'draft'])->name('advisor.draft');
+Route::post('advisor/knowledge/publish', [AdvisorKnowledgeController::class, 'publish'])->name('advisor.publish');
+Route::post('advisor/knowledge/{ref}/withdraw', [AdvisorKnowledgeController::class, 'withdraw'])->whereUuid('ref')->name('advisor.withdraw');
+Route::post('advisor/knowledge/{ref}/reindex', [AdvisorKnowledgeController::class, 'reindex'])->whereUuid('ref')->name('advisor.reindex');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

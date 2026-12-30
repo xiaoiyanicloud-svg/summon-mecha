@@ -52,6 +52,12 @@ return [
         'admin.regional.cooperations.index' => ['GET', 'partner-applications', 'partner.read'],
         'admin.regional.cooperations.show' => ['GET', 'partner-applications/{ref}', 'partner.read'],
         'admin.regional.cooperations.review' => ['POST', 'partner-applications/{ref}/review', 'partner.review'],
+        'admin.regional.advisor.knowledge' => ['GET', 'advisor/knowledge', 'advisor.read'],
+        'admin.regional.advisor.knowledge.show' => ['GET', 'advisor/knowledge/{ref}', 'advisor.read'],
+        'admin.regional.advisor.draft' => ['POST', 'advisor/knowledge/drafts', 'advisor.draft'],
+        'admin.regional.advisor.publish' => ['POST', 'advisor/knowledge/publish', 'advisor.publish'],
+        'admin.regional.advisor.withdraw' => ['POST', 'advisor/knowledge/{ref}/withdraw', 'advisor.withdraw'],
+        'admin.regional.advisor.reindex' => ['POST', 'advisor/knowledge/{ref}/reindex', 'advisor.reindex'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

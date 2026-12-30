@@ -89,6 +89,11 @@ final class RegionalAdvisor
             'verification' => ['status' => 'unverified', 'cards' => []], 'reason_codes' => $reasons,
             'catalog_version' => null, 'knowledge_version' => null] + $questions;
 
+        $policy = self::policy($market);
+        $domains = array_filter(AdvisorKnowledge::DOMAINS, static fn ($k) => ($policy['knowledge'][$k] ?? false) === true);
+        $result['knowledge'] = AdvisorKnowledge::search($market, $row->flow, $locale, $state, $domains);
+        $result['knowledge_version'] = $result['knowledge'] ? max(array_column($result['knowledge'], 'knowledge_version')) : null;
+
         return $result;
     }
 
@@ -142,6 +147,7 @@ final class RegionalAdvisor
         $previous = $row ? self::state($row) : [];
         $history = $row ? json_decode(Crypt::decryptString($row->history), true, 12, JSON_THROW_ON_ERROR) : [];
         $state = AdvisorFacts::reduce($previous, $input, $area, $moved);
+        $state['last_text'] = trim($input['utterance'] ?? '');
         $state['original'] = $previous['original'] ?? trim($input['utterance'] ?? '');
         $history[] = ['version' => $version, 'utterance' => trim($input['utterance'] ?? ''),
             'answered' => $input['answer']['field'] ?? null, 'at' => $now->toIso8601ZuluString()];
@@ -158,10 +164,12 @@ final class RegionalAdvisor
         }
         $current = self::session($market, $user, $scope, $ref);
         $result = self::view($market, $area, $current, $state, $locale, false);
+        DB::table('advisor_sessions')->where('id', $current->id)->update(['knowledge_rev' => $result['knowledge_version']]);
         DB::table('advisor_turn_keys')->where($where)->update(['session_ref' => $ref, 'version' => $version]);
         DB::table('advisor_decisions')->insert(['session_id' => $current->id, 'turn_ref' => $turn, 'session_version' => $version,
             'request_id' => $request->attributes->get('pc.request_id') ?: (string) Str::uuid(), 'created_at' => $now,
-            'evidence_refs' => '[]', 'decision' => $result['stage'], 'reason_codes' => Shape::encode($result['reason_codes']),
+            'knowledge_rev' => $result['knowledge_version'], 'evidence_refs' => Shape::encode(array_column($result['knowledge'], 'release_ref')),
+            'decision' => $result['stage'], 'reason_codes' => Shape::encode($result['reason_codes']),
             'duration_ms' => (int) ((hrtime(true) - $start) / 1000000)]);
 
         return $result;

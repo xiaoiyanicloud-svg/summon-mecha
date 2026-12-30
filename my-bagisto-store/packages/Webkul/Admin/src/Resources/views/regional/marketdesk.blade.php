@@ -115,6 +115,16 @@
                         const body = data(form);
                         if (row && !def.unversioned) body.version = row.version;
                         if (def.payload) Object.assign(body, def.payload);
+                        for (const [target, source] of Object.entries(def.copy || {})) body[target] = row[source];
+                        for (const field of def.fields) {
+                            if (!field.parse || !body[field.name]) continue;
+                            try {
+                                const raw = body[field.name];
+                                if (field.parse === 'json') body[field.name] = JSON.parse(raw);
+                                else if (field.parse === 'list') body[field.name] = raw.split(',').map(s => s.trim()).filter(Boolean);
+                                else if (field.parse === 'boolean') body[field.name] = raw === 'true';
+                            } catch { info.textContent = text('invalid'); return; }
+                        }
                         const path = (row && !def.fixed ? '/' + encodeURIComponent(row.ref) : '') + (def.suffix || '');
                         if (def.confirm && !window.confirm(text(def.title) + ' · ' + market + ' · ' + (row?.ref || ''))) return;
                         key ||= crypto.randomUUID();

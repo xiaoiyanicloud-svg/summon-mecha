@@ -39,6 +39,12 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.cooperations.index' => 'partner.read',
         'admin.regional.cooperations.show' => 'partner.read',
         'admin.regional.cooperations.review' => 'partner.review',
+        'admin.regional.advisor.knowledge' => 'advisor.read',
+        'admin.regional.advisor.knowledge.show' => 'advisor.read',
+        'admin.regional.advisor.draft' => 'advisor.draft',
+        'admin.regional.advisor.publish' => 'advisor.publish',
+        'admin.regional.advisor.withdraw' => 'advisor.withdraw',
+        'admin.regional.advisor.reindex' => 'advisor.reindex',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

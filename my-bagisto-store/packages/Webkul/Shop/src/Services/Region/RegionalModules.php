@@ -232,6 +232,15 @@ final class RegionalModules
                     'intent_hash', 'occurred_at', 'received_at'],
             ],
         ],
+        'advisor.knowledge' => [
+            '2026_12_30_000030_create_advisor_knowledge', ['pc.advisor', 'admin.transfers'], [
+                'advisor_knowledge_releases' => ['ref', 'market_id', 'domain', 'version', 'digest', 'content',
+                    'index_ref', 'evidence', 'valid_from', 'valid_to', 'status', 'author_id', 'approved_by',
+                    'published_at', 'withdrawn_at', 'withdrawal_reason', 'created_at', 'updated_at'],
+                'advisor_knowledge_terms' => ['market_id', 'release_id', 'item_ref', 'term_hash', 'active',
+                    'indexed_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
