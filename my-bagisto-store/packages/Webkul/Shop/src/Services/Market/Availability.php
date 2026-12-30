@@ -183,7 +183,17 @@ final class Availability
         if ($flow === 'parts' && ($policy['compatible_models'][$state['offer']->sku_ref] ?? '') !== ($plan['model_ref'] ?? null)) {
             return $this->result($state, 'INQUIRY', 'COMPATIBILITY_REQUIRED', ['model_ref']);
         }
-        $state['totals'] = PricingTerms::totals($price, $units, $days);
+        try {
+            $state['totals'] = $market->runtime_region === 'INTL'
+                ? \Webkul\Shop\Services\Pc\International\LocalMoney::line($market, $price, $units, $days)
+                : PricingTerms::totals($price, $units, $days);
+        } catch (Guard $e) {
+            if ($market->runtime_region !== 'INTL') {
+                throw $e;
+            }
+
+            return $this->result($state, $quote ? 'QUOTE' : 'INQUIRY', 'PRICE_REVIEW');
+        }
         $state['policy'] = $policy;
 
         return $this->result($state, 'CHECKOUT', 'SUPPLY_VERIFIED');

@@ -203,6 +203,10 @@ final class PriceBook
                 Guard::check($expected === $actual, 409, 'VERSION_CONFLICT');
             }
 
+            if ($doc['price']['kind'] === 'transaction') {
+                \Webkul\Shop\Services\Pc\International\LocalMoney::line($market, $doc['price'], $quantity, $days);
+            }
+
             return $doc['price'];
         } catch (Guard|\JsonException) {
             return $fallback;
