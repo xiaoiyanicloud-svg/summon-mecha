@@ -209,7 +209,13 @@ return [
     'runtime_min' => 'Runtime (min)',
     'speed_mm_s' => 'Speed (mm/s)',
     'degrees_of_freedom' => 'Degrees of freedom',
+    'mapping' => 'Local product link',
+    'state_quarantined' => 'Quarantined',
+    'NOT_VISIBLE' => 'Record unavailable',
     'actions' => [
+        'catalog.local.submit' => 'Submit a product link',
+        'catalog.local.approve' => 'Review a product link',
+        'catalog.local.read' => 'View product links',
         'catalog.master.read' => 'View technical records',
         'catalog.master.stage' => 'Submit proposal',
         'catalog.master.freeze' => 'Freeze proposal',

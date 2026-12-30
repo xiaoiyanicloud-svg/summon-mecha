@@ -30,6 +30,9 @@ final class MasterDirectory
 
     public static function listing(AdminAccess $actor, Request $request, ?string $ref = null): array
     {
+        if (in_array($request->query->all()['source'] ?? null, ['linked', 'local_only'], true)) {
+            return LocalCatalog::listing($actor, $request, $ref);
+        }
         $market = self::authorize($actor, $request);
         $params = $request->query->all();
         $limit = $params['limit'] ?? '24';

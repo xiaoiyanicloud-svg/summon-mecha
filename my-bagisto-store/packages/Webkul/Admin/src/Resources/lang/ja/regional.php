@@ -209,7 +209,13 @@ return [
     'runtime_min' => '稼働時間 (min)',
     'speed_mm_s' => '速度 (mm/s)',
     'degrees_of_freedom' => '自由度',
+    'mapping' => '現地商品の関連付け',
+    'state_quarantined' => '隔離中',
+    'NOT_VISIBLE' => '記録は表示できません',
     'actions' => [
+        'catalog.local.submit' => '商品の関連付けを申請',
+        'catalog.local.approve' => '商品の関連付けを審査',
+        'catalog.local.read' => '商品の関連付けを表示',
         'catalog.master.read' => '技術マスターの参照',
         'catalog.master.stage' => '申請の提出',
         'catalog.master.freeze' => '申請の凍結',

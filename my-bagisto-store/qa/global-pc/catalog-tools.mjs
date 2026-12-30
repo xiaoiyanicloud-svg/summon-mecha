@@ -15,7 +15,7 @@ export const desk = { publisher_region:'CN', review:true, market:'test-cn' }
 export const actors = () => ({ ...identity(), approver:randomUUID() })
 export const observe = (t, step = 'registry', input = {}) => php(t, 'schema', 'catalog-observe.php', [step], input).values
 
-export function publisher(t, password, users, release = false) {
+export function publisher(t, password, users, release = false, mapping = false) {
   const staff = provision(t, password, users)
   const {pin} = registration(t)
   const modules = ['catalog.versions','catalog.records']
@@ -30,6 +30,7 @@ export function publisher(t, password, users, release = false) {
   for (const name of ['localuser','approver']) {
     const actions = ['regional.enter','market.read','catalog.master.read']
     if (name === 'localuser') actions.push('catalog.master.stage','catalog.master.freeze')
+    if (mapping) actions.push('catalog.local.submit','catalog.local.approve','catalog.local.read')
     if (release) actions.push('catalog.master.publish','catalog.master.withdraw')
     const command = enroll(t,staff.users,users,name,actions)
     if (name === 'approver') command.approved_by = staff.users.supervisor
@@ -48,7 +49,12 @@ export function intake(t, payload, expected = null, options = {}) {
     PC_CATALOG_INTAKE:String(payload.mode==='stage'), PC_CATALOG_FREEZE:String(payload.mode==='freeze'),
     ...options
   })
-  const proc = spawnSync('php',[...run.args,path.join(here,'catalog-draft.php')], { ...run.options,input,timeout:45000 })
+  const mapping = ['submit','approve'].includes(payload.mode)
+  if (mapping) Object.assign(run.options.env, {
+    PC_CATALOG_LOCAL_DESK:JSON.stringify({ region:t.region.toUpperCase(), market:local(t), issuer:'qa-staff',environment:'testing' }),
+    PC_CATALOG_IMPORT:'true',...options
+  })
+  const proc = spawnSync('php',[...run.args,path.join(here,mapping?'catalog-map.php':'catalog-draft.php')], { ...run.options,input,timeout:45000 })
   let v
   try { v=JSON.parse(proc.stdout) } catch { throw new Error('INTAKE_FORMAT '+proc.status) }
   if (expected) {

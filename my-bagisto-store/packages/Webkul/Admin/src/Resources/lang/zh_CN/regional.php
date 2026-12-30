@@ -209,7 +209,13 @@ return [
     'runtime_min' => '续航 (min)',
     'speed_mm_s' => '速度 (mm/s)',
     'degrees_of_freedom' => '自由度',
+    'mapping' => '本地商品映射',
+    'state_quarantined' => '已隔离',
+    'NOT_VISIBLE' => '记录不可见',
     'actions' => [
+        'catalog.local.submit' => '提交商品映射',
+        'catalog.local.approve' => '审核商品映射',
+        'catalog.local.read' => '查阅商品映射',
         'catalog.master.read' => '查看技术主档',
         'catalog.master.stage' => '提交提案',
         'catalog.master.freeze' => '冻结提案',

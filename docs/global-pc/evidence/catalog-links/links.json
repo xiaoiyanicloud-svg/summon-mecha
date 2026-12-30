@@ -1,0 +1,552 @@
+{
+  "refusal": {
+    "wrongRegion": "ACTION_DENIED",
+    "noAuth": "ACTION_DENIED",
+    "importOff": "ACTION_DENIED",
+    "self": "ACTION_DENIED",
+    "changed": "IDEMPOTENCY_CONFLICT",
+    "wrongDigest": "VERSION_CONFLICT",
+    "stopped": "ACTION_DENIED"
+  },
+  "quarantine": {
+    "missing": "VALIDATION_FAILED",
+    "zone": "ACTION_DENIED",
+    "hash": "VERSION_CONFLICT",
+    "unsorted": "VERSION_CONFLICT",
+    "translation": "VALIDATION_FAILED",
+    "channel": "NOT_VISIBLE",
+    "category": "NOT_VISIBLE",
+    "brand": "STATE_CONFLICT",
+    "replacement": "STATE_CONFLICT",
+    "overwrite": "STATE_CONFLICT",
+    "withdrawn": "STATE_CONFLICT"
+  },
+  "regions": {
+    "cn": {
+      "before": {
+        "brand": 1,
+        "category": 1,
+        "local": [
+          {
+            "sku": "QA-LINK-501",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-502",
+            "status": 0,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-503",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-504",
+            "status": 0,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-505",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-506",
+            "status": 0,
+            "price": "119.0000",
+            "locales": 2
+          },
+          {
+            "sku": "QA-LINK-507",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          }
+        ],
+        "edges": [
+          {
+            "sku": "QA-LINK-501",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-502",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-503",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-504",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-505",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-506",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-507",
+            "channel_id": null,
+            "category_id": 1,
+            "brand_option": 10
+          }
+        ],
+        "links": [],
+        "reviews": [],
+        "sent": 0,
+        "releases": 5
+      },
+      "after": {
+        "local": [
+          {
+            "sku": "QA-LINK-501",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-502",
+            "status": 0,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-503",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-504",
+            "status": 0,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-505",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-506",
+            "status": 0,
+            "price": "119.0000",
+            "locales": 2
+          },
+          {
+            "sku": "QA-LINK-507",
+            "status": 1,
+            "price": "119.0000",
+            "locales": 3
+          }
+        ],
+        "edges": [
+          {
+            "sku": "QA-LINK-501",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-502",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-503",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-504",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-505",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-506",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-507",
+            "channel_id": null,
+            "category_id": 1,
+            "brand_option": 10
+          }
+        ],
+        "links": [
+          {
+            "local_id": 501,
+            "origin": "linked",
+            "public_ref": "95566364-591b-417e-aa7c-fdb212c695c7",
+            "master_uuid": "1eacd94d-4498-4463-b08b-ab16a60d5898",
+            "source_sku_id": "site-501",
+            "accepted_version": 1,
+            "withdrawn_version": null,
+            "state": "unlisted",
+            "row_version": 1
+          }
+        ],
+        "reviews": {
+          "approved": 1
+        },
+        "sent": 0,
+        "releases": 5
+      }
+    },
+    "intl": {
+      "before": {
+        "brand": 1,
+        "category": 1,
+        "local": [
+          {
+            "sku": "QA-LINK-501",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-502",
+            "status": 0,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-503",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-504",
+            "status": 0,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-505",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-506",
+            "status": 0,
+            "price": "235.0000",
+            "locales": 2
+          },
+          {
+            "sku": "QA-LINK-507",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          }
+        ],
+        "edges": [
+          {
+            "sku": "QA-LINK-501",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-502",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-503",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-504",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-505",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-506",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-507",
+            "channel_id": null,
+            "category_id": 1,
+            "brand_option": 10
+          }
+        ],
+        "links": [],
+        "reviews": [],
+        "sent": 0,
+        "releases": 5
+      },
+      "after": {
+        "local": [
+          {
+            "sku": "QA-LINK-501",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-502",
+            "status": 0,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-503",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-504",
+            "status": 0,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-505",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          },
+          {
+            "sku": "QA-LINK-506",
+            "status": 0,
+            "price": "235.0000",
+            "locales": 2
+          },
+          {
+            "sku": "QA-LINK-507",
+            "status": 1,
+            "price": "235.0000",
+            "locales": 3
+          }
+        ],
+        "edges": [
+          {
+            "sku": "QA-LINK-501",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-502",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-503",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-504",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-505",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-506",
+            "channel_id": 1,
+            "category_id": 1,
+            "brand_option": 10
+          },
+          {
+            "sku": "QA-LINK-507",
+            "channel_id": null,
+            "category_id": 1,
+            "brand_option": 10
+          }
+        ],
+        "links": [
+          {
+            "local_id": 501,
+            "origin": "linked",
+            "public_ref": "98b085f9-ee13-4797-b0ff-1b118072084c",
+            "master_uuid": "1eacd94d-4498-4463-b08b-ab16a60d5898",
+            "source_sku_id": "site-501",
+            "accepted_version": 1,
+            "withdrawn_version": null,
+            "state": "unlisted",
+            "row_version": 1
+          },
+          {
+            "local_id": 502,
+            "origin": "linked",
+            "public_ref": "0be155ec-a7f3-40fa-93cf-dc269f3d26fa",
+            "master_uuid": "1eacd94d-4498-4463-b08b-ab16a60d5898",
+            "source_sku_id": "site-502",
+            "accepted_version": 1,
+            "withdrawn_version": 2,
+            "state": "withdrawn",
+            "row_version": 2
+          },
+          {
+            "local_id": 503,
+            "origin": "local_only",
+            "public_ref": "d91d9c06-f082-402d-b0de-71c86ab3c4a2",
+            "master_uuid": null,
+            "source_sku_id": "site-503",
+            "accepted_version": null,
+            "withdrawn_version": null,
+            "state": "unlisted",
+            "row_version": 1
+          }
+        ],
+        "reviews": {
+          "approved": 3,
+          "quarantined": 11
+        },
+        "sent": 0,
+        "releases": 5
+      }
+    }
+  },
+  "browser": {
+    "intl": "159.0.8154.113",
+    "cn": "159.0.8154.113"
+  },
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "intlMarker": [
+    {
+      "local_id": 501,
+      "origin": "linked",
+      "public_ref": "98b085f9-ee13-4797-b0ff-1b118072084c",
+      "master_uuid": "1eacd94d-4498-4463-b08b-ab16a60d5898",
+      "source_sku_id": "site-501",
+      "accepted_version": 1,
+      "withdrawn_version": null,
+      "state": "unlisted",
+      "row_version": 1
+    },
+    {
+      "local_id": 502,
+      "origin": "linked",
+      "public_ref": "0be155ec-a7f3-40fa-93cf-dc269f3d26fa",
+      "master_uuid": "1eacd94d-4498-4463-b08b-ab16a60d5898",
+      "source_sku_id": "site-502",
+      "accepted_version": 1,
+      "withdrawn_version": 2,
+      "state": "withdrawn",
+      "row_version": 2
+    },
+    {
+      "local_id": 503,
+      "origin": "local_only",
+      "public_ref": "d91d9c06-f082-402d-b0de-71c86ab3c4a2",
+      "master_uuid": null,
+      "source_sku_id": "site-503",
+      "accepted_version": null,
+      "withdrawn_version": null,
+      "state": "unlisted",
+      "row_version": 1
+    }
+  ],
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

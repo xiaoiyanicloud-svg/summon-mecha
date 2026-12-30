@@ -52,3 +52,24 @@ PC_ADMIN_DEPLOYMENT 的 catalog 需显式配置 review=true、publisher_region �
 ### 局部回退
 
 关闭 catalog.publish，保留 review、withdraw、既有审核岗位和撤回通路。核验新发布拒绝，查询当前版本、范围和事件序号，必要时提交获批撤回。保留已受理事件、去重键、签收、冻结记录和审计。若事务失败，先按请求号与原键查证，确认版本、水位、审批和事件一致再恢复。禁止重置游标、删除证据或重新放行已撤回版本。测试入口为 B/qa/global-pc 下 node catalog-publication.mjs B绝对路径 证据父目录，依赖原隔离预检与浏览器环境。
+
+## 本地商品映射
+
+### 安装与职责
+
+在本区按前文校验原渠道字典、地区身份、admin.transfers 和 catalog.versions 后显式安装 catalog.local。000010 新增 local_catalog_links 与 local_catalog_reviews。前者以 local_kind 和 local_id 联合唯一，public_ref 唯一，master_uuid 和 accepted_version 指向本区 master_releases。后者以 ref 唯一，按市场、状态与申请号以及链接、市场和状态索引，关联本区申请人、复核人及成功链接。隔离的申请没有有效链接。一个主档可对应本地多条 SKU，国内和国际各有自己的商品号和公开编号。没有任何跨库外键。
+
+只映射已有实物商品。渠道、分类、品牌选项、商品平铺、SKU 和商品 ID 在本区复核。旧官网 sourceSkuId 可作 source_sku_id 一并保留，不能单凭此字段、同名商品或公共 UUID 反推所有权。产品的基础状态、渠道、售价、库存及客户资料不会从主档导入。映射状态 unlisted 不会关闭原有商品，也不能成为 PC 端上架凭据。商品上架和可售资格有单独的区域策略。
+
+### 审批输入
+
+- 命令为部署岗使用本区受控输入执行 php bootstrap/region-catalog-map.php。仅 CLI，已验证的 PC_REGION_ENABLED、PC_PROCESS_ROLE=deploy、PC_DEPLOYMENT、PC_CATALOG_LOCAL_DESK、PC_CATALOG_INPUT_SHA256 和 PC_CATALOG_IMPORT=true 缺一不可。LOCAL_DESK 指定 region、market、issuer、environment，须与本地运行身份及管理授权相符。使用前文的带外审批规则，由岗位受控通道按单条批准的原始字节注入 SHA-256。不得把通用部署凭据给操作员，或把未经核验的请求自行算摘要后代签。输入由标准输入读取，UTF-8 JSON，至多 16 KiB。
+- 共同字段为 mode、region、market、subject 和 ref。submit 要求 catalog.local.submit，另提交 item。approve 要求 catalog.local.approve，另提交上一步返回的 digest，由不同的获授权主体复核本次申请。每次重新检查授权。同一申请人、相同 ref、相同申请内容可以重放，换内容返回冲突。复核回执也仅原复核人可重放。在旧版本、不一致摘要、缺译、越权或关联无效时不得改用其他市场数据补全。
+- item 包含 origin、local_id、sku、brand_id、category_id、source_sku_id（允许 null）、master_uuid、release_version、digest 与 version。version 为当前映射行版本，初次为 0。linked 必须指定最新正式机型发布的 UUID、版本、规范化摘要，且目标区域的展示许可仍有效、三语标题齐全。local_only 的三项主档字段须全为 null，要求本地渠道平铺有完整三语。两类来源不能相互覆盖，不能强行替换已关联主档。没有反向写主档、发消息或同步交易数据的路径。
+- 校验失败的申请区分无权、请求错误和单条映射隔离。pending 复核后返回 approved 或 quarantined，只有成功时赋予 public_ref。隔离后应先核实本区事实，修正后用新申请号重新报审。事务内保存审批决定、审计和映射，已撤回版本不得靠重试恢复。权限或导入开关关闭时命令退出 1。
+
+### 本区查看与回退
+
+按需在本地管理员进程 PC_ADMIN_DEPLOYMENT 的 catalog 中设置 local_review=true。RL05 沿用 GET A1/masters 及 GET A1/masters/{ref}，显式 source=linked 或 source=local_only，另需 catalog.master.read、catalog.local.read、匹配的 X-Admin-Market 与 X-Admin-Scope。只返回该市场批准过且仍属于本渠道的链接，明细只接受 source。列表可按 q 精确匹配 SKU、旧来源键或公开标识，state 支持 unlisted 或 withdrawn，sort 支持 oldest 或 newest，limit 为 1 到 48，默认 24。游标与作用域、筛选及修订绑定。needs_review 提醒 SKU 变化、审批版本或摘要不一致及撤回，不能作为交易授权。
+
+回退关闭 PC_CATALOG_IMPORT，保留已审批关系、审计、撤回标记和专用撤回通道。按需关闭 local_review。核对已受理申请、商品原价、销售状态和渠道不变，复验原国内请求。恢复前先核对最新撤回水位和许可，再按 ref 查证或重新送审。Q 下 node catalog-links.mjs B绝对路径 证据父目录 使用单独的合成版本与撤回水位测试本地投影，跨区签收另行验证。

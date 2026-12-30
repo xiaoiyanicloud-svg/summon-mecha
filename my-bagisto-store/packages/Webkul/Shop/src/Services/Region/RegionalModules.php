@@ -66,6 +66,15 @@ final class RegionalModules
                 'catalog_release_decisions' => ['event_id', 'draft_ref', 'reviewer_ref', 'release_note', 'created_at'],
             ],
         ],
+        'catalog.local' => [
+            '2026_12_30_000010_create_local_catalog_links', ['catalog.versions', 'admin.transfers'], [
+                'local_catalog_links' => ['origin', 'master_uuid', 'local_kind', 'local_id', 'accepted_version',
+                    'digest', 'source_sku_id', 'public_ref', 'withdrawn_version', 'state', 'row_version', 'created_at',
+                    'updated_at'],
+                'local_catalog_reviews' => ['ref', 'market_key', 'link_id', 'applicant_ref', 'reviewer_ref',
+                    'proposal', 'digest', 'state', 'row_version', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
