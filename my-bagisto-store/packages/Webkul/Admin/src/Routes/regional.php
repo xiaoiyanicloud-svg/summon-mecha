@@ -24,6 +24,7 @@ use Webkul\Admin\Http\Controllers\Regional\ProposalController;
 use Webkul\Admin\Http\Controllers\Regional\CommitmentController;
 use Webkul\Admin\Http\Controllers\Regional\SkillLicenseController;
 use Webkul\Admin\Http\Controllers\Regional\FieldServiceController;
+use Webkul\Admin\Http\Controllers\Regional\ProjectReviewController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -120,6 +121,17 @@ Route::get('projects', [FieldServiceController::class, 'projects'])->name('servi
 Route::get('projects/{ref}', [FieldServiceController::class, 'projects'])->whereUuid('ref')->name('service.projects.detail');
 Route::post('projects/{ref}/tasks/{task}/assign', [FieldServiceController::class, 'assignTask'])->whereUuid('ref')->whereUuid('task')->name('service.projects.assign');
 Route::post('projects/{ref}/tasks/{task}/complete', [FieldServiceController::class, 'completeTask'])->whereUuid('ref')->whereUuid('task')->name('service.projects.complete');
+Route::get('project-reviews', [ProjectReviewController::class, 'read'])->name('service.reviews');
+Route::get('project-reviews/{ref}', [ProjectReviewController::class, 'read'])->whereUuid('ref')->name('service.reviews.detail');
+Route::post('project-reviews/{ref}/evaluate', [ProjectReviewController::class, 'evaluate'])->whereUuid('ref')->name('service.reviews.evaluate');
+Route::post('project-reviews/{ref}/review', [ProjectReviewController::class, 'review'])->whereUuid('ref')->name('service.reviews.review');
+Route::post('project-reviews/{ref}/cancel', [ProjectReviewController::class, 'cancel'])->whereUuid('ref')->name('service.reviews.cancel');
+Route::post('project-reviews/{ref}/rectify', [ProjectReviewController::class, 'rectify'])->whereUuid('ref')->name('service.reviews.rectify');
+Route::post('project-reviews/{ref}/returned', [ProjectReviewController::class, 'returned'])->whereUuid('ref')->name('service.reviews.returned');
+Route::post('project-reviews/{ref}/resolve', [ProjectReviewController::class, 'resolve'])->whereUuid('ref')->name('service.reviews.resolve');
+Route::post('project-reviews/{ref}/record', [ProjectReviewController::class, 'record'])->whereUuid('ref')->name('service.reviews.record');
+Route::post('project-reviews/{ref}/verify', [ProjectReviewController::class, 'verify'])->whereUuid('ref')->name('service.reviews.verify');
+Route::post('project-reviews/{ref}/settle', [ProjectReviewController::class, 'settle'])->whereUuid('ref')->name('service.reviews.settle');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

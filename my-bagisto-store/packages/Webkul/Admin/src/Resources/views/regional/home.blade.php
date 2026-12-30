@@ -78,6 +78,7 @@
                         @include('admin::regional.grants')
                     @endif
                     @include('admin::regional.customers')
+                    @include('admin::regional.service-reviews-desk')
                     @include('admin::regional.service-projects-desk')
                     @include('admin::regional.service-tickets-desk')
                     @include('admin::regional.skills-decisions-desk')

@@ -70,6 +70,9 @@ final class ProjectDetails
             }
         }
 
+        if (RegionalModules::installed('pc.project_actions')) {
+            return ProjectActions::augment($market, $project, $terms, $view);
+        }
         return $view;
     }
 }

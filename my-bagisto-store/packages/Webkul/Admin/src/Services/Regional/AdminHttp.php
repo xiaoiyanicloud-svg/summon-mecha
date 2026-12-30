@@ -121,6 +121,17 @@ final class AdminHttp
         'GET regional/v1/projects/{ref}' => 'service.projects.detail',
         'POST regional/v1/projects/{ref}/tasks/{task}/assign' => 'service.projects.assign',
         'POST regional/v1/projects/{ref}/tasks/{task}/complete' => 'service.projects.complete',
+        'GET regional/v1/project-reviews' => 'service.reviews',
+        'GET regional/v1/project-reviews/{ref}' => 'service.reviews.detail',
+        'POST regional/v1/project-reviews/{ref}/evaluate' => 'service.reviews.evaluate',
+        'POST regional/v1/project-reviews/{ref}/review' => 'service.reviews.review',
+        'POST regional/v1/project-reviews/{ref}/cancel' => 'service.reviews.cancel',
+        'POST regional/v1/project-reviews/{ref}/rectify' => 'service.reviews.rectify',
+        'POST regional/v1/project-reviews/{ref}/returned' => 'service.reviews.returned',
+        'POST regional/v1/project-reviews/{ref}/resolve' => 'service.reviews.resolve',
+        'POST regional/v1/project-reviews/{ref}/record' => 'service.reviews.record',
+        'POST regional/v1/project-reviews/{ref}/verify' => 'service.reviews.verify',
+        'POST regional/v1/project-reviews/{ref}/settle' => 'service.reviews.settle',
         'GET regional/v1/audits' => 'audits',
     ];
 

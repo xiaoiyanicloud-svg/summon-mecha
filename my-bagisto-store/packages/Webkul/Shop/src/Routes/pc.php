@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\ProjectActionController;
 use Webkul\Shop\Http\Controllers\Pc\ServiceTicketController;
 use Webkul\Shop\Http\Controllers\Pc\SkillPackageController;
 use Webkul\Shop\Http\Controllers\Pc\SkillAccessController;
@@ -34,6 +35,9 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('projects/{ref}/acceptance', [ProjectActionController::class, 'acceptance'])->whereUuid('ref')->name('projects.acceptance');
+            Route::post('projects/{ref}/actions', [ProjectActionController::class, 'actions'])->whereUuid('ref')->name('projects.actions');
+            Route::post('projects/{ref}/decision', [ProjectActionController::class, 'decision'])->whereUuid('ref')->name('projects.decision');
             Route::post('service-tickets', [ServiceTicketController::class, 'create'])->name('tickets.create');
             Route::get('service-tickets', [ServiceTicketController::class, 'index'])->name('tickets.index');
             Route::get('service-tickets/{ref}', [ServiceTicketController::class, 'show'])->whereUuid('ref')->name('tickets.show');

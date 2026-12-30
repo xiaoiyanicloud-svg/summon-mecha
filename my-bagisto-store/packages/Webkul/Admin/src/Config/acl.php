@@ -101,6 +101,17 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.service.projects.detail' => 'service.read',
         'admin.regional.service.projects.assign' => 'service.assign',
         'admin.regional.service.projects.complete' => 'service.task.complete',
+        'admin.regional.service.reviews' => 'service.progress',
+        'admin.regional.service.reviews.detail' => 'service.progress',
+        'admin.regional.service.reviews.evaluate' => 'service.evaluate',
+        'admin.regional.service.reviews.review' => 'service.review',
+        'admin.regional.service.reviews.cancel' => 'service.cancel',
+        'admin.regional.service.reviews.rectify' => 'service.rectify',
+        'admin.regional.service.reviews.returned' => 'service.returned',
+        'admin.regional.service.reviews.resolve' => 'service.resolve',
+        'admin.regional.service.reviews.record' => 'service.record',
+        'admin.regional.service.reviews.verify' => 'service.verify',
+        'admin.regional.service.reviews.settle' => 'service.settle',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

@@ -5,9 +5,9 @@
 <a id="board"></a>
 ## 1. 当前状态
 
-**工程进度 · 2026-12-30（UTC+8）**　已验收 29 / 83 张工程任务，4 / 12 个阶段。另有 46 张已开发待验收，剩余 8 张待开发。负责人于 2026-12-30 明确要求先完成开发，全部开发完成后停工，须等负责人确认方能启动验收。原先已做的技术自测与本次待验范围分开计数。保留隔离边界和本地分支提交，禁止真实业务、推送、合并、生产迁移或上线。
+**工程进度 · 2026-12-30（UTC+8）**　已验收 29 / 83 张工程任务，4 / 12 个阶段。另有 47 张已开发待验收，剩余 7 张待开发。负责人于 2026-12-30 明确要求先完成开发，全部开发完成后停工，须等负责人确认方能启动验收。原先已做的技术自测与本次待验范围分开计数。保留隔离边界和本地分支提交，禁止真实业务、推送、合并、生产迁移或上线。
 
-**当前指针**　[P10-C.2](./05-ENGINEERING-TASKS.md#p10-c-2)。V16 对接 SceneAcceptanceService、SceneProjectService、SceneCancellationPolicy。 最近开发记录见 [P10-C.1](./evidence/P10-C.1.md)。
+**当前指针**　[P11-A.1](./05-ENGINEERING-TASKS.md#p11-a-1)。对照 A/Helpers/Reporting/AbstractReporting.php、Sale.php、S/Services/Scenes/SceneFinancialMetrics.php 和本地资金事实，按业务日、时区、市场、币种和口径聚合。 最近开发记录见 [P10-C.2](./evidence/P10-C.2.md)。
 
 | 阶段 | 状态 | 验收卡数 | 首卡或下张待办 | 责任人/复核人 | 最近回执与阻塞 |
 | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@
 | [P07](./05-ENGINEERING-TASKS.md#p07) 国内与国际小召 | 待验收 | 0 / 6 | [P08-A.1](./05-ENGINEERING-TASKS.md#p08-a-1) | Codex / 待验收 | [P07-C.2](./evidence/P07-C.2.md) |
 | [P08](./05-ENGINEERING-TASKS.md#p08) 国内 PC 交易与旧端兼容 | 待验收 | 0 / 7 | [P09-A.1](./05-ENGINEERING-TASKS.md#p09-a-1) | Codex / 待验收 | [P08-C.2](./evidence/P08-C.2.md) |
 | [P09](./05-ENGINEERING-TASKS.md#p09) 国际订单、支付、退款与合作交付 | 待验收 | 0 / 8 | [P10-A.1](./05-ENGINEERING-TASKS.md#p10-a-1) | Codex / 待验收 | [P09-C.2](./evidence/P09-C.2.md) |
-| [P10](./05-ENGINEERING-TASKS.md#p10) 正式报价、技能升级、现场部署与运维 | 进行中 | 0 / 8 | [P10-C.2](./05-ENGINEERING-TASKS.md#p10-c-2) | Codex / 待验收 | [P10-C.1](./evidence/P10-C.1.md) |
+| [P10](./05-ENGINEERING-TASKS.md#p10) 正式报价、技能升级、现场部署与运维 | 待验收 | 0 / 8 | [P11-A.1](./05-ENGINEERING-TASKS.md#p11-a-1) | Codex / 待验收 | [P10-C.2](./evidence/P10-C.2.md) |
 | [P11](./05-ENGINEERING-TASKS.md#p11) 总部汇总、历史核对与旧管理功能退出 | 未启动 | 0 / 7 | [P11-A.1](./05-ENGINEERING-TASKS.md#p11-a-1) | — | — |
 
 ### 1.1 卡片索引
@@ -62,7 +62,7 @@
 | P09-C | [P09-C.1](./05-ENGINEERING-TASKS.md#p09-c-1) 分配与实物履约 → [P09-C.2](./05-ENGINEERING-TASKS.md#p09-c-2) 市场结算与验收 | — | 1、2 待验收 Codex | [P09-C.1](./evidence/P09-C.1.md)、[P09-C.2](./evidence/P09-C.2.md) |
 | P10-A | [P10-A.1](./05-ENGINEERING-TASKS.md#p10-a-1) 需求、方案与报价 → [P10-A.2](./05-ENGINEERING-TASKS.md#p10-a-2) 资源与商务 → [P10-A.3](./05-ENGINEERING-TASKS.md#p10-a-3) 原子转单 | — | 1、2、3 待验收 Codex | [P10-A.1](./evidence/P10-A.1.md)、[P10-A.2](./evidence/P10-A.2.md)、[P10-A.3](./evidence/P10-A.3.md) |
 | P10-B | [P10-B.1](./05-ENGINEERING-TASKS.md#p10-b-1) 技能资格与确权 → [P10-B.2](./05-ENGINEERING-TASKS.md#p10-b-2) 授权与人工交付 → [P10-B.3](./05-ENGINEERING-TASKS.md#p10-b-3) 存量权益和失败恢复 | — | 1、2、3 待验收 Codex | [P10-B.1](./evidence/P10-B.1.md)、[P10-B.2](./evidence/P10-B.2.md)、[P10-B.3](./evidence/P10-B.3.md) |
-| P10-C | [P10-C.1](./05-ENGINEERING-TASKS.md#p10-c-1) 运维工单与派工 → [P10-C.2](./05-ENGINEERING-TASKS.md#p10-c-2) 验收与变更 | — | 1 待验收 Codex | [P10-C.1](./evidence/P10-C.1.md) |
+| P10-C | [P10-C.1](./05-ENGINEERING-TASKS.md#p10-c-1) 运维工单与派工 → [P10-C.2](./05-ENGINEERING-TASKS.md#p10-c-2) 验收与变更 | — | 1、2 待验收 Codex | [P10-C.1](./evidence/P10-C.1.md)、[P10-C.2](./evidence/P10-C.2.md) |
 | P11-A | [P11-A.1](./05-ENGINEERING-TASKS.md#p11-a-1) 本地指标定义 → [P11-A.2](./05-ENGINEERING-TASKS.md#p11-a-2) 总部只读入口 | — | — | — |
 | P11-B | [P11-B.1](./05-ENGINEERING-TASKS.md#p11-b-1) 来源和操作盘点 → [P11-B.2](./05-ENGINEERING-TASKS.md#p11-b-2) 离线预演与对账 → [P11-B.3](./05-ENGINEERING-TASKS.md#p11-b-3) 按来源切换写入 | — | — | — |
 | P11-C | [P11-C.1](./05-ENGINEERING-TASKS.md#p11-c-1) 逐项退出旧经营功能 → [P11-C.2](./05-ENGINEERING-TASKS.md#p11-c-2) 官网独立存续 | — | — | — |
@@ -81,7 +81,7 @@
 
 | 维度 | 可复核进度 | 范围 |
 | --- | --- | --- |
-| 工程代码 | P01–P11 工程卡已验收 22 / 76，另有 46 张待验收 | P00 基线与隔离 7 / 7。卡数包含测试工具和演练准备，开发完成不计为已验收 |
+| 工程代码 | P01–P11 工程卡已验收 22 / 76，另有 47 张待验收 | P00 基线与隔离 7 / 7。卡数包含测试工具和演练准备，开发完成不计为已验收 |
 | 隔离环境 | 通过 19 / 90，失败 0，阻塞 2，未执行 69，不适用 0 | 按 90 项总验收清单统计，含需要真实条件的项目。参见逐卡回执的子项结果 |
 | 手机兼容 | T02 通过 0 / 7，失败 0，阻塞 2，未执行 5，不适用 0 | [H5、旧接口及已知差异](./evidence/P00-B.1.md)。App 和微信需分别真机确认 |
 | 国内后台 | T03 通过 3 / 5，失败 0，阻塞 0，未执行 2，不适用 0 | [普通与 all 浏览器基线](./evidence/P00-B.2.md)。独立统计原后台与新增切区 |

@@ -422,6 +422,16 @@ final class RegionalModules
                     'evidence', 'created_by', 'created_at', 'updated_at'],
             ],
         ],
+        'pc.project_actions' => [
+            '2026_12_30_000051_create_pc_project_actions', ['pc.services', 'pc.proofs'], [
+                'pc_project_proofs' => ['market_id', 'project_id', 'upload_id', 'attachment_id', 'purpose', 'digest',
+                    'created_at'],
+                'pc_project_actions' => ['ref', 'market_id', 'project_id', 'customer_id', 'kind', 'source_id',
+                    'base_version', 'evidence', 'created_at'],
+                'pc_project_reviews' => ['ref', 'market_id', 'project_id', 'version', 'kind', 'subject',
+                    'evidence_ref', 'evidence_hash', 'record_id', 'decision', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

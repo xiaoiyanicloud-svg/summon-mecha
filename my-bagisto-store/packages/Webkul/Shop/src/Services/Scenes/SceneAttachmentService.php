@@ -43,7 +43,9 @@ class SceneAttachmentService
         if (! $row || ! preg_match('/^[a-f0-9-]{36}$/D', $row->storage_key)) {
             throw new SceneWorkflowException('SCENE_ATTACHMENT_NOT_FOUND', '附件不存在、已到期或无权读取。', 404);
         }
-        $path = storage_path('app/private/scenes/'.$row->storage_key);
+        $path = app()->bound(\Webkul\Shop\Services\Region\RegionRuntime::class)
+            ? \Webkul\Shop\Services\Pc\Projects\ProjectEvidence::path($row)
+            : storage_path('app/private/scenes/'.$row->storage_key);
         if (! is_file($path) || ! hash_equals($row->sha256, hash_file('sha256', $path))) {
             throw new SceneWorkflowException('SCENE_ATTACHMENT_UNAVAILABLE', '附件暂不可用，请联系服务人员。', 409);
         }
@@ -62,7 +64,9 @@ class SceneAttachmentService
                 || ! preg_match('/^[a-f0-9-]{36}$/D', $row->storage_key)) {
                 throw new SceneWorkflowException('SCENE_ATTACHMENT_NOT_FOUND', '无有效保全依据或资料已进入清理。', 404);
             }
-            $path = storage_path('app/private/scenes/'.$row->storage_key);
+            $path = app()->bound(\Webkul\Shop\Services\Region\RegionRuntime::class)
+            ? \Webkul\Shop\Services\Pc\Projects\ProjectEvidence::path($row)
+            : storage_path('app/private/scenes/'.$row->storage_key);
             if (! is_file($path) || ! hash_equals($row->sha256, hash_file('sha256', $path))) {
                 throw new SceneWorkflowException('SCENE_ATTACHMENT_UNAVAILABLE', '保全原件缺失或指纹异常。', 409);
             }

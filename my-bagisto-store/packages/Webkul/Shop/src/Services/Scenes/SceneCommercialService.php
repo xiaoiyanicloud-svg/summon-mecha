@@ -118,7 +118,9 @@ class SceneCommercialService
             if ((int) $a->request_id !== $requestId || $a->state !== 'clean' || $a->revoked_at || $a->expires_at <= now('UTC') || ! preg_match('/^[a-f0-9-]{36}$/D', $a->storage_key)) {
                 throw new SceneWorkflowException('SCENE_COMMERCIAL_EVIDENCE_INVALID', '商务原件未通过扫描、跨需求、撤销或到期。', 409);
             }
-            $path = storage_path('app/private/scenes/'.$a->storage_key);
+            $path = app()->bound(\Webkul\Shop\Services\Region\RegionRuntime::class)
+            ? \Webkul\Shop\Services\Pc\Projects\ProjectEvidence::path($a)
+            : storage_path('app/private/scenes/'.$a->storage_key);
             if (! is_file($path) || ! hash_equals($a->sha256, hash_file('sha256', $path))) {
                 throw new SceneWorkflowException('SCENE_COMMERCIAL_EVIDENCE_INVALID', '商务原件缺失或指纹变化。', 409);
             }
