@@ -22,6 +22,7 @@ use Webkul\Admin\Http\Controllers\Regional\FulfillmentController;
 use Webkul\Admin\Http\Controllers\Regional\SettlementController;
 use Webkul\Admin\Http\Controllers\Regional\ProposalController;
 use Webkul\Admin\Http\Controllers\Regional\CommitmentController;
+use Webkul\Admin\Http\Controllers\Regional\SkillLicenseController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -106,6 +107,10 @@ Route::post('quotes/{ref}/holds', [CommitmentController::class, 'hold'])->whereU
 Route::post('quotes/{ref}/release', [CommitmentController::class, 'release'])->whereUuid('ref')->name('scene.commitments.release');
 Route::post('quotes/{ref}/commercial-record', [CommitmentController::class, 'record'])->whereUuid('ref')->name('scene.commitments.record');
 Route::post('quotes/{ref}/commercial-review', [CommitmentController::class, 'review'])->whereUuid('ref')->name('scene.commitments.review');
+Route::get('skill-decisions', [SkillLicenseController::class, 'read'])->name('skills.decisions');
+Route::post('skill-decisions/licenses', [SkillLicenseController::class, 'license'])->name('skills.license');
+Route::post('skill-decisions/claims', [SkillLicenseController::class, 'device'])->name('skills.device');
+Route::post('skill-decisions/{ref}/freeze', [SkillLicenseController::class, 'freeze'])->whereUuid('ref')->name('skills.freeze');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\SkillAccessController;
 use Webkul\Shop\Http\Controllers\Pc\ProjectOrderController;
 use Webkul\Shop\Http\Controllers\Pc\ProjectQuoteController;
 use Webkul\Shop\Http\Controllers\Pc\OrderClaimController;
@@ -31,6 +32,7 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::get('skills/{ref}/eligibility', [SkillAccessController::class, 'handle'])->whereUuid('ref')->name('skills.eligibility');
             Route::post('quotes/{ref}/convert', [ProjectOrderController::class, 'convert'])->whereUuid('ref')->name('quotes.convert');
             Route::get('projects/{ref}', [ProjectOrderController::class, 'show'])->whereUuid('ref')->name('projects.show');
             Route::get('requests', [ProjectQuoteController::class, 'index'])->name('requests.index');

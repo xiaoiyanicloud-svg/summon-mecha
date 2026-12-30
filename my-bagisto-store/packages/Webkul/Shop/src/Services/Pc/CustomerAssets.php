@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 use Webkul\Shop\Services\Market\PublicSupply;
+use Webkul\Shop\Services\Pc\Skills\SkillAccess;
 use Webkul\Shop\Services\Region\MarketDirectory;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
 
@@ -52,6 +53,10 @@ final class CustomerAssets
                     $title = DB::table('product_flat')->where('product_id', $row->product_id)
                         ->where('channel', DB::table('channels')->where('id', $market->channel_id)->value('code'))
                         ->whereIn('locale', $lang === 'zh' ? ['zh', 'zh_CN'] : [$lang])->where('status', 1)->value('name');
+                }
+
+                if ($kind === 'devices') {
+                    $result += SkillAccess::deviceView($market, $owner, $result['ref']);
                 }
 
                 return $result + ['title' => $title, 'scope' => $market->code, 'kind' => $kind,

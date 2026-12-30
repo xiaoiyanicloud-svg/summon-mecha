@@ -130,6 +130,27 @@ final class CatalogAssets
         return $body;
     }
 
+    public static function package(object $market, string $ref, bool $validateFile = false): array
+    {
+        $receipt = DB::table('catalog_asset_receipts')->where(['ref' => $ref, 'market_key' => $market->code,
+            'state' => 'accepted', 'purpose' => 'delivery'])->sharedLock()->first();
+        Guard::check($receipt && $receipt->skill_asset_id && ! $receipt->frozen_at, 409, 'ASSET_FROZEN');
+        $body = self::release($receipt->master_uuid, $market->runtime_region, 'delivery');
+        $tech = $body['technical'];
+        Guard::check($body['kind'] === 'skill' && $body['version'] === $receipt->version
+            && MasterPayload::digest($body) === $receipt->release_digest && $tech['asset_ref'] === $receipt->asset_ref
+            && $tech['content_sha256'] === $receipt->content_sha256 && $tech['license_ref'] === $receipt->license_ref,
+            409, 'ASSET_DIGEST');
+        self::skill($tech, $receipt->skill_asset_id, $market->runtime_region);
+        if ($validateFile) {
+            Guard::check(CatalogAssetFiles::inspect($body, $market->code, false) === $receipt->bytes, 409, 'ASSET_DIGEST');
+        }
+        $model = self::release($tech['model_ref'], $market->runtime_region, 'delivery');
+        $version = SkillAsset::query()->whereKey($receipt->skill_asset_id)->sharedLock()->value('skill_version_id');
+
+        return [$body, $receipt, SkillVersion::query()->whereKey($version)->sharedLock()->sole(), $model['technical']['model_code']];
+    }
+
     private static function skill(array $tech, int $assetId, string $region): void
     {
         $model = self::release($tech['model_ref'], $region, 'delivery');

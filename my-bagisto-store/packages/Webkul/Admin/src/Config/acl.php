@@ -89,6 +89,10 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.scene.commitments.release' => 'scene.reserve',
         'admin.regional.scene.commitments.record' => 'scene.commercial.record',
         'admin.regional.scene.commitments.review' => 'scene.commercial.review',
+        'admin.regional.skills.decisions' => 'skill.read',
+        'admin.regional.skills.license' => 'skill.license.review',
+        'admin.regional.skills.device' => 'skill.device.review',
+        'admin.regional.skills.freeze' => 'skill.freeze',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

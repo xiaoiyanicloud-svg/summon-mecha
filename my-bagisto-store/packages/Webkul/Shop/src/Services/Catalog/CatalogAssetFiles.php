@@ -48,6 +48,16 @@ final class CatalogAssetFiles
         }
     }
 
+    /** 返回已校验且持有读锁的同一文件句柄，调用方必须关闭。 */
+    public static function openPackage(array $body, string $market)
+    {
+        Guard::check($body['kind'] === 'skill' && $body['technical']['role'] === 'finished_package');
+        $key = hash('sha256', $market.'|'.MasterPayload::digest($body));
+        $file = app(RegionalResources::class)->path('files').DIRECTORY_SEPARATOR.'catalog-object-'.$key;
+
+        return self::checked($file, $body['technical']);
+    }
+
     /** 只在审核接收时建立不可覆盖副本。重试可复核已写完、尚未登记的相同对象。 */
     public static function inspect(array $body, string $market, bool $receive): int
     {

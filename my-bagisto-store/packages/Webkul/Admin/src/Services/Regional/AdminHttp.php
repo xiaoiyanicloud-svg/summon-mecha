@@ -109,6 +109,10 @@ final class AdminHttp
         'POST regional/v1/quotes/{ref}/release' => 'scene.commitments.release',
         'POST regional/v1/quotes/{ref}/commercial-record' => 'scene.commitments.record',
         'POST regional/v1/quotes/{ref}/commercial-review' => 'scene.commitments.review',
+        'GET regional/v1/skill-decisions' => 'skills.decisions',
+        'POST regional/v1/skill-decisions/licenses' => 'skills.license',
+        'POST regional/v1/skill-decisions/claims' => 'skills.device',
+        'POST regional/v1/skill-decisions/{ref}/freeze' => 'skills.freeze',
         'GET regional/v1/audits' => 'audits',
     ];
 

@@ -102,6 +102,10 @@ return [
         'admin.regional.scene.commitments.release' => ['POST', 'quotes/{ref}/release', 'scene.reserve'],
         'admin.regional.scene.commitments.record' => ['POST', 'quotes/{ref}/commercial-record', 'scene.commercial.record'],
         'admin.regional.scene.commitments.review' => ['POST', 'quotes/{ref}/commercial-review', 'scene.commercial.review'],
+        'admin.regional.skills.decisions' => ['GET', 'skill-decisions', 'skill.read'],
+        'admin.regional.skills.license' => ['POST', 'skill-decisions/licenses', 'skill.license.review'],
+        'admin.regional.skills.device' => ['POST', 'skill-decisions/claims', 'skill.device.review'],
+        'admin.regional.skills.freeze' => ['POST', 'skill-decisions/{ref}/freeze', 'skill.freeze'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

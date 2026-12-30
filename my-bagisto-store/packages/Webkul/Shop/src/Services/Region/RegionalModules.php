@@ -381,6 +381,18 @@ final class RegionalModules
                     'terms_hash', 'policy_rev', 'currency', 'exponent', 'snapshot', 'created_at'],
             ],
         ],
+        'pc.skills' => [
+            '2026_12_30_000047_create_pc_skills', ['pc.assets', 'catalog.assets', 'market.calendars'], [
+                'skill_market_grants' => ['ref', 'market_id', 'skill_version_id', 'model_key', 'delivery_channel',
+                    'license_scope', 'asset_digest', 'evidence_ref', 'valid_from', 'valid_to', 'state', 'reviewer_id',
+                    'version', 'created_at'],
+                'pc_device_claims' => ['ref', 'market_id', 'customer_id', 'device_id', 'binding_id', 'hardware_hash',
+                    'owner_hash', 'evidence_ref', 'proof_hash', 'model_ref', 'model_key', 'firmware', 'valid_from',
+                    'valid_to', 'status', 'version', 'reviewer_id', 'created_at'],
+                'pc_skill_decisions' => ['ref', 'market_id', 'kind', 'target_ref', 'evidence_ref', 'action', 'status',
+                    'actor', 'proof_hash', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
