@@ -14,6 +14,7 @@ use Webkul\Shop\Services\Pc\CustomerRecords;
 use Webkul\Shop\Services\Pc\PcIdentity;
 use Webkul\Shop\Services\Pc\PrivateProof;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
+use Webkul\Shop\Services\Region\RegionalModules;
 use Webkul\Shop\Services\Scenes\ScenePrincipal;
 use Webkul\Shop\Services\Scenes\SceneProposalService;
 use Webkul\Shop\Services\Scenes\SceneRequestService;
@@ -66,7 +67,7 @@ final class ProjectQuotes
         $view['can_supplement'] = ! in_array($row->state, ['converted', 'closed', 'cancelled'], true)
             && in_array($market->code, explode(',', (string) getenv('PC_PROJECT_SUPPLEMENT_MARKETS', true)), true);
         $view['quotes'] = [];
-        $view['projects'] = [];
+        $view['projects'] = RegionalModules::installed('pc.projects') ? ProjectDetails::listing($market, $row) : [];
         $view['supplements'] = DB::table('pc_scene_supplements')->where('scope_id', $scope->id)->orderBy('revision')->get()
             ->map(fn ($s) => ['revision' => $s->revision, 'note' => $s->note, 'evidence_refs' => json_decode($s->evidence, true)])->all();
         $proposals = DB::table('pc_proposal_scopes')->where('scope_id', $scope->id)->orderByDesc('id')->get();
@@ -135,7 +136,13 @@ final class ProjectQuotes
             }
         }
 
-        return self::brief($link, $quote, $market) + $result + ['request_ref' => $scope->ref, 'allowed_actions' => $actions];
+        $conversion = ProjectOrders::shown($market, $data);
+        if ($conversion['commercial']['can_convert'] ?? false) {
+            $actions[] = 'convert';
+        }
+
+        return self::brief($link, $quote, $market) + $result + $conversion
+            + ['request_ref' => $scope->ref, 'allowed_actions' => $actions];
     }
 
     public static function act(Request $request, object $market, object $customer, string $ref, string $action, array $input): array
@@ -151,6 +158,10 @@ final class ProjectQuotes
                         && is_int($input['version'] ?? null) && is_array($input['facts'] ?? null)
                         && is_string($input['original_text'] ?? null) && trim($input['original_text'])
                         && is_string($input['note'] ?? '') && mb_strlen($input['note'] ?? '') <= 1000);
+                    $area = DB::table('service_areas')->where(['market_id' => $market->id, 'id' => $scope->area_id])->sharedLock()->sole();
+                    Shape::valid(($input['facts']['city'] ?? '') === $area->city_code
+                        && ($input['facts']['timezone'] ?? '') === $area->timezone
+                        && is_string($input['facts']['site'] ?? '') && mb_strlen($input['facts']['site'] ?? '') <= 500);
                     $evidence = $input['evidence_refs'] ?? [];
                     Shape::valid(is_array($evidence) && array_is_list($evidence) && count($evidence) <= 10);
                     foreach ($evidence as $proof) {

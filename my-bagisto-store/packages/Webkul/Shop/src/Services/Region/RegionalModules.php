@@ -375,6 +375,12 @@ final class RegionalModules
                     'created_by', 'reviewed_by', 'created_at'],
             ],
         ],
+        'pc.projects' => [
+            '2026_12_30_000046_create_pc_projects', ['pc.reservations'], [
+                'project_market_terms' => ['ref', 'project_id', 'market_id', 'area_id', 'locale', 'quote_id',
+                    'terms_hash', 'policy_rev', 'currency', 'exponent', 'snapshot', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

@@ -16,11 +16,32 @@ class SceneOrderWriter
         return intdiv($minor, 100).'.'.str_pad((string) ($minor % 100), 2, '0', STR_PAD_LEFT);
     }
 
+    protected function supportsCurrency(object $quote, int $channelId): bool
+    {
+        return $quote->currency === 'CNY' && core()->getBaseCurrencyCode() === $quote->currency
+            && (int) $quote->total_minor + (int) $quote->deposit_minor <= 9999999999;
+    }
+
+    protected function serviceCountry(): string
+    {
+        return 'CN';
+    }
+
+    protected function lineMoney(int $minor): string
+    {
+        return self::money($minor);
+    }
+
+    protected function taxUnit(int $minor, int $quantity): string
+    {
+        return self::unitIncludingTax($minor, $quantity);
+    }
+
     public function prepare(object $q, object $request, int $channelId): array
     {
         $channel = SceneWorkflow::requireRow('channels', $channelId);
         $customer = SceneWorkflow::requireRow('customers', (int) $request->customer_id);
-        if ($q->currency !== 'CNY' || core()->getBaseCurrencyCode() !== $q->currency || (int) $q->total_minor + (int) $q->deposit_minor > 9999999999) {
+        if (! $this->supportsCurrency($q, $channelId)) {
             throw new SceneWorkflowException('SCENE_ORDER_CURRENCY_UNSUPPORTED', '币种或金额超出当前订单适配范围。', 409);
         }
         $revision = DB::table('scene_request_revisions')->where('request_id', $request->id)->where('revision_no', $request->revision_no)->first();
@@ -31,7 +52,7 @@ class SceneOrderWriter
             throw new SceneWorkflowException('SCENE_ORDER_CONTACT_REQUIRED', '订单需要本需求已确认的联系人、交付地点和登录客户。', 409);
         }
         $addressColumn = DB::connection()->getSchemaBuilder()->hasColumn('addresses', 'address') ? 'address' : 'address1';
-        $address = [$addressColumn => $facts['site'], 'country' => 'CN', 'state' => '', 'city' => $facts['city'], 'postcode' => '',
+        $address = [$addressColumn => $facts['site'], 'country' => $this->serviceCountry(), 'state' => '', 'city' => $facts['city'], 'postcode' => '',
             'phone' => $contact['phone'], 'email' => $customer->email, 'first_name' => $contact['name'], 'last_name' => ''];
         $base = ['customer_id' => $customer->id, 'customer_type' => Customer::class, 'customer_email' => $customer->email,
             'customer_first_name' => $contact['name'], 'customer_last_name' => '', 'is_guest' => false,
@@ -65,11 +86,11 @@ class SceneOrderWriter
                 }
                 $item = ['product_id' => (int) $product->id, 'product_type' => get_class($product), 'type' => $product->type, 'sku' => $product->sku,
                     'name' => $s['name'], 'qty_ordered' => $quantity, 'additional' => $additional,
-                    'price' => self::money((int) $s['unit_minor'] * (int) $line->billing_units), 'base_price' => self::money((int) $s['unit_minor'] * (int) $line->billing_units),
-                    'total' => self::money($raw), 'base_total' => self::money($raw), 'discount_amount' => self::money($discount), 'base_discount_amount' => self::money($discount),
-                    'tax_amount' => self::money($tax), 'base_tax_amount' => self::money($tax), 'tax_percent' => ((int) $s['tax_bps']) / 100,
-                    'price_incl_tax' => self::unitIncludingTax($raw + $tax, $quantity), 'base_price_incl_tax' => self::unitIncludingTax($raw + $tax, $quantity),
-                    'total_incl_tax' => self::money($raw + $tax), 'base_total_incl_tax' => self::money($raw + $tax)];
+                    'price' => $this->lineMoney((int) $s['unit_minor'] * (int) $line->billing_units), 'base_price' => $this->lineMoney((int) $s['unit_minor'] * (int) $line->billing_units),
+                    'total' => $this->lineMoney($raw), 'base_total' => $this->lineMoney($raw), 'discount_amount' => $this->lineMoney($discount), 'base_discount_amount' => $this->lineMoney($discount),
+                    'tax_amount' => $this->lineMoney($tax), 'base_tax_amount' => $this->lineMoney($tax), 'tax_percent' => ((int) $s['tax_bps']) / 100,
+                    'price_incl_tax' => $this->taxUnit($raw + $tax, $quantity), 'base_price_incl_tax' => $this->taxUnit($raw + $tax, $quantity),
+                    'total_incl_tax' => $this->lineMoney($raw + $tax), 'base_total_incl_tax' => $this->lineMoney($raw + $tax)];
                 $groups[$kind][] = [$item, $raw, $discount, $tax];
             }
         }
@@ -87,10 +108,10 @@ class SceneOrderWriter
             $tax = array_sum(array_column($lines, 3));
             $qty = array_sum(array_column(array_column($lines, 0), 'qty_ordered'));
             $orders[$kind] = $base + ['order_type' => $kind, 'total_item_count' => count($lines), 'total_qty_ordered' => $qty,
-                'grand_total' => self::money($raw - $discount + $tax), 'base_grand_total' => self::money($raw - $discount + $tax),
-                'sub_total' => self::money($raw), 'base_sub_total' => self::money($raw),
-                'discount_amount' => self::money($discount), 'base_discount_amount' => self::money($discount),
-                'tax_amount' => self::money($tax), 'base_tax_amount' => self::money($tax), 'items' => array_column($lines, 0)];
+                'grand_total' => $this->lineMoney($raw - $discount + $tax), 'base_grand_total' => $this->lineMoney($raw - $discount + $tax),
+                'sub_total' => $this->lineMoney($raw), 'base_sub_total' => $this->lineMoney($raw),
+                'discount_amount' => $this->lineMoney($discount), 'base_discount_amount' => $this->lineMoney($discount),
+                'tax_amount' => $this->lineMoney($tax), 'base_tax_amount' => $this->lineMoney($tax), 'items' => array_column($lines, 0)];
             $total += $raw - $discount + $tax;
         }
         if ($total !== (int) $q->total_minor + (int) $q->deposit_minor) {

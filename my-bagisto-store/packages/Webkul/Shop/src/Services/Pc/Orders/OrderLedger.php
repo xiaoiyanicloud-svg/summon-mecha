@@ -69,12 +69,20 @@ final class OrderLedger
         }
         $view['source'] = $row->source;
         $view['flow'] = $row->flow;
+        if ($row->source === 'pc.scene' && RegionalModules::installed('pc.projects')) {
+            $terms = DB::table('project_market_terms as t')->join('scene_projects as p', 'p.id', '=', 't.project_id')
+                ->where(['t.market_id' => $market->id, 't.quote_id' => $row->source_quote_id, 'p.quote_id' => $row->source_quote_id])
+                ->first(['t.ref', 'p.payment_state']);
+            Guard::check($terms !== null, 409, 'STATE_CONFLICT');
+            $view['project_ref'] = $terms->ref;
+            $view['payment_state'] = $terms->payment_state;
+        }
         $view['totals'] += json_decode($row->totals, true, 12, JSON_THROW_ON_ERROR);
         if ($market->runtime_region === 'INTL' && $row->source === 'pc.intl') {
             $view = \Webkul\Shop\Services\Pc\International\MarketContract::decorate($market, $order, $row, $view);
         }
         if (isset($view['lines'])) {
-            if ($row->flow === 'rent') {
+            if ($row->flow === 'rent' && $row->source !== 'pc.scene') {
                 $view['rental_units'] = RentalAllocations::publicUnits($row);
             }
             if ($row->invoice_requested) {

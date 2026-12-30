@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Shop\Http\Controllers\Pc\ProjectOrderController;
 use Webkul\Shop\Http\Controllers\Pc\ProjectQuoteController;
 use Webkul\Shop\Http\Controllers\Pc\OrderClaimController;
 use Webkul\Shop\Http\Controllers\Pc\OrderPaymentController;
@@ -30,6 +31,8 @@ Route::prefix('pc-api/v1')->name('region.pc.')->middleware(PcBoundary::class)->g
         Route::get('products/{ref}/related', [CatalogController::class, 'read'])->whereUuid('ref')->name('related');
         Route::get('offerings/{ref}', [SupplyController::class, 'show'])->whereUuid('ref')->name('offerings');
         Route::middleware(PcSession::class)->group(function () {
+            Route::post('quotes/{ref}/convert', [ProjectOrderController::class, 'convert'])->whereUuid('ref')->name('quotes.convert');
+            Route::get('projects/{ref}', [ProjectOrderController::class, 'show'])->whereUuid('ref')->name('projects.show');
             Route::get('requests', [ProjectQuoteController::class, 'index'])->name('requests.index');
             Route::get('requests/{ref}', [ProjectQuoteController::class, 'show'])->whereUuid('ref')->name('requests.show');
             Route::get('quotes/{ref}', [ProjectQuoteController::class, 'quote'])->whereUuid('ref')->name('quotes.show');
