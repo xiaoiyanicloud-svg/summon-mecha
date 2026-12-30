@@ -15,7 +15,7 @@ export const desk = { publisher_region:'CN', review:true, market:'test-cn' }
 export const actors = () => ({ ...identity(), approver:randomUUID() })
 export const observe = (t, step = 'registry', input = {}) => php(t, 'schema', 'catalog-observe.php', [step], input).values
 
-export function publisher(t, password, users, release = false, mapping = false) {
+export function publisher(t, password, users, release = false, mapping = false, assets = false) {
   const staff = provision(t, password, users)
   const {pin} = registration(t)
   const modules = ['catalog.versions','catalog.records']
@@ -31,6 +31,7 @@ export function publisher(t, password, users, release = false, mapping = false) 
     const actions = ['regional.enter','market.read','catalog.master.read']
     if (name === 'localuser') actions.push('catalog.master.stage','catalog.master.freeze')
     if (mapping) actions.push('catalog.local.submit','catalog.local.approve','catalog.local.read')
+    if (assets && name === 'approver') actions.push('catalog.asset.accept','catalog.asset.verify','catalog.asset.freeze')
     if (release) actions.push('catalog.master.publish','catalog.master.withdraw')
     const command = enroll(t,staff.users,users,name,actions)
     if (name === 'approver') command.approved_by = staff.users.supervisor

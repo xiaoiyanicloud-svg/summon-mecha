@@ -75,6 +75,13 @@ final class RegionalModules
                     'proposal', 'digest', 'state', 'row_version', 'created_at', 'updated_at'],
             ],
         ],
+        'catalog.assets' => [
+            '2026_12_30_000011_create_catalog_asset_receipts', ['catalog.local'], [
+                'catalog_asset_receipts' => ['ref', 'market_key', 'master_uuid', 'version', 'release_digest',
+                    'asset_ref', 'content_sha256', 'bytes', 'license_ref', 'purpose', 'skill_asset_id', 'state',
+                    'received_at', 'frozen_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

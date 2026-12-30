@@ -213,6 +213,9 @@ return [
     'state_quarantined' => '隔離中',
     'NOT_VISIBLE' => '記録は表示できません',
     'actions' => [
+        'catalog.asset.accept' => '承認済み素材の受領',
+        'catalog.asset.verify' => '地域内の素材確認',
+        'catalog.asset.freeze' => '地域内の素材凍結',
         'catalog.local.submit' => '商品の関連付けを申請',
         'catalog.local.approve' => '商品の関連付けを審査',
         'catalog.local.read' => '商品の関連付けを表示',

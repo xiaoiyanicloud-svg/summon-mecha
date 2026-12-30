@@ -1,0 +1,209 @@
+{
+  "denied": {
+    "zone": "ACTION_DENIED",
+    "noFallback": "ASSET_MISSING",
+    "role": "ACTION_DENIED",
+    "market": "ACTION_DENIED",
+    "license": "VERSION_CONFLICT",
+    "wrongVersion": "VERSION_CONFLICT",
+    "wrongReference": "VERSION_CONFLICT",
+    "rejected": "ACTION_DENIED",
+    "unapprovedBuild": "ACTION_DENIED",
+    "wrongModel": "ACTION_DENIED",
+    "mediaUsedForPackage": "ACTION_DENIED",
+    "packageUsedForMedia": "ACTION_DENIED",
+    "size": "ASSET_SIZE",
+    "digest": "ASSET_DIGEST",
+    "mime": "ASSET_FORMAT",
+    "source": "SOURCE_DENIED",
+    "beta": "ACTION_DENIED",
+    "displayOnly": "ACTION_DENIED",
+    "scope": "ACTION_DENIED",
+    "intakeOff": "ACTION_DENIED",
+    "verifyOff": "ACTION_DENIED",
+    "frozen": "ASSET_FROZEN",
+    "frozenImport": "ASSET_FROZEN",
+    "blocked": "ACTION_DENIED",
+    "tamperedAfterReceipt": "ASSET_DIGEST",
+    "withdrawn": "RELEASE_INACTIVE",
+    "withdrawnImport": "RELEASE_INACTIVE",
+    "expired": "ACTION_DENIED",
+    "expiredImport": "ACTION_DENIED",
+    "cnStopped": "ACTION_DENIED"
+  },
+  "before": {
+    "cn": {
+      "counts": {
+        "devices": 0,
+        "device_binding": 0,
+        "skill_entitlements": 0,
+        "deploy_task": 0,
+        "skill_versions": 1,
+        "skill_assets": 5
+      },
+      "receipts": [],
+      "audit": []
+    },
+    "intl": {
+      "counts": {
+        "devices": 0,
+        "device_binding": 0,
+        "skill_entitlements": 0,
+        "deploy_task": 0,
+        "skill_versions": 1,
+        "skill_assets": 5
+      },
+      "receipts": [],
+      "audit": []
+    }
+  },
+  "after": {
+    "cn": {
+      "counts": {
+        "devices": 0,
+        "device_binding": 0,
+        "skill_entitlements": 0,
+        "deploy_task": 0,
+        "skill_versions": 1,
+        "skill_assets": 5
+      },
+      "receipts": [
+        {
+          "market_key": "test-cn",
+          "purpose": "delivery",
+          "state": "accepted",
+          "bytes": 29
+        },
+        {
+          "market_key": "test-cn",
+          "purpose": "display",
+          "state": "accepted",
+          "bytes": 68
+        }
+      ],
+      "audit": {
+        "catalog.asset.accept": 2,
+        "catalog.asset.verify": 3
+      }
+    },
+    "intl": {
+      "counts": {
+        "devices": 0,
+        "device_binding": 0,
+        "skill_entitlements": 0,
+        "deploy_task": 0,
+        "skill_versions": 1,
+        "skill_assets": 5
+      },
+      "receipts": [
+        {
+          "market_key": "test-a",
+          "purpose": "delivery",
+          "state": "accepted",
+          "bytes": 29
+        },
+        {
+          "market_key": "test-a",
+          "purpose": "display",
+          "state": "frozen",
+          "bytes": 68
+        },
+        {
+          "market_key": "test-a",
+          "purpose": "display",
+          "state": "accepted",
+          "bytes": 68
+        }
+      ],
+      "audit": {
+        "catalog.asset.accept": 3,
+        "catalog.asset.freeze": 1,
+        "catalog.asset.verify": 4
+      }
+    }
+  },
+  "accepted": [
+    {
+      "region": "CN",
+      "kind": "skill",
+      "bytes": 29,
+      "verified": true
+    },
+    {
+      "region": "CN",
+      "kind": "media",
+      "bytes": 68,
+      "verified": true
+    },
+    {
+      "region": "INTL",
+      "kind": "skill",
+      "bytes": 29,
+      "verified": true
+    },
+    {
+      "region": "INTL",
+      "kind": "media",
+      "bytes": 68,
+      "verified": true
+    },
+    {
+      "region": "INTL",
+      "kind": "media",
+      "bytes": 68,
+      "verified": true
+    }
+  ],
+  "closed": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "rollback": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ]
+}

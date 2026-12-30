@@ -213,6 +213,9 @@ return [
     'state_quarantined' => '已隔离',
     'NOT_VISIBLE' => '记录不可见',
     'actions' => [
+        'catalog.asset.accept' => '接收批准素材',
+        'catalog.asset.verify' => '复核本区素材',
+        'catalog.asset.freeze' => '冻结本区素材',
         'catalog.local.submit' => '提交商品映射',
         'catalog.local.approve' => '审核商品映射',
         'catalog.local.read' => '查阅商品映射',

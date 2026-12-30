@@ -73,3 +73,23 @@ PC_ADMIN_DEPLOYMENT 的 catalog 需显式配置 review=true、publisher_region �
 按需在本地管理员进程 PC_ADMIN_DEPLOYMENT 的 catalog 中设置 local_review=true。RL05 沿用 GET A1/masters 及 GET A1/masters/{ref}，显式 source=linked 或 source=local_only，另需 catalog.master.read、catalog.local.read、匹配的 X-Admin-Market 与 X-Admin-Scope。只返回该市场批准过且仍属于本渠道的链接，明细只接受 source。列表可按 q 精确匹配 SKU、旧来源键或公开标识，state 支持 unlisted 或 withdrawn，sort 支持 oldest 或 newest，limit 为 1 到 48，默认 24。游标与作用域、筛选及修订绑定。needs_review 提醒 SKU 变化、审批版本或摘要不一致及撤回，不能作为交易授权。
 
 回退关闭 PC_CATALOG_IMPORT，保留已审批关系、审计、撤回标记和专用撤回通道。按需关闭 local_review。核对已受理申请、商品原价、销售状态和渠道不变，复验原国内请求。恢复前先核对最新撤回水位和许可，再按 ref 查证或重新送审。Q 下 node catalog-links.mjs B绝对路径 证据父目录 使用单独的合成版本与撤回水位测试本地投影，跨区签收另行验证。
+
+## 本区受控素材
+
+### 部署与授权
+
+在 catalog.local 之后按需装载 catalog.assets。迁移 000011 仅增加 catalog_asset_receipts。ref 唯一，每市场、主档和版本仅一个接收凭据。asset_ref 与 state 联合索引，master_uuid 与 version 关联本区正式资料表。skill_asset_id 只用于本区现有资产复核，不在旧资产表上增约束。存储与数据库沿用本区进程登记，未配置时拒绝。素材凭据记录接收事实，不能替代即时的资格检查。
+
+命令 php bootstrap/region-catalog-asset.php 仅限独立部署岗，沿用上一节的区域、市场、审批摘要及标准输入要求。给本地授权人员分别授予 catalog.asset.accept、catalog.asset.verify、catalog.asset.freeze。PC_CATALOG_ASSET_ACCEPT、PC_CATALOG_ASSET_VERIFY、PC_CATALOG_ASSET_FREEZE 均只识别明确的 true。接收与复核必须配置正整数 PC_CATALOG_ASSET_MAX_BYTES，按本区批准的容量限制单个文件。停发时保留冻结开关和对应人员。无需开通旧后台菜单或任何客户路由。
+
+- 所有命令携带 mode、region、market、subject、master_uuid 与正式版本 version。accept 和 verify 另提供 digest（规范化的正式版本摘要）、asset_ref、license_ref、purpose 和 skill_asset_id。freeze 仅另提供接收凭据 ref。同一主体仅能在已登记的本区市场操作，凭据不带文件路径、公开链接或下载口令。
+- 媒体用 display、public_media 与空 skill_asset_id，实际类型须符合审批。图片验证格式和尺寸头，MP4 要求对应类型和 ftyp 头。这里只验证文件类型、大小和内容摘要，正式媒体的版权、审核及安全扫描需另有证据。官网原 /media/main 仍仅负责其允许的旧图片，禁止借用它传输私有对象。
+- 技能用 delivery 和 finished_package。本地先审核对应版本、资产和机型，填入获准的本区 skill_asset_id。要求已发布、通道与正式版本一致、per_device、已声明 manual、有效的交付范围及机型。复用既有禁用和成品审核，传统文件也须显式为通过状态。源文件摘要、非文件载体、未审目标、机型冲突、待审或禁用时均不能接收。接收不创建技能版本、设备、绑定、客户权益、任务或下载凭证。
+- 操作岗通过已批准的受控渠道将待核字节放到本区私有 files 槽位的 catalog-in-加资产 UUID 文件。禁止网络路径、符号链接、硬链接别名或经由公开存储中转。接收检查最新版本、用途、授权和内容，按市场及版本摘要生成本区对象名，以独占方式建档并重新核验。目标对象不能原地替换。事务回滚时若已经生成私有对象但没有接收记录，不能访问该对象。仅相同版本与摘要的有效重试可复核后登记，部分写入或损坏的对象先隔离核查，不能直接覆盖。
+- verify 只在本区受控进程重新读取已接收对象并比对，返回审核状态和长度，不传包。每次都重新检查有效期、最新正式版本、角色、许可、审批与文件。到期、撤回、禁用、篡改或冻结时不得凭旧接收回执重新取件。此处不授予客户 SK03 下载、跨区设备许可或远程交付。
+
+### 回退与自测
+
+停 PC_CATALOG_ASSET_ACCEPT 和 PC_CATALOG_ASSET_VERIFY，保留 PC_CATALOG_ASSET_FREEZE、紧急撤回、审计及既有接收事实。按受影响市场和版本冻结，原 ref 重试不重复操作。冻结不可通过重新导入同版解除。复核未影响的素材、原站代理、手机端与国内后台。恢复需重新核验现行批准版本，不因回退恢复已失效的许可。
+
+在 Q 下分别执行 node catalog-assets.mjs B绝对路径 证据父目录 和 node catalog-media.mjs W绝对路径。前者使用合成数据及私有文件，后者通过 W 的 global-pc-lab.mjs 配置全新站点副本与回环上游。真实许可、实际用户取包与交付、跨区投递分别验收。

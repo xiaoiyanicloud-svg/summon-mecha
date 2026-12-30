@@ -213,6 +213,9 @@ return [
     'state_quarantined' => 'Quarantined',
     'NOT_VISIBLE' => 'Record unavailable',
     'actions' => [
+        'catalog.asset.accept' => 'Accept approved assets',
+        'catalog.asset.verify' => 'Verify local assets',
+        'catalog.asset.freeze' => 'Freeze local assets',
         'catalog.local.submit' => 'Submit a product link',
         'catalog.local.approve' => 'Review a product link',
         'catalog.local.read' => 'View product links',

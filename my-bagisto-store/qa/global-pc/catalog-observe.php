@@ -108,6 +108,39 @@ try {
         $out['reviews'] = $pdo->query('SELECT state, COUNT(*) FROM local_catalog_reviews GROUP BY state')->fetchAll(\PDO::FETCH_KEY_PAIR);
         $out['sent'] = (int) $pdo->query("SELECT COUNT(*) FROM business_outbox WHERE event_type LIKE 'catalog.%'")->fetchColumn();
         $out['releases'] = (int) $pdo->query('SELECT COUNT(*) FROM master_releases')->fetchColumn();
+    } elseif (in_array($step, ['asset-seed', 'asset-proof', 'asset-block', 'asset-release'], true)) {
+        if ($step === 'asset-seed') {
+            $pdo->exec("INSERT INTO products (id,sku,type,attribute_family_id) VALUES (550,'QA-ASSET','simple',1)");
+            $pdo->exec("INSERT INTO skill_versions (id,product_id,version,channel,status,license_mode,delivery_channels)
+                VALUES (551,550,'2.0','stable','published','per_device','[\"manual\"]')");
+            $stmt = $pdo->prepare("INSERT INTO skill_assets (id,skill_version_id,carrier_type,file_hash,
+                sort_order,asset_role,review_status,target_model_code) VALUES (?,551,'file',?,?,?,?,?)");
+            $stmt->execute([561, $input['package'], 0, 'legacy', 'approved', 'QA-X1']);
+            $stmt->execute([562, $input['source'], 1, 'source', 'approved', 'QA-X1']);
+            $stmt->execute([563, $input['package'], 2, 'legacy', 'rejected', 'QA-X1']);
+            $stmt->execute([564, $input['package'], 3, 'artifact', 'approved', 'QA-X1']);
+            $stmt->execute([565, $input['package'], 4, 'legacy', 'approved', 'QA-X2']);
+        }
+        if ($step === 'asset-block') {
+            $pdo->exec("INSERT INTO skill_blocklist (skill_id,action,status) VALUES (550,'block_all','active')");
+        }
+        if ($step === 'asset-release') {
+            $seq = (int) $pdo->query('SELECT COALESCE(MAX(stream_seq),0) FROM master_releases')->fetchColumn();
+            $stmt = $pdo->prepare("INSERT INTO master_releases (master_uuid,version,stream_seq,event_id,action,
+                schema_version,payload,digest,approved_actor_ref,published_at,valid_until,created_at)
+                VALUES (?,?,?,?,?,1,?,?,?,UTC_TIMESTAMP(6),?,UTC_TIMESTAMP(6))");
+            foreach ($input['rows'] as $row) {
+                $stmt->execute([$row['uuid'], $row['version'], ++$seq, $row['event'], $row['action'], $row['payload'],
+                    $row['digest'], $row['actor'], $row['expiry']]);
+            }
+        }
+        foreach (['devices', 'device_binding', 'skill_entitlements', 'deploy_task', 'skill_versions', 'skill_assets'] as $table) {
+            $out['counts'][$table] = (int) $pdo->query("SELECT COUNT(*) FROM $table")->fetchColumn();
+        }
+        $out['receipts'] = $pdo->query('SELECT market_key,purpose,state,bytes FROM catalog_asset_receipts ORDER BY id')
+            ->fetchAll(\PDO::FETCH_ASSOC);
+        $out['audit'] = $pdo->query("SELECT action, COUNT(*) FROM admin_region_audits WHERE action LIKE 'catalog.asset.%'
+            GROUP BY action")->fetchAll(\PDO::FETCH_KEY_PAIR);
     } else {
         throw new \RuntimeException('UNKNOWN_STEP');
     }
