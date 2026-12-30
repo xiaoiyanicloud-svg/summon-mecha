@@ -1,0 +1,46 @@
+{
+  "batch": "pricing-nfgOnm",
+  "exit": 1,
+  "hashes": {
+    "script": "D12EDA991C6E8EB63A2A77F7CC5519EC9B5C0DF749918554B0C072A189B10AB2",
+    "image": "143D52EEE4DA9EDD137B7D88EFE305C67C0C236535B8D33F4A0EC31FC088DD40"
+  },
+  "completed": [
+    "CN standard, plan, tier and inquiry",
+    "international two channels",
+    "independent pending approvals",
+    "stopped AssertionError workspace login POST localuser 429"
+  ],
+  "scope": "仅复用 domestic 函数已完成的断言和原图，国际分支另行复测。原批次失败，未生成全套 JSON。",
+  "identicalIncludes": 26,
+  "changedAfter": [
+    "my-bagisto-store/packages/Webkul/Admin/src/Services/Regional/AdminHttp.php",
+    "my-bagisto-store/qa/global-pc/market-tools.mjs",
+    "my-bagisto-store/qa/global-pc/pricing.mjs"
+  ],
+  "assertions": [
+    "assert.equal(deploy(t,{...registration(t).pin,modules:['market.prices']},null,true),'REGION_UNAVAILABLE')",
+    "assert.equal(log.before.tables,0)",
+    "assert.equal(row.price.money?.amount_minor,'12345',JSON.stringify(row.price))",
+    "assert.equal(row.price.deposit.amount_minor,'50000')",
+    "assert.equal(row.pending_price,undefined)",
+    "await deny(post(pathFor(x.ref),documentFor(prices[x.market],99),503),'FEATURE_DISABLED')",
+    "assert.equal(await pane.locator('[data-submit=price]').count(),0)",
+    "assert.ok((await pane.innerText()).includes('CNY 123.45'))",
+    "assert.equal(standard.totals.goods_minor,'74070')",
+    "assert.equal(standard.totals.funds_required_minor,'174070')",
+    "assert.equal(week.totals.goods_minor,'138600')",
+    "assert.equal(week.totals.deposit_separate_minor,'30000')",
+    "assert.equal(log.rules.plan.price.money.amount_minor,'11000')",
+    "for (const key of ['wrong','over','other'])assert.equal(log.rules[key].price.kind,'inquiry')",
+    "assert.equal(test.view.price.kind,'reference')",
+    "await deny(test.settle,'QUOTE_REQUIRED')",
+    "assert.equal(log.off.kind,'inquiry')",
+    "assert.deepEqual(read(t),log.before)",
+    "console.log('CN standard, plan, tier and inquiry')"
+  ],
+  "diagnostics": [
+    "pricing-uD1Cd3 exit 1, GET contexts scope header null after first international approval login. Error locations: Symfony FatalError StringCodec.php 38, UrlGenerator.php 517. Cause unresolved.",
+    "pricing-nfgOnm exit 1, POST /admin/login returned 429 at pricing.mjs:161 after 8 successful login calls."
+  ]
+}

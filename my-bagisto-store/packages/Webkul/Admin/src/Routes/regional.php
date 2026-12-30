@@ -31,6 +31,7 @@ Route::post('listings/{ref}/publish', [ListingController::class, 'publish'])->wh
 Route::post('listings/{ref}/withdraw', [ListingController::class, 'withdraw'])->whereUuid('ref')->name('listings.withdraw');
 Route::get('offers', [ListingController::class, 'offers'])->name('offers.index');
 Route::post('offers', [ListingController::class, 'attach'])->name('offers.create');
+Route::post('offers/{ref}/prices', [ListingController::class, 'prices'])->whereUuid('ref')->name('offers.prices');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

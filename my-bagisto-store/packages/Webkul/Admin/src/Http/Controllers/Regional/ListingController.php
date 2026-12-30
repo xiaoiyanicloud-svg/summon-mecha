@@ -36,6 +36,12 @@ final class ListingController
             fn ($actor, $input) => ListingDesk::write($actor, $request, 'withdraw', $input, $ref));
     }
 
+    public function prices(Request $request, string $ref): JsonResponse
+    {
+        return $this->run($request, 'pricing.write', 'POST',
+            fn ($actor, $input) => ListingDesk::write($actor, $request, 'price', $input, $ref));
+    }
+
     public function offers(Request $request): JsonResponse
     {
         return $this->run($request, 'offer.read', 'GET',

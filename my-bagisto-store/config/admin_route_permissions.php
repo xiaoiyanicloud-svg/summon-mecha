@@ -41,6 +41,7 @@ return [
         'admin.regional.listings.withdraw' => ['POST', 'listings/{ref}/withdraw', 'listing.withdraw'],
         'admin.regional.offers.index' => ['GET', 'offers', 'offer.read'],
         'admin.regional.offers.create' => ['POST', 'offers', 'offer.create'],
+        'admin.regional.offers.prices' => ['POST', 'offers/{ref}/prices', 'pricing.write'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

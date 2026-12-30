@@ -83,8 +83,13 @@ export function freeze(item, row) {
 export async function session(t, base, password, name, work, width = 1440) {
   const result = await browserSession({ allowed:[new URL(base).origin], width,height:960 }, async page => {
     await (t.region === 'cn' ? signIn : staffLogin)(page,base,name,password)
-    const scope = await page.evaluate(async url => (await fetch(url,{cache:'no-store'})).headers.get('X-Admin-Scope'),
-      base + '/regional/v1/contexts')
+    const {scope,status} = await page.evaluate(async url => {
+      const response = await fetch(url,{cache:'no-store',redirect:'manual'})
+      const scope = response.headers.get('X-Admin-Scope')
+      await response.arrayBuffer()
+      return {scope,status:response.status}
+    },base + '/regional/v1/contexts')
+    assert.equal(status,200,'admin context HTTP '+status)
     assert.match(scope,/^[0-9a-f]{64}$/)
     await work(page,{ 'X-Admin-Scope':scope, 'X-Admin-Market':local(t) })
   })

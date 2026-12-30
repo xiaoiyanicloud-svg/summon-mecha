@@ -82,7 +82,7 @@ final class SupplySource
                 ->sharedLock()->first();
             $warehouse = DB::table('merchant_warehouses')->where($owner + ['code' => $source])->sharedLock()->first();
             Guard::check($ext && $ext->review_status === 'approved' && $ext->shelf_status === 'on_shelf'
-                && in_array($ext->fulfillment_type, [$cap->flow === 'rent' ? 'rental' : 'sale', 'both'], true)
+                && in_array($ext->fulfillment_type, $cap->flow === 'rent' ? ['rent', 'rental', 'both'] : ['sale', 'both'], true)
                 && ($cap->flow === 'parts') === ($ext->product_type === 'accessory')
                 && $item && $item->status === 'active' && $item->sku_code === $sku
                 && $warehouse && $warehouse->status === 'active' && $warehouse->code === $source, 409, 'SOURCE_INELIGIBLE');

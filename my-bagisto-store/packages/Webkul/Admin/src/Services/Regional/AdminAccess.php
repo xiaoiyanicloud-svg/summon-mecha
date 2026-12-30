@@ -273,6 +273,11 @@ final readonly class AdminAccess
             }
             $row['offers'] = $this->allows($here->region, $market, 'offer.read')
                 && self::registered('offers.index', 'offer.read');
+            $prices = $here->prices($market);
+            $row['prices'] = $row['offers'] && ($prices['read'] ?? false) === true
+                && $this->allows($here->region, $market, 'pricing.read');
+            $row['price'] = $row['prices'] && $here->region === 'INTL' && ($prices['write'] ?? false) === true
+                && self::registered('offers.prices', 'pricing.write') && $this->allows($here->region, $market, 'pricing.write');
             $row['attach'] = $row['offers'] && $this->allows($here->region, $market, 'offer.create')
                 && self::registered('offers.create', 'offer.create') && $here->listings($market, 'write');
             $desk[] = $row;

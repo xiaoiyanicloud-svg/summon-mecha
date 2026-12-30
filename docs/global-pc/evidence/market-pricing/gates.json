@@ -1,0 +1,343 @@
+{
+  "preflight": {
+    "refused": [
+      "unmanaged",
+      "duplicate_uuid",
+      "duplicate_port",
+      "duplicate_dir",
+      "duplicate_storage",
+      "duplicate_app",
+      "duplicate_pid",
+      "duplicate_serverId",
+      "cn/production",
+      "cn/driver",
+      "cn/legacy_scene",
+      "cn/root_db",
+      "cn/admin",
+      "cn/unknown",
+      "cn/foreign",
+      "cn/host",
+      "cn/port",
+      "cn/url",
+      "cn/socket",
+      "cn/cache_path",
+      "cn/cache_file",
+      "cn/env_file",
+      "cn/uuid",
+      "cn/pid",
+      "cn/marker",
+      "cn/instance",
+      "cn/grants",
+      "cn/storage",
+      "intl/production",
+      "intl/driver",
+      "intl/legacy_scene",
+      "intl/root_db",
+      "intl/admin",
+      "intl/unknown",
+      "intl/foreign",
+      "intl/host",
+      "intl/port",
+      "intl/url",
+      "intl/socket",
+      "intl/cache_path",
+      "intl/cache_file",
+      "intl/env_file",
+      "intl/uuid",
+      "intl/pid",
+      "intl/marker",
+      "intl/instance",
+      "intl/grants",
+      "intl/storage"
+    ],
+    "verified": [
+      {
+        "region": "cn",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "23a5874a1e006be6"
+      },
+      {
+        "region": "cn",
+        "role": "schema",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "23a5874a1e006be6"
+      },
+      {
+        "region": "intl",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "5ead178442a438ec"
+      },
+      {
+        "region": "intl",
+        "role": "schema",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "5ead178442a438ec"
+      }
+    ],
+    "monitored": [
+      "Com_alter_table",
+      "Com_create_table",
+      "Com_delete",
+      "Com_drop_table",
+      "Com_insert",
+      "Com_replace",
+      "Com_update"
+    ],
+    "writeDelta": {
+      "cn": 0,
+      "intl": 0
+    },
+    "stopped": true,
+    "scratchRemoved": true
+  },
+  "outbound": {
+    "site": {
+      "independent": true,
+      "health": 200,
+      "hits": [
+        "/probe"
+      ]
+    },
+    "results": [
+      {
+        "region": "cn",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "52264697dc80d4e5",
+        "refused": [
+          "PAYMENT_GATEWAY",
+          "WECHAT_PAY_ENABLED",
+          "MAIL_MAILER",
+          "SKILL_DELIVERY_CHANNEL",
+          "SKILL_DELIVERY_RETRY_EXECUTE",
+          "LLM_API_KEY",
+          "LOGISTICS_URL",
+          "NOTIFY_WEBHOOK_URL",
+          "OFFSITE_DIR",
+          "DEVICE_TOKEN",
+          "REDIS_URL",
+          "allow_url_fopen"
+        ],
+        "writeDelta": 0
+      },
+      {
+        "region": "intl",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "2885dddbd131b721",
+        "refused": [
+          "PAYMENT_GATEWAY",
+          "WECHAT_PAY_ENABLED",
+          "MAIL_MAILER",
+          "SKILL_DELIVERY_CHANNEL",
+          "SKILL_DELIVERY_RETRY_EXECUTE",
+          "LLM_API_KEY",
+          "LOGISTICS_URL",
+          "NOTIFY_WEBHOOK_URL",
+          "OFFSITE_DIR",
+          "DEVICE_TOKEN",
+          "REDIS_URL",
+          "allow_url_fopen"
+        ],
+        "writeDelta": 0
+      }
+    ],
+    "stopped": true
+  },
+  "policy": {
+    "domestic": {
+      "acl": [
+        306,
+        "de4f82a1504f6f9ab7a69277284016ab3c7444923412d6b50f4f42212b865d58"
+      ],
+      "menu": [
+        83,
+        "6340546dafba6485b968e951a625e42191671431a78f0f0ba4471fe4df763c28"
+      ],
+      "actions": [
+        72,
+        "a1999ca5a800f42b9ed0a12e9839c4c37c7c05ee1c1e3802825a6708f1e2a731"
+      ]
+    },
+    "regional": {
+      "GET contexts": "regional.enter",
+      "GET markets": "market.read",
+      "PUT markets/{ref}/features": "market.configure",
+      "GET grants": "regional.grants.read",
+      "PUT grants/{ref}": "regional.grants.write",
+      "POST switch": "regional.switch",
+      "GET masters": "catalog.master.read",
+      "GET masters/{ref}": "catalog.master.read",
+      "POST masters/{ref}/publish": "catalog.master.publish",
+      "POST masters/{ref}/withdraw": "catalog.master.withdraw",
+      "GET partners": "partner.read",
+      "GET partners/{ref}": "partner.read",
+      "POST partners": "partner.create",
+      "POST partners/{ref}/review": "partner.review",
+      "PUT partners/{ref}/capabilities": "partner.capability",
+      "GET listings": "listing.read",
+      "POST listings": "listing.create",
+      "POST listings/{ref}/publish": "listing.publish",
+      "POST listings/{ref}/withdraw": "listing.withdraw",
+      "GET offers": "offer.read",
+      "POST offers": "offer.create",
+      "POST offers/{ref}/prices": "pricing.write",
+      "GET audits": "regional.audit",
+      "POST audits/exports": "regional.audit.export",
+      "GET audits/exports/{ref}": "regional.audit.export",
+      "GET audits/exports/{ref}/file": "regional.audit.export",
+      "POST switch/accept": "regional.accept"
+    },
+    "modules": {
+      "markets": "admin.regional.markets"
+    }
+  },
+  "locale": {
+    "zh_CN": [
+      317,
+      45
+    ],
+    "en": [
+      317,
+      45
+    ],
+    "ja": [
+      317,
+      45
+    ]
+  },
+  "math": {
+    "O": {
+      "currency": "CNY",
+      "exponent": 2,
+      "goods_minor": "75000",
+      "discount_minor": "0",
+      "tax_extra_minor": "0",
+      "delivery_minor": "1000",
+      "service_minor": "0",
+      "order_due_minor": "76000",
+      "deposit_separate_minor": "20000",
+      "funds_required_minor": "96000"
+    },
+    "zero_exponent": {
+      "currency": "JPY",
+      "exponent": 0,
+      "amount_minor": "1200"
+    },
+    "half_up": {
+      "9": "0",
+      "10": "1",
+      "11": "1",
+      "9990": "500",
+      "10010": "501"
+    },
+    "down": "500",
+    "boundary": "9223372036854775807",
+    "refused": {
+      "multiply": "AMOUNT_OUT_OF_RANGE",
+      "add": "AMOUNT_OUT_OF_RANGE",
+      "not_days": "QUOTE_REQUIRED",
+      "project": "QUOTE_REQUIRED",
+      "reference": "QUOTE_REQUIRED",
+      "unknown": "QUOTE_REQUIRED",
+      "missing": "QUOTE_REQUIRED"
+    }
+  },
+  "captions": {
+    "blade": "0f8d64a02a8a234463848f768b0e93c2da0c3414993ee1b3423536e0c553e9f9",
+    "locales": {
+      "zh_CN": [
+        {
+          "title": "待审价目",
+          "amount": true
+        },
+        {
+          "title": "待审价目 · 参考价",
+          "amount": true
+        },
+        {
+          "title": "待审价目 · 需询价",
+          "amount": false
+        },
+        {
+          "title": "当前标准价 · 已核准单价",
+          "amount": true
+        },
+        {
+          "title": "当前标准价 · 参考价",
+          "amount": true
+        },
+        {
+          "title": "当前标准价 · 需询价",
+          "amount": false
+        }
+      ],
+      "en": [
+        {
+          "title": "Proposed price",
+          "amount": true
+        },
+        {
+          "title": "Proposed price · Reference price",
+          "amount": true
+        },
+        {
+          "title": "Proposed price · Quote required",
+          "amount": false
+        },
+        {
+          "title": "Current standard price · Approved unit price",
+          "amount": true
+        },
+        {
+          "title": "Current standard price · Reference price",
+          "amount": true
+        },
+        {
+          "title": "Current standard price · Quote required",
+          "amount": false
+        }
+      ],
+      "ja": [
+        {
+          "title": "審査中の価格",
+          "amount": true
+        },
+        {
+          "title": "審査中の価格 · 参考価格",
+          "amount": true
+        },
+        {
+          "title": "審査中の価格 · 要見積もり",
+          "amount": false
+        },
+        {
+          "title": "現在の標準価格 · 承認済み単価",
+          "amount": true
+        },
+        {
+          "title": "現在の標準価格 · 参考価格",
+          "amount": true
+        },
+        {
+          "title": "現在の標準価格 · 要見積もり",
+          "amount": false
+        }
+      ]
+    }
+  },
+  "vectors": {
+    "vectors": 720,
+    "accepted": 624,
+    "overflow": 96,
+    "mismatches": 0
+  }
+}

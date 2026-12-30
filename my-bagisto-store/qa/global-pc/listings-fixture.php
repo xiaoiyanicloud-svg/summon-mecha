@@ -33,6 +33,32 @@ try {
             $pdo->exec("INSERT INTO channel_inventory_sources (channel_id,inventory_source_id) SELECT channel_id,$id FROM business_markets WHERE id=1");
             $pdo->exec("INSERT INTO product_inventories (product_id,inventory_source_id,vendor_id,qty) VALUES (501,$id,0,8)");
         }
+    } elseif ($step === 'price-seed' && $cn) {
+        demand($pdo->exec("UPDATE merchant_product_exts SET daily_rent_cents=99999 WHERE product_id=501") === 1, 'CN_PRICE');
+        $pdo->exec("INSERT INTO merchant_rental_plans (product_id,seller_id,shop_id,plan_code,name,base_price_cents,price_tiers,deposit_rule)
+            SELECT 501,seller_id,id,'QA-PLAN','QA',11000,JSON_ARRAY(JSON_OBJECT('min_days',7,'daily_cents',9900)),
+            JSON_OBJECT('deposit_cents',15000) FROM merchant_shops WHERE code='QA-SHOP'");
+        $out['plan'] = (int) $pdo->lastInsertId();
+    } elseif ($step === 'price-seed' && ! $cn) {
+        $pdo->exec("INSERT INTO product_channels (product_id,channel_id) SELECT 501,channel_id FROM business_markets WHERE id=2");
+        $pdo->exec("INSERT INTO product_flat (product_id,sku,channel,locale,name,status,price)
+            SELECT 501,sku,'qa-b',locale,name,status,price FROM product_flat WHERE product_id=501 AND channel='default'");
+        $pdo->exec("INSERT INTO channel_inventory_sources (channel_id,inventory_source_id)
+            SELECT c.id,s.id FROM channels c JOIN inventory_sources s ON s.code='QA-WH' WHERE c.code='qa-b'");
+        $out['areas'] = $pdo->query('SELECT ref FROM service_areas WHERE market_id=2 ORDER BY id')->fetchAll(\PDO::FETCH_COLUMN);
+    } elseif ($step === 'prices') {
+        $out['tables'] = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()
+            AND table_name IN ('offer_price_reviews','offer_prices')")->fetchColumn();
+        if ($cn) {
+            $out['original'] = $pdo->query('SELECT s.daily_rent_cents,s.deposit_cents,e.daily_rent_cents AS aggregate_price,
+                s.rentable_stock,e.rentable_stock AS aggregate_stock FROM merchant_product_skus s JOIN merchant_product_exts e
+                ON e.product_id=s.product_id WHERE s.product_id=501')->fetchAll(\PDO::FETCH_ASSOC);
+        } else {
+            $out['prices'] = $pdo->query('SELECT r.market_id,p.tier,p.version,p.kind,p.currency,p.exponent,p.amount_minor,
+                p.deposit_minor,p.state,r.status FROM offer_prices p JOIN offer_price_reviews r ON r.id=p.review_id
+                ORDER BY p.id')->fetchAll(\PDO::FETCH_ASSOC);
+            $out['reviews'] = $pdo->query('SELECT market_id,status FROM offer_price_reviews ORDER BY id')->fetchAll(\PDO::FETCH_ASSOC);
+        }
     } elseif ($step === 'source') {
         demand(is_bool($input['enabled']), 'SOURCE');
         $pdo->prepare($cn ? "UPDATE merchant_warehouses SET status=? WHERE code='QA-WH'"

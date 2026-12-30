@@ -48,6 +48,7 @@ final class AdminHttp
         'POST regional/v1/listings/{ref}/withdraw' => 'listings.withdraw',
         'GET regional/v1/offers' => 'offers.index',
         'POST regional/v1/offers' => 'offers.create',
+        'POST regional/v1/offers/{ref}/prices' => 'offers.prices',
         'GET regional/v1/audits' => 'audits',
     ];
 
@@ -77,6 +78,9 @@ final class AdminHttp
             }
             if (preg_match('~^regional/v1/audits/exports/[a-f0-9-]{36}(/file)?$~D', $local, $matches)) {
                 $local = 'regional/v1/audits/exports/{ref}'.($matches[1] ?? '');
+            }
+            if (preg_match('~^regional/v1/offers/[a-f0-9-]{36}/prices$~D', $local)) {
+                $local = 'regional/v1/offers/{ref}/prices';
             }
             if (preg_match('~^regional/v1/listings/[a-f0-9-]{36}/(publish|withdraw)$~D', $local, $matches)) {
                 $local = 'regional/v1/listings/{ref}/'.$matches[1];

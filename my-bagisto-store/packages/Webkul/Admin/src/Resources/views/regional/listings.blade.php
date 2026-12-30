@@ -88,7 +88,7 @@
                 } finally {if(id===generation)busy=market.disabled=false}
             }
             function submit(node,op,collect,path='') {
-                const labels={create:'listing_new',publish:'listing_release',withdraw:'listing_stop',attach:'listing_attach'};
+                const labels={create:'listing_new',publish:'listing_release',withdraw:'listing_stop',attach:'listing_attach',price:'rate_confirm'};
                 const b=add(node,'button',t[labels[op]],op==='withdraw'?'ld-stop':'pd-primary');
                 b.type='button';
                 b.dataset.submit=op;
@@ -100,7 +100,7 @@
                     const content=JSON.stringify(body);
                     if(previous!==content){previous=content;key=crypto.randomUUID()}
                     run(async id=>{
-                        const ack=await api(op==='attach'?'offers':'listings',{},body,key,path);
+                        const ack=await api(op==='attach'||op==='price'?'offers':'listings',{},body,key,path);
                         if(id!==generation)return;
                         delete dialog.dataset.unsaved;
                         await browse(id,false,false);
@@ -122,6 +122,42 @@
                     translation_refs:Object.values(item.translations).map(x=>x.ref)
                 }));
             }
+            function amount(value) {
+                if(!value)return t.rate_unknown;
+                const digits=value.amount_minor.padStart(value.exponent+1,'0');
+                const n=value.exponent?digits.slice(0,-value.exponent)+'.'+digits.slice(-value.exponent):digits;
+                return value.currency+' '+n;
+            }
+            function showRate(card,value,pending=false) {
+                const line=add(card,'div',undefined,'pd-card');
+                line.dataset.rate=value.kind;
+                const label=pending&&value.kind==='transaction'?t.rate_pending:
+                    (pending?t.rate_pending:t.rate_live)+' · '+t['rate_'+value.kind];
+                add(line,'b',label);
+                if(value.money)add(line,'div',amount(value.money)+' · '+t['rate_'+value.unit]);
+                const scope=value.scope;
+                if(scope) {
+                    const tax=[t['rate_'+value.tax_mode]];
+                    if(Number.isInteger(scope.tax_bps))tax.push((scope.tax_bps/100)+'%');
+                    if(scope.rounding)tax.push(t['rate_'+scope.rounding]);
+                    add(line,'small',tax.join(' · '));
+                    add(line,'div',t.rate_deposit+' '+amount(value.deposit));
+                    add(line,'small',t.rate_freight+' '+amount(scope.freight)+' · '+t.rate_install+' '+amount(scope.installation));
+                }
+                if(value.price_version!==null)add(line,'small',t.rate_version+' '+value.price_version);
+                if(value.valid_until&&!pending)add(line,'small',t.until+' '+value.valid_until);
+                return line;
+            }
+            function reviewPrice(card,row) {
+                if(row.price)showRate(card,row.price);
+                const d=row.pending_price;
+                if(!d||!desk.price)return;
+                const line=showRate(card,d.price,true);
+                add(line,'div',d.tier+' · '+d.valid_from+' – '+d.valid_to);
+                add(line,'small',t.rate_terms+' '+d.terms_ref);
+                add(line,'small',t.rate_review+' '+d.approval_ref);
+                submit(line,'price',()=>d,'/'+row.ref+'/prices');
+            }
             async function supply(id,item,candidate,target,token=null) {
                 const q={listing_ref:item.ref,limit:10};
                 if(candidate)q.candidates='1';
@@ -141,6 +177,7 @@
                     if(!candidate) {
                         add(card,'small',t.listing_offer+'  '+row.ref);
                         add(card,'span',t['listing_'+row.status],'pd-badge');
+                        reviewPrice(card,row);
                     } else submit(card,'attach',()=>({listing_ref:item.ref,sku_ref:row.sku_ref,source_ref:row.source_ref,
                         capability_ref:row.capability_ref,stock_kind:row.stock_kind,mode:row.mode}));
                 }
@@ -177,7 +214,8 @@
                 if(creating) {
                     if(!item.blocked&&desk.create)choice(item);
                 } else {
-                    if(item.status!=='withdrawn'&&(desk.publish||desk.withdraw)) {
+                    const eligible=desk.publish&&item.can_review&&!item.blocked;
+                    if(item.status!=='withdrawn'&&(eligible||desk.withdraw)) {
                         const form=add(view,'form');
                         form.onsubmit=e=>e.preventDefault();
                         const comment=add(add(form,'label',t.reason),'input');
@@ -185,7 +223,7 @@
                         comment.oninput=()=>{dialog.dataset.unsaved='true'};
                         const buttons=add(form,'div',undefined,'ld-buttons');
                         for(const op of ['publish','withdraw']) {
-                            if(!desk[op]||(op==='publish'&&(item.status!=='draft'||item.blocked)))continue;
+                            if(!desk[op]||(op==='publish'&&!eligible))continue;
                             submit(buttons,op,()=>comment.reportValidity()?{version:item.version,reason:comment.value.trim(),
                                 effective_at:data.server_time}:null,'/'+item.ref+'/'+op);
                         }

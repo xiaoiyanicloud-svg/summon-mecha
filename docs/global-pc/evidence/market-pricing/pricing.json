@@ -1,0 +1,403 @@
+{
+  "scope": "intl+legacy",
+  "legacy": {
+    "before": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ],
+    "rollback": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "browser": [
+    {
+      "slug": "usd-review",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "Listings",
+      "blocked": 0
+    },
+    {
+      "slug": "jpy-active",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品掲載",
+      "blocked": 0
+    }
+  ],
+  "cn": {
+    "before": {
+      "tables": 0,
+      "original": []
+    },
+    "after": {
+      "tables": 0,
+      "original": []
+    }
+  },
+  "intl": {
+    "queued": [
+      {
+        "market_id": 1,
+        "status": "pending"
+      },
+      {
+        "market_id": 2,
+        "status": "pending"
+      }
+    ],
+    "csrf": 419,
+    "priced": {
+      "a": {
+        "price": {
+          "kind": "transaction",
+          "unit": "unit_day",
+          "money": {
+            "currency": "USD",
+            "exponent": 2,
+            "amount_minor": "12345"
+          },
+          "scope": {
+            "freight": {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "120"
+            },
+            "tax_bps": 750,
+            "rounding": "half_up",
+            "installation": {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "80"
+            }
+          },
+          "deposit": {
+            "currency": "USD",
+            "exponent": 2,
+            "amount_minor": "4500"
+          },
+          "tax_mode": "excluded",
+          "valid_until": "2096-01-01T00:00:00Z",
+          "price_version": 1
+        },
+        "totals": {
+          "currency": "USD",
+          "exponent": 2,
+          "goods_minor": "74070",
+          "discount_minor": "0",
+          "tax_extra_minor": "5555",
+          "delivery_minor": "120",
+          "service_minor": "80",
+          "order_due_minor": "79825",
+          "deposit_separate_minor": "9000",
+          "funds_required_minor": "88825"
+        }
+      },
+      "b": {
+        "price": {
+          "kind": "transaction",
+          "unit": "unit_day",
+          "money": {
+            "currency": "JPY",
+            "exponent": 0,
+            "amount_minor": "18951"
+          },
+          "scope": {
+            "freight": {
+              "currency": "JPY",
+              "exponent": 0,
+              "amount_minor": "120"
+            },
+            "tax_bps": 750,
+            "rounding": "half_up",
+            "installation": {
+              "currency": "JPY",
+              "exponent": 0,
+              "amount_minor": "80"
+            }
+          },
+          "deposit": {
+            "currency": "JPY",
+            "exponent": 0,
+            "amount_minor": "4500"
+          },
+          "tax_mode": "included",
+          "valid_until": "2096-01-01T00:00:00Z",
+          "price_version": 1
+        },
+        "totals": {
+          "currency": "JPY",
+          "exponent": 0,
+          "goods_minor": "113706",
+          "discount_minor": "0",
+          "tax_extra_minor": "0",
+          "delivery_minor": "120",
+          "service_minor": "80",
+          "order_due_minor": "113906",
+          "deposit_separate_minor": "9000",
+          "funds_required_minor": "122906"
+        }
+      },
+      "wrongA": "NOT_FOUND",
+      "wrongB": "NOT_FOUND",
+      "differentTier": "QUOTE_REQUIRED",
+      "differentPlan": "QUOTE_REQUIRED"
+    },
+    "race": [
+      {
+        "status": 200,
+        "result": {
+          "replayed": false,
+          "ref": "6399175e-f57e-4e63-8024-f316c6c82731",
+          "offer_ref": "e790fa38-bc52-4729-948c-0a5c36c607ba",
+          "listing_ref": "f4b52649-8a74-4c0f-bd4a-a94f30fb58af",
+          "version": 2,
+          "status": "approved"
+        }
+      },
+      {
+        "status": 409,
+        "result": "VERSION_CONFLICT"
+      }
+    ],
+    "reference": {
+      "show": {
+        "price": {
+          "kind": "reference",
+          "unit": "unit_day",
+          "money": {
+            "currency": "USD",
+            "exponent": 2,
+            "amount_minor": "22100"
+          },
+          "scope": {
+            "freight": {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "120"
+            },
+            "tax_bps": null,
+            "rounding": "half_up",
+            "installation": null
+          },
+          "deposit": {
+            "currency": "USD",
+            "exponent": 2,
+            "amount_minor": "4500"
+          },
+          "tax_mode": "unknown",
+          "valid_until": "2096-01-01T00:00:00Z",
+          "price_version": 3
+        },
+        "totals": null
+      },
+      "pay": "QUOTE_REQUIRED"
+    },
+    "manual": {
+      "kind": "inquiry",
+      "unit": "unit_day",
+      "money": null,
+      "scope": {
+        "freight": {
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": "120"
+        },
+        "tax_bps": null,
+        "rounding": "half_up",
+        "installation": {
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": "80"
+        }
+      },
+      "deposit": null,
+      "tax_mode": "unknown",
+      "valid_until": "2096-01-01T00:00:00Z",
+      "price_version": 4
+    },
+    "off": {
+      "kind": "inquiry",
+      "unit": "unit_day",
+      "money": null,
+      "deposit": null,
+      "tax_mode": "unknown",
+      "price_version": null,
+      "valid_until": null,
+      "scope": null
+    },
+    "after": {
+      "tables": 2,
+      "prices": [
+        {
+          "market_id": 1,
+          "tier": "standard",
+          "version": 1,
+          "kind": "transaction",
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": 12345,
+          "deposit_minor": 4500,
+          "state": "revoked",
+          "status": "revoked"
+        },
+        {
+          "market_id": 2,
+          "tier": "standard",
+          "version": 1,
+          "kind": "transaction",
+          "currency": "JPY",
+          "exponent": 0,
+          "amount_minor": 18951,
+          "deposit_minor": 4500,
+          "state": "revoked",
+          "status": "revoked"
+        },
+        {
+          "market_id": 1,
+          "tier": "standard",
+          "version": 2,
+          "kind": "transaction",
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": 9999,
+          "deposit_minor": 4500,
+          "state": "approved",
+          "status": "published"
+        },
+        {
+          "market_id": 1,
+          "tier": "standard",
+          "version": 3,
+          "kind": "reference",
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": 22100,
+          "deposit_minor": 4500,
+          "state": "revoked",
+          "status": "revoked"
+        },
+        {
+          "market_id": 1,
+          "tier": "standard",
+          "version": 4,
+          "kind": "inquiry",
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": null,
+          "deposit_minor": null,
+          "state": "approved",
+          "status": "published"
+        }
+      ],
+      "reviews": [
+        {
+          "market_id": 1,
+          "status": "revoked"
+        },
+        {
+          "market_id": 2,
+          "status": "revoked"
+        },
+        {
+          "market_id": 1,
+          "status": "revoked"
+        },
+        {
+          "market_id": 1,
+          "status": "published"
+        },
+        {
+          "market_id": 1,
+          "status": "revoked"
+        },
+        {
+          "market_id": 1,
+          "status": "published"
+        }
+      ]
+    }
+  },
+  "denied": [
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "AMOUNT_OUT_OF_RANGE",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "ACTION_DENIED",
+    "STATE_CONFLICT",
+    "ACTION_DENIED",
+    "NOT_FOUND",
+    "NOT_FOUND",
+    "VERSION_CONFLICT",
+    "VERSION_CONFLICT",
+    "IDEMPOTENCY_CONFLICT",
+    "NOT_FOUND",
+    "NOT_FOUND",
+    "QUOTE_REQUIRED",
+    "QUOTE_REQUIRED",
+    "PRICE_OVERLAP",
+    "QUOTE_REQUIRED",
+    "VERSION_CONFLICT",
+    503
+  ]
+}

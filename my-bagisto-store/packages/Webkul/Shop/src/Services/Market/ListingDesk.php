@@ -23,7 +23,8 @@ final class ListingDesk
         Guard::check($desk !== null, 503, 'FEATURE_DISABLED');
         if ($step !== 'index') {
             Guard::check($actor->allows($actor->installation->region, $code, match ($step) {
-                'offers' => 'offer.read', 'attach' => 'offer.create', default => 'listing.'.$step,
+                'offers' => 'offer.read', 'attach' => 'offer.create', 'price' => 'pricing.write',
+                default => 'listing.'.$step,
             }));
             Guard::check($desk[$step], 503, 'FEATURE_DISABLED');
         }
@@ -39,8 +40,9 @@ final class ListingDesk
         [$market] = self::context($actor, $request, $step);
 
         return RegionalCommand::once($request, [$actor->installation->region, $market->code, $actor->subject],
-            'listing.'.$step, [$ref, $data], static fn () => ListingActions::apply($actor, $market, $step,
-                $data, $ref, $request->attributes->get('pc.request_id')));
+            $step === 'price' ? 'pricing.write' : 'listing.'.$step, [$ref, $data], static fn () => $step === 'price'
+                ? PriceBook::publish($actor, $market, $ref, $data, $request->attributes->get('pc.request_id'))
+                : ListingActions::apply($actor, $market, $step, $data, $ref, $request->attributes->get('pc.request_id')));
     }
 
     public static function read(AdminAccess $actor, Request $request, string $step): array
@@ -90,8 +92,8 @@ final class ListingDesk
             $page = $results->take((int) $limit);
             $items = [];
             foreach ($page as $row) {
-                $items[] = $offers ? self::offer($actor, $market, $row, $selected, $candidates)
-                    : self::listing($market, $row, $candidates);
+                $items[] = $offers ? self::offer($actor, $market, $row, $selected, $candidates, $desk)
+                    : self::listing($actor, $market, $row, $candidates);
             }
 
             return ['items' => $items, 'server_time' => PartnerRules::iso(PartnerRules::now()),
@@ -99,12 +101,18 @@ final class ListingDesk
         }, 3);
     }
 
-    private static function listing(object $market, object $row, bool $pending): array
+    private static function listing(AdminAccess $actor, object $market, object $row, bool $pending): array
     {
         $result = ['ref' => $row->ref, 'status' => $row->status];
         if (! $pending) {
             $result += ['flow' => $row->flow, 'version' => $row->row_version, 'release_rev' => $row->release_rev,
                 'live_from' => PartnerRules::iso($row->live_from), 'live_to' => PartnerRules::iso($row->live_to)];
+        }
+        if (! $pending && $row->status === 'draft') {
+            $authors = DB::table('market_offers')->where(['market_id' => $market->id, 'listing_id' => $row->id,
+                'state' => 'ready'])->pluck('created_by');
+            $result['can_review'] = $row->created_by !== $actor->subject && $authors->isNotEmpty()
+                && ! $authors->containsStrict($actor->subject);
         }
         try {
             if ($pending) {
@@ -131,7 +139,7 @@ final class ListingDesk
         return $result;
     }
 
-    private static function offer(AdminAccess $actor, object $market, object $row, ?object $listing, bool $candidate): array
+    private static function offer(AdminAccess $actor, object $market, object $row, ?object $listing, bool $candidate, array $desk): array
     {
         $summary = ['ref' => $row->ref, 'status' => $candidate ? $row->status : $row->state];
         try {
@@ -149,6 +157,12 @@ final class ListingDesk
                 'capability_ref' => $cap->ref, 'mode' => $cap->mode, 'city' => $facts['area']->city_code,
                 'partner' => $facts['partner']->display_name, 'ceiling' => $facts['ceiling'], 'blocked_at' => $facts['blocked_at'],
                 'valid_to' => min($facts['authority']['valid_to'], PartnerRules::iso($source->valid_until))];
+            if (! $candidate && $desk['prices'] && in_array($row->state, ['active', 'ready'], true)) {
+                $summary['price'] = PriceBook::current($market, $listing, $row, 'standard', $actor);
+                if ($desk['price']) {
+                    $summary['pending_price'] = PriceBook::pending($market, $row, $actor);
+                }
+            }
         } catch (Guard $failure) {
             $summary['blocked'] = $failure->reason;
         }

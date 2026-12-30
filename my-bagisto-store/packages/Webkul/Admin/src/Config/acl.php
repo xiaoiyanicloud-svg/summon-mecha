@@ -28,6 +28,7 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.listings.withdraw' => 'listing.withdraw',
         'admin.regional.offers.index' => 'offer.read',
         'admin.regional.offers.create' => 'offer.create',
+        'admin.regional.offers.prices' => 'pricing.write',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

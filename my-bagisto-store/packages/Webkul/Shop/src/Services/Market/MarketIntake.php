@@ -20,7 +20,8 @@ use Webkul\User\Models\Admin;
 final class MarketIntake
 {
     private const ACTIONS = ['localize' => 'listing.localize', 'source' => 'offer.source',
-        'stop_source' => 'offer.stop', 'stop_locale' => 'listing.stop'];
+        'stop_source' => 'offer.stop', 'stop_locale' => 'listing.stop',
+        'prepare_price' => 'pricing.prepare', 'stop_price' => 'pricing.stop'];
 
     public static function apply(Deployment $pin, string $json): array
     {
@@ -50,7 +51,9 @@ final class MarketIntake
             return RegionalCommand::once($command, $scope, $action, $input, static function () use ($actor, $market, $input, $mode, $action) {
                 $row = PartnerRules::market($actor->installation, $market);
                 $data = $input['data'];
-                if (str_starts_with($mode, 'stop_')) {
+                if (in_array($mode, ['prepare_price', 'stop_price'], true)) {
+                    $result = PriceBook::record($actor, $row, $mode, $data);
+                } elseif (str_starts_with($mode, 'stop_')) {
                     Shape::fields($data, ['ref']);
                     Shape::valid(Shape::uuid($data['ref']));
                     $table = $mode === 'stop_source' ? 'market_supply_sources' : 'catalog_localizations';
@@ -64,7 +67,7 @@ final class MarketIntake
                     $result = $mode === 'localize' ? MarketProduct::submit($row, $product, $data, $actor->adminId)
                         : SupplySource::submit($actor->installation, $row, $product, $data, $actor->adminId);
                 }
-                AdminAudit::append($actor->subject, $market, $action, 'listing_record', $input['ref'], 'success', null, (string) Str::uuid());
+                AdminAudit::append($actor->subject, $market, $action, 'listing_record', $result['ref'] ?? $input['ref'], 'success', null, (string) Str::uuid());
 
                 return $result;
             });

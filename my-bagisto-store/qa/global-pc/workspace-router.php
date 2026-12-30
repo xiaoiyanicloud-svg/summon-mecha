@@ -57,7 +57,17 @@ try {
         $handler->reportable(static function (\Throwable $error) {
             $records = [];
             do {
-                $records[] = [get_class($error), basename($error->getFile()), $error->getLine()];
+                // 只分类，不输出请求、令牌、异常明文或用户数据。
+                $message = $error->getMessage();
+                $type = match (true) {
+                    str_contains($message, 'Maximum execution time') => 'timeout',
+                    str_contains($message, 'Allowed memory size') => 'memory',
+                    str_contains($message, 'already in use'), str_contains($message, 'Cannot redeclare') => 'duplicate',
+                    str_contains($message, 'not found'), str_contains($message, 'Failed opening') => 'missing',
+                    str_contains($message, 'not defined') => 'unregistered',
+                    default => 'unknown',
+                };
+                $records[] = [get_class($error), basename($error->getFile()), $error->getLine(), $type];
             } while ($error = $error->getPrevious());
             file_put_contents(getcwd().'/storage/framework/qa-staff-errors', json_encode($records)."\n", FILE_APPEND | LOCK_EX);
         });

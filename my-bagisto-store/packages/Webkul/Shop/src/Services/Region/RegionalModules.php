@@ -132,6 +132,15 @@ final class RegionalModules
                     'release_rev', 'reason', 'effective_at', 'created_at'],
             ],
         ],
+        'market.prices' => [
+            '2026_12_30_000017_create_offer_prices', ['market.listings', 'market.partners.intl'], [
+                'offer_price_reviews' => ['ref', 'market_id', 'offer_id', 'source_id', 'binding_version',
+                    'prepared_by', 'payload', 'digest', 'status', 'created_at', 'updated_at'],
+                'offer_prices' => ['ref', 'offer_id', 'review_id', 'source_id', 'binding_version', 'version', 'tier',
+                    'kind', 'currency', 'exponent', 'amount_minor', 'deposit_minor', 'unit', 'tax_mode', 'tax_bps',
+                    'terms', 'terms_ref', 'valid_from', 'valid_to', 'approved_by', 'state', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
@@ -139,6 +148,9 @@ final class RegionalModules
         $available = [];
         foreach ($names as $name) {
             Deployment::require(isset(self::PLAN[$name]));
+            if ($name === 'market.prices') {
+                Deployment::require(app(RegionRuntime::class)->region === 'INTL');
+            }
             if (str_starts_with($name, 'market.partners.')) {
                 Deployment::require($name === 'market.partners.'.strtolower(app(RegionRuntime::class)->region));
             }
