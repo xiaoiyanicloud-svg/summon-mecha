@@ -15,6 +15,7 @@ use Webkul\Admin\Http\Controllers\Regional\PartnerApplicationController;
 use Webkul\Admin\Http\Controllers\Regional\AdvisorKnowledgeController;
 use Webkul\Admin\Http\Controllers\Regional\AdvisorPolicyController;
 use Webkul\Admin\Http\Controllers\Regional\RegionalOrderController;
+use Webkul\Admin\Http\Controllers\Regional\FinanceController;
 use Webkul\Admin\Http\Controllers\Regional\MarketsController;
 
 Route::get('contexts', ContextController::class)->name('contexts');
@@ -60,6 +61,14 @@ Route::post('advisor/tools', [AdvisorPolicyController::class, 'save'])->name('ad
 Route::put('advisor/tools/{ref}', [AdvisorPolicyController::class, 'save'])->whereUuid('ref')->name('advisor.tools.update');
 Route::get('orders', [RegionalOrderController::class, 'read'])->name('orders.index');
 Route::get('orders/{ref}', [RegionalOrderController::class, 'read'])->whereUuid('ref')->name('orders.show');
+Route::get('payment-accounts', [FinanceController::class, 'accounts'])->name('finance.accounts');
+Route::post('payment-accounts', [FinanceController::class, 'enroll'])->name('finance.enroll');
+Route::post('payment-accounts/{ref}/review', [FinanceController::class, 'confirm'])->whereUuid('ref')->name('finance.confirm');
+Route::get('payments', [FinanceController::class, 'payments'])->name('finance.payments');
+Route::post('payments/{ref}/record', [FinanceController::class, 'record'])->whereUuid('ref')->name('finance.record');
+Route::post('payments/{ref}/review', [FinanceController::class, 'review'])->whereUuid('ref')->name('finance.review');
+Route::get('reconciliation', [FinanceController::class, 'reconciliation'])->name('finance.cases');
+Route::post('reconciliation/{ref}/resolve', [FinanceController::class, 'resolve'])->whereUuid('ref')->name('finance.resolve');
 Route::get('audits', [ExchangeController::class, 'audits'])->name('audits');
 if (app()->bound(\Webkul\Admin\Services\Regional\AdminHttp::class)) {
     Route::post('audits/exports', [ExportController::class, 'create'])->name('exports.create');

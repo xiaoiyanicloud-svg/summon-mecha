@@ -70,6 +70,14 @@ final class AdminHttp
         'PUT regional/v1/advisor/tools/{ref}' => 'advisor.tools.update',
         'GET regional/v1/orders' => 'orders.index',
         'GET regional/v1/orders/{ref}' => 'orders.show',
+        'GET regional/v1/payment-accounts' => 'finance.accounts',
+        'POST regional/v1/payment-accounts' => 'finance.enroll',
+        'POST regional/v1/payment-accounts/{ref}/review' => 'finance.confirm',
+        'GET regional/v1/payments' => 'finance.payments',
+        'POST regional/v1/payments/{ref}/record' => 'finance.record',
+        'POST regional/v1/payments/{ref}/review' => 'finance.review',
+        'GET regional/v1/reconciliation' => 'finance.cases',
+        'POST regional/v1/reconciliation/{ref}/resolve' => 'finance.resolve',
         'GET regional/v1/audits' => 'audits',
     ];
 

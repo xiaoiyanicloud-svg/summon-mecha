@@ -50,6 +50,14 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.advisor.tools.update' => 'advisor.policy',
         'admin.regional.orders.index' => 'order.read',
         'admin.regional.orders.show' => 'order.read',
+        'admin.regional.finance.accounts' => 'finance.read',
+        'admin.regional.finance.enroll' => 'finance.account.record',
+        'admin.regional.finance.confirm' => 'finance.account.review',
+        'admin.regional.finance.payments' => 'finance.read',
+        'admin.regional.finance.record' => 'finance.record',
+        'admin.regional.finance.review' => 'finance.review',
+        'admin.regional.finance.cases' => 'finance.read',
+        'admin.regional.finance.resolve' => 'finance.resolve',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

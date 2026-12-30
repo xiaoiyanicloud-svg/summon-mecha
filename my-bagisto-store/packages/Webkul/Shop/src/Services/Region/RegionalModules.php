@@ -302,6 +302,23 @@ final class RegionalModules
                     'capability_id', 'quantity', 'status', 'created_at', 'updated_at'],
             ],
         ],
+        'intl.funds' => [
+            '2026_12_30_000039_create_intl_funds', ['intl.orders'], [
+                'payment_attempts' => ['ref', 'market_id', 'account_id', 'order_id', 'operation', 'original_id',
+                    'attempt_key', 'merchant_order_no', 'method', 'amount_minor', 'currency', 'exponent', 'status',
+                    'expires_at', 'provider_ref', 'bank_digest', 'reviewed_by', 'recorded_by', 'proof', 'review',
+                    'version', 'created_at', 'updated_at'],
+                'payment_event_receipts' => ['account_id', 'event_key', 'payload_digest', 'attempt_id', 'provider_tx',
+                    'verified_at', 'received_at', 'status', 'result_code', 'event_type'],
+                'regional_money_entries' => ['ref', 'order_id', 'attempt_id', 'account_id', 'external_fact_key',
+                    'original_entry_id', 'kind', 'signed_minor', 'currency', 'exponent', 'occurred_at',
+                    'source_receipt_id', 'reviewer_id', 'created_at'],
+                'reconciliation_cases' => ['ref', 'market_id', 'case_key', 'order_id', 'attempt_id', 'reason',
+                    'expected', 'observed', 'owner_id', 'status', 'resolution', 'closed_at', 'version', 'created_at'],
+                'pc_finance_reviews' => ['ref', 'market_id', 'target_ref', 'action', 'actor_id', 'evidence_ref',
+                    'reason', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

@@ -62,6 +62,13 @@ final class MarketContract
                 && in_array($name, json_decode($row->methods, true, 4, JSON_THROW_ON_ERROR), true)
                 && ($choice['kind'] === 'review' ? RegionalModules::installed('intl.funds')
                     : (bool) $row->accept_callbacks && RegionalModules::installed('intl.gateway'))) {
+                try {
+                    if ((PaymentAccount::bound($market, $row)['start'] ?? false) !== true) {
+                        continue;
+                    }
+                } catch (Guard) {
+                    continue;
+                }
                 $methods[$name] = ['account_ref' => $row->account_ref, 'provider' => $row->provider,
                     'merchant_digest' => $row->merchant_digest, 'version' => $row->version, 'payee' => $row->beneficiary,
                     'approval_ref' => $row->approval_ref, 'kind' => $choice['kind']];
@@ -129,6 +136,6 @@ final class MarketContract
             }
         }
 
-        return $view;
+        return InternationalPayment::decorate($market, $order, $context, $contract, $view);
     }
 }
