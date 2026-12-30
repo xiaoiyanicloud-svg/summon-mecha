@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Webkul\Shop\Services\Inquiries;
 
 use Illuminate\Http\Request;
+use Webkul\Shop\Services\Ai\Regional\AdvisorHandoff;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -123,7 +124,7 @@ final class InquiryDesk
     public static function accept(Request $request, object $market, ?object $customer, array $input): array
     {
         Shape::valid(! array_diff(array_keys($input), ['kind', 'contact', 'message', 'source', 'locale', 'area_ref', 'flow',
-            'consent_rev', 'project', 'submission_id', 'website', 'partner_role']));
+            'consent_rev', 'project', 'submission_id', 'website', 'partner_role', 'advisor']));
         $options = self::options($market);
         $kind = $input['kind'] ?? '';
         $flow = $input['flow'] ?? null;
@@ -133,6 +134,8 @@ final class InquiryDesk
         $message = self::plain($input['message'] ?? '', 4000, true);
         $project = $kind === 'project';
         $submission = $input['submission_id'] ?? null;
+        Shape::valid(($source === 'pc.advisor') === isset($input['advisor'])
+            && (! isset($input['advisor']) || ($project && is_array($input['advisor']))));
         Shape::valid(in_array($kind, ['client', 'partner', 'project'], true) && in_array($lang, Shape::LOCALES, true)
             && ($flow === null || in_array($flow, MarketDirectory::FLOWS, true))
             && preg_match('/^[a-zA-Z0-9_.:-]{1,120}$/D', $source) && is_string($input['website'] ?? ''));
@@ -158,6 +161,9 @@ final class InquiryDesk
                 if (isset($facts['partner_role'])) {
                     $intent[] = $facts['partner_role'];
                 }
+                if (isset($input['advisor'])) {
+                    $intent[] = $input['advisor'];
+                }
                 $digest = PcIdentity::fingerprint(Shape::encode($intent));
                 self::guardKey($project ? PcIdentity::fingerprint(self::ORIGIN.'|'.$submission) : $digest);
                 $now = now('UTC');
@@ -180,6 +186,7 @@ final class InquiryDesk
 
                     return ['ref' => $old->ref, 'merged' => ! $project, 'matched' => $project];
                 }
+                $proof = isset($input['advisor']) ? AdvisorHandoff::check($request, $market, $customer, $input) : null;
                 $ref = (string) Str::uuid();
                 $secret = $customer ? null : bin2hex(random_bytes(32));
                 $id = DB::table('pc_inquiries')->insertGetId(['ref' => $ref, 'origin_key' => self::ORIGIN,
@@ -188,6 +195,7 @@ final class InquiryDesk
                     'received_at' => $now->format('Y-m-d H:i:s.u'), 'fingerprint' => $digest, 'status' => 'new',
                     'stage' => $project ? 'needs_info' : null, 'contact' => Crypt::encryptString(Shape::encode($contact)),
                     'facts' => Crypt::encryptString(Shape::encode($facts)), 'consent_rev' => $options['consent_rev'],
+                    'catalog_rev' => $proof['catalog_rev'] ?? null, 'knowledge_rev' => $proof['knowledge_rev'] ?? null,
                     'guest_proof_hash' => $secret ? PcIdentity::fingerprint($secret) : null,
                     'guest_expires_at' => $secret ? $now->copy()->addDay() : null, 'created_at' => $now, 'updated_at' => $now]);
                 if ($secret) {
@@ -198,6 +206,9 @@ final class InquiryDesk
                     });
                 }
                 if (! $spam) {
+                    if ($proof) {
+                        AdvisorHandoff::received($proof, $id);
+                    }
                     app(RegionalEvents::class)->recordInquiry($market->code, DB::table('pc_inquiries')->find($id));
                 }
 

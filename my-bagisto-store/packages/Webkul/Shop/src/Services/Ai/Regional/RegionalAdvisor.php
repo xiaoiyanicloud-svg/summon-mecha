@@ -122,6 +122,8 @@ final class RegionalAdvisor
             $result['reason_codes'][] = 'RECONFIRM_REQUIRED';
         }
 
+        $result['handoff'] = AdvisorHandoff::offer($market, $row, $result, $state);
+
         return $result;
     }
 

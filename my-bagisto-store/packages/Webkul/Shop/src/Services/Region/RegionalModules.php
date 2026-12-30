@@ -249,6 +249,12 @@ final class RegionalModules
                     'actor_ref', 'reason', 'occurred_at'],
             ],
         ],
+        'advisor.receipts' => [
+            '2026_12_30_000032_create_advisor_receipts', ['pc.advisor', 'pc.inquiries'], [
+                'advisor_receipts' => ['session_id', 'session_version', 'inquiry_id', 'review_digest', 'catalog_rev',
+                    'knowledge_rev', 'received_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void
