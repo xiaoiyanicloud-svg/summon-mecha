@@ -51,7 +51,12 @@ final class SkillRights
             Guard::check(($market->runtime_region === 'CN' || $ctx?->source === 'pc.scene')
                 && app(SkillEligibility::class)->funded($e), 409, 'PAYMENT_UNVERIFIED');
         }
-        Guard::check($order->grand_total > 0 && $line->total > 0, 409, 'FREE_LICENSE_REVIEW');
+        Guard::check(RegionalModules::installed('pc.skill_safety') && ! DB::table('pc_skill_suspensions')
+            ->where(['market_id' => $market->id, 'entitlement_id' => $e->id])->lockForUpdate()->first(['id']),
+            409, 'ENTITLEMENT_UNAVAILABLE');
+        if (! ($order->grand_total > 0 && $line->total > 0)) {
+            SkillRecovery::free($market, $e, $order, $line);
+        }
     }
 
     public static function inspect(object $market, int $owner, SkillEntitlement $e, string $device, bool $file = false): array
@@ -97,9 +102,11 @@ final class SkillRights
         $last = DB::table('pc_skill_deliveries')->where(['market_id' => $market->id, 'entitlement_id' => $e->id])
             ->orderByDesc('id')->first();
         if ($last) {
-            $result['last_delivery'] = ['delivery_ref' => $last->ref, 'status' => $last->status, 'served_at' => PartnerRules::iso($last->served_at),
+            $status = $last->status === 'issued' && $last->expires_at <= PartnerRules::now() ? 'expired' : $last->status;
+            $result['last_delivery'] = ['delivery_ref' => $last->ref, 'status' => $status, 'served_at' => PartnerRules::iso($last->served_at),
                 'customer_report' => DB::table('pc_installation_reports')->where('delivery_id', $last->id)->value('result')];
         }
+        $result += SkillRecovery::history($market, $e);
         if (! $device) {
             return $result + ['reason' => 'DEVICE_REQUIRED'];
         }

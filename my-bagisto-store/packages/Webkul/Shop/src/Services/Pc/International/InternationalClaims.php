@@ -41,7 +41,8 @@ final class InternationalClaims
         foreach ($view['lines'] as &$line) {
             $remaining = $available ? self::allowance($market, $ctx, $line['line_ref'])[3] : 0;
             $line['claimable'] = $remaining;
-            $line['claim_types'] = $remaining ? [$line['shipped'] ? 'return_refund' : 'refund', 'repair', 'complaint'] : [];
+            $line['claim_types'] = $remaining ? ($ctx->flow === 'skills' ? ['refund'] : [
+                $line['shipped'] ? 'return_refund' : 'refund', 'repair', 'complaint']) : [];
         }
         unset($line);
         $view['after_sales'] = DB::table('after_sale')->where(['order_id' => $order->id, 'customer_id' => $order->customer_id])
@@ -82,10 +83,21 @@ final class InternationalClaims
                 Shape::valid(count(array_unique($evidence)) === count($evidence));
                 $money = json_decode($snap->amounts, true, 8, JSON_THROW_ON_ERROR);
                 $amount = LocalMoney::share((int) $money['order_due_minor'], $snap->quantity, $offset, $qty);
+                $basis = $ctx->flow === 'rent' ? 'rental_sla' : 'physical_warranty';
+                $entitlement = null;
+                if ($ctx->flow === 'skills') {
+                    Guard::check($input['type'] === 'refund' && $qty === 1, 409, 'STATE_CONFLICT');
+                    $entitlement = \Webkul\Shop\Models\SkillEntitlement::query()
+                        ->where(['customer_id' => $customer->id, 'order_id' => $order->id, 'order_item_id' => $line->id])
+                        ->lockForUpdate()->sole();
+                    $policy = \Webkul\Shop\Services\SkillDelivery\AfterSaleService::policyFor($entitlement);
+                    Guard::check($policy['ok'] === true, 409, 'REFUND_REVIEW');
+                    $basis = $policy['policy_basis'];
+                }
                 $case = AfterSale::query()->create(['order_id' => $order->id, 'customer_id' => $customer->id,
                     'target_domain' => AfterSale::DOMAIN_ORDER, 'order_item_id' => $line->id, 'affected_qty' => $qty,
                     'reason_category' => $input['type'], 'type' => $input['type'], 'detail' => $input['reason'],
-                    'policy_basis' => $ctx->flow === 'rent' ? 'rental_sla' : 'physical_warranty', 'status' => AfterSale::STATUS_REVIEWING]);
+                    'policy_basis' => $basis, 'entitlement_id' => $entitlement?->id, 'status' => AfterSale::STATUS_REVIEWING]);
                 DB::table('pc_after_sale_claims')->insert(['market_id' => $market->id, 'order_id' => $order->id,
                     'order_item_id' => $line->id, 'after_sale_id' => $case->id, 'quantity' => $qty, 'max_minor' => $amount,
                     'evidence_refs' => Shape::encode($evidence), 'created_at' => now('UTC')]);
@@ -134,6 +146,11 @@ final class InternationalClaims
         $case = $query->where('id', $case->id)->lockForUpdate()->sole();
         Guard::check($case->status === 'reviewing' && $input['version'] === CustomerRecords::version($case), 409, 'VERSION_CONFLICT');
         $approved = $input['decision'] === 'approve';
+        if ($approved && $ctx->flow === 'skills') {
+            $proof = json_decode((string) getenv('PC_FINANCE_EVIDENCE', true), true, 10)[$market->code][$input['evidence_ref']] ?? null;
+            Guard::check($case->entitlement_id && ($proof['region'] ?? '') === 'INTL' && ($proof['ticket_ref'] ?? '') === $ref
+                && ($proof['result'] ?? '') === 'skill_refund_reviewed', 409, 'INSPECTION_REQUIRED');
+        }
         if ($approved && $case->type === 'return_refund') {
             $proof = json_decode((string) getenv('PC_FINANCE_EVIDENCE', true), true, 10)[$market->code][$input['evidence_ref']] ?? null;
             Guard::check(($proof['region'] ?? '') === 'INTL' && ($proof['ticket_ref'] ?? null) === $ref

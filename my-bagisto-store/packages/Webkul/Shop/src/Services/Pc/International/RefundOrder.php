@@ -233,7 +233,11 @@ final class RefundOrder
                 Guard::check(DB::table('after_sale')->where(['id' => $r->after_sale_id, 'order_id' => $a->order_id,
                     'status' => 'approved'])->update(['status' => 'refunded', 'updated_at' => now('UTC')]) === 1, 409, 'STATE_CONFLICT');
                 DB::table('order_items')->where(['order_id' => $a->order_id, 'id' => $r->order_item_id])
-                    ->increment('qty_refunded', $r->quantity);
+                    ->update(['qty_refunded' => DB::raw('COALESCE(qty_refunded, 0) + '.(int) $r->quantity)]);
+                $ctx = DB::table('pc_order_contexts')->where(['order_id' => $a->order_id, 'market_id' => $market->id])->sole();
+                if ($ctx->flow === 'skills') {
+                    \Webkul\Shop\Services\Pc\Skills\SkillRecovery::stop($ctx, $r->order_item_id, 'refund_confirmed');
+                }
             }
         }
 

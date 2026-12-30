@@ -26,7 +26,7 @@ final class ManualDelivery
         $market = CustomerRecords::market($request);
         $user = PcIdentity::current($request, true, true);
 
-        return PcIdentity::once($request, $user, 'pc.skill.'.$action, [$ref, $input],
+        $result = PcIdentity::once($request, $user, 'pc.skill.'.$action, [$ref, $input],
             static function () use ($request, $market, $user, $ref, $input, $action) {
                 [$e, $version] = SkillRights::entitlement($market, $user->id, $ref);
                 Guard::check($version === ($input['version'] ?? null), 409, 'VERSION_CONFLICT');
@@ -87,6 +87,16 @@ final class ManualDelivery
                 return ['delivery_ref' => $delivery, 'status' => 'issued', 'download_ref' => $download,
                     'expires_at' => PartnerRules::iso($expires), 'version' => CustomerRecords::version((object) $e->getAttributes())];
             });
+        if ($action === 'delivery' && $result['replayed']) {
+            [$e] = SkillRights::entitlement($market, $user->id, $ref);
+            Guard::check(SkillAccess::enabled($market, 'PC_SKILL_DELIVERY_MARKETS') && DB::table('pc_skill_deliveries')
+                ->where(['market_id' => $market->id, 'entitlement_id' => $e->id, 'ref' => $result['delivery_ref'],
+                    'status' => 'issued', 'scope_hash' => PcIdentity::subject($request)])
+                ->where('expires_at', '>', PartnerRules::now())->lockForUpdate()->first(['id']), 409, 'DELIVERY_EXPIRED');
+            SkillRights::inspect($market, $user->id, $e, $input['device_ref']);
+        }
+
+        return $result;
     }
 
     /** 此事务只发放一次经过校验的文件描述符。传输中断必须重新申请；不以此推断安装。 */

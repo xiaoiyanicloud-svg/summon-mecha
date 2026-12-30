@@ -12,6 +12,7 @@ use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 use Webkul\Shop\Services\Market\PartnerRules;
 use Webkul\Shop\Services\Pc\CustomerRecords;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
+use Webkul\Shop\Services\Region\RegionalModules;
 use Webkul\Shop\Services\SkillDelivery\DeviceBindingService;
 
 /** 只接收获批的排他性签证。设备登记、代理注册、临时所在地均不能写入归属。 */
@@ -65,6 +66,7 @@ final class DeviceRights
 
     public static function register(AdminAccess $actor, object $market, string $ref): array
     {
+        Guard::check(RegionalModules::installed('pc.skill_safety'), 403, 'FEATURE_DISABLED');
         $p = self::proof($market, $ref, 'device');
         Guard::check(($p['exclusive'] ?? false) === true && ($p['transfer'] ?? '') === 'none'
             && $p['issuer_ref'] !== $actor->subject && is_int($p['device_id'] ?? null) && is_int($p['customer_id'] ?? null)
@@ -74,7 +76,17 @@ final class DeviceRights
         [$b, $hardware, $owner, $code, $firmware, $conflict] = self::binding($device, $p['customer_id']);
         Guard::check(($p['hardware_hash'] ?? '') === $hardware && ($p['owner_hash'] ?? '') === $owner
             && ($p['model_key'] ?? '') === $code && ($p['firmware'] ?? '') === $firmware, 409, 'PROOF_MISMATCH');
-        $all = DB::table('pc_device_claims')->where(fn ($q) => $q->where('device_id', $device->id)
+        // 本区共享防重键只保留摘要和冲突状态。任何市场都不能读取另一个市场的权属行。
+        $register = DB::table('pc_device_disputes');
+        $register->insertOrIgnore(['ref' => (string) Str::uuid(), 'hardware_hash' => $hardware,
+            'evidence_hash' => Shape::digest($p), 'status' => 'reserved', 'created_at' => now('UTC')]);
+        $pin = $register->where('hardware_hash', $hardware)->lockForUpdate()->sole();
+        if ($pin->status !== 'reserved' || $conflict || ! hash_equals($pin->evidence_hash, Shape::digest($p))) {
+            $register->update(['status' => 'pending_review']);
+
+            return ['ref' => $ref, 'status' => 'disputed'];
+        }
+        $all = DB::table('pc_device_claims')->where('market_id', $market->id)->where(fn ($q) => $q->where('device_id', $device->id)
             ->orWhere('binding_id', $b->id)->orWhere('hardware_hash', $hardware))->lockForUpdate()->get();
         $existing = $all->first();
         if ($existing && $existing->market_id === $market->id && $existing->proof_hash === Shape::digest($p)
@@ -103,10 +115,14 @@ final class DeviceRights
 
     public static function requireDevice(object $market, int $owner, string $ref): array
     {
+        Guard::check(RegionalModules::installed('pc.skill_safety'), 403, 'FEATURE_DISABLED');
         $device = CustomerRecords::locate(CustomerRecords::owned($market, $owner, 'devices'), $market, 'devices', $ref, true);
         [$b, $hardware, $stamp, $model, $firmware, $conflict] = self::binding($device, $owner);
         $claim = DB::table('pc_device_claims')->where(['market_id' => $market->id, 'customer_id' => $owner,
             'device_id' => $device->id, 'binding_id' => $b->id, 'hardware_hash' => $hardware])->lockForUpdate()->first();
+        $pin = DB::table('pc_device_disputes')->where(['hardware_hash' => $hardware, 'status' => 'reserved'])
+            ->lockForUpdate()->first(['evidence_hash']);
+        Guard::check($pin && $claim && hash_equals($pin->evidence_hash, $claim->proof_hash), 409, 'OWNERSHIP_REVIEW');
         Guard::check(! $conflict && $claim && $claim->status === 'confirmed' && $claim->owner_hash === $stamp
             && $claim->model_key === $model && $claim->firmware === $firmware && $claim->valid_from <= PartnerRules::now()
             && $claim->valid_to > PartnerRules::now(), 409, 'OWNERSHIP_REVIEW');

@@ -404,6 +404,13 @@ final class RegionalModules
                 'pc_installation_reports' => ['ref', 'delivery_id', 'result', 'evidence', 'created_at'],
             ],
         ],
+        'pc.skill_safety' => [
+            '2026_12_30_000049_create_pc_skill_safety', ['pc.packages'], [
+                'pc_device_disputes' => ['ref', 'hardware_hash', 'evidence_hash', 'status', 'created_at'],
+                'pc_skill_suspensions' => ['ref', 'market_id', 'entitlement_id', 'reason', 'order_item_id',
+                    'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

@@ -143,6 +143,13 @@ final class ProjectOrders
             $discount = $minor($line->discount_amount);
             $tax = $minor($line->tax_amount);
             $actual += (int) $gross - (int) $discount + (int) $tax;
+            if ($order->order_type === 'skill') {
+                $e = DB::table('skill_entitlements')->where(['order_id' => $id, 'order_item_id' => $line->id,
+                    'customer_id' => $scope->customer_id, 'skill_version_id' => $additional['skill']['version_id'] ?? null,
+                    'delivery_channel' => 'app'])->lockForUpdate()->first();
+                Guard::check($e && $e->skill_version_id, 409, 'ENTITLEMENT_REQUIRED');
+                CustomerRecords::attach($market, $scope->customer_id, 'entitlements', $e->id, $area->id);
+            }
             $s = $meta['line_snapshot'];
             OrderLedger::line($context, $line, null, 'scene.'.$meta['quote_line_id'].'.'.$line->id,
                 ['sku' => $line->sku, 'product_id' => $line->product_id, 'sku_mapping_id' => $meta['sku_mapping_id'],

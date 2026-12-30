@@ -163,6 +163,8 @@ final class InternationalOrder
     {
         $rows = DB::table('pc_market_holds')->where('context_id', $context->id)->orderBy('product_id')->lockForUpdate()->get();
         if ($context->flow === 'skills') {
+            $id = DB::table('order_items')->where('order_id', $context->order_id)->lockForUpdate()->sole()->id;
+            \Webkul\Shop\Services\Pc\Skills\SkillRecovery::stop($context, $id, 'cancelled');
             Guard::check($rows->isEmpty() && DB::table('order_items')->where('order_id', $context->order_id)
                 ->whereRaw('COALESCE(qty_canceled, 0) = 0 AND COALESCE(qty_shipped, 0) = 0')->update(['qty_canceled' => 1]) === 1,
                 409, 'STATE_CONFLICT');
@@ -172,8 +174,8 @@ final class InternationalOrder
             Guard::check(DB::table('product_ordered_inventories')->where(['product_id' => $hold->product_id,
                 'channel_id' => $context->channel_id])->where('qty', '>=', $hold->quantity)->decrement('qty', $hold->quantity) === 1,
                 409, 'STOCK_CONFLICT');
-            Guard::check(DB::table('order_items')->where(['id' => $hold->order_item_id, 'order_id' => $context->order_id,
-                ])->whereRaw('COALESCE(qty_shipped, 0) = 0 AND COALESCE(qty_canceled, 0) = 0')->update(['qty_canceled' => $hold->quantity]) === 1, 409, 'STOCK_CONFLICT');
+            Guard::check(DB::table('order_items')->where(['id' => $hold->order_item_id, 'order_id' => $context->order_id])
+                ->whereRaw('COALESCE(qty_shipped, 0) = 0 AND COALESCE(qty_canceled, 0) = 0')->update(['qty_canceled' => $hold->quantity]) === 1, 409, 'STOCK_CONFLICT');
         }
         DB::table('pc_market_holds')->where('context_id', $context->id)->update(['status' => 'released', 'updated_at' => now('UTC')]);
         if ($context->flow === 'rent') {
