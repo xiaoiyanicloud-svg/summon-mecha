@@ -1,0 +1,39 @@
+{
+  "legacy": {
+    "dry": false,
+    "valid": 2,
+    "quarantined": 2,
+    "empty": "EMPTY_SOURCE",
+    "wrong": "BAD_PAYLOAD",
+    "offline": "FETCH_FAILED",
+    "original": "185f2a3bdd34de6ba303b4c972f89cb2748bb69640318aa724e09677f03e6fc3",
+    "restored": "185f2a3bdd34de6ba303b4c972f89cb2748bb69640318aa724e09677f03e6fc3"
+  },
+  "home": {
+    "checks": [
+      {
+        "path": "/",
+        "status": 200,
+        "visible": 6,
+        "advisor": true
+      },
+      {
+        "path": "/en/",
+        "status": 200,
+        "visible": 6,
+        "advisor": true
+      },
+      {
+        "path": "/ja/",
+        "status": 200,
+        "visible": 6,
+        "advisor": true
+      }
+    ],
+    "requests": [],
+    "errors": []
+  },
+  "hits": [
+    "/probe"
+  ]
+}

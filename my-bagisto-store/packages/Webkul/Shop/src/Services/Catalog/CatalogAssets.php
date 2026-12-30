@@ -114,6 +114,10 @@ final class CatalogAssets
         Guard::check(! MasterPayload::missing($body)
             && MasterPayload::permits($body, $region, $purpose, gmdate('Y-m-d\TH:i:s\Z')));
 
+        if (RegionalModules::installed('catalog.consumer')) {
+            CatalogAuthority::authorize($uuid, $current->version, $current->digest, $purpose);
+        }
+
         return $body;
     }
 

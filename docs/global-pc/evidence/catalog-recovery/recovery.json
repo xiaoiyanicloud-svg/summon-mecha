@@ -1,0 +1,768 @@
+{
+  "checks": {
+    "active": {
+      "sale": [
+        1,
+        "model"
+      ],
+      "delivery": [
+        1,
+        "model"
+      ]
+    },
+    "media": "accepted",
+    "expired": {
+      "sale": "CATALOG_STALE",
+      "delivery": "CATALOG_STALE"
+    },
+    "offlineMedia": "CATALOG_STALE",
+    "fallback": {
+      "current": [
+        2,
+        "model"
+      ],
+      "old": "RELEASE_INACTIVE",
+      "selected": [
+        1,
+        "model"
+      ],
+      "bad": "VERSION_CONFLICT",
+      "onlyDisplay": "LICENSE_DENIED"
+    },
+    "afterWithdrawal": {
+      "active": [
+        4,
+        "model"
+      ],
+      "prior": "RELEASE_INACTIVE",
+      "revoked": "RELEASE_INACTIVE",
+      "media": "RELEASE_INACTIVE"
+    }
+  },
+  "legacy": {
+    "before": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ],
+    "rollback": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "noApproval": "EMPTY_UNAPPROVED",
+  "approvedEmpty": {
+    "safety": {
+      "cursor": 0,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 0,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "confirmed": 0,
+    "rescan": {
+      "cursor": 0,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    }
+  },
+  "page1": {
+    "safety": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 12,
+      "complete": false,
+      "added": 12,
+      "gap_from": null
+    },
+    "confirmed": 12
+  },
+  "page2": {
+    "safety": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 13,
+      "complete": true,
+      "added": 1,
+      "gap_from": null
+    },
+    "confirmed": 1,
+    "rescan": {
+      "cursor": 12,
+      "complete": false,
+      "added": 0,
+      "gap_from": null
+    }
+  },
+  "full": {
+    "safety": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "confirmed": 0,
+    "rescan": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    }
+  },
+  "initial": {
+    "cursors": [
+      {
+        "consumer": "receiver",
+        "contiguous_seq": 13,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "verify.91b186a3-4762-40d1-beb0-2824d744dc66",
+        "contiguous_seq": 13,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "verify.a1982058-a125-4047-9367-0be6a59973ed",
+        "contiguous_seq": 0,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "withdrawals",
+        "contiguous_seq": 13,
+        "gap_from": null,
+        "last_error": null
+      }
+    ],
+    "releases": [
+      {
+        "stream_seq": 1,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 2,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 3,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 4,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 5,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 6,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 7,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 8,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 9,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 10,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 11,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 12,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 13,
+        "version": 1,
+        "action": "publish"
+      }
+    ],
+    "current": [
+      {
+        "stream_seq": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 2,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 3,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 4,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 5,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 6,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 7,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 8,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 9,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 10,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 11,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 12,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 13,
+        "action": "publish"
+      }
+    ],
+    "receipts": [
+      {
+        "consumer": "catalog.received.INTL",
+        "total": 13
+      }
+    ],
+    "inbox": [
+      {
+        "stream_seq": 1,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 2,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 3,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 4,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 5,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 6,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 7,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 8,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 9,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 10,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 11,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 12,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 13,
+        "result": "publish",
+        "confirmed": 1
+      }
+    ],
+    "links": [
+      {
+        "local_id": 501,
+        "state": "unlisted",
+        "withdrawn_version": null,
+        "row_version": 1
+      }
+    ],
+    "outbox": []
+  },
+  "disconnected": "REPLY_INVALID",
+  "reinitialized": {
+    "safety": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "confirmed": 0,
+    "rescan": {
+      "cursor": 13,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    }
+  },
+  "applied": {
+    "INTL": "applied"
+  },
+  "delta": {
+    "safety": {
+      "cursor": 14,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 14,
+      "complete": true,
+      "added": 1,
+      "gap_from": null
+    },
+    "confirmed": 1
+  },
+  "withdrawals": {
+    "safety": {
+      "cursor": 16,
+      "complete": true,
+      "added": 2,
+      "gap_from": 15
+    },
+    "changes": {
+      "cursor": 16,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "confirmed": 2
+  },
+  "rebuilt": {
+    "safety": {
+      "cursor": 17,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "changes": {
+      "cursor": 17,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    },
+    "confirmed": 0,
+    "rescan": {
+      "cursor": 17,
+      "complete": true,
+      "added": 0,
+      "gap_from": null
+    }
+  },
+  "final": {
+    "cursors": [
+      {
+        "consumer": "receiver",
+        "contiguous_seq": 17,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "verify.543e92bc-39dd-4ff8-8131-0a49c101d445",
+        "contiguous_seq": 17,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "verify.74376268-8034-4866-a158-04420ef009bc",
+        "contiguous_seq": 13,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "verify.91b186a3-4762-40d1-beb0-2824d744dc66",
+        "contiguous_seq": 13,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "verify.a1982058-a125-4047-9367-0be6a59973ed",
+        "contiguous_seq": 0,
+        "gap_from": null,
+        "last_error": null
+      },
+      {
+        "consumer": "withdrawals",
+        "contiguous_seq": 17,
+        "gap_from": null,
+        "last_error": null
+      }
+    ],
+    "releases": [
+      {
+        "stream_seq": 1,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 2,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 3,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 4,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 5,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 6,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 7,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 8,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 9,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 10,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 11,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 12,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 13,
+        "version": 1,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 14,
+        "version": 2,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 15,
+        "version": 3,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 16,
+        "version": 2,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 17,
+        "version": 4,
+        "action": "publish"
+      }
+    ],
+    "current": [
+      {
+        "stream_seq": 3,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 4,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 5,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 6,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 7,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 8,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 9,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 10,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 11,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 12,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 13,
+        "action": "publish"
+      },
+      {
+        "stream_seq": 16,
+        "action": "withdraw"
+      },
+      {
+        "stream_seq": 17,
+        "action": "publish"
+      }
+    ],
+    "receipts": [
+      {
+        "consumer": "catalog.received.INTL",
+        "total": 17
+      }
+    ],
+    "inbox": [
+      {
+        "stream_seq": 1,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 2,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 3,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 4,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 5,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 6,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 7,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 8,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 9,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 10,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 11,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 12,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 13,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 14,
+        "result": "publish",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 15,
+        "result": "withdraw",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 16,
+        "result": "withdraw",
+        "confirmed": 1
+      },
+      {
+        "stream_seq": 17,
+        "result": "publish",
+        "confirmed": 1
+      }
+    ],
+    "links": [
+      {
+        "local_id": 501,
+        "state": "withdrawn",
+        "withdrawn_version": 3,
+        "row_version": 2
+      }
+    ],
+    "outbox": []
+  },
+  "sourceCount": 17,
+  "reverse": "ACTION_DENIED",
+  "reverseSent": 0
+}

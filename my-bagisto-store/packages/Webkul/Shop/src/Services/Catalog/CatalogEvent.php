@@ -48,6 +48,25 @@ final class CatalogEvent
         return $query->lockForUpdate()->sole();
     }
 
+    private static function identical(object $row, array $event): void
+    {
+        foreach (['master_uuid', 'version', 'stream_seq', 'event_id', 'schema_version', 'digest', 'action',
+            'approved_actor_ref', 'published_at'] as $key) {
+            Guard::check($row->$key === $event[$key], 409, 'VERSION_CONFLICT');
+        }
+        Guard::check(MasterPayload::digest(json_decode($row->payload, true, 12, JSON_THROW_ON_ERROR)) === $event['digest'],
+            409, 'VERSION_CONFLICT');
+    }
+
+    public static function verifyStored(array $event, CatalogChannel $channel): void
+    {
+        self::validate($event, $channel->consumer);
+        $row = DB::table('master_releases')->where('event_id', $event['event_id'])->sharedLock()->first();
+        Guard::check($row && DB::table('business_event_receipts')->where(['event_id' => $event['event_id'],
+            'consumer' => 'catalog.received.'.$channel->consumer])->exists(), 409, 'VERSION_CONFLICT');
+        self::identical($row, $event);
+    }
+
     /** 发布方兼任本区消费者时只核对原件。目标区只写接收副本，永不回写发布方。 */
     public static function project(array $event, CatalogChannel $channel, string $stamp): void
     {
@@ -60,12 +79,7 @@ final class CatalogEvent
         if ($existing->isNotEmpty()) {
             Guard::check($existing->count() === 1, 409, 'VERSION_CONFLICT');
             $row = $existing->first();
-            foreach (['master_uuid', 'version', 'stream_seq', 'event_id', 'schema_version', 'digest', 'action',
-                'approved_actor_ref', 'published_at'] as $key) {
-                Guard::check($row->$key === $event[$key], 409, 'VERSION_CONFLICT');
-            }
-            Guard::check(MasterPayload::digest(json_decode($row->payload, true, 12, JSON_THROW_ON_ERROR)) === $event['digest'],
-                409, 'VERSION_CONFLICT');
+            self::identical($row, $event);
         } else {
             Guard::check($channel->consumer !== $channel->publisher, 409, 'VERSION_CONFLICT');
             $release = $event;

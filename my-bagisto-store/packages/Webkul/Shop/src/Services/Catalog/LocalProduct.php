@@ -6,6 +6,7 @@ namespace Webkul\Shop\Services\Catalog;
 
 use Illuminate\Support\Facades\DB;
 use Webkul\Shop\Services\Region\RegionalFailure as Guard;
+use Webkul\Shop\Services\Region\RegionalModules;
 
 /** 只读本区现有商品事实。任何未核实的跨区编号都不能当本区商品、价格或上架凭据。 */
 final class LocalProduct
@@ -78,6 +79,9 @@ final class LocalProduct
         Guard::check($body['master_uuid'] === $latest->master_uuid && $body['kind'] === 'model'
             && $body['version'] === $latest->version && hash_equals(MasterPayload::digest($body), $latest->digest),
             409, 'VERSION_CONFLICT');
+        if (RegionalModules::installed('catalog.consumer')) {
+            CatalogAuthority::authorize($item['master_uuid'], $item['release_version'], $item['digest'], 'display');
+        }
         Guard::check(! MasterPayload::missing($body), 422, 'VALIDATION_FAILED');
         Guard::check(MasterPayload::permits($body, $region, 'display', now('UTC')->format('Y-m-d\TH:i:s\Z')));
 
