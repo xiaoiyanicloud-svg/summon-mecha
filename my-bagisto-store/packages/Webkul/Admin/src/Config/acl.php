@@ -48,6 +48,8 @@ if (($regionalRegistry ?? false) === true) {
         'admin.regional.advisor.tools' => 'advisor.policy',
         'admin.regional.advisor.tools.create' => 'advisor.policy',
         'admin.regional.advisor.tools.update' => 'advisor.policy',
+        'admin.regional.orders.index' => 'order.read',
+        'admin.regional.orders.show' => 'order.read',
         'admin.regional.audits' => 'regional.audit',
     ];
 }

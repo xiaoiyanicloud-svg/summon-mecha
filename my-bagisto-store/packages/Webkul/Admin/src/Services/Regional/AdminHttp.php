@@ -68,6 +68,8 @@ final class AdminHttp
         'GET regional/v1/advisor/tools' => 'advisor.tools',
         'POST regional/v1/advisor/tools' => 'advisor.tools.create',
         'PUT regional/v1/advisor/tools/{ref}' => 'advisor.tools.update',
+        'GET regional/v1/orders' => 'orders.index',
+        'GET regional/v1/orders/{ref}' => 'orders.show',
         'GET regional/v1/audits' => 'audits',
     ];
 

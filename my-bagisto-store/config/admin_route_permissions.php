@@ -61,6 +61,8 @@ return [
         'admin.regional.advisor.tools' => ['GET', 'advisor/tools', 'advisor.policy'],
         'admin.regional.advisor.tools.create' => ['POST', 'advisor/tools', 'advisor.policy'],
         'admin.regional.advisor.tools.update' => ['PUT', 'advisor/tools/{ref}', 'advisor.policy'],
+        'admin.regional.orders.index' => ['GET', 'orders', 'order.read'],
+        'admin.regional.orders.show' => ['GET', 'orders/{ref}', 'order.read'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 
