@@ -70,12 +70,17 @@ final class PcIdentity
         $session = $request->session();
         $scope = $session->get('scope');
         // 只允许本市场匿名凭证随一次登录进入认领步骤。登出、换主体不继承。
-        $receipts = $customer && ! $session->has('customer_id') ? $session->get('pc_inquiries', []) : [];
+        $intent = $session->get('pc_single_claim');
+        $ref = $customer && ! $session->has('customer_id') ? \Webkul\Shop\Services\Inquiries\InquiryClaim::pending($request) : null;
+        $receipts = $ref ? array_intersect_key($session->get('pc_inquiries', []), [$ref => true]) : [];
         $session->invalidate();
         $session->regenerateToken();
         $session->put('scope', $scope);
         if ($customer) {
-            $session->put('pc_inquiries', $receipts);
+            if ($receipts) {
+                $session->put('pc_single_claim', $intent);
+                $session->put('pc_inquiries', $receipts);
+            }
             $session->put(['customer_id' => $customer->id, 'pc_binding' => self::binding($customer)]);
         }
     }

@@ -197,6 +197,16 @@ final class RegionalModules
                     'to_status', 'from_stage', 'to_stage', 'reason', 'note', 'reply', 'occurred_at', 'event_id'],
             ],
         ],
+        'pc.conversions' => [
+            '2026_12_30_000026_create_pc_conversions', ['pc.inquiries'], [
+                'inquiry_claims' => ['ref', 'inquiry_id', 'customer_id', 'area_id', 'proof_hash', 'consent_rev',
+                    'prior_version', 'snapshot', 'recorded_at'],
+                'inquiry_links' => ['ref', 'inquiry_id', 'target_kind', 'target_id', 'target_ref', 'linked_by',
+                    'consent_rev', 'linked_at', 'intent_hash'],
+                'pc_scene_scopes' => ['ref', 'market_id', 'area_id', 'customer_id', 'request_id', 'flow',
+                    'revision_ref', 'scene_ref', 'origin', 'consent_rev', 'intent_hash', 'created_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

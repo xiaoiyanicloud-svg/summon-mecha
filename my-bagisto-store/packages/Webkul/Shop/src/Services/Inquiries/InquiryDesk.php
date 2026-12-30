@@ -42,7 +42,7 @@ final class InquiryDesk
         }
 
         return ['kinds' => $enabled, 'consent_rev' => $p['consent_rev'], 'writer' => $writer ? self::ORIGIN : null,
-            'claim' => $writer && ($p['claim'] ?? null) === true, 'convert' => $writer && ($p['convert'] ?? null) === true];
+            'claim' => $writer && RegionalModules::installed('pc.conversions') && ($p['claim'] ?? null) === true, 'convert' => $writer && RegionalModules::installed('pc.conversions') && ($p['convert'] ?? null) === true];
     }
 
     public static function plain(mixed $value, int $limit, bool $optional = false): string
@@ -211,6 +211,9 @@ final class InquiryDesk
         if ($row->customer_id !== null) {
             return $customer && $row->customer_id === $customer->id;
         }
+        if ($customer && InquiryClaim::pending($request) !== $row->ref) {
+            return false;
+        }
         $proof = $request->session()->get('pc_inquiries', [])[$row->ref] ?? null;
 
         return is_string($proof) && $row->guest_expires_at > PartnerRules::now()
@@ -252,6 +255,7 @@ final class InquiryDesk
         $query = DB::table('pc_inquiries')->where(['customer_id' => $customer->id, 'market_id' => $market->id, 'spam' => false])
             ->whereNull('deleted_at')->when(isset($input['status']), fn ($q) => $q->where('status', $input['status']));
 
-        return CustomerRecords::page($request, $query, 'inquiries.'.$customer->pc_ref, $input, self::summary(...));
+        return CustomerRecords::page($request, $query, 'inquiries.'.$customer->pc_ref, $input, self::summary(...))
+            + ['pending_ref' => InquiryClaim::pending($request)];
     }
 }

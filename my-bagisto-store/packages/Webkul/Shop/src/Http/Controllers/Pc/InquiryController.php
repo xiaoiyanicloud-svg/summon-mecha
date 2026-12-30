@@ -29,7 +29,8 @@ final class InquiryController
             if ($ref) {
                 Guard::check(! $values, 400, 'INVALID_REQUEST');
 
-                return InquiryDesk::summary(InquiryDesk::find($request, $market, $customer, $ref));
+                return \Webkul\Shop\Services\Inquiries\InquiryClaim::detail($request, $market, $customer,
+                    InquiryDesk::find($request, $market, $customer, $ref));
             }
 
             return InquiryDesk::index($request, $market, $customer, $values);
