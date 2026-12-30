@@ -111,6 +111,15 @@ final readonly class AdminInstallation
         return self::intake($pin, 'PC_MARKET_DESK', 'region', 'market.listings');
     }
 
+    public function resources(string $market, string $action): bool
+    {
+        $policy = $this->marketPolicy['resources'][$market] ?? [];
+
+        return in_array($action, ['read', 'pause'], true) && ($policy[$action] ?? null) === true
+            && ($policy['read'] ?? null) === true && in_array($market, $this->markets[$this->region], true)
+            && RegionalModules::installed('market.resources') && RegionalModules::installed('admin.transfers');
+    }
+
     public function prices(string $market): ?array
     {
         $policy = $this->marketPolicy['prices'][$market] ?? null;

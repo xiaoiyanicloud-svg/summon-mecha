@@ -36,6 +36,10 @@
         .sm-listings .ld-multi {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:10px;margin:12px 0}
         .sm-listings .ld-multi .pd-card {margin:0;background:var(--soft)}
         .sm-listings .ld-buttons {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .sm-listings [data-stock] summary {color:#194893;cursor:pointer;font-weight:600}
+        .dark .sm-listings [data-stock] summary {color:#b3d5ff}
+        .sm-listings [data-stock] details[open] {display:grid;gap:8px}
+        .sm-listings [data-stock] input {width:100%;min-width:0}
         .sm-listings .ld-buttons .ld-stop {color:#a2300f;background:#fff2ed}
         .sm-listings .pd-sheet .ld-label {color:var(--muted);font-size:12px;font-weight:600}
     </style>
@@ -46,7 +50,8 @@
             const desks=@json($listingDesk);
             const t=@json(trans('admin::regional'));
             const scope=@json($scope), token=@json(csrf_token());
-            const routes={listings:@json(route('admin.regional.listings.index')),offers:@json(route('admin.regional.offers.index'))};
+            const routes={listings:@json(route('admin.regional.listings.index')),offers:@json(route('admin.regional.offers.index')),
+                resources:@json(route('admin.regional.resources.index'))};
             const language=@json(app()->getLocale()).split('_')[0];
             const dialog=panel.querySelector('dialog');
             const get=k=>panel.querySelector('[data-listing-'+k+']');
@@ -158,6 +163,51 @@
                 add(line,'small',t.rate_review+' '+d.approval_ref);
                 submit(line,'price',()=>d,'/'+row.ref+'/prices');
             }
+            function stockCard(card,row,item) {
+                const stock=row.stock;
+                if(!desk.resources||!stock)return;
+                const box=add(card,'div',undefined,'pd-card');
+                box.dataset.stock=stock.status;
+                add(box,'b',t.stock_title+' · '+t['stock_'+stock.status]);
+                if(Number.isInteger(stock.available)) {
+                    add(box,'div',t.stock_available+' '+stock.available+' · '+t.stock_held+' '+stock.reserved);
+                    add(box,'small',t.stock_ledger);
+                }
+                if(stock.status==='unverified')add(box,'small',t['stock_'+stock.reason]);
+                if(stock.paused&&stock.until)add(box,'small',t.until+' '+stock.until);
+                if(!desk.pause||stock.paused)return;
+                const group=add(box,'details');
+                add(group,'summary',t.stock_stop);
+                add(group,'small',t.stock_stop_note);
+                const reason=add(add(group,'label',t.reason),'input');
+                reason.required=true;
+                reason.maxLength=200;
+                reason.dataset.stockReason='';
+                const until=add(add(group,'label',t.stock_utc),'input');
+                until.type='datetime-local';
+                until.dataset.stockUntil='';
+                reason.oninput=until.oninput=()=>{dialog.dataset.unsaved='true'};
+                const buttons=add(group,'div',undefined,'ld-buttons');
+                const button=add(buttons,'button',t.stock_stop,'ld-stop');
+                button.type='button';
+                button.dataset.submit='pause';
+                let intent,key;
+                button.onclick=()=>{
+                    if(busy||!reason.reportValidity()||!until.reportValidity())return;
+                    if(!reason.value.trim())return tell(t.VALIDATION_FAILED,true);
+                    const body={version:stock.version,reason:reason.value.trim(),until:until.value?until.value+':00Z':null};
+                    if(!confirm(t.stock_confirm))return;
+                    const next=JSON.stringify(body);
+                    if(next!==intent){intent=next;key=crypto.randomUUID()}
+                    run(async id=>{
+                        const ack=await api('resources',{},body,key,'/'+stock.ref+'/pause');
+                        if(id!==generation)return;
+                        delete dialog.dataset.unsaved;
+                        await details(id,item.ref);
+                        if(id===generation)tell(t.stock_paused+' · '+t.stock_review+' '+(ack.review_count??t.stock_unknown));
+                    });
+                };
+            }
             async function supply(id,item,candidate,target,token=null) {
                 const q={listing_ref:item.ref,limit:10};
                 if(candidate)q.candidates='1';
@@ -178,6 +228,7 @@
                         add(card,'small',t.listing_offer+'  '+row.ref);
                         add(card,'span',t['listing_'+row.status],'pd-badge');
                         reviewPrice(card,row);
+                        stockCard(card,row,item);
                     } else submit(card,'attach',()=>({listing_ref:item.ref,sku_ref:row.sku_ref,source_ref:row.source_ref,
                         capability_ref:row.capability_ref,stock_kind:row.stock_kind,mode:row.mode}));
                 }

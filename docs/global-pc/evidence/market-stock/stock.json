@@ -1,0 +1,453 @@
+{
+  "cn": {
+    "before": {
+      "inventory": [
+        {
+          "product_id": 501,
+          "qty": 8,
+          "vendor_id": 0
+        }
+      ],
+      "ordered": [
+        {
+          "product_id": 501,
+          "qty": 1
+        }
+      ],
+      "rollup": [
+        {
+          "rentable_stock": 7,
+          "locked_stock": 1,
+          "maintenance_stock": 0,
+          "version": 1
+        }
+      ],
+      "skus": [
+        {
+          "rentable_stock": 5,
+          "locked_stock": 1,
+          "maintenance_stock": 0,
+          "version": 1
+        },
+        {
+          "rentable_stock": 2,
+          "locked_stock": 0,
+          "maintenance_stock": 0,
+          "version": 1
+        }
+      ],
+      "locks": [
+        {
+          "action_type": "rental_lock",
+          "qty_change": -1,
+          "warehouse_id": null,
+          "locked_after": 1
+        }
+      ],
+      "legacy": [
+        {
+          "status": "pending_shipment",
+          "contract_status": "signed"
+        }
+      ],
+      "orders": 1,
+      "events": 0
+    },
+    "aliasedMarket": {
+      "ref": "3d493baf-d65b-40b2-bd94-ffbb3df335c0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "unverified",
+      "reason": "shared"
+    },
+    "initial": {
+      "ref": "3d493baf-d65b-40b2-bd94-ffbb3df335c0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "available",
+      "reason": "verified",
+      "available": 5,
+      "reserved": 1,
+      "path": "merchant_product_skus",
+      "sku_revision": 1,
+      "product_revision": 1
+    },
+    "csrf": 419,
+    "short": {
+      "ref": "3d493baf-d65b-40b2-bd94-ffbb3df335c0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "insufficient",
+      "reason": "short",
+      "available": 1,
+      "reserved": 1,
+      "path": "merchant_product_skus",
+      "sku_revision": 1,
+      "product_revision": 1
+    },
+    "conflict": {
+      "ref": "3d493baf-d65b-40b2-bd94-ffbb3df335c0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "unverified",
+      "reason": "reconcile"
+    },
+    "shared": {
+      "ref": "3d493baf-d65b-40b2-bd94-ffbb3df335c0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "unverified",
+      "reason": "reconcile"
+    },
+    "ack": {
+      "replayed": false,
+      "ref": "3d493baf-d65b-40b2-bd94-ffbb3df335c0",
+      "version": 1,
+      "status": "paused",
+      "review_count": 0,
+      "until": null
+    },
+    "blocked": {
+      "ref": "3d493baf-d65b-40b2-bd94-ffbb3df335c0",
+      "version": 1,
+      "paused": true,
+      "until": null,
+      "status": "paused",
+      "reason": "paused"
+    },
+    "audit": {
+      "pauses": [
+        {
+          "market_id": 1,
+          "version": 1,
+          "review_count": 0,
+          "indefinite": 1
+        }
+      ],
+      "audits": 1
+    },
+    "after": {
+      "inventory": [
+        {
+          "product_id": 501,
+          "qty": 8,
+          "vendor_id": 0
+        }
+      ],
+      "ordered": [
+        {
+          "product_id": 501,
+          "qty": 1
+        }
+      ],
+      "rollup": [
+        {
+          "rentable_stock": 7,
+          "locked_stock": 1,
+          "maintenance_stock": 0,
+          "version": 1
+        }
+      ],
+      "skus": [
+        {
+          "rentable_stock": 5,
+          "locked_stock": 1,
+          "maintenance_stock": 0,
+          "version": 1
+        },
+        {
+          "rentable_stock": 2,
+          "locked_stock": 0,
+          "maintenance_stock": 0,
+          "version": 1
+        }
+      ],
+      "locks": [
+        {
+          "action_type": "rental_lock",
+          "qty_change": -1,
+          "warehouse_id": null,
+          "locked_after": 1
+        }
+      ],
+      "legacy": [
+        {
+          "status": "pending_shipment",
+          "contract_status": "signed"
+        }
+      ],
+      "orders": 1,
+      "events": 0
+    }
+  },
+  "intl": {
+    "before": {
+      "inventory": [
+        {
+          "product_id": 501,
+          "qty": 8,
+          "vendor_id": 0
+        }
+      ],
+      "ordered": [
+        {
+          "product_id": 501,
+          "qty": 1
+        }
+      ],
+      "rollup": [],
+      "skus": [],
+      "locks": [],
+      "legacy": [],
+      "orders": 0,
+      "events": 0
+    },
+    "aliasedMarket": {
+      "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "unverified",
+      "reason": "shared"
+    },
+    "initial": {
+      "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "available",
+      "reason": "verified",
+      "available": 7,
+      "reserved": 1,
+      "path": "product_ordered_inventories"
+    },
+    "csrf": 419,
+    "short": {
+      "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "insufficient",
+      "reason": "short",
+      "available": 1,
+      "reserved": 7,
+      "path": "product_ordered_inventories"
+    },
+    "conflict": {
+      "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "unverified",
+      "reason": "allocation"
+    },
+    "shared": {
+      "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+      "version": 0,
+      "paused": false,
+      "until": null,
+      "status": "unverified",
+      "reason": "shared"
+    },
+    "timed": {
+      "replayed": false,
+      "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+      "version": 1,
+      "status": "paused",
+      "review_count": null,
+      "until": "2026-12-30T03:44:56Z"
+    },
+    "race": [
+      {
+        "status": 200,
+        "result": {
+          "replayed": false,
+          "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+          "version": 2,
+          "status": "paused",
+          "review_count": null,
+          "until": null
+        }
+      },
+      {
+        "status": 409,
+        "result": "VERSION_CONFLICT"
+      }
+    ],
+    "blocked": {
+      "ref": "8c835e1c-e495-4509-9ba1-388975b33aa0",
+      "version": 2,
+      "paused": true,
+      "until": null,
+      "status": "paused",
+      "reason": "paused"
+    },
+    "audit": {
+      "pauses": [
+        {
+          "market_id": 1,
+          "version": 1,
+          "review_count": null,
+          "indefinite": 0
+        },
+        {
+          "market_id": 1,
+          "version": 2,
+          "review_count": null,
+          "indefinite": 1
+        }
+      ],
+      "audits": 2
+    },
+    "after": {
+      "inventory": [
+        {
+          "product_id": 501,
+          "qty": 8,
+          "vendor_id": 0
+        }
+      ],
+      "ordered": [
+        {
+          "product_id": 501,
+          "qty": 1
+        }
+      ],
+      "rollup": [],
+      "skus": [],
+      "locks": [],
+      "legacy": [],
+      "orders": 0,
+      "events": 0
+    }
+  },
+  "browser": [
+    {
+      "slug": "cn-available",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品上架",
+      "blocked": 0
+    },
+    {
+      "slug": "cn-paused",
+      "width": 1118,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品上架",
+      "blocked": 0
+    },
+    {
+      "slug": "intl-available",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品上架",
+      "blocked": 0
+    },
+    {
+      "slug": "intl-paused",
+      "width": 971,
+      "overflow": false,
+      "top": 40,
+      "missing": false,
+      "heading": "商品掲載",
+      "blocked": 0
+    }
+  ],
+  "legacy": {
+    "before": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ],
+    "rollback": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ]
+  },
+  "denied": [
+    "FEATURE_DISABLED",
+    "ACTION_DENIED",
+    "ACTION_DENIED",
+    "INVALID_REQUEST",
+    "ACTION_DENIED",
+    "NOT_FOUND",
+    "VERSION_CONFLICT",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "FEATURE_DISABLED",
+    "FEATURE_DISABLED",
+    "FEATURE_DISABLED",
+    "NOT_FOUND",
+    "ACTION_DENIED",
+    "ACTION_DENIED",
+    "INVALID_REQUEST",
+    "ACTION_DENIED",
+    "ACTION_DENIED",
+    "NOT_FOUND",
+    "VERSION_CONFLICT",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "VALIDATION_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "STATE_CONFLICT",
+    503,
+    503,
+    "NOT_FOUND",
+    "NOT_FOUND"
+  ]
+}

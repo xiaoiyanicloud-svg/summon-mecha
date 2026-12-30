@@ -141,6 +141,12 @@ final class RegionalModules
                     'terms', 'terms_ref', 'valid_from', 'valid_to', 'approved_by', 'state', 'created_at', 'updated_at'],
             ],
         ],
+        'market.resources' => [
+            '2026_12_30_000018_create_market_resource_pauses', ['market.listings'], [
+                'market_resource_pauses' => ['ref', 'market_id', 'source_id', 'sku_kind', 'sku_id', 'version',
+                    'reason', 'until_at', 'paused_by', 'review_count', 'created_at', 'updated_at'],
+            ],
+        ],
     ];
 
     public static function checkPlan(array $names): void

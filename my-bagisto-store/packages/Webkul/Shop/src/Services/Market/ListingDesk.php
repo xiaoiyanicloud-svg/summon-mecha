@@ -157,6 +157,9 @@ final class ListingDesk
                 'capability_ref' => $cap->ref, 'mode' => $cap->mode, 'city' => $facts['area']->city_code,
                 'partner' => $facts['partner']->display_name, 'ceiling' => $facts['ceiling'], 'blocked_at' => $facts['blocked_at'],
                 'valid_to' => min($facts['authority']['valid_to'], PartnerRules::iso($source->valid_until))];
+            if (! $candidate && $desk['resources']) {
+                $summary['stock'] = StockSource::inspect($market, $product, $facts, 1, $actor);
+            }
             if (! $candidate && $desk['prices'] && in_array($row->state, ['active', 'ready'], true)) {
                 $summary['price'] = PriceBook::current($market, $listing, $row, 'standard', $actor);
                 if ($desk['price']) {

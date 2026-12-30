@@ -42,6 +42,8 @@ return [
         'admin.regional.offers.index' => ['GET', 'offers', 'offer.read'],
         'admin.regional.offers.create' => ['POST', 'offers', 'offer.create'],
         'admin.regional.offers.prices' => ['POST', 'offers/{ref}/prices', 'pricing.write'],
+        'admin.regional.resources.index' => ['GET', 'resources', 'resource.read'],
+        'admin.regional.resources.pause' => ['POST', 'resources/{ref}/pause', 'resource.pause'],
         'admin.regional.audits' => ['GET', 'audits', 'regional.audit'],
     ],
 

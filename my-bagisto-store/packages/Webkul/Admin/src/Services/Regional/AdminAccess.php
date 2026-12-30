@@ -255,6 +255,16 @@ final readonly class AdminAccess
         return $options;
     }
 
+    public function resourceAccess(string $market, string $action): bool
+    {
+        $here = $this->installation;
+
+        return $here->resources($market, $action) && $this->allows($here->region, $market, 'resource.read')
+            && self::registered('resources.index', 'resource.read')
+            && ($action === 'read' || ($this->allows($here->region, $market, 'resource.pause')
+                && self::registered('resources.pause', 'resource.pause')));
+    }
+
     public function listingDesk(?string $active = null): array
     {
         $here = $this->installation;
@@ -273,6 +283,8 @@ final readonly class AdminAccess
             }
             $row['offers'] = $this->allows($here->region, $market, 'offer.read')
                 && self::registered('offers.index', 'offer.read');
+            $row['resources'] = $row['offers'] && $this->resourceAccess($market, 'read');
+            $row['pause'] = $row['resources'] && $this->resourceAccess($market, 'pause');
             $prices = $here->prices($market);
             $row['prices'] = $row['offers'] && ($prices['read'] ?? false) === true
                 && $this->allows($here->region, $market, 'pricing.read');

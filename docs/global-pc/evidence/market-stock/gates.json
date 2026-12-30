@@ -1,0 +1,219 @@
+{
+  "php -n policy-registry.php": {
+    "domestic": {
+      "acl": [
+        306,
+        "de4f82a1504f6f9ab7a69277284016ab3c7444923412d6b50f4f42212b865d58"
+      ],
+      "menu": [
+        83,
+        "6340546dafba6485b968e951a625e42191671431a78f0f0ba4471fe4df763c28"
+      ],
+      "actions": [
+        72,
+        "a1999ca5a800f42b9ed0a12e9839c4c37c7c05ee1c1e3802825a6708f1e2a731"
+      ]
+    },
+    "regional": {
+      "GET contexts": "regional.enter",
+      "GET markets": "market.read",
+      "PUT markets/{ref}/features": "market.configure",
+      "GET grants": "regional.grants.read",
+      "PUT grants/{ref}": "regional.grants.write",
+      "POST switch": "regional.switch",
+      "GET masters": "catalog.master.read",
+      "GET masters/{ref}": "catalog.master.read",
+      "POST masters/{ref}/publish": "catalog.master.publish",
+      "POST masters/{ref}/withdraw": "catalog.master.withdraw",
+      "GET partners": "partner.read",
+      "GET partners/{ref}": "partner.read",
+      "POST partners": "partner.create",
+      "POST partners/{ref}/review": "partner.review",
+      "PUT partners/{ref}/capabilities": "partner.capability",
+      "GET listings": "listing.read",
+      "POST listings": "listing.create",
+      "POST listings/{ref}/publish": "listing.publish",
+      "POST listings/{ref}/withdraw": "listing.withdraw",
+      "GET offers": "offer.read",
+      "POST offers": "offer.create",
+      "POST offers/{ref}/prices": "pricing.write",
+      "GET resources": "resource.read",
+      "POST resources/{ref}/pause": "resource.pause",
+      "GET audits": "regional.audit",
+      "POST audits/exports": "regional.audit.export",
+      "GET audits/exports/{ref}": "regional.audit.export",
+      "GET audits/exports/{ref}/file": "regional.audit.export",
+      "POST switch/accept": "regional.accept"
+    },
+    "modules": {
+      "markets": "admin.regional.markets"
+    }
+  },
+  "languages": {
+    "zh_CN": [
+      336,
+      47
+    ],
+    "en": [
+      336,
+      47
+    ],
+    "ja": [
+      336,
+      47
+    ]
+  },
+  "preflight": {
+    "refused": [
+      "unmanaged",
+      "duplicate_uuid",
+      "duplicate_port",
+      "duplicate_dir",
+      "duplicate_storage",
+      "duplicate_app",
+      "duplicate_pid",
+      "duplicate_serverId",
+      "cn/production",
+      "cn/driver",
+      "cn/legacy_scene",
+      "cn/root_db",
+      "cn/admin",
+      "cn/unknown",
+      "cn/foreign",
+      "cn/host",
+      "cn/port",
+      "cn/url",
+      "cn/socket",
+      "cn/cache_path",
+      "cn/cache_file",
+      "cn/env_file",
+      "cn/uuid",
+      "cn/pid",
+      "cn/marker",
+      "cn/instance",
+      "cn/grants",
+      "cn/storage",
+      "intl/production",
+      "intl/driver",
+      "intl/legacy_scene",
+      "intl/root_db",
+      "intl/admin",
+      "intl/unknown",
+      "intl/foreign",
+      "intl/host",
+      "intl/port",
+      "intl/url",
+      "intl/socket",
+      "intl/cache_path",
+      "intl/cache_file",
+      "intl/env_file",
+      "intl/uuid",
+      "intl/pid",
+      "intl/marker",
+      "intl/instance",
+      "intl/grants",
+      "intl/storage"
+    ],
+    "verified": [
+      {
+        "region": "cn",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "0e91663b5f9b67bc"
+      },
+      {
+        "region": "cn",
+        "role": "schema",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "0e91663b5f9b67bc"
+      },
+      {
+        "region": "intl",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "af97b919272e5fa2"
+      },
+      {
+        "region": "intl",
+        "role": "schema",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "af97b919272e5fa2"
+      }
+    ],
+    "monitored": [
+      "Com_alter_table",
+      "Com_create_table",
+      "Com_delete",
+      "Com_drop_table",
+      "Com_insert",
+      "Com_replace",
+      "Com_update"
+    ],
+    "writeDelta": {
+      "cn": 0,
+      "intl": 0
+    },
+    "stopped": true,
+    "scratchRemoved": true
+  },
+  "outbound": {
+    "site": {
+      "independent": true,
+      "health": 200,
+      "hits": [
+        "/probe"
+      ]
+    },
+    "results": [
+      {
+        "region": "cn",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "56a5cfa2cad039f2",
+        "refused": [
+          "PAYMENT_GATEWAY",
+          "WECHAT_PAY_ENABLED",
+          "MAIL_MAILER",
+          "SKILL_DELIVERY_CHANNEL",
+          "SKILL_DELIVERY_RETRY_EXECUTE",
+          "LLM_API_KEY",
+          "LOGISTICS_URL",
+          "NOTIFY_WEBHOOK_URL",
+          "OFFSITE_DIR",
+          "DEVICE_TOKEN",
+          "REDIS_URL",
+          "allow_url_fopen"
+        ],
+        "writeDelta": 0
+      },
+      {
+        "region": "intl",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "33bf8f6f5566a842",
+        "refused": [
+          "PAYMENT_GATEWAY",
+          "WECHAT_PAY_ENABLED",
+          "MAIL_MAILER",
+          "SKILL_DELIVERY_CHANNEL",
+          "SKILL_DELIVERY_RETRY_EXECUTE",
+          "LLM_API_KEY",
+          "LOGISTICS_URL",
+          "NOTIFY_WEBHOOK_URL",
+          "OFFSITE_DIR",
+          "DEVICE_TOKEN",
+          "REDIS_URL",
+          "allow_url_fopen"
+        ],
+        "writeDelta": 0
+      }
+    ],
+    "stopped": true
+  }
+}
