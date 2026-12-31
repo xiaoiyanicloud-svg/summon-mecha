@@ -1,0 +1,1505 @@
+{
+  "id": "fulfill4",
+  "version": {
+    "core": "b803c7f3d52c8243c6fe3820ea9a013c5902bd59",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T11:09:07.182Z",
+      "key": "start",
+      "data": {
+        "core": "b803c7f3d52c8243c6fe3820ea9a013c5902bd59",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T11:09:07.268Z",
+      "key": "runner",
+      "data": {
+        "entry": "fulfill.mjs",
+        "profile": "specialist",
+        "digest": "0096a472530fc14361d0a5494ea4659e2fabcdc73bc71333cda049bf1f97d9cd"
+      }
+    },
+    {
+      "at": "2026-12-31T11:09:33.014Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "a66b3e1b041099ec",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T11:09:37.231Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "b2c05d3871355b7a",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T11:11:36.581Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      }
+    },
+    {
+      "at": "2026-12-31T11:11:39.219Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:22.871Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "rent",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:22.877Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "rent": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:42.655Z",
+      "key": "listing",
+      "data": {
+        "flow": "rent",
+        "listing": "a88efec1-c23a-44ea-987b-8c48414a5977"
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:43.922Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "b40274ba-711b-483c-81c1-747d042fe177"
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:47.724Z",
+      "key": "calendar-linked",
+      "data": {
+        "version": 1,
+        "count": 5,
+        "source_ref": "0cf3f7cb-5699-4843-b16b-77bf54fdf337"
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:48.227Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "rent",
+        "product": "e3a531e2-4e77-4cab-ba8b-1436ec688266",
+        "offer": "b40274ba-711b-483c-81c1-747d042fe177",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 19000,
+        "deposit": 10000
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:48.428Z",
+      "key": "terms",
+      "data": {
+        "timezone": "UTC",
+        "partner_ref": "6455706b-20de-420b-b420-2a6d4cadb730",
+        "agreement_ref": "cb4d1720-573e-4cdf-bca2-5f52aeced7a0",
+        "share_bps": 6250,
+        "window": {
+          "start_on": "2027-01-07",
+          "duration_days": 2
+        },
+        "clause_ref": "872e9aad-165a-457b-b3e5-b9cfa91abd3b"
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:49.350Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_CALENDAR_MARKETS",
+          "PC_INTL_CLAIM_MARKETS",
+          "PC_RENTAL_LINKS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:53.219Z",
+      "key": "start-rental",
+      "data": {
+        "reserved": 1,
+        "held": [],
+        "units": [],
+        "steps": 0,
+        "money": []
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:54.183Z",
+      "key": "preview",
+      "data": {
+        "flow": "rent",
+        "amount": "76000",
+        "deposit": "20000",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T11:13:53Z"
+      }
+    },
+    {
+      "at": "2026-12-31T11:12:56.258Z",
+      "key": "rental-created",
+      "data": {
+        "reserved": 3,
+        "held": [
+          "held"
+        ],
+        "units": [],
+        "steps": 0,
+        "money": []
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:03.601Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 0,
+        "empty": true,
+        "expectedPayments": 0,
+        "rows": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:11.514Z",
+      "key": "shipment-unpaid",
+      "data": {
+        "code": "VERSION_CONFLICT",
+        "status": 409,
+        "units": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:12.650Z",
+      "key": "http-intl",
+      "data": {
+        "account": "py01_hook",
+        "inspect": false,
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:13.378Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "2c70f801a46c",
+        "digest": "4de09dd68b8e36baf3c817cb84cd6c39f95ec8b61fcee589325b65a9a55f2b2f",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:15.853Z",
+      "key": "shipment-deposit-missing",
+      "data": {
+        "code": "VERSION_CONFLICT",
+        "status": 409,
+        "units": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:16.998Z",
+      "key": "http-intl",
+      "data": {
+        "account": "py01_hook",
+        "inspect": false,
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:17.764Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge_deposit",
+        "status": "success",
+        "event": "e1f83aacd7cd",
+        "digest": "1609d3e5167548021048c38e03c4c2343fdcacc0355bbf9ed2978b725a868158",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:18.259Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge_deposit",
+        "status": "success",
+        "event": "e1f83aacd7cd",
+        "digest": "1609d3e5167548021048c38e03c4c2343fdcacc0355bbf9ed2978b725a868158",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:19.199Z",
+      "key": "booked-deposit",
+      "data": {
+        "refund": 0,
+        "deduction": 0,
+        "balance": 20000,
+        "state": "open"
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:26.196Z",
+      "key": "dispatched",
+      "data": {
+        "reserved": 3,
+        "held": [
+          "rented"
+        ],
+        "units": [
+          "shipped",
+          "shipped"
+        ],
+        "steps": 2,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:29.511Z",
+      "key": "return-sequence",
+      "data": {
+        "first": "e88ae9eb-0f5b-4fc0-8482-660b3628e459",
+        "second": "4d1a271b-4564-4c0f-b8bd-ac405ba93818",
+        "reverse": false
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:32.660Z",
+      "key": "first-return",
+      "data": {
+        "reserved": 3,
+        "held": [
+          "rented"
+        ],
+        "units": [
+          "in_use",
+          "inspection"
+        ],
+        "steps": 4,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:33.791Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:34.331Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:40.746Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 2,
+        "empty": false,
+        "expectedPayments": 2,
+        "rows": 2
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:47.828Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:48.087Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:13:54.235Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 2,
+        "empty": false,
+        "expectedPayments": 2,
+        "rows": 2
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:00.895Z",
+      "key": "in-repair",
+      "data": {
+        "reserved": 3,
+        "held": [
+          "rented"
+        ],
+        "units": [
+          "in_use",
+          "maintenance"
+        ],
+        "steps": 5,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ],
+          [
+            "deduction",
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:02.456Z",
+      "key": "partial-restock",
+      "data": {
+        "reserved": 2,
+        "held": [
+          "rented"
+        ],
+        "units": [
+          "released",
+          "maintenance"
+        ],
+        "steps": 7,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ],
+          [
+            "deduction",
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:04.699Z",
+      "key": "all-restocked",
+      "data": {
+        "reserved": 1,
+        "held": [
+          "released"
+        ],
+        "units": [
+          "released",
+          "released"
+        ],
+        "steps": 8,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ],
+          [
+            "deduction",
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:07.354Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:08.237Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:14.307Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 2,
+        "empty": false,
+        "expectedPayments": 2,
+        "rows": 2
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:20.520Z",
+      "key": "booked-deposit",
+      "data": {
+        "refund": 0,
+        "deduction": 3000,
+        "balance": 17000,
+        "state": "open"
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:24.288Z",
+      "key": "dual-control",
+      "data": {
+        "ref": "86ba0fc5-51ce-4986-9ba5-d006c5291e86",
+        "denied": "ACTION_DENIED",
+        "decision": "approve",
+        "state": "pending"
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:25.512Z",
+      "key": "booked-deposit",
+      "data": {
+        "refund": 0,
+        "deduction": 3000,
+        "balance": 17000,
+        "state": "open"
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:26.110Z",
+      "key": "deposit-outstanding",
+      "data": {
+        "reserved": 1,
+        "held": [
+          "released"
+        ],
+        "units": [
+          "released",
+          "released"
+        ],
+        "steps": 8,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ],
+          [
+            "deduction",
+            -3000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:26.437Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_return",
+        "inspect": false,
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:27.137Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_return",
+        "operation": "deposit_return",
+        "status": "success",
+        "event": "f657c5cd78d2",
+        "digest": "9332cc16eeefc6dd63e9a4a92cec743f432205de91fa7396d0534a8e1af1d78a",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:27.656Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_return",
+        "operation": "deposit_return",
+        "status": "success",
+        "event": "f657c5cd78d2",
+        "digest": "9332cc16eeefc6dd63e9a4a92cec743f432205de91fa7396d0534a8e1af1d78a",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:28.294Z",
+      "key": "deposit-posted",
+      "data": {
+        "reserved": 1,
+        "held": [
+          "released"
+        ],
+        "units": [
+          "released",
+          "released"
+        ],
+        "steps": 8,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ],
+          [
+            "deduction",
+            -3000
+          ],
+          [
+            "deposit_return",
+            -17000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:30.567Z",
+      "key": "booked-deposit",
+      "data": {
+        "refund": 17000,
+        "deduction": 3000,
+        "balance": 0,
+        "state": "settled"
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:30.568Z",
+      "key": "deposit-reconciled",
+      "data": {
+        "in": 20000,
+        "damage": 3000,
+        "out": 17000,
+        "net": 0,
+        "orderPayment": 76000,
+        "buyer": [
+          {
+            "amount": {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "20000"
+            },
+            "confirmed": true,
+            "returned": false,
+            "settlement": {
+              "deducted": {
+                "currency": "USD",
+                "exponent": 2,
+                "amount_minor": "3000"
+              },
+              "refunded": {
+                "currency": "USD",
+                "exponent": 2,
+                "amount_minor": "17000"
+              },
+              "balance": {
+                "currency": "USD",
+                "exponent": 2,
+                "amount_minor": "0"
+              },
+              "state": "settled"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:30.797Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:31.071Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:38.490Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 3,
+        "empty": false,
+        "expectedPayments": 3,
+        "rows": 3
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:45.120Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:45.343Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:14:51.988Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 3,
+        "empty": false,
+        "expectedPayments": 3,
+        "rows": 3
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:00.158Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:00.476Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:06.990Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 3,
+        "empty": false,
+        "expectedPayments": 3,
+        "rows": 3
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:15.903Z",
+      "key": "completion",
+      "data": {
+        "reserved": 1,
+        "held": [
+          "released"
+        ],
+        "units": [
+          "released",
+          "released"
+        ],
+        "steps": 9,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ],
+          [
+            "deduction",
+            -3000
+          ],
+          [
+            "deposit_return",
+            -17000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:15.904Z",
+      "key": "dispute-and-receipt",
+      "data": {
+        "pending": 409,
+        "decision": "rejected",
+        "owner": "completed",
+        "fulfillment": "completed"
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:16.147Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:16.399Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:22.259Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 3,
+        "empty": false,
+        "expectedPayments": 3,
+        "rows": 3
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:30.531Z",
+      "key": "statement-import",
+      "data": {
+        "results": [
+          {
+            "matched": 3,
+            "differences": 0
+          },
+          {
+            "matched": 3,
+            "differences": 0
+          }
+        ],
+        "repeat": 1,
+        "posted": 1
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:33.410Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:33.669Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:39.669Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 3,
+        "empty": false,
+        "expectedPayments": 3,
+        "rows": 3
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:47.339Z",
+      "key": "settlement",
+      "data": {
+        "order": "8b6c50ab-30c9-4684-8918-d69a57cc4b2e",
+        "contract": "f1f32a14-7005-4d94-b257-175b66932772",
+        "partner": "6455706b-20de-420b-b420-2a6d4cadb730",
+        "statementEntries": 4,
+        "depositBalance": 0,
+        "basis": 76000,
+        "shareBps": 6250,
+        "delta": 47500,
+        "currency": "USD",
+        "mode": "manual_only",
+        "acknowledged": true,
+        "disbursed": false
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:47.567Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:47.800Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:48.566Z",
+      "key": "booked-deposit",
+      "data": {
+        "refund": 17000,
+        "deduction": 3000,
+        "balance": 0,
+        "state": "settled"
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:50.499Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T11:15:51.467Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_CALENDAR_MARKETS",
+          "PC_INTL_CLAIM_MARKETS",
+          "PC_RENTAL_LINKS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:16:01.160Z",
+      "key": "buyer-deposit-zh",
+      "data": {
+        "lang": "zh",
+        "original": true,
+        "goods": true,
+        "returned": true,
+        "deducted": true,
+        "settled": true,
+        "confirmed": true
+      }
+    },
+    {
+      "at": "2026-12-31T11:16:04.253Z",
+      "key": "buyer-deposit-en",
+      "data": {
+        "lang": "en",
+        "original": true,
+        "goods": true,
+        "returned": true,
+        "deducted": true,
+        "settled": true,
+        "confirmed": true
+      }
+    },
+    {
+      "at": "2026-12-31T11:16:07.794Z",
+      "key": "buyer-deposit-ja",
+      "data": {
+        "lang": "ja",
+        "original": true,
+        "goods": true,
+        "returned": true,
+        "deducted": true,
+        "settled": true,
+        "confirmed": true
+      }
+    },
+    {
+      "at": "2026-12-31T11:16:07.907Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 20,
+        "tail": [
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/orders/8b6c50ab-30c9-4684-8918-d69a57cc4b2e",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/me",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/orders/8b6c50ab-30c9-4684-8918-d69a57cc4b2e",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/me",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/orders/8b6c50ab-30c9-4684-8918-d69a57cc4b2e",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T11:16:09.303Z",
+      "key": "fulfillment-final",
+      "data": {
+        "reserved": 1,
+        "held": [
+          "released"
+        ],
+        "units": [
+          "released",
+          "released"
+        ],
+        "steps": 9,
+        "money": [
+          [
+            "payment",
+            76000
+          ],
+          [
+            "deposit",
+            20000
+          ],
+          [
+            "deduction",
+            -3000
+          ],
+          [
+            "deposit_return",
+            -17000
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T11:16:15.366Z",
+      "key": "CN-restored",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T11:17:12.005Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "all-restocked.json",
+      "sha256": "6401950ecac5a0428290ae8bd8f14366b0f54c2ac141bf845b676bdb4ddaa882"
+    },
+    {
+      "file": "buyer-deposit.json",
+      "sha256": "af87afffe624a86a687a8f1932a23c52f34550fe27cb839f20011876747e2269"
+    },
+    {
+      "file": "completion.json",
+      "sha256": "cee93b5e7190bc6d69caabe608aa5129f1304cddda86d6eb16208d73906122b6"
+    },
+    {
+      "file": "deposit-browser.json",
+      "sha256": "eec43597d947ae3edefe268aca4478f2236b3a0e34ac62b040ed13f9a80b6a21"
+    },
+    {
+      "file": "deposit-order-en.jpg",
+      "sha256": "412a0816cbdff37818a0ab187f1bfb3a3633abf477b9d2d7d79a3aba0467ccf3"
+    },
+    {
+      "file": "deposit-order-ja.jpg",
+      "sha256": "4f2d8ffa20504d13f4747d6a3c4deca71dcf83b7573596f20847172b473009d2"
+    },
+    {
+      "file": "deposit-order-zh.jpg",
+      "sha256": "90fdb498697a16a5b3cbb96d7e44ef9e0a37c77e5b536c3436fc566fe3c5950a"
+    },
+    {
+      "file": "deposit-outstanding.json",
+      "sha256": "23a1f47af96db9c90a168c21a58b4b3fdc54115697236bf5ca721afc121511d7"
+    },
+    {
+      "file": "deposit-posted.json",
+      "sha256": "8f38ab973589abde1ef8a10f965d10475b5a53041d88bb140eee7d0207469510"
+    },
+    {
+      "file": "deposit-ui.json",
+      "sha256": "0c444075d85c8e36672bf6a085e62f1c46d44a13b109ca022021beab8de84362"
+    },
+    {
+      "file": "desk-finance-payments-test-a-2345f41f-7.jpg",
+      "sha256": "e7db04028aa63e4ee1b96d5067f1b47318f092a4b1193f5ef18ca59ad5047127"
+    },
+    {
+      "file": "desk-finance-payments-test-a-53acdf4d-4.jpg",
+      "sha256": "49444fc857758f82f21c9eaf23bf0a9ce0c78241e684a0bec382c368b4b556c5"
+    },
+    {
+      "file": "desk-finance-payments-test-a-5982a9b8-a.jpg",
+      "sha256": "fa1461617c2b4c1446a71406fe3d7836c1b938bf3fae3546a3db7f628d618047"
+    },
+    {
+      "file": "desk-finance-payments-test-a-5aef9eaf-b.jpg",
+      "sha256": "49444fc857758f82f21c9eaf23bf0a9ce0c78241e684a0bec382c368b4b556c5"
+    },
+    {
+      "file": "desk-finance-payments-test-a-6b9290f2-7.jpg",
+      "sha256": "53d0c6cf120ab9dcb0d7838b9fa77d4c70874527c47a3f77ce2a8b45bc872d36"
+    },
+    {
+      "file": "desk-finance-payments-test-a-743e1f47-0.jpg",
+      "sha256": "53d0c6cf120ab9dcb0d7838b9fa77d4c70874527c47a3f77ce2a8b45bc872d36"
+    },
+    {
+      "file": "desk-finance-payments-test-a-972265c4-f.jpg",
+      "sha256": "e7db04028aa63e4ee1b96d5067f1b47318f092a4b1193f5ef18ca59ad5047127"
+    },
+    {
+      "file": "desk-finance-payments-test-a-e9b9b197-4.jpg",
+      "sha256": "fc30d2cb75209d0aef1caec741dbbcf8d76a3dbffe0bef722d22b34cf194bb15"
+    },
+    {
+      "file": "desk-finance-payments-test-a-fae04a19-b.jpg",
+      "sha256": "4dc270f2dd1bf73024ef2dcbbea2db4a8a69e20666581eee5bb69422b9a57650"
+    },
+    {
+      "file": "dispatched.json",
+      "sha256": "44fa98509f92bdad1d49cb0dca0ee42f0f5792451e663e0a9457982494f2e028"
+    },
+    {
+      "file": "first-return.json",
+      "sha256": "b84679c1ecb9540ce21e53aa931ce0bfe6d901ed25fc7a95f7c3e784b91c5f90"
+    },
+    {
+      "file": "fulfillment-final.json",
+      "sha256": "0f6ed2b2ac3700a559ea46c0d2c390a74a0e83c85c013e5ed1a343854998b3c4"
+    },
+    {
+      "file": "in-repair.json",
+      "sha256": "68913b6311cb5041e126420ff5a0c01cb1025d16b45b23ff9ea176a12692d82b"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "356c1aa2d050df75fc8dff4e97975106cae5a3fe49e5fe46067f1a7734dce663"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "e361e05b2dbd88edc56b0807f8d97cd268138d61afda066a7f682deb19844abe"
+    },
+    {
+      "file": "partial-restock.json",
+      "sha256": "345ede7291cef7e4c45debcf960c3c6fbfac1c48c25ba44851f294e77bef6648"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "b4665620a234171d0274d94ea9443aa0b846c429ee3d26dd5a8e5ecd6b6f29f1"
+    },
+    {
+      "file": "rental-created.json",
+      "sha256": "d30c626d11568b91811aff17778e951a7f854f8930bf41f5a6f8d41311e9da72"
+    },
+    {
+      "file": "settlement-final.json",
+      "sha256": "44eb321ef5a5aa802ee63f68daee025d647833f412a65bd68c7088b4a2aa12f5"
+    },
+    {
+      "file": "settlement-review.json",
+      "sha256": "f282d88df60e12a0359c53a6e6cf093abcd4082067707654e29f48924920abb5"
+    },
+    {
+      "file": "shipment-customer.json",
+      "sha256": "b6a0aaa1502ee41b2d0d2f4c3273be1ad4f12f365252c18578b0ca583b03f17b"
+    },
+    {
+      "file": "start-rental.json",
+      "sha256": "45b5bc019fddc23479a01a9d86022470b2dbf67b7fa9b86bd84d27e4920c3083"
+    },
+    {
+      "file": "statement.json",
+      "sha256": "47bdcd9fcbef148427c27a4959653b781e4e4cb2f5e7a6d536e5da39b9ff1403"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a130747922c170a3b6efeb6c1a1434f914a6f6c2ce53f9e2467ea404428136b9"
+    }
+  ]
+}
