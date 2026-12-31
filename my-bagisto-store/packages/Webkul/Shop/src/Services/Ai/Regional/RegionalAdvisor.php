@@ -64,10 +64,12 @@ final class RegionalAdvisor
         if (! $id && $ref === null) {
             return null;
         }
-        Shape::valid($id || Shape::uuid($ref));
+        // G02 的服务地可能来自数据库 UUID() 或应用。仅兼容目录使用的 v1 与 v4。
+        Shape::valid($id || Shape::uuid($ref) || (is_string($ref)
+            && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-1[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $ref)));
         $directory = app(MarketDirectory::class);
         $area = $directory->areas($market)->where($id ? 'id' : 'ref', $id ?: $ref)->sharedLock()->first();
-        Guard::check($area && $directory->validArea($market, $area), 403, 'MARKET_DENIED');
+        Guard::check($area && ($id || $area->ref === $ref) && $directory->validArea($market, $area), 403, 'MARKET_DENIED');
 
         return $area;
     }
