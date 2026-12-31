@@ -92,10 +92,14 @@ async function checkRole(t, base, staff, password, name, scenario, after) {
     await verify('AD06-list', 'grants?market=' + code, status(grants))
     await verify('HQ04', audit(code), status(auditRead))
     await verify('HQ04-other', audit('test-b'), 403)
-    const hidden = await page.evaluate(async url => (await fetch(url, { redirect:'manual' })).status,
+    const unregistered = await page.evaluate(async url => (await fetch(url, { redirect:'manual' })).status,
+      base + '/regional/v1/unregistered-qa-probe')
+    assert.equal(unregistered, 404)
+    row.calls['unregistered'] = unregistered
+    const hqSummary = await page.evaluate(async url => (await fetch(url, { redirect:'manual' })).status,
       base + '/regional/v1/hq/summary')
-    assert.equal(hidden, 404)
-    row.calls['HQ02-unregistered'] = hidden
+    assert.equal(hqSummary, name === 'headquarters' ? 404 : 403)
+    row.calls['HQ02-guard'] = hqSummary
     const start = snapshot(t)
     const version = switchable ? 2 : 1
     const res = await adminCall(page, base, 'switch', 'POST', switchRequest(t, version), status(switchable))

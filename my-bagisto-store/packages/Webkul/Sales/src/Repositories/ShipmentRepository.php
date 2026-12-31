@@ -5,8 +5,10 @@ namespace Webkul\Sales\Repositories;
 use Illuminate\Container\Container;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\OrderAddress;
 
 class ShipmentRepository extends Repository
 {
@@ -43,9 +45,26 @@ class ShipmentRepository extends Repository
         DB::beginTransaction();
 
         try {
-            Event::dispatch('sales.shipment.save.before', $data);
+            $order = $this->orderRepository->getModel()->newQuery()->lockForUpdate()->findOrFail($data['order_id']);
 
-            $order = $this->orderRepository->find($data['order_id']);
+            $items = $order->items()->lockForUpdate()->get()->keyBy('id');
+            $order->setRelation('items', $items->values());
+            if (! $order->canShip() || $order->status === Order::STATUS_CANCELED || empty($data['shipment']['items'])) {
+                throw ValidationException::withMessages(['shipment' => trans('admin::app.sales.shipments.create.order-error')]);
+            }
+
+            // The form can be stale by the time the order lock is acquired.
+            foreach ($data['shipment']['items'] as $itemId => $bySource) {
+                $item = $items->get($itemId);
+                $qty = $bySource[$data['shipment']['source']] ?? null;
+                if (! $item || ! is_numeric($qty) || $qty <= 0 || $qty > $item->qty_to_ship) {
+                    throw ValidationException::withMessages(['shipment.items' => trans('admin::app.sales.shipments.create.quantity-invalid')]);
+                }
+            }
+
+            $address = $this->shippingAddress($order);
+
+            Event::dispatch('sales.shipment.save.before', $data);
 
             $shipment = $this->model->create([
                 'order_id'            => $order->id,
@@ -55,7 +74,7 @@ class ShipmentRepository extends Repository
                 'track_number'        => $data['shipment']['track_number'],
                 'customer_id'         => $order->customer_id,
                 'customer_type'       => $order->customer_type,
-                'order_address_id'    => $order->shipping_address->id,
+                'order_address_id'    => $address->id,
                 'inventory_source_id' => $data['shipment']['source'],
             ]);
 
@@ -64,11 +83,7 @@ class ShipmentRepository extends Repository
             foreach ($data['shipment']['items'] as $itemId => $inventorySource) {
                 $qty = $inventorySource[$data['shipment']['source']];
 
-                $orderItem = $this->orderItemRepository->find($itemId);
-
-                if ($qty > $orderItem->qty_to_ship) {
-                    $qty = $orderItem->qty_to_ship;
-                }
+                $orderItem = $items->get($itemId);
 
                 $totalQty += $qty;
 
@@ -136,7 +151,7 @@ class ShipmentRepository extends Repository
             }
 
             Event::dispatch('sales.shipment.save.after', $shipment);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
 
             throw $e;
@@ -145,5 +160,36 @@ class ShipmentRepository extends Repository
         DB::commit();
 
         return $shipment;
+    }
+
+    private function shippingAddress(Order $order): OrderAddress
+    {
+        $addresses = $order->addresses()->orderBy('id')->lockForUpdate()->get();
+        $shipping = $addresses->where('address_type', OrderAddress::ADDRESS_TYPE_SHIPPING);
+        if ($shipping->count() === 1) {
+            return $shipping->first();
+        }
+
+        // Older Tob orders saved shipping first, then an identical billing row.
+        // Only this exact pair can be recovered without guessing the destination.
+        $first = $addresses->first();
+        $ignore = array_flip(['id', 'created_at', 'updated_at']);
+        if ($shipping->isEmpty() && $addresses->count() === 2
+            && in_array($order->order_type, ['buy', 'rent', 'plan'], true)
+            && $order->shipping_method === '' && $order->payment?->method === 'cashondelivery'
+            && $first->address_type === OrderAddress::ADDRESS_TYPE_BILLING
+            && ($first->customer_id === null || $first->customer_id === $order->customer_id)
+            && $first->email === $order->customer_email
+            && filled($first->address ?? $first->address1) && filled($first->city) && filled($first->phone)
+            && array_diff_key($first->getAttributes(), $ignore) === array_diff_key($addresses->last()->getAttributes(), $ignore)
+        ) {
+            $first->address_type = OrderAddress::ADDRESS_TYPE_SHIPPING;
+            $first->saveOrFail();
+            $order->setRelation('addresses', $addresses);
+
+            return $first;
+        }
+
+        throw ValidationException::withMessages(['shipment' => trans('admin::app.sales.orders.create.check-shipping-address')]);
     }
 }

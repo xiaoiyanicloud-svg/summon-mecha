@@ -1,0 +1,14 @@
+{
+  "regions": {},
+  "exit": 1,
+  "failure": {
+    "name": "Error",
+    "message": "SERVER_START_1",
+    "stack": [
+      "    at requireFact (file:///D:/main/my-bagisto-store/qa/global-pc/lab.mjs:22:18)",
+      "    at start (file:///D:/main/my-bagisto-store/qa/global-pc/lab.mjs:171:5)",
+      "    at async withLab (file:///D:/main/my-bagisto-store/qa/global-pc/lab.mjs:234:43)",
+      "    at async file:///D:/main/my-bagisto-store/qa/global-pc/calendar.mjs:34:3"
+    ]
+  }
+}

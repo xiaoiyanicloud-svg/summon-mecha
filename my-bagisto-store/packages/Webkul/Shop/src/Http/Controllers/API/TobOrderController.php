@@ -936,8 +936,8 @@ class TobOrderController extends APIController
             'shipping_method'       => '',
             'shipping_title'        => '',
             'payment'               => ['method' => 'cashondelivery', 'method_title' => 'Cash on Delivery'],
-            'billing_address'       => $address,
-            'shipping_address'      => $address,
+            'billing_address'       => $address + ['address_type' => \Webkul\Sales\Models\OrderAddress::ADDRESS_TYPE_BILLING],
+            'shipping_address'      => $address + ['address_type' => \Webkul\Sales\Models\OrderAddress::ADDRESS_TYPE_SHIPPING],
             'items'                 => $orderItems,
         ];
 

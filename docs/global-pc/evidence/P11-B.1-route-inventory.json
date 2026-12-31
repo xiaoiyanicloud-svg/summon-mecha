@@ -1,0 +1,13 @@
+{
+  "methodPaths": 54,
+  "classes": 19,
+  "retained": 7,
+  "transferredClasses": 12,
+  "unregisteredRejected": 2,
+  "manualInputs": [
+    "F03",
+    "F05",
+    "F06",
+    "F14"
+  ]
+}

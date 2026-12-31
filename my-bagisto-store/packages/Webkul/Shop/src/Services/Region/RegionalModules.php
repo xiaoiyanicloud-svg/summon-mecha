@@ -490,8 +490,25 @@ final class RegionalModules
 
     public static function installed(string $name): bool
     {
-        return isset(self::PLAN[$name])
-            && DB::table('migrations')->where('migration', self::PLAN[$name][0])->count() === 1;
+        if (! isset(self::PLAN[$name])) {
+            return false;
+        }
+        $batch = self::PLAN[$name][0];
+        if (app()->bound(RegionRuntime::class)) {
+            $counts = app(RegionRuntime::class)->installedMigrations(static function (): array {
+                $map = [];
+                foreach (DB::table('migrations')->pluck('migration') as $migration) {
+                    $map[$migration] = ($map[$migration] ?? 0) + 1;
+                }
+
+                return $map;
+            });
+            if ($counts !== null) {
+                return ($counts[$batch] ?? 0) === 1;
+            }
+        }
+
+        return DB::table('migrations')->where('migration', $batch)->count() === 1;
     }
 
     public static function apply(array $names): array
@@ -507,6 +524,7 @@ final class RegionalModules
                     Deployment::require(! Schema::hasTable($table));
                 }
                 app('migrator')->run([__DIR__.'/../../Database/RegionalMigrations/'.$batch.'.php'], ['step' => true]);
+                app(RegionRuntime::class)->clearInstalledMigrations();
             }
             Deployment::require(self::installed($name));
             foreach ($tables as $table => $columns) {

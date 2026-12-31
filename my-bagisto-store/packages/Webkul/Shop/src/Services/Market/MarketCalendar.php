@@ -110,8 +110,11 @@ final class MarketCalendar
         $record = self::latest($market, $source);
         Guard::check($record !== null, 409, 'SCHEDULE_MISSING');
         $manifest = json_decode($record->manifest, true, 8, JSON_THROW_ON_ERROR);
+        $expiry = $manifest['valid_until'];
+        // The approved manifest uses whole seconds. MySQL DATETIME(6) returns six fractional digits.
+        $sameExpiry = $record->valid_until === $expiry || $record->valid_until === $expiry.'.000000';
         Guard::check(hash_equals($record->digest, Shape::digest($manifest)) && $manifest['market'] === $market->code
-            && $manifest['source_ref'] === $source->ref && $manifest['valid_until'] === $record->valid_until
+            && $manifest['source_ref'] === $source->ref && $sameExpiry
             && $manifest['version'] === $record->version, 409, 'RESOURCE_UNVERIFIED');
         $expected = array_column($manifest['members'], null, 'ref');
         $links = DB::table('market_resource_links')->where('market_id', $market->id)->whereIn('ref', array_keys($expected))

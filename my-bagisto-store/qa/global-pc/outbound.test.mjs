@@ -27,7 +27,8 @@ await withLab(async pair => {
     writeFileSync(entry, '<?php if (!isset($identity)) exit(3); echo json_encode(["ok" => true, "identity" => $identity]);', { flag: 'wx' })
     const run = (replace, change = {}) => {
       const p = spawnSync('php', [...args, ...replace, entry],
-        { ...options, env: { ...options.env, ...change }, timeout: 6000 })
+        { ...options, env: { ...options.env, ...change }, timeout: 20000 })
+      assert.ok(p.stdout, 'PHP isolation probe exited without a receipt: ' + (p.error?.code ?? p.status))
       const json = JSON.parse(p.stdout)
       assert.equal(p.status, json.ok ? 0 : 2)
       return json

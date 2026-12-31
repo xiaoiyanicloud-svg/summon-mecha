@@ -37,7 +37,7 @@ final class Headquarters
             return null;
         }
         try {
-            $a = AdminAccess::current($request);
+            $a = $request->attributes->get(AdminAccess::class) ?? AdminAccess::current($request);
             if (! $a) {
                 return null;
             }

@@ -201,7 +201,8 @@ test('租售 TOB 合并后禁止跨品牌/跨形态筛出（all 漏斗修复）�
 })
 
 test('goDetail、goEnterprise、enterCustomPlanMode 与历史 storage(robotTab=buy/rent) 完全兼容', async () => {
-  const { component, storage } = await loadRobotComponent()
+  const requests = []
+  const { component, storage } = await loadRobotComponent({ openSceneRequest: payload => requests.push(payload) })
   const state = bindComponentState(component)
   state.applyCatalog({
     brands: [],
@@ -218,10 +219,15 @@ test('goDetail、goEnterprise、enterCustomPlanMode 与历史 storage(robotTab=b
   state.goDetail(state.buyCatalog[0])
   assert.equal(state.actionType, 'buy')
 
-  // 点击企业部署在 buy 子模式下进入批量采购模式
+  // 采购与租赁咨询都走原正式需求入口，草稿保留入口意图。
   state.tobSubTab = 'buy'
   state.goEnterprise()
-  assert.equal(state.enterpriseForm.mode, 'buy')
+  state.tobSubTab = 'rent'
+  state.goEnterprise()
+  assert.equal(requests.length, 2)
+  assert.ok(requests.every(request => request.source === 'robot'))
+  assert.match(requests[0].text, /采购定制/)
+  assert.match(requests[1].text, /租赁与场景定制/)
 
   // 从 buy/all 点击 +方案 自动进入 tob + rent 子模式
   state.loadCustomPlans = () => {}
@@ -380,6 +386,8 @@ test('租购同款切换、min_rent_days 前置拦截、+方案起租天数自�
   assert.equal(state.tobSubTab, 'rent')
   assert.equal(state.currentBrand, 'yushu')
   assert.equal(state.currentType, 'humanoid')
+  assert.equal(storage.get('robotBrand'), undefined)
+  assert.equal(storage.get('robotType'), undefined)
   assert.equal(state.hasActiveTobFilters, true)
   assert.equal(state.currentBrandLabel, '宇树')
 

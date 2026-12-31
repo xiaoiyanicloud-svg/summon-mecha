@@ -3008,6 +3008,20 @@ export default {
       uni.removeStorageSync('robotTab')
     }
 
+    // 保留旧入口写入的租售筛选。启动新版后只消费一次，后续打开不重复应用。
+    const pendingBrand = uni.getStorageSync('robotBrand')
+    const pendingType = uni.getStorageSync('robotType')
+    if (typeof pendingBrand === 'string' && pendingBrand) {
+      this.currentTab = 'tob'
+      this.currentBrand = pendingBrand
+      uni.removeStorageSync('robotBrand')
+    }
+    if (typeof pendingType === 'string' && pendingType) {
+      this.currentTab = 'tob'
+      this.currentType = pendingType
+      uni.removeStorageSync('robotType')
+    }
+
     const wishlistProduct = uni.getStorageSync('wishlistProductDetail')
     if (wishlistProduct && wishlistProduct.product) {
       uni.removeStorageSync('wishlistProductDetail')

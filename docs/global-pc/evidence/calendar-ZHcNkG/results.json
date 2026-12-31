@@ -1,0 +1,13 @@
+{
+  "regions": {},
+  "exit": 1,
+  "failure": {
+    "name": "Error",
+    "message": "UNCLEAN_SHUTDOWN",
+    "stack": [
+      "    at requireFact (file:///D:/main/my-bagisto-store/qa/global-pc/lab.mjs:22:18)",
+      "    at withLab (file:///D:/main/my-bagisto-store/qa/global-pc/lab.mjs:277:5)",
+      "    at async file:///D:/main/my-bagisto-store/qa/global-pc/calendar.mjs:34:3"
+    ]
+  }
+}

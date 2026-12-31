@@ -39,7 +39,7 @@ function target(): array
     demand(is_array($expect) && in_array($expect['region'] ?? null, ['cn', 'intl'], true), 'REGION');
     $r = $expect['region'];
     demand(getenv('PC_QA_REGION') === $r, 'REGION');
-    demand(in_array($expect['role'] ?? '', ['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff', 'feed', 'catalog'], true), 'ROLE');
+    demand(in_array($expect['role'] ?? '', ['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff', 'feed', 'catalog', 'pc_http', 'py01_hook'], true), 'ROLE');
     demand((bool) preg_match('/^[a-f0-9]{32}$/D', $expect['batch'] ?? ''), 'BATCH');
     $account = 'qa_'.$r.'_'.$expect['role'].'_'.substr($expect['batch'], 0, 8);
     demand(getenv('DB_USERNAME') === $account && strlen((string) getenv('DB_PASSWORD')) >= 32, 'ACCOUNT');
@@ -85,7 +85,7 @@ function prove(PDO $pdo, array $e): array
         && canonical($row['pid_file']) === canonical($e['dir'].'/service.pid'), 'STORAGE');
 
     $grants = $pdo->query('SHOW GRANTS')->fetchAll(PDO::FETCH_COLUMN);
-    $wanted = in_array($e['role'], ['region', 'stock', 'events', 'staff', 'feed', 'catalog'], true) ? ['SELECT'] : ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+    $wanted = in_array($e['role'], ['region', 'stock', 'events', 'staff', 'feed', 'catalog', 'pc_http', 'py01_hook'], true) ? ['SELECT'] : ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
     if ($e['role'] === 'schema') {
         $wanted = array_merge($wanted, ['CREATE', 'ALTER', 'DROP', 'INDEX', 'REFERENCES']);
     }
@@ -121,6 +121,18 @@ function prove(PDO $pdo, array $e): array
         'events' => [
             'business_outbox' => ['INSERT', 'UPDATE'], 'business_event_receipts' => ['INSERT'],
             'operation_log' => ['INSERT'], 'jobs' => ['DELETE', 'INSERT', 'UPDATE'], 'failed_jobs' => ['INSERT'],
+        ],
+        'pc_http' => [
+            'business_idempotency_keys' => ['INSERT', 'UPDATE'], 'pc_identity_challenges' => ['INSERT', 'UPDATE'],
+            'pc_customer_links' => ['INSERT', 'UPDATE'], 'customers' => ['INSERT', 'UPDATE'],
+            'advisor_sessions' => ['INSERT', 'UPDATE'], 'advisor_turn_keys' => ['INSERT', 'UPDATE'],
+            'advisor_decisions' => ['INSERT'], 'advisor_interactions' => ['INSERT'],
+            'business_outbox' => ['INSERT', 'UPDATE'], 'operation_log' => ['INSERT'],
+        ],
+        'py01_hook' => [
+            'payment_event_receipts' => ['INSERT', 'UPDATE'], 'regional_money_entries' => ['INSERT'],
+            'payment_attempts' => ['UPDATE'], 'reconciliation_cases' => ['INSERT', 'UPDATE'],
+            'orders' => ['UPDATE'], 'business_outbox' => ['INSERT', 'UPDATE'], 'operation_log' => ['INSERT'],
         ],
         default => [],
     };

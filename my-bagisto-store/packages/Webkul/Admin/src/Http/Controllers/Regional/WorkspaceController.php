@@ -76,6 +76,7 @@ final class WorkspaceController
 
             return redirect()->route('admin.regional.login', [], 303);
         }
+        $request->attributes->set(AdminAccess::class, $access);
         $region = $access->installation->region;
         $markets = array_keys($access->scopes[$region]);
         $market = $request->query('market', $markets[0]);

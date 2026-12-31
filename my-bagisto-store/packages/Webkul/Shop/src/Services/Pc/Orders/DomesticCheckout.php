@@ -50,6 +50,14 @@ final class DomesticCheckout
         $preview = PreviewBook::read($request, $customer, $input['preview_ref'], $input['terms_hash']);
         $choice = $preview['input'];
         Guard::check(($choice['address_ref'] ?? null) === $input['address_ref'], 409, 'RECONFIRM_REQUIRED');
+        Guard::check($choice['flow'] !== 'rent' || RentalAllocations::enabled($market), 403, 'SCHEDULE_DISABLED');
+        if ($market->runtime_region === 'CN') {
+            Guard::check(CheckoutPolicy::read($market, $choice['flow'], true) !== null
+                && RegionalModules::installed('pc.transfers'), 403, 'FEATURE_DISABLED');
+            $policy = \Webkul\Shop\Services\Market\PublicSupply::policy($market, $choice['flow']);
+            Guard::check($policy !== null, 409, 'RECONFIRM_REQUIRED');
+            Guard::check((bool) DomesticMethods::active($market, $policy['methods'] ?? []), 409, 'PAYMENT_UNAVAILABLE');
+        }
         $key = 'pc.'.PcIdentity::fingerprint(Shape::encode([$market->code, $customer->id, $request->header('Idempotency-Key')]));
         $submission = hash('sha256', 'customer:'.$customer->id.'|'.$key);
         $digest = PcIdentity::fingerprint(Shape::encode([$market->code, $customer->id, $input]));

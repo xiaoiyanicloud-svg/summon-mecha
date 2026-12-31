@@ -69,13 +69,15 @@ class ShipmentController extends Controller
         }
 
         $this->validate(request(), [
-            'shipment.source'    => 'required',
+            'shipment.source'    => 'required|integer|min:1',
+            'shipment.items'     => 'required|array',
+            'shipment.items.*'   => 'array',
             'shipment.items.*.*' => 'required|numeric|min:0',
         ]);
 
         $data = request()->only(['shipment', 'carrier_name']);
 
-        if (! $this->isInventoryValidate($data)) {
+        if (! $this->isInventoryValidate($data, $orderId)) {
             session()->flash('error', trans('admin::app.sales.shipments.create.quantity-invalid'));
 
             return redirect()->back();
@@ -96,7 +98,7 @@ class ShipmentController extends Controller
      * @param  array  $data
      * @return bool
      */
-    public function isInventoryValidate(&$data)
+    public function isInventoryValidate(&$data, int $orderId)
     {
         if (! isset($data['shipment']['items'])) {
             return;
@@ -107,12 +109,13 @@ class ShipmentController extends Controller
         $inventorySourceId = $data['shipment']['source'];
 
         foreach ($data['shipment']['items'] as $itemId => $inventorySource) {
-            $qty = $inventorySource[$inventorySourceId];
+            $qty = $inventorySource[$inventorySourceId] ?? 0;
 
             if ((int) $qty) {
                 $orderItem = $this->orderItemRepository->find($itemId);
 
-                if ($orderItem->qty_to_ship < $qty) {
+                if (! $orderItem || (int) $orderItem->order_id !== $orderId || $orderItem->parent_id !== null
+                    || $orderItem->qty_to_ship < $qty) {
                     return false;
                 }
 

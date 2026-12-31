@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Webkul\Shop\Services\Pc\Orders;
 
+use Illuminate\Support\Facades\DB;
 use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 
 final class DomesticMethods

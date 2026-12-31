@@ -22,7 +22,9 @@ final class SharedInventory
         }
         $rules = json_decode($raw, true, 6);
         if (($rules['region'] ?? null) !== 'CN' || ! Shape::uuid($rules['approval_ref'] ?? null)
-            || ! Shape::uuid($rules['instance_tag'] ?? null) || ! is_array($rules['channels'] ?? null)
+            || ! is_string($rules['instance_tag'] ?? null)
+            || ! preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/D', $rules['instance_tag'])
+            || ! is_array($rules['channels'] ?? null)
             || ! DB::table('region_identity')->where(['id' => 1, 'region' => 'CN', 'instance_tag' => $rules['instance_tag']])
                 ->whereNotNull('verified_at')->exists()) {
             throw ValidationException::withMessages(['items' => '共售配置与本库身份不符，无法确认库存。']);

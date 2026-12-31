@@ -85,7 +85,7 @@ final class ManualDelivery
                     'scope_hash' => PcIdentity::subject($request), 'created_at' => now('UTC'), 'expires_at' => $expires]);
 
                 return ['delivery_ref' => $delivery, 'status' => 'issued', 'download_ref' => $download,
-                    'expires_at' => PartnerRules::iso($expires), 'version' => CustomerRecords::version((object) $e->getAttributes())];
+                    'expires_at' => PartnerRules::iso($expires), 'version' => CustomerRecords::version(DB::table('skill_entitlements')->where('id', $e->id)->sole())];
             });
         if ($action === 'delivery' && $result['replayed']) {
             [$e] = SkillRights::entitlement($market, $user->id, $ref);

@@ -25,7 +25,9 @@ final class RentalAllocations
         }
         $p = json_decode($source, true, 6);
         if (! in_array($p['region'] ?? '', ['CN', 'INTL'], true) || ! Shape::uuid($p['approval_ref'] ?? null)
-            || ! Shape::uuid($p['instance_tag'] ?? null) || ! is_array($p['markets'] ?? null)
+            || ! is_string($p['instance_tag'] ?? null)
+            || ! preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/D', $p['instance_tag'])
+            || ! is_array($p['markets'] ?? null)
             || ! DB::table('region_identity')->where(['id' => 1, 'region' => $p['region'], 'instance_tag' => $p['instance_tag']])
                 ->whereNotNull('verified_at')->exists() || ! RegionalModules::installed('pc.rentals')) {
             throw new \RuntimeException('INVALID_STATE:排期配置未通过本区校验。', 409);

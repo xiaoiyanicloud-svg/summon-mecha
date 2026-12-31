@@ -17,6 +17,8 @@ final class RegionRuntime
 
     private ?string $principal = null;
 
+    private ?array $installedMigrations = null;
+
     private function __construct(
         private readonly Application $app,
         public readonly string $region,
@@ -59,6 +61,7 @@ final class RegionRuntime
             return $work($this);
         } finally {
             $this->principal = null;
+            $this->installedMigrations = null;
             $this->active = false;
             if ($this->app->resolved('auth')) {
                 $this->app['auth']->forgetGuards();
@@ -79,5 +82,19 @@ final class RegionRuntime
     public function principal(): ?string
     {
         return $this->principal;
+    }
+
+    public function installedMigrations(callable $loader): ?array
+    {
+        if (! $this->active || $this->role === 'deploy') {
+            return null;
+        }
+
+        return $this->installedMigrations ??= $loader();
+    }
+
+    public function clearInstalledMigrations(): void
+    {
+        $this->installedMigrations = null;
     }
 }

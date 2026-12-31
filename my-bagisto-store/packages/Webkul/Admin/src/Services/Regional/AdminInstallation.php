@@ -90,7 +90,7 @@ final readonly class AdminInstallation
         return self::intake($pin, 'PC_PARTNER_DESK', 'region', 'market.partners.'.strtolower($pin->value('region')));
     }
 
-    private static function intake(Deployment $pin, string $deskName, string $regionKey, string $module): self
+    private static function intake(Deployment $pin, string $deskName, string $regionKey, string $module, ?callable $policy = null): self
     {
         $region = $pin->value('region');
         $desk = json_decode((string) getenv($deskName, true), true, 4, JSON_THROW_ON_ERROR);
@@ -103,12 +103,16 @@ final readonly class AdminInstallation
                 'schema_rev' => RegionalSchema::REVISION, 'environment' => $pin->value('environment')])
                 ->whereNotNull('verified_at')->count() === 1 && DB::table('region_identity')->count() === 1);
 
-        return new self($region, $desk['issuer'], '', [$region => [$desk['market']]], [], [], []);
+        return new self($region, $desk['issuer'], '', [$region => [$desk['market']]], [], $policy ? $policy($desk) : [], []);
     }
 
     public static function forMarketRecords(Deployment $pin): self
     {
-        return self::intake($pin, 'PC_MARKET_DESK', 'region', 'market.listings');
+        return self::intake($pin, 'PC_MARKET_DESK', 'region', 'market.listings',
+            static fn (array $desk): array => ['listings' => [$desk['market'] => [
+                'read' => true,
+                'write' => getenv('PC_MARKET_WEB_PUBLISH', true) === 'true',
+            ]]]);
     }
 
     public function calendars(string $market): bool

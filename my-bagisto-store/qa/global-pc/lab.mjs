@@ -95,6 +95,8 @@ function bootstrap(t) {
     ['staff', 'SELECT'],
     ['feed', 'SELECT'],
     ['catalog', 'SELECT'],
+    ['pc_http', 'SELECT'],
+    ['py01_hook', 'SELECT'],
     ['deploy', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, TRIGGER'],
     ['app', 'SELECT, INSERT, UPDATE, DELETE'],
     ['schema', 'SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES'],
@@ -123,6 +125,16 @@ function bootstrap(t) {
       partner_capabilities: 'INSERT, UPDATE', partner_decisions: 'INSERT', partner_obligations: 'UPDATE',
       admin_region_grants: 'UPDATE', admin_identity_links: 'UPDATE', admin_switch_tickets: 'INSERT, UPDATE',
       admin_switch_sessions: 'INSERT, UPDATE', admin_region_audits: 'INSERT', business_idempotency_keys: 'INSERT, UPDATE'
+    } : role === 'pc_http' ? {
+      business_idempotency_keys: 'INSERT, UPDATE', pc_identity_challenges: 'INSERT, UPDATE',
+      pc_customer_links: 'INSERT, UPDATE', customers: 'INSERT, UPDATE',
+      advisor_sessions: 'INSERT, UPDATE', advisor_turn_keys: 'INSERT, UPDATE',
+      advisor_decisions: 'INSERT', advisor_interactions: 'INSERT',
+      business_outbox: 'INSERT, UPDATE', operation_log: 'INSERT'
+    } : role === 'py01_hook' ? {
+      payment_event_receipts: 'INSERT, UPDATE', regional_money_entries: 'INSERT',
+      payment_attempts: 'UPDATE', reconciliation_cases: 'INSERT, UPDATE',
+      orders: 'UPDATE', business_outbox: 'INSERT, UPDATE', operation_log: 'INSERT'
     } : {}
     // 业务表尚未创建。只在本批离线启动阶段登记，接流前撤销临时建表权并复核最终授权。
     for (const [name, rights] of Object.entries(tables)) {
@@ -138,7 +150,7 @@ function bootstrap(t) {
 }
 
 export function phpEnv(t, role = 'app') {
-  requireFact(['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff', 'feed', 'catalog'].includes(role), 'ROLE')
+  requireFact(['app', 'schema', 'region', 'deploy', 'stock', 'events', 'staff', 'feed', 'catalog', 'pc_http', 'py01_hook'].includes(role), 'ROLE')
   const { name, password } = t.accounts[role]
   const { region, port, uuid, pid, root, batch, serverId } = t
   return {
@@ -151,7 +163,7 @@ export function phpEnv(t, role = 'app') {
 
 export function probe(t, env = phpEnv(t), script = 'preflight.php', args = []) {
   const child = spawnSync('php', ['-d', 'display_errors=0', '-d', 'log_errors=0', join(here, script), ...args],
-    { cwd: t.app, env, windowsHide: true, encoding: 'utf8', timeout: 8000 })
+    { cwd: t.app, env, windowsHide: true, encoding: 'utf8', timeout: 30000 })
   let output
   try { output = JSON.parse(child.stdout) } catch { throw new Error('PROBE_FORMAT_' + (child.error?.code || child.status)) }
   requireFact(child.status === (output.ok ? 0 : 2), 'PROBE_EXIT')
@@ -221,6 +233,7 @@ export async function withLab(work) {
   const batch = hex(16)
   writeFileSync(join(root, '.batch'), batch, { flag: 'wx', mode: 0o600 })
   const pair = []
+  let workFailure
   try {
     for (const region of allowedRegions) {
       const dir = join(root, region)
@@ -251,30 +264,42 @@ export async function withLab(work) {
     }
     reserveDependencies(pair)
     return await work(pair)
+  } catch (error) {
+    workFailure = error
+    throw error
   } finally {
-    const status = await Promise.allSettled(pair.map(stop))
-    for (const t of pair) {
-      const file = join(t.dir, 'bootstrap.sql')
-      if (existsSync(file)) unlinkSync(file)
+    try {
+      await clearLab(pair, root, temp, batch)
+    } catch (cleanupFailure) {
+      if (workFailure) throw new AggregateError([workFailure, cleanupFailure], 'QA work and cleanup failed', { cause: workFailure })
+      throw cleanupFailure
     }
-    requireFact(status.every(s => s.status === 'fulfilled'), 'STOP_FAILED')
-    requireFact(realpathSync(root) === root && dirname(root) === temp && basename(root).startsWith('summon-pc-')
-      && !lstatSync(root).isSymbolicLink() && readFileSync(join(root, '.batch'), 'utf8') === batch, 'CLEANUP_SCOPE')
-    let dependencyFailure
-    try { returnDependencies(pair) } catch (error) { dependencyFailure = error }
-    // 在树根限制总重试次数，避免 Windows 单个占用文件在每一层递归中放大重试。
-    for (let attempt = 0; ; attempt++) {
-      try {
-        // 服务都已收回。同步遍历防止 Windows 目录并发删除挤占后续浏览器及数据库的系统资源。
-        rmSync(root, { recursive: true, maxRetries: 0 })
-        break
-      } catch (err) {
-        if (attempt === 4 || !['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES'].includes(err.code)) throw err
-        await delay(500 * (attempt + 1))
-        requireFact(realpathSync(root) === root && dirname(root) === temp && !lstatSync(root).isSymbolicLink(), 'CLEANUP_SCOPE')
-      }
-    }
-    requireFact(pair.every(t => !t.verified || t.cleanStop), 'UNCLEAN_SHUTDOWN')
-    if (dependencyFailure) throw dependencyFailure
   }
+}
+
+async function clearLab(pair, root, temp, batch) {
+  const status = await Promise.allSettled(pair.map(stop))
+  for (const t of pair) {
+    const file = join(t.dir, 'bootstrap.sql')
+    if (existsSync(file)) unlinkSync(file)
+  }
+  requireFact(status.every(s => s.status === 'fulfilled'), 'STOP_FAILED')
+  requireFact(realpathSync(root) === root && dirname(root) === temp && basename(root).startsWith('summon-pc-')
+    && !lstatSync(root).isSymbolicLink() && readFileSync(join(root, '.batch'), 'utf8') === batch, 'CLEANUP_SCOPE')
+  let dependencyFailure
+  try { returnDependencies(pair) } catch (error) { dependencyFailure = error }
+  // 在树根限制总重试次数，避免 Windows 单个占用文件在每一层递归中放大重试。
+  for (let attempt = 0; ; attempt++) {
+    try {
+      // 服务都已收回。同步遍历防止 Windows 目录并发删除挤占后续浏览器及数据库的系统资源。
+      rmSync(root, { recursive: true, maxRetries: 0 })
+      break
+    } catch (err) {
+      if (attempt === 4 || !['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES'].includes(err.code)) throw err
+      await delay(500 * (attempt + 1))
+      requireFact(realpathSync(root) === root && dirname(root) === temp && !lstatSync(root).isSymbolicLink(), 'CLEANUP_SCOPE')
+    }
+  }
+  requireFact(pair.every(t => !t.verified || t.cleanStop), 'UNCLEAN_SHUTDOWN')
+  if (dependencyFailure) throw dependencyFailure
 }

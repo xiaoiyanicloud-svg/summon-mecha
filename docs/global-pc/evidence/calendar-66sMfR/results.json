@@ -1,0 +1,52 @@
+{
+  "regions": {
+    "cn": {
+      "identity": {
+        "region": "cn",
+        "role": "app",
+        "database": "summon_mecha_step10_test",
+        "mysql": "5.7.30",
+        "fingerprint": "dd34fdafcedcee91"
+      }
+    }
+  },
+  "legacyBefore": [
+    [
+      "catalog",
+      200
+    ],
+    [
+      "detail",
+      200
+    ],
+    [
+      "preview",
+      200
+    ],
+    [
+      "guestHistory",
+      200
+    ],
+    [
+      "dashboard",
+      200
+    ],
+    [
+      "adminOrders",
+      200
+    ]
+  ],
+  "exit": 1,
+  "failure": {
+    "name": "Error",
+    "message": "DEPLOY {\"ok\":false,\"refused\":\"REGION_UNAVAILABLE\",\"line\":485,\"source\":\"RegionalModules.php\"}",
+    "stack": [
+      "    at deploy (file:///D:/main/my-bagisto-store/qa/global-pc/regional.mjs:99:46)",
+      "    at bootstrap (file:///D:/main/my-bagisto-store/qa/global-pc/market-tools.mjs:43:18)",
+      "    at file:///D:/main/my-bagisto-store/qa/global-pc/calendar.mjs:44:22",
+      "    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+      "    at async withLab (file:///D:/main/my-bagisto-store/qa/global-pc/lab.mjs:253:12)",
+      "    at async file:///D:/main/my-bagisto-store/qa/global-pc/calendar.mjs:34:3"
+    ]
+  }
+}

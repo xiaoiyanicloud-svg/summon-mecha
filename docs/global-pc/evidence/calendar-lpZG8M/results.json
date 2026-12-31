@@ -1,0 +1,16 @@
+{
+  "regions": {},
+  "exit": 1,
+  "failure": {
+    "name": "Error",
+    "message": "ENOENT: no such file or directory, lstat 'C:\\Users\\Administrator\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{5cd47749-e34d-49d3-94fb-0252840cc29f}\\Temp\\sm-qa-vendor-b44f48d7be3fdc23b075fe668bb0c067'",
+    "stack": [
+      "    at Object.realpathSync (node:fs:2752:29)",
+      "    at directory (file:///D:/main/my-bagisto-store/qa/global-pc/vendor-slot.mjs:12:19)",
+      "    at check (file:///D:/main/my-bagisto-store/qa/global-pc/vendor-slot.mjs:55:16)",
+      "    at reserveDependencies (file:///D:/main/my-bagisto-store/qa/global-pc/vendor-slot.mjs:81:20)",
+      "    at withLab (file:///D:/main/my-bagisto-store/qa/global-pc/lab.mjs:252:5)",
+      "    at async file:///D:/main/my-bagisto-store/qa/global-pc/calendar.mjs:34:3"
+    ]
+  }
+}

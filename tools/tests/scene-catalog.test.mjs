@@ -3,6 +3,9 @@ const pageImports = {
   isLoggedIn: () => true,
   setTimeout: (cb) => cb(),
 }
+const catalogImageImports = {
+  BASE_URL: 'https://qa.invalid', normalizeCatalogImageUrl: value => value || '', isRealProductImage: value => !!value,
+}
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -296,16 +299,17 @@ test('结算失败或没有真实订单确认时，不写本地订单、不跳�
   const source = (await readFile(new URL('../../pages/order/checkout.vue', import.meta.url), 'utf8')).match(/<script>([\s\S]*?)<\/script>/)[1]
   for (const response of [new Error('资源已失效'), { success: false }, { success: true }]) {
     const writes = [], navigation = []; let payload
-    const context = vm.createContext({ ...pageImports, TOKEN_KEY: 'token', SmIcon: {},
+    const context = vm.createContext({ ...pageImports, sceneAccountScope: () => 'customer-42', TOKEN_KEY: 'token', SmIcon: {},
       tobOrderApi: { create: async input => { payload = input; if (response instanceof Error) throw response; return response } },
-      uni: { showLoading() {}, hideLoading() {}, showToast() {}, getStorageSync: () => '', removeStorageSync() {}, setStorageSync: (...args) => writes.push(args), switchTab: input => navigation.push(input) } })
+      uni: { showLoading() {}, hideLoading() {}, showToast() {}, getStorageSync: key => key === 'token' ? 'test-session' : '', removeStorageSync() {}, setStorageSync: (...args) => writes.push(args), switchTab: input => navigation.push(input), redirectTo: input => navigation.push(input) } })
     vm.runInContext(source.replace(/^import .*$/gm, '').replace('export default', 'globalThis.component ='), context)
     const state = context.component.data()
+    state.checkoutSubmissionSlot = context.component.methods.checkoutSubmissionSlot.bind(state)
     state.form = { name: '测试', phone: '13800000000', city: '上海', address: '测试地址', email: '' }
     state.product = { id: 99, type: 'rent', from: 'scene', sceneId: 1, price: 10 }
     await context.component.methods.submitOrder.call(state)
     assert.equal(payload.scene_id, 1); assert.equal(state.submitting, false)
-    assert.deepEqual(writes, [['checkout_pending_v1:guest', payload.submission_key]]); assert.equal(navigation.length, 0); assert.equal(state.form.name, '测试')
+    assert.deepEqual(writes, [['checkout_pending_v2:customer-42:rent:99:0:0', payload.submission_key]]); assert.equal(navigation.length, 0); assert.equal(state.form.name, '测试')
   }
 })
 
@@ -343,7 +347,7 @@ test('自定义方案旧草稿不能把模拟 ID 冒充目录 ID，提交到确�
   const redirects = [], createdPayloads = []
   const checkoutCtx = vm.createContext({ ...pageImports, TOKEN_KEY: 'token', SmIcon: {},
     tobOrderApi: { create: async input => { createdPayloads.push(input); return { success: true, order_id: 77 } } },
-    uni: { showLoading() {}, hideLoading() {}, showToast() {}, getStorageSync: () => '', removeStorageSync() {}, setStorageSync() {}, switchTab() {}, redirectTo: input => redirects.push(input) } })
+    uni: { showLoading() {}, hideLoading() {}, showToast() {}, getStorageSync: key => key === 'token' ? 'test-session' : '', removeStorageSync() {}, setStorageSync() {}, switchTab() {}, redirectTo: input => redirects.push(input) } })
   vm.runInContext(checkoutSource.replace(/^import .*$/gm, '').replace('export default', 'globalThis.component ='), checkoutCtx)
   const checkoutState = checkoutCtx.component.data()
   for (const [name, fn] of Object.entries(checkoutCtx.component.methods)) checkoutState[name] = fn.bind(checkoutState)
@@ -420,7 +424,7 @@ test('订单列表与详情页联调：rental_info 租期不误回退 created_at
   const detailSrc = (await readFile(new URL('../../pages/order/order-detail.vue', import.meta.url), 'utf8')).match(/<script>([\s\S]*?)<\/script>/)[1]
   const storage = new Map([['token', 'user-jwt'], ['orderDetailData', mappedStandardRent]])
   const cancelCalls = []
-  const detailCtx = vm.createContext({ ...pageImports,
+  const detailCtx = vm.createContext({ ...pageImports, ...catalogImageImports,
     TOKEN_KEY: 'token', StateView: {}, NavBar: {}, SmIcon: {}, ticketApi: {}, invoiceApi: {}, reviewApi: {},
     orderApi: {
       getOrderDetail: async () => { throw new Error('404 not owned') },
@@ -483,7 +487,7 @@ test('订单页状态联调：履约态识别服务中、processing 跳转定位
   const storage = new Map([['token', 'user-jwt'], ['orderStatus', 'processing']])
   const navCalls = []
   const cancelCalls = []
-  const orderCtx = vm.createContext({ ...pageImports,
+  const orderCtx = vm.createContext({ ...pageImports, ...catalogImageImports,
     CustomTabBar: {}, StateView: {}, SmIcon: {}, sceneStatusLabel: s => s,
     orderApi: {
       getGuestOrders: async ({ page } = {}) => page === 2 ? {
@@ -536,6 +540,7 @@ test('订单页状态联调：履约态识别服务中、processing 跳转定位
 
   orderCtx.component.onShow.call(state)
   await new Promise(r => setTimeout(r, 20))
+  assert.equal(state.loadError, '')
   // processing 定位在 confirm=0 且 active>0 时自动切到 active；顺序按 createdAt 倒序 (603 在 601 前)
   assert.equal(state.currentStatus, 'active')
   assert.deepEqual(Array.from(state.orders, o => o.id), [603, 601])
