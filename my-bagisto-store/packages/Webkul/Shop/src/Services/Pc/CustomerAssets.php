@@ -123,17 +123,23 @@ final class CustomerAssets
 
     private static function address(object $market, object $customer, array $data, ?string $ref): array
     {
+        Shape::valid(! array_key_exists('default', $data) || is_bool($data['default']));
+        $makeDefault = $data['default'] ?? false;
+        unset($data['default']);
         Shape::fields($data, array_merge(['country', 'subdivision', 'city', 'area_ref', 'line', 'postcode', 'recipient', 'phone'],
             $ref ? ['version'] : []));
         foreach ($data as $key => $value) {
             Shape::valid(is_string($value) && mb_strlen($value) <= ($key === 'line' ? 250 : 100)
                 && trim($value) === $value && ! preg_match('/[<>\p{C}]/u', $value));
         }
-        Shape::valid(Shape::uuid($data['area_ref']) && $data['line'] !== '' && $data['recipient'] !== ''
+        // 服务地目录包含数据库签发的 v1 及应用签发的 v4，两者都必须精确匹配本市场的公开配送地。
+        $areaRef = $data['area_ref'];
+        Shape::valid((Shape::uuid($areaRef) || preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-1[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $areaRef))
+            && $data['line'] !== '' && $data['recipient'] !== ''
             && preg_match('/^\+?[0-9 ()-]{6,30}$/D', $data['phone']) && strlen(preg_replace('/\D/', '', $data['phone'])) >= 6);
         $directory = app(MarketDirectory::class);
-        $area = $directory->areas($market)->where('ref', $data['area_ref'])->sharedLock()->first();
-        Guard::check($area && $directory->validArea($market, $area) && $area->mode === 'shipping'
+        $area = $directory->areas($market)->where('ref', $areaRef)->sharedLock()->first();
+        Guard::check($area && $area->ref === $areaRef && $directory->validArea($market, $area) && $area->mode === 'shipping'
             && $data['country'] === $market->country && $data['subdivision'] === (string) $area->subdivision
             && $area->city_code === $data['city'], 422, 'AREA_MISMATCH');
         $valid = match (PcIdentity::policy($market)['postcode'] ?? null) {
@@ -146,6 +152,9 @@ final class CustomerAssets
         $values = ['first_name' => $data['recipient'], 'last_name' => '', 'state' => $area->subdivision,
             'city' => $data['city'], 'country' => $market->country, 'address' => $data['line'],
             'postcode' => $data['postcode'], 'phone' => $data['phone'], 'updated_at' => now()];
+        if ($makeDefault) {
+            $values['default_address'] = true;
+        }
         $query = CustomerRecords::owned($market, $customer->id, 'addresses');
         if ($ref) {
             $row = CustomerRecords::locate(clone $query, $market, 'addresses', $ref, true);
@@ -155,6 +164,11 @@ final class CustomerAssets
         } else {
             $id = DB::table('addresses')->insertGetId($values + ['customer_id' => $customer->id, 'address_type' => 'customer',
                 'default_address' => false, 'created_at' => now()]);
+        }
+        // 与当前客户行锁及地址保存处于同一事务，仅替换本市场地址簿的旧默认项。
+        if ($makeDefault) {
+            (clone $query)->where('id', '<>', $id)->where('default_address', true)
+                ->update(['default_address' => false, 'updated_at' => now()]);
         }
         CustomerRecords::attach($market, $customer->id, 'addresses', $id, $area->id);
         $address = $query->where('id', $id)->first();
