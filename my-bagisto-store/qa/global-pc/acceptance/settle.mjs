@@ -141,7 +141,8 @@ async function revised(s,a,addr,row){
 }
 await run(async(cn,t)=>{
   const {prepareLegacy}=await qa('profile')
-  const old=prepareLegacy(cn)
+  const focused=process.argv[6]==='address-recovery'
+  const old=focused?await (await import('./mobile-address.mjs')).mobileAddress(cn):prepareLegacy(cn)
   const baseline=await legacy(cn,old)
   const s=await store(t,{access})
   const issues=[]
@@ -153,11 +154,13 @@ await run(async(cn,t)=>{
     const {a,address_ref:addr}=await buyer(s,api)
     const first=await order(a,await preview(s,a,addr))
     await check('recover',()=>interrupted(s,a,first))
+    if(focused)return
     const b=await signed(api,{...s.u,email:s.u.linked})
     await check('conditions',()=>changedConditions(s,a,b,addr))
     await check('revised',()=>revised(s,a,addr,first))
   },pc(s))
   save('settle-final',state(t))
   assert.deepEqual(await legacy(cn,old),baseline)
+  if(focused)emit('legacy-recheck',baseline)
   if(issues.length)throw new AggregateError(issues)
 })

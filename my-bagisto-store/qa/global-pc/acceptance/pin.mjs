@@ -1,2 +1,2 @@
-export const pinM = 'c32bae6266f01302be1acf17dfff7c7b3fbfb607'
-export const pinW = 'eae5473547d3f9416c22b8b1c047246b895382d0'
+export const pinM = 'aa96a090d782fee10688c530f483080234d40cb6'
+export const pinW = '7ba287de1c97b3318230ffe5b016dcaa6c3c1454'
