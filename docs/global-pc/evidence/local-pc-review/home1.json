@@ -1,0 +1,56 @@
+{
+  "id": "home1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:57:06.332Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:06.394Z",
+      "key": "runner",
+      "data": {
+        "entry": "home.mjs",
+        "profile": "base",
+        "digest": "df5f3e16480cb9ad78b2233a3cc0c79c824b5273d3c5823b723a1bc6813444e8"
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:07.928Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "home-results.json",
+      "sha256": "3ec08064a33e68010b47671f71cfdefc3143b3f4bcc16c3565c95f09648f59e0"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "b384a9c6a96c151702c69d3bc620d0f52d2db1bd29885eb27f6c9fdda5bf8e0f"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "b4f4516ace28479eb2ae6a7e555bfaf059a9193c46381dd44a90acbf77457810"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

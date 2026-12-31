@@ -1,0 +1,63 @@
+{
+  "id": "filter1",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T07:12:40.414Z",
+      "key": "selection",
+      "data": {
+        "name": "single",
+        "errors": [],
+        "businessSelected": false,
+        "enabled": true,
+        "theme": true
+      }
+    },
+    {
+      "at": "2026-12-31T07:12:40.416Z",
+      "key": "selection",
+      "data": {
+        "name": "current",
+        "errors": [
+          {
+            "type": "TypeError",
+            "summary": "Cannot set properties of undefined (setting 'value')"
+          }
+        ],
+        "businessSelected": true,
+        "enabled": false,
+        "theme": false
+      }
+    },
+    {
+      "at": "2026-12-31T07:12:40.425Z",
+      "key": "selection",
+      "data": {
+        "name": "isolated",
+        "errors": [],
+        "businessSelected": false,
+        "enabled": true,
+        "theme": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "form-collision.json",
+      "sha256": "5da3fb3784b7f8f5058eb25e535a8cb5d4587e8df5990b4e4a88574c72310782"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "bb15fee59046588a72d34dcae7c1d263bbad4c45aa518fee6c0502fa0669edfb"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

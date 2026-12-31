@@ -1,0 +1,211 @@
+{
+  "id": "transient1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:57:23.603Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:23.638Z",
+      "key": "runner",
+      "data": {
+        "entry": "transient.mjs",
+        "profile": "base",
+        "digest": "4f0b38a893badd6a52a642d23e98d2ca16555e2adae3653f2e9798637e1e6428"
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:25.077Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:27.967Z",
+      "key": "area-order",
+      "data": {
+        "first": "test-cn",
+        "second": "test-a",
+        "late": "test-cn",
+        "noCoverage": "test-b",
+        "visible": [
+          [
+            "en",
+            "test-a",
+            "INTL",
+            "Area test-a"
+          ],
+          [
+            "ja",
+            "test-a",
+            "INTL",
+            "Area test-a"
+          ],
+          [
+            "zh-CN",
+            "test-a",
+            "INTL",
+            "Area test-a"
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:28.159Z",
+      "key": "simulated-401",
+      "data": {
+        "status": 401,
+        "actual": 401,
+        "code": "AUTH_REQUIRED",
+        "preserved": true,
+        "unlocked": true,
+        "feedback": "请先登录\n登录\n联系我们",
+        "falseSuccess": 0,
+        "login": 1
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:28.358Z",
+      "key": "simulated-403",
+      "data": {
+        "status": 403,
+        "actual": 403,
+        "code": "ACTION_DENIED",
+        "preserved": true,
+        "unlocked": true,
+        "feedback": "未能确认结果，请先查询或按原内容重试。\n联系我们",
+        "falseSuccess": 0,
+        "login": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:28.451Z",
+      "key": "simulated-409",
+      "data": {
+        "status": 409,
+        "actual": 409,
+        "code": "SUBMISSION_CONFLICT",
+        "preserved": true,
+        "unlocked": true,
+        "feedback": "该版本已有回执，请先查询。\n联系我们",
+        "falseSuccess": 0,
+        "login": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:28.529Z",
+      "key": "simulated-422",
+      "data": {
+        "status": 422,
+        "actual": 422,
+        "code": "VALIDATION_FAILED",
+        "preserved": true,
+        "unlocked": true,
+        "feedback": "请核对填写内容。\n联系我们",
+        "falseSuccess": 0,
+        "login": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:28.599Z",
+      "key": "simulated-429",
+      "data": {
+        "status": 429,
+        "actual": 429,
+        "code": "RATE_LIMITED",
+        "preserved": true,
+        "unlocked": true,
+        "feedback": "操作频繁，请稍后重试。\n联系我们",
+        "falseSuccess": 0,
+        "login": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:28.668Z",
+      "key": "simulated-503",
+      "data": {
+        "status": 503,
+        "actual": 503,
+        "code": "REGION_UNAVAILABLE",
+        "preserved": true,
+        "unlocked": true,
+        "feedback": "未能确认结果，请先查询或按原内容重试。\n联系我们",
+        "falseSuccess": 0,
+        "login": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:28.852Z",
+      "key": "reset",
+      "data": {
+        "final": "test-cn",
+        "newPosts": 0,
+        "empty": true
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:29.716Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "observations.ndjson",
+      "sha256": "020663b2870e7e0f9b7598d63178efeb8e9f7518dbe1e2eb9b02e383747d9181"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "8ed13376b30d5f1fd8bba38a607001d70c1e6fbf90c735ddcae4f237e030d881"
+    },
+    {
+      "file": "simulated-errors.json",
+      "sha256": "ed53f32c0cdc4ba830e356a86cc946a0440aeecf0107905859c115a6195870ce"
+    },
+    {
+      "file": "status-401.jpg",
+      "sha256": "6ce5e180d5e802f303c0824fb4d791c862a598dc7f249d6a98afd1911a1c5949"
+    },
+    {
+      "file": "status-403.jpg",
+      "sha256": "341db342f18b0138a139bf968aec692d85685a807a65fb3d781fd6e387d96357"
+    },
+    {
+      "file": "status-409.jpg",
+      "sha256": "529217cbf3325868334342c13519aa31ab9eeb412cda8bcebf87ab0cc82de816"
+    },
+    {
+      "file": "status-422.jpg",
+      "sha256": "00cef1dec581b7cbbffb052bdd90625470980b96cce6268067e455bc8139577a"
+    },
+    {
+      "file": "status-429.jpg",
+      "sha256": "6b40cf873551264692d6cc0aeb8c49bf581647f2f455895dcacdf5d4707bfbe5"
+    },
+    {
+      "file": "status-503.jpg",
+      "sha256": "569fea4a2fa93c93b0d57c136c975be2d593d9781e0e71b5658a84082441ae0d"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

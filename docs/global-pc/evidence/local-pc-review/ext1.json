@@ -1,0 +1,369 @@
+{
+  "id": "ext1",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:13:50.013Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:14:06.847Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "00507a9009baaea4",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:14:09.077Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "cdac29797a4036fa",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:15:59.321Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:16:01.931Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:16:11.050Z",
+      "key": "closed-before",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:16:11.052Z",
+      "key": "legacy-before",
+      "data": {
+        "queries": 193,
+        "unexpected": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:16:13.150Z",
+      "key": "legacy-new-route",
+      "data": 404
+    },
+    {
+      "at": "2026-12-31T06:16:14.150Z",
+      "key": "unmigrated",
+      "data": 503
+    },
+    {
+      "at": "2026-12-31T06:17:01.155Z",
+      "key": "installed-cn",
+      "data": {
+        "count": 46,
+        "verified": 46
+      }
+    },
+    {
+      "at": "2026-12-31T06:17:36.676Z",
+      "key": "installed-intl",
+      "data": {
+        "count": 53,
+        "verified": 53
+      }
+    },
+    {
+      "at": "2026-12-31T06:18:02.308Z",
+      "key": "closed-extended",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:18:02.309Z",
+      "key": "closed-extended-trace",
+      "data": {
+        "queries": 704,
+        "unexpected": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:18:04.184Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      }
+    },
+    {
+      "at": "2026-12-31T06:18:34.549Z",
+      "key": "boundary-cn",
+      "data": {
+        "keys": 42,
+        "markets": [
+          "test-cn",
+          "hidden",
+          "unbound",
+          "paused"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:18:35.046Z",
+      "key": "off-cn",
+      "data": 404
+    },
+    {
+      "at": "2026-12-31T06:18:55.124Z",
+      "key": "boundary-intl",
+      "data": {
+        "keys": 45,
+        "markets": [
+          "test-a",
+          "test-b",
+          "hidden",
+          "unbound",
+          "paused"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:18:55.600Z",
+      "key": "off-intl",
+      "data": 404
+    },
+    {
+      "at": "2026-12-31T06:19:04.391Z",
+      "key": "international-offline",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:19:04.394Z",
+      "key": "international-offline-trace",
+      "data": {
+        "queries": 897,
+        "unexpected": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:19:05.786Z",
+      "key": "cn-independent",
+      "data": 200
+    },
+    {
+      "at": "2026-12-31T06:19:12.318Z",
+      "key": "rollback",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:19:12.320Z",
+      "key": "rollback-trace",
+      "data": {
+        "queries": 1090,
+        "unexpected": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:19:56.369Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "boundary-cn.json",
+      "sha256": "7b027109a3d0e5ab6b16268fe8423ef5788feea139c46ba17b5378307a3eb8e8"
+    },
+    {
+      "file": "boundary-intl.json",
+      "sha256": "d14acf903997e74f2ab15dda1e44c00de669c41982fc0deb81c4545a4e659d3e"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "3677013938b604fe91659f5fc17807dbf41909d4cc3f0f30e9134337791fa71a"
+    },
+    {
+      "file": "modules-cn.json",
+      "sha256": "d9dfe6d71518ef341d11b2bce971e6559249ff589cb8f9d9ceaae8e090e89846"
+    },
+    {
+      "file": "modules-intl.json",
+      "sha256": "85d0e09b747095ba3ab89cbfb9a277fc56601f4ceee98264656e86979948b49f"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "afbdde52f7a18182dd9df2f0c364b1f665a892b4b10b7ab6e2f9b57a073caca1"
+    },
+    {
+      "file": "portals.json",
+      "sha256": "469a556174df36d89835bd4cdf99c328d358b5071be0d531831bbf4114f7a966"
+    },
+    {
+      "file": "site-extended.json",
+      "sha256": "712f0c12cad4e2605b78f8d0794b546d3d77b1dca2a432d499e7dcb816e0c154"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

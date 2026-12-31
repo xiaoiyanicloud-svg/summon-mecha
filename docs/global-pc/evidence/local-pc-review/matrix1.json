@@ -1,0 +1,740 @@
+{
+  "id": "matrix1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:46:33.873Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:33.928Z",
+      "key": "runner",
+      "data": {
+        "entry": "matrix.mjs",
+        "profile": "base",
+        "digest": "d19b2c31bd91fd82b51ee794d3716f3cd938b4e360b0e38c88b3e31d7e7277e8"
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:52.333Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "bbef35b7b7ba4470",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:54.633Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "5ab30f756b14e916",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:49:06.648Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T09:49:09.833Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T09:49:22.779Z",
+      "key": "installer-comparison",
+      "data": {
+        "checks": 22,
+        "changed": [
+          "ready/receipt",
+          "missing/receipt",
+          "missing/receiptAjax"
+        ],
+        "ready": "business",
+        "missing": "/install"
+      }
+    },
+    {
+      "at": "2026-12-31T09:49:22.781Z",
+      "key": "checked",
+      "data": "install-protection"
+    },
+    {
+      "at": "2026-12-31T09:50:20.320Z",
+      "key": "market-visible",
+      "data": {
+        "market": "test-cn",
+        "product_ref": "994bebeb-ffac-45f5-9f26-4cb52acdcc58",
+        "offer": "6e736907-553a-415c-9645-0a1601e39e7b",
+        "listing": "af044475-c089-488f-b526-5b530033c52b",
+        "area_ref": "77d2b6e8-04ff-11f2-8d00-047c16cab58e",
+        "name": {
+          "zh": {
+            "ref": "ce7d7f83-b6d7-4f19-97fa-22ee600b5a7a",
+            "title": "QA name zh_CN",
+            "description": "合成测试机型，仅限本地验收。",
+            "seo_title": "QA zh test-cn"
+          },
+          "en": {
+            "ref": "d29361c3-1744-4607-a645-133d6dfb5ccf",
+            "title": "QA name en",
+            "description": "Synthetic model for local checks.",
+            "seo_title": "QA en test-cn"
+          },
+          "ja": {
+            "ref": "f9fa8459-6b42-4a6b-b783-04999615869d",
+            "title": "QA name ja",
+            "description": "試験用の機体です。",
+            "seo_title": "QA ja test-cn"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:51:05.447Z",
+      "key": "market-visible",
+      "data": {
+        "market": "test-a",
+        "product_ref": "91c657df-3259-4eb0-9b82-47c27850c472",
+        "offer": "9f75a662-833c-4135-950c-dab504060ca0",
+        "listing": "0c38bdfc-cdb7-4340-8591-eefebdb06c80",
+        "area_ref": "99f42c79-04ff-11f2-84d6-047c16cab58e",
+        "name": {
+          "zh": {
+            "ref": "7c782615-52a2-4cb6-94bc-08536bae6dbd",
+            "title": "QA name zh_CN",
+            "description": "合成测试机型，仅限本地验收。",
+            "seo_title": "QA zh test-a"
+          },
+          "en": {
+            "ref": "82af80e8-ef39-4dd5-9cf0-8e453a7a50f8",
+            "title": "QA name en",
+            "description": "Synthetic model for local checks.",
+            "seo_title": "QA en test-a"
+          },
+          "ja": {
+            "ref": "0113ce2f-8011-4cda-913d-af2021cfaebc",
+            "title": "QA name ja",
+            "description": "試験用の機体です。",
+            "seo_title": "QA ja test-a"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:51:07.379Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T09:51:08.498Z",
+      "key": "http-cn",
+      "data": {
+        "account": "region",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:51:09.463Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:51:27.494Z",
+      "key": "unknown-market",
+      "data": {
+        "observed": 18,
+        "failures": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:52:14.978Z",
+      "key": "six-cn-zh",
+      "data": {
+        "passed": 6,
+        "issues": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:52:56.634Z",
+      "key": "six-cn-en",
+      "data": {
+        "passed": 6,
+        "issues": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:53:39.369Z",
+      "key": "six-cn-ja",
+      "data": {
+        "passed": 6,
+        "issues": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:54:24.862Z",
+      "key": "six-intl-zh",
+      "data": {
+        "passed": 6,
+        "issues": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:00.895Z",
+      "key": "six-intl-en",
+      "data": {
+        "passed": 6,
+        "issues": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:36.180Z",
+      "key": "six-intl-ja",
+      "data": {
+        "passed": 6,
+        "issues": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:36.184Z",
+      "key": "checked",
+      "data": "entry-matrix"
+    },
+    {
+      "at": "2026-12-31T09:55:38.060Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:40.754Z",
+      "key": "three-origins",
+      "data": {
+        "html": 27,
+        "enabled": 200,
+        "disabled": 503,
+        "staticPrivateFiles": 0,
+        "publicEntryChecks": 36
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:40.755Z",
+      "key": "dist-reviewed",
+      "data": {
+        "html": 27,
+        "total": 89,
+        "checks": [
+          "static-allowlist",
+          "package-static",
+          "pc-release-matrix"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:41.431Z",
+      "key": "checked",
+      "data": "distribution"
+    },
+    {
+      "at": "2026-12-31T09:55:42.887Z",
+      "key": "single-service-disabled",
+      "data": [
+        {
+          "lang": "zh",
+          "enabled": [
+            "rent",
+            "buy",
+            "skills",
+            "develop",
+            "parts"
+          ],
+          "inactive": 1,
+          "direct": 404
+        },
+        {
+          "lang": "en",
+          "enabled": [
+            "rent",
+            "buy",
+            "skills",
+            "develop",
+            "parts"
+          ],
+          "inactive": 1,
+          "direct": 404
+        },
+        {
+          "lang": "ja",
+          "enabled": [
+            "rent",
+            "buy",
+            "skills",
+            "develop",
+            "parts"
+          ],
+          "inactive": 1,
+          "direct": 404
+        }
+      ]
+    },
+    {
+      "at": "2026-12-31T09:55:44.061Z",
+      "key": "restored-service",
+      "data": [
+        {
+          "lang": "zh",
+          "enabled": [
+            "rent",
+            "buy",
+            "skills",
+            "develop",
+            "parts",
+            "support"
+          ],
+          "inactive": 0,
+          "direct": 200
+        },
+        {
+          "lang": "en",
+          "enabled": [
+            "rent",
+            "buy",
+            "skills",
+            "develop",
+            "parts",
+            "support"
+          ],
+          "inactive": 0,
+          "direct": 200
+        },
+        {
+          "lang": "ja",
+          "enabled": [
+            "rent",
+            "buy",
+            "skills",
+            "develop",
+            "parts",
+            "support"
+          ],
+          "inactive": 0,
+          "direct": 200
+        }
+      ]
+    },
+    {
+      "at": "2026-12-31T09:55:44.063Z",
+      "key": "checked",
+      "data": "toggle"
+    },
+    {
+      "at": "2026-12-31T09:55:58.722Z",
+      "key": "failure-layout",
+      "data": {
+        "name": "Error",
+        "code": "EEXIST",
+        "summary": "EEXIST: file already exists, open '[local path]",
+        "stack": [
+          "run.mjs:22:6)",
+          "responsive.mjs:86:5)",
+          "responsive.mjs:98:5)",
+          "matrix.mjs:44:9)",
+          "matrix.mjs:62:13"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:58.725Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 547,
+        "tail": [
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/categories/tree",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/brands",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/91c657df-3259-4eb0-9b82-47c27850c472",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/91c657df-3259-4eb0-9b82-47c27850c472/related",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:55:59.605Z",
+      "key": "matrix-browser",
+      "data": {
+        "browser": "159.0.8154.113",
+        "responses": 548
+      }
+    },
+    {
+      "at": "2026-12-31T09:56:07.039Z",
+      "key": "matrix-baseline",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T09:56:07.040Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "AggregateError",
+        "summary": "site matrix failed",
+        "stack": [
+          "matrix.mjs:73:28",
+          "run.mjs:131:9",
+          "lab.mjs:266:12)",
+          "run.mjs:105:5)",
+          "matrix.mjs:38:1"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:56:07.044Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T09:56:07.047Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T09:56:59.621Z",
+      "key": "failure",
+      "data": {
+        "name": "AggregateError",
+        "summary": "site matrix failed",
+        "stack": [
+          "matrix.mjs:73:28",
+          "run.mjs:131:9",
+          "lab.mjs:266:12)",
+          "run.mjs:105:5)",
+          "matrix.mjs:38:1"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:56:59.622Z",
+      "key": "cause",
+      "data": {
+        "name": "Error",
+        "code": "EEXIST",
+        "summary": "EEXIST: file already exists, open '[local path]",
+        "stack": [
+          "run.mjs:22:6)",
+          "responsive.mjs:86:5)",
+          "responsive.mjs:98:5)",
+          "matrix.mjs:44:9)",
+          "matrix.mjs:62:13"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "detail-zh-1024.jpg",
+      "sha256": "8c8ad93aab0b2c8ad9909dd0990483dc6f7e78870665f636bf459ea2d5a2da16"
+    },
+    {
+      "file": "detail-zh-1280.jpg",
+      "sha256": "0351fd0de18c9d1647584ca2783333d5324be716ca5669fe827a42f146872865"
+    },
+    {
+      "file": "detail-zh-1440.jpg",
+      "sha256": "e5ae2d30dc14b1a527416533f8460c347ea187c1938e28860021e1e3a3c5d78e"
+    },
+    {
+      "file": "detail-zh-1920.jpg",
+      "sha256": "bf261fd62edba8b98ed1653ea480fd37d2f8d29bf25ae727f071c54ad5dcd911"
+    },
+    {
+      "file": "detail-zh-360.jpg",
+      "sha256": "29f0f90d6804ef8394ffa004a9721ebc6e430943b06a10a75f30190f806c1e8b"
+    },
+    {
+      "file": "detail-zh-375.jpg",
+      "sha256": "e70a4bd713d9651d6ba690db747f8ab33ba068aef8c6303bb8552fc16226846e"
+    },
+    {
+      "file": "detail-zh-720.jpg",
+      "sha256": "9b46b3d833bdd81ae3824d5dbc2810e3faf346bd35ec381bb0bb64499d20695b"
+    },
+    {
+      "file": "discovery-entries.json",
+      "sha256": "c0d3f6ec5aa0368e4394fd0fcf30dcd00b59dbea4d6a7cd72507f39f1b70c809"
+    },
+    {
+      "file": "dist-review.json",
+      "sha256": "04011244df1b4a2bb35d17fa0633534ad353031869d4120ba5c6ce75ab672cbf"
+    },
+    {
+      "file": "form-cn.jpg",
+      "sha256": "16845ce6c9f4298834799a89a0460a4b759847dcbe837647fb3a884402045e01"
+    },
+    {
+      "file": "form-intl.jpg",
+      "sha256": "97427a6e0e6256ba7ef41d6ccc6b8542d354e6212a30047a6e5b44cf4bac2ca1"
+    },
+    {
+      "file": "installation-routing.json",
+      "sha256": "5d55a9c96155acf9443c9517854816e63bde871b6426cde35ba4bfa2fed06276"
+    },
+    {
+      "file": "layout-zh.json",
+      "sha256": "86738d2270cc3b8d728c1abf2103c1ad403f0712fa95b1e5217c241ca550e2a8"
+    },
+    {
+      "file": "listing-zh-1024.jpg",
+      "sha256": "03db16abd6df4632618e8276b24a07e101b1f1787cee35c8482ab2e8652ec629"
+    },
+    {
+      "file": "listing-zh-1280.jpg",
+      "sha256": "ecc65a1cc211e1a0c25ac6bbbeb1b20db9169efac43efc97acd7dbcf9cab105d"
+    },
+    {
+      "file": "listing-zh-1440.jpg",
+      "sha256": "6c80570582a5317670ef844eb45b98d8bc95e2e9cae494a26a57f227173a9aaa"
+    },
+    {
+      "file": "listing-zh-1920.jpg",
+      "sha256": "0742a6d420b25c5d1cdfb7a77bfc12bb4567b7ca8538b3c8fd33d8637bef0b2e"
+    },
+    {
+      "file": "listing-zh-360.jpg",
+      "sha256": "ac2901f421893e51045609dadb82be8530b7bd4b8d6272ee81dae676056c91a5"
+    },
+    {
+      "file": "listing-zh-375.jpg",
+      "sha256": "4c6d09da525a8f77071aad7156883cce34f2608602b1f221adc238e402da4b3b"
+    },
+    {
+      "file": "listing-zh-720.jpg",
+      "sha256": "30d1c93e67146f2756056e1f3bf190a9895d248c33946dada7121d045f3dd4b6"
+    },
+    {
+      "file": "market-all-requests.json",
+      "sha256": "a0071d64a32fa0be41eafd38429130c91dda1380359dbdbf05f89baea7c4573a"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "bd2f107bd963f86a431f81413939244d1a1468dd2763d4bc734d7cc6789f5878"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "d006bdcf969ab60110067911d757edf21e00bfbd2badb031bbfb9fe6fd6b85b9"
+    },
+    {
+      "file": "published-cn.json",
+      "sha256": "70321d3816bdc5f8180af3b3084267eda692ebb1ec2e13fa8c983e5d60755129"
+    },
+    {
+      "file": "published-intl.json",
+      "sha256": "437fa2f900e6be42c23705e7c71c3f1c750df84688d794e00b26e1735d34d0be"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "878f4904373be0f13ae09ea262ffb8bde59946733b760b6080bc6128ab5a1b03"
+    },
+    {
+      "file": "six-cn-en.json",
+      "sha256": "6c72b02c0c1ba83a7031f9b6313df542d6bf5710257e9a5676ed1d2419990835"
+    },
+    {
+      "file": "six-cn-ja.json",
+      "sha256": "f902f9f0c4fb82351765f92462e65d00764f37564027cd605af0370fe148fce7"
+    },
+    {
+      "file": "six-cn-zh.json",
+      "sha256": "9f9dc299d5aed289824f84e285968f691734e53f65116c0fba5ac59c728c213d"
+    },
+    {
+      "file": "six-intl-en.json",
+      "sha256": "65869c1b7469f8414e67329e70c5479bd6ba80f354a4766c8340f1d6ac686731"
+    },
+    {
+      "file": "six-intl-ja.json",
+      "sha256": "1695bb8229015e7cc5b8b8a314964277e7d250fb6ee7282f2695a24a2617a02b"
+    },
+    {
+      "file": "six-intl-zh.json",
+      "sha256": "97383d1e97ac2e1f0a7c4d806a81e2680e0b69bfa51855be1057fcd6a91a277f"
+    },
+    {
+      "file": "unknown-market.json",
+      "sha256": "a6faad467b6abf708be7f2e08f89faa1679712eecc1a73f803455c49ff4fe27a"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

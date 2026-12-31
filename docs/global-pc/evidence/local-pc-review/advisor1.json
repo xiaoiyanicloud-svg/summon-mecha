@@ -1,0 +1,1169 @@
+{
+  "id": "advisor1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T10:19:45.960Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T10:19:46.091Z",
+      "key": "runner",
+      "data": {
+        "entry": "advisor.mjs",
+        "profile": "advisory",
+        "digest": "95d3e7c3350a6f63fee643b3669d936f14ab81c808fbb181ec64e2505c20e304"
+      }
+    },
+    {
+      "at": "2026-12-31T10:20:11.396Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "17d556ac419fb154",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_advisor"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:20:15.712Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "9bbcaed748b3ba84",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_advisor"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:22:27.217Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T10:22:30.041Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T10:22:44.647Z",
+      "key": "phone-ownership",
+      "data": {
+        "guest": 401,
+        "synced": 1,
+        "staleRejected": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:22:48.185Z",
+      "key": "legacy-off",
+      "data": {
+        "offline": "rule-v1-fallback",
+        "keys": [
+          "ai_error",
+          "alternatives",
+          "engine",
+          "machines",
+          "q",
+          "scene",
+          "scene_draft",
+          "success"
+        ],
+        "stream": "error",
+        "digest": "50e452ca07df38a96244dc1c67ad296f6cc6c6eaf0a9678d9d1633d680e5104b",
+        "tts": "TTS_NOT_CONFIGURED",
+        "stopped": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:22:48.187Z",
+      "key": "verified",
+      "data": "mobile-before"
+    },
+    {
+      "at": "2026-12-31T10:23:42.297Z",
+      "key": "market-visible",
+      "data": {
+        "market": "test-cn",
+        "product_ref": "72bc6153-8234-4b22-8bd7-de9fcd669844",
+        "offer": "bf7b9418-ff37-4147-b707-519ece366547",
+        "listing": "8b0cdda6-14ad-4d01-9a48-d160e287fcdd",
+        "area_ref": "22fd0e11-0504-11f2-b225-047c16cab58e",
+        "name": {
+          "zh": {
+            "ref": "cb1d2463-1760-4d13-ae0a-cebcb6d1b671",
+            "title": "QA name zh_CN",
+            "description": "合成测试机型，仅限本地验收。",
+            "seo_title": "QA zh test-cn"
+          },
+          "en": {
+            "ref": "f8cbec10-f6b6-4df4-a3f8-3b7440236302",
+            "title": "QA name en",
+            "description": "Synthetic model for local checks.",
+            "seo_title": "QA en test-cn"
+          },
+          "ja": {
+            "ref": "bde6c385-e483-46d9-854a-752f99dcfdd3",
+            "title": "QA name ja",
+            "description": "試験用の機体です。",
+            "seo_title": "QA ja test-cn"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:22.263Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "buy",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:22.269Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "buy": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:44.168Z",
+      "key": "listing",
+      "data": {
+        "flow": "buy",
+        "listing": "30874901-b640-403d-8aa3-8e676b993e08"
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:45.467Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "99af2666-65c3-4c13-bd62-fc39029c6819"
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:48.035Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "buy",
+        "product": "1a607fa4-bf80-4e3a-990e-2289d49fc7ab",
+        "offer": "99af2666-65c3-4c13-bd62-fc39029c6819",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 76000,
+        "deposit": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:49.399Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:50.359Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:51.328Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:52.484Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "zh",
+        "market": "test-cn",
+        "instance": "cn",
+        "area": "22fd0e11-0504-11f2-b225-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:55.286Z",
+      "key": "advisor-area-rejection",
+      "data": {
+        "market": "test-cn",
+        "lang": "zh",
+        "area": "22fd0e11-0504-11f2-b225-047c16cab58e",
+        "code": "VALIDATION_FAILED",
+        "status": 422
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:55.289Z",
+      "key": "failed-cn",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly equal:",
+        "stack": [
+          "advisor-access.mjs:40:12)",
+          "advisor.mjs:83:17)",
+          "advisor.mjs:97:5",
+          "http.mjs:102:12)",
+          "http.mjs:102:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:56.597Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "zh",
+        "market": "test-a",
+        "instance": "intl",
+        "area": "2b85b70c-b50c-49a0-a2d3-745916a9c083",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:24:59.723Z",
+      "key": "advisor-test-a-zh",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "2b85b70c-b50c-49a0-a2d3-745916a9c083",
+        "mode": "local",
+        "status": "checked",
+        "reasons": [
+          "SUPPLY_VERIFIED"
+        ],
+        "cards": [
+          [
+            "1a607fa4-bf80-4e3a-990e-2289d49fc7ab",
+            {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "76000"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:01.214Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "en",
+        "market": "test-a",
+        "instance": "intl",
+        "area": "2b85b70c-b50c-49a0-a2d3-745916a9c083",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:04.245Z",
+      "key": "advisor-test-a-en",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "2b85b70c-b50c-49a0-a2d3-745916a9c083",
+        "mode": "local",
+        "status": "checked",
+        "reasons": [
+          "SUPPLY_VERIFIED"
+        ],
+        "cards": [
+          [
+            "1a607fa4-bf80-4e3a-990e-2289d49fc7ab",
+            {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "76000"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:05.631Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "ja",
+        "market": "test-a",
+        "instance": "intl",
+        "area": "2b85b70c-b50c-49a0-a2d3-745916a9c083",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:08.501Z",
+      "key": "advisor-test-a-ja",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "2b85b70c-b50c-49a0-a2d3-745916a9c083",
+        "mode": "local",
+        "status": "checked",
+        "reasons": [
+          "SUPPLY_VERIFIED"
+        ],
+        "cards": [
+          [
+            "1a607fa4-bf80-4e3a-990e-2289d49fc7ab",
+            {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "76000"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:08.502Z",
+      "key": "verified",
+      "data": "a"
+    },
+    {
+      "at": "2026-12-31T10:25:09.878Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "zh",
+        "market": "test-b",
+        "instance": "intl",
+        "area": "457a22aa-0504-11f2-94ce-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:12.518Z",
+      "key": "advisor-area-rejection",
+      "data": {
+        "market": "test-b",
+        "lang": "zh",
+        "area": "457a22aa-0504-11f2-94ce-047c16cab58e",
+        "code": "VALIDATION_FAILED",
+        "status": 422
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:12.521Z",
+      "key": "failed-b",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly equal:",
+        "stack": [
+          "advisor-access.mjs:40:12)",
+          "advisor.mjs:83:17)",
+          "advisor.mjs:99:5",
+          "http.mjs:102:12)",
+          "http.mjs:102:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:17.427Z",
+      "key": "legacy-active",
+      "data": {
+        "offline": "rule-v1-fallback",
+        "keys": [
+          "ai_error",
+          "alternatives",
+          "engine",
+          "machines",
+          "q",
+          "scene",
+          "scene_draft",
+          "success"
+        ],
+        "stream": "error",
+        "digest": "50e452ca07df38a96244dc1c67ad296f6cc6c6eaf0a9678d9d1633d680e5104b",
+        "tts": "TTS_NOT_CONFIGURED",
+        "stopped": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:20.816Z",
+      "key": "legacy-sync",
+      "data": {
+        "before": 0,
+        "created": 1,
+        "afterPC": 1,
+        "foreignReadable": false,
+        "tombstone": true,
+        "restored": false
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:20.818Z",
+      "key": "verified",
+      "data": "mobile-after"
+    },
+    {
+      "at": "2026-12-31T10:25:25.560Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:38.202Z",
+      "key": "advisor-turns",
+      "data": {
+        "duplicate": [
+          true,
+          false
+        ],
+        "parallel": [
+          200,
+          409
+        ],
+        "revisions": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edited": 1,
+        "skipped": [
+          "budget"
+        ],
+        "removed": [
+          "quantity",
+          "costEstimate",
+          "rateEstimate",
+          "schedule"
+        ],
+        "otherSession": 404,
+        "changedLocation": 409
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:38.222Z",
+      "key": "verified",
+      "data": "concurrent"
+    },
+    {
+      "at": "2026-12-31T10:25:39.193Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T10:26:39Z"
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:42.032Z",
+      "key": "advisor-offer",
+      "data": {
+        "decision": "CHECKOUT",
+        "reason": [
+          "SUPPLY_VERIFIED"
+        ],
+        "card": "1a607fa4-bf80-4e3a-990e-2289d49fc7ab",
+        "seen": [
+          "SUPPLY_VERIFIED"
+        ],
+        "titleMatch": true,
+        "price": {
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": "76000"
+        },
+        "due": "76000"
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:42.033Z",
+      "key": "verified",
+      "data": "detail"
+    },
+    {
+      "at": "2026-12-31T10:25:51.253Z",
+      "key": "advisor-handoff",
+      "data": {
+        "events": 1,
+        "duplicates": 1,
+        "conflict": 409,
+        "stale": 409,
+        "unconfirmed": 422,
+        "beforeSubmit": 0,
+        "afterSubmit": 1,
+        "inquiry": "9e23d0ec-b901-440d-a56c-91af9a34b9c6",
+        "receipts": 1,
+        "ordersAdded": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:51.255Z",
+      "key": "verified",
+      "data": "events"
+    },
+    {
+      "at": "2026-12-31T10:25:52.460Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T10:26:52Z"
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:57.205Z",
+      "key": "price-recheck",
+      "data": {
+        "status": 409,
+        "reason": "RECONFIRM_REQUIRED",
+        "restored": [
+          "RESOURCE_CHECK",
+          "RECONFIRM_REQUIRED"
+        ],
+        "new": [
+          "RESOURCE_CHECK"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:25:57.845Z",
+      "key": "verified",
+      "data": "changed"
+    },
+    {
+      "at": "2026-12-31T10:26:05.557Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T10:27:05Z"
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:14.209Z",
+      "key": "advisor-tools",
+      "data": {
+        "orderRead": "pending",
+        "cross": "NOT_FOUND",
+        "pretend": [
+          403,
+          403,
+          403
+        ],
+        "modes": [
+          "local",
+          "local"
+        ],
+        "allowedProviders": 0,
+        "newOrders": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:14.210Z",
+      "key": "verified",
+      "data": "tools"
+    },
+    {
+      "at": "2026-12-31T10:26:20.666Z",
+      "key": "scope-recheck",
+      "data": {
+        "foreign": 404,
+        "otherMarket": 404,
+        "wrongArea": 403,
+        "oldCards": 1,
+        "afterCards": 0,
+        "reasons": [
+          "MANUAL_REVIEW",
+          "RECONFIRM_REQUIRED"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:20.667Z",
+      "key": "verified",
+      "data": "scope"
+    },
+    {
+      "at": "2026-12-31T10:26:20.954Z",
+      "key": "advisor-state-cn",
+      "data": {
+        "sessions": 1,
+        "turns": 1,
+        "events": 0,
+        "receipts": 0,
+        "orders": 1,
+        "payments": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:21.151Z",
+      "key": "advisor-state-intl",
+      "data": {
+        "sessions": 15,
+        "turns": 21,
+        "events": 1,
+        "receipts": 1,
+        "orders": 1,
+        "payments": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:36.372Z",
+      "key": "negotiation",
+      "data": {
+        "ordinary": 125,
+        "approved": 10735,
+        "missing": 409,
+        "quantity": 409,
+        "guest": 409,
+        "expired": 409
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:40.149Z",
+      "key": "legacy-custom",
+      "data": {
+        "forged": 409,
+        "customPreview": 422,
+        "create": 503,
+        "code": "SCENE_WRITES_DISABLED"
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:40.150Z",
+      "key": "verified",
+      "data": "negotiation"
+    },
+    {
+      "at": "2026-12-31T10:26:44.637Z",
+      "key": "phone-unexpected",
+      "data": {
+        "path": "cooperations",
+        "mime": "application/json",
+        "status": 422,
+        "auth": true,
+        "code": "VALIDATION_ERROR",
+        "keys": [
+          "code",
+          "errors",
+          "message",
+          "success"
+        ],
+        "expected": 201
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:44.638Z",
+      "key": "failed-cooperation",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly equal:",
+        "stack": [
+          "original.mjs:27:29)",
+          "original.mjs:122:5)",
+          "advisor.mjs:83:17)",
+          "original.mjs:146:7",
+          "backend.mjs:97:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:46.597Z",
+      "key": "service-barrier",
+      "data": {
+        "preview": 409,
+        "write": 409,
+        "before": {
+          "orders": 1,
+          "scene_requests": 0,
+          "cooperation_applications": 0,
+          "ai_conversations": 0,
+          "payment_transaction": 0,
+          "zero": 0,
+          "claimed": 0
+        },
+        "after": {
+          "orders": 1,
+          "scene_requests": 0,
+          "cooperation_applications": 1,
+          "ai_conversations": 1,
+          "payment_transaction": 0,
+          "zero": 0,
+          "claimed": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:46.599Z",
+      "key": "verified",
+      "data": "service"
+    },
+    {
+      "at": "2026-12-31T10:26:46.615Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly equal:",
+        "stack": [
+          "advisor-access.mjs:40:12)",
+          "advisor.mjs:83:17)",
+          "advisor.mjs:97:5",
+          "http.mjs:102:12)",
+          "http.mjs:102:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:46.622Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "reports": {},
+        "logged": true,
+        "sql": [],
+        "type": "SceneWorkflowException",
+        "trace": [
+          "SceneRequestService.php:16",
+          "SceneWorkflowController.php:72",
+          "TobOrderController.php:111",
+          "Controller.php:54",
+          "ControllerDispatcher.php:44",
+          "Route.php:266",
+          "Route.php:212",
+          "Router.php:808",
+          "Pipeline.php:170",
+          "SceneWorkflowSafety.php:16",
+          "Pipeline.php:209",
+          "PreventRequestsDuringMaintenance.php:109",
+          "ResolveApiCustomer.php:28",
+          "Currency.php:40"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:26:46.625Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "reports": {},
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:27:51.872Z",
+      "key": "failure",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly equal:",
+        "stack": [
+          "advisor-access.mjs:40:12)",
+          "advisor.mjs:83:17)",
+          "advisor.mjs:97:5",
+          "http.mjs:102:12)",
+          "http.mjs:102:12)"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "advisor-alignment.json",
+      "sha256": "8210ff1a82c1c9c4f94529acf06ab4bf269101d0be440f8ecfe4e0aa6056a330"
+    },
+    {
+      "file": "advisor-out-of-stock.json",
+      "sha256": "e6f7fdc034f0558e155c73d0d08b191910c6d151f840abe1977761c91873ff1a"
+    },
+    {
+      "file": "advisor-state-cn.json",
+      "sha256": "8c5c8706a9e1e30e9e71f637cfce78cb578842d15a7ca92a59e621eed613a50a"
+    },
+    {
+      "file": "advisor-state-intl.json",
+      "sha256": "4a3bc895b57a1facbad4210acc8ec1e2d264f284c4bd016234a11d25ea53f925"
+    },
+    {
+      "file": "advisor-test-a.json",
+      "sha256": "b8b029854ed9910b3fdeca8152a14d378846bd0a882d085e680b102668c094af"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "777e5b836f981ed7c029232444e205f98b0d49f1c0e8611fae91d8c73cbc6970"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "4bbf12096a84d042ad249d21647fd6e79d3ede66b70352128214c23805007c7d"
+    },
+    {
+      "file": "phone-http-1.json",
+      "sha256": "18e297330e4e6632440212a6f53d8ad97765500028d6451b81cd9c2b29d028e7"
+    },
+    {
+      "file": "phone-http-10.json",
+      "sha256": "b9072eb7b8a4dc24229fe3a00255fa8b256751e0ed21debc02e4a552488b4664"
+    },
+    {
+      "file": "phone-http-11.json",
+      "sha256": "592e6e24394c2896344f9ed8aaa0ae6d6cca984b81d21bafe9d4835111bdd05e"
+    },
+    {
+      "file": "phone-http-12.json",
+      "sha256": "f0fecab142e7fb50b7ed69fdbc7cd4e2e714e9c819b71febb3ac14ae2cbb3b0f"
+    },
+    {
+      "file": "phone-http-13.json",
+      "sha256": "097869544a0fac06398e8ad5b80712902e75c113267490089d38367aff26b6cb"
+    },
+    {
+      "file": "phone-http-14.json",
+      "sha256": "f11e876383f4a931db9268cdaceb17225fcce6e390b70d0792041ca671ecab88"
+    },
+    {
+      "file": "phone-http-15.json",
+      "sha256": "7026fed66a4e07179c9b62a337fd24bf0090a1bcaa3d6e257946f2d8a77665b5"
+    },
+    {
+      "file": "phone-http-16.json",
+      "sha256": "f11e876383f4a931db9268cdaceb17225fcce6e390b70d0792041ca671ecab88"
+    },
+    {
+      "file": "phone-http-17.json",
+      "sha256": "f11e876383f4a931db9268cdaceb17225fcce6e390b70d0792041ca671ecab88"
+    },
+    {
+      "file": "phone-http-18.json",
+      "sha256": "f61dff1e579ae61dd086c87a4b7bbb3e15e38b445ba6b284a202e8bba769e559"
+    },
+    {
+      "file": "phone-http-19.json",
+      "sha256": "9e4f6587fcab87c339e64dfd6e9f32d04fc4d1d8dcb9fba6aa50c736839a02ac"
+    },
+    {
+      "file": "phone-http-2.json",
+      "sha256": "7026fed66a4e07179c9b62a337fd24bf0090a1bcaa3d6e257946f2d8a77665b5"
+    },
+    {
+      "file": "phone-http-20.json",
+      "sha256": "5c6ac7d38bf3a89ca1df2ddec8b58f5bc77d2ac8f95005f9fd243cea49b4a1f9"
+    },
+    {
+      "file": "phone-http-21.json",
+      "sha256": "f61dff1e579ae61dd086c87a4b7bbb3e15e38b445ba6b284a202e8bba769e559"
+    },
+    {
+      "file": "phone-http-22.json",
+      "sha256": "9e4f6587fcab87c339e64dfd6e9f32d04fc4d1d8dcb9fba6aa50c736839a02ac"
+    },
+    {
+      "file": "phone-http-23.json",
+      "sha256": "9c01f0ef2d858f39818d040b393912a3480795fe8988267dacd2d0434277fe38"
+    },
+    {
+      "file": "phone-http-24.json",
+      "sha256": "9e4f6587fcab87c339e64dfd6e9f32d04fc4d1d8dcb9fba6aa50c736839a02ac"
+    },
+    {
+      "file": "phone-http-25.json",
+      "sha256": "5c6ac7d38bf3a89ca1df2ddec8b58f5bc77d2ac8f95005f9fd243cea49b4a1f9"
+    },
+    {
+      "file": "phone-http-26.json",
+      "sha256": "bec046f2ceea98d2d120cb83d660a612a25e43b62b808db46af3aafe3bfe1ef1"
+    },
+    {
+      "file": "phone-http-27.json",
+      "sha256": "bec046f2ceea98d2d120cb83d660a612a25e43b62b808db46af3aafe3bfe1ef1"
+    },
+    {
+      "file": "phone-http-28.json",
+      "sha256": "2641a079be437360e59a95f6084579ca02e850c89f4a5f10046d3163e996535f"
+    },
+    {
+      "file": "phone-http-29.json",
+      "sha256": "b527c32ea98c7334dcdbcf941bd7612e784a39ae19bf321445db58ecf0c0092a"
+    },
+    {
+      "file": "phone-http-3.json",
+      "sha256": "f11e876383f4a931db9268cdaceb17225fcce6e390b70d0792041ca671ecab88"
+    },
+    {
+      "file": "phone-http-30.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-31.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-32.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-33.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-34.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-35.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-36.json",
+      "sha256": "c2bf066721e35b55812a6dcdf3dbea7fa6d78ff8f16b0a21b6432dd108a79375"
+    },
+    {
+      "file": "phone-http-37.json",
+      "sha256": "bec046f2ceea98d2d120cb83d660a612a25e43b62b808db46af3aafe3bfe1ef1"
+    },
+    {
+      "file": "phone-http-4.json",
+      "sha256": "f11e876383f4a931db9268cdaceb17225fcce6e390b70d0792041ca671ecab88"
+    },
+    {
+      "file": "phone-http-5.json",
+      "sha256": "f11e876383f4a931db9268cdaceb17225fcce6e390b70d0792041ca671ecab88"
+    },
+    {
+      "file": "phone-http-6.json",
+      "sha256": "b9072eb7b8a4dc24229fe3a00255fa8b256751e0ed21debc02e4a552488b4664"
+    },
+    {
+      "file": "phone-http-7.json",
+      "sha256": "592e6e24394c2896344f9ed8aaa0ae6d6cca984b81d21bafe9d4835111bdd05e"
+    },
+    {
+      "file": "phone-http-8.json",
+      "sha256": "f0fecab142e7fb50b7ed69fdbc7cd4e2e714e9c819b71febb3ac14ae2cbb3b0f"
+    },
+    {
+      "file": "phone-http-9.json",
+      "sha256": "097869544a0fac06398e8ad5b80712902e75c113267490089d38367aff26b6cb"
+    },
+    {
+      "file": "published-cn.json",
+      "sha256": "200c459a17dfe7fd8df4bf4786b4fa7ad411fec6af06786608fbe18e86f988f3"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "d9b3c43ec7b70daa60a9bdfccfc4e3f82e7ffb7323bd87b12ac979812377a601"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

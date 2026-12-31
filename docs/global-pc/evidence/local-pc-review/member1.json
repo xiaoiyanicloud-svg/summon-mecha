@@ -1,0 +1,627 @@
+{
+  "id": "member1",
+  "version": {
+    "core": "edcc8946dc4909e7548e43cf47edf66d8db99a33",
+    "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T08:46:17.956Z",
+      "key": "start",
+      "data": {
+        "core": "edcc8946dc4909e7548e43cf47edf66d8db99a33",
+        "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T08:46:48.259Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "a7856ec629aeb758",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_member",
+          "pc_addressfail"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T08:46:53.141Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "720a0b5b86fdcbd6",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_member",
+          "pc_addressfail"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T08:49:00.257Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      }
+    },
+    {
+      "at": "2026-12-31T08:49:02.926Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      }
+    },
+    {
+      "at": "2026-12-31T08:49:23.153Z",
+      "key": "legacy-order-address",
+      "data": {
+        "orders": [
+          2
+        ],
+        "guest": 1,
+        "addresses": 1,
+        "saved": 0,
+        "event": 0,
+        "content": 0,
+        "fields": [
+          "id",
+          "increment_id",
+          "is_guest",
+          "status",
+          "status_label",
+          "order_type",
+          "created_at",
+          "items_count",
+          "items_qty",
+          "grand_total",
+          "grand_total_formatted",
+          "sub_total",
+          "sub_total_formatted",
+          "tax_total",
+          "tax_total_formatted",
+          "shipping_amount",
+          "shipping_amount_formatted",
+          "discount_amount",
+          "coupon_code",
+          "buyer_remark",
+          "invoice_preference",
+          "deposit_yuan",
+          "customer_name",
+          "customer_email",
+          "scene_workflow",
+          "scene_rental",
+          "rental_info",
+          "payment_mode",
+          "wechat_pay_enabled",
+          "corporate_pay_enabled",
+          "payment_confirmed",
+          "payment_reviewing",
+          "fulfillment_status",
+          "fulfillment_status_label",
+          "carrier",
+          "tracking_no",
+          "items",
+          "sn_code",
+          "delivery_method",
+          "billing_address",
+          "shipping_address",
+          "payment",
+          "corporate_account",
+          "corporate_payment_notice",
+          "fulfillment_lines",
+          "timeline"
+        ],
+        "amount": "125.0000"
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:22.393Z",
+      "key": "market-visible",
+      "data": {
+        "market": "test-cn",
+        "product_ref": "4fef7f4c-1487-415e-b239-776a0d62498d",
+        "offer": "7abaa4e2-29f6-4a11-8176-a2bb21ac5712",
+        "listing": "56f394de-4eb5-4f67-82f5-29c6face4886",
+        "area_ref": "165fd726-04f7-11f2-adab-047c16cab58e",
+        "name": {
+          "zh": {
+            "ref": "523a9f82-d17c-4968-b0ae-57c551ca46ab",
+            "title": "QA name zh_CN",
+            "description": "合成测试机型，仅限本地验收。",
+            "seo_title": "QA zh test-cn"
+          },
+          "en": {
+            "ref": "30834626-3b41-4a8b-bede-acdf78cfd1a1",
+            "title": "QA name en",
+            "description": "Synthetic model for local checks.",
+            "seo_title": "QA en test-cn"
+          },
+          "ja": {
+            "ref": "80467d01-b906-40d8-afce-85f70433616c",
+            "title": "QA name ja",
+            "description": "試験用の機体です。",
+            "seo_title": "QA ja test-cn"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:26.310Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:38.483Z",
+      "key": "pc-legacy-record",
+      "data": {
+        "localId": 1,
+        "counts": {
+          "favorites": 0,
+          "devices": 0,
+          "entitlements": 0,
+          "after_sales": 0,
+          "addresses": 1,
+          "orders": 1
+        },
+        "order": "102be5b4-970b-4baf-88df-990cce46d72b",
+        "minor": "12500",
+        "original": [
+          {
+            "ref": "2c4414fe-aaa9-4b74-80bd-1305c47a6152",
+            "default": true,
+            "line": "4b733b061ff56cb2"
+          }
+        ],
+        "guestVisible": false
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:52.433Z",
+      "key": "shared-wishlist",
+      "data": {
+        "pc": 1,
+        "phone": "[omitted]",
+        "otherTypes": [
+          0,
+          0
+        ],
+        "id": 501
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:52.435Z",
+      "key": "verified-wishlist",
+      "data": true
+    },
+    {
+      "at": "2026-12-31T08:50:53.423Z",
+      "key": "failed-address-plain",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST test-cn/me/addresses 422 VALIDATION_FAILED",
+        "stack": [
+          "http.mjs:122:29)",
+          "member.mjs:117:13",
+          "member.mjs:93:9)",
+          "member.mjs:115:3)",
+          "http.mjs:92:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:55.598Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_addressfail",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:57.358Z",
+      "key": "address-fault",
+      "data": {
+        "code": 422,
+        "reason": "VALIDATION_FAILED",
+        "unchanged": true,
+        "scope": [
+          {
+            "ref": "2c4414fe-aaa9-4b74-80bd-1305c47a6152",
+            "default": true,
+            "line": "4b733b061ff56cb2"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:50:58.456Z",
+      "key": "failed-default-and-rollback",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST test-cn/me/addresses 422 VALIDATION_FAILED",
+        "stack": [
+          "http.mjs:122:29)",
+          "member.mjs:135:17",
+          "member.mjs:93:9)",
+          "member.mjs:127:3)",
+          "http.mjs:92:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:03.022Z",
+      "key": "logout-independent",
+      "data": {
+        "pc": 401,
+        "phone": "[omitted]",
+        "orderUnchanged": true,
+        "shippingUnchanged": true
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:05.694Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "3be10fd79a1b54b2f74af00ca6da91467a7215b346ec7b81be4db242959148a3"
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:06.861Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:24.426Z",
+      "key": "address-form",
+      "data": {
+        "controls": [
+          [
+            "recipient",
+            "text"
+          ],
+          [
+            "phone",
+            "tel"
+          ],
+          [
+            "line",
+            "text"
+          ],
+          [
+            "postcode",
+            "text"
+          ]
+        ],
+        "hasDefault": false,
+        "cards": 1,
+        "defaultCount": 1
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:24.768Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 12,
+        "tail": [
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/service-areas",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/context",
+            200
+          ],
+          [
+            "cn",
+            "POST",
+            "/pc-api/v1/test-cn/auth/login",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/context",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/me",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/me/addresses",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:25.358Z",
+      "key": "diagnostic",
+      "data": {
+        "region": "cn",
+        "reports": {},
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:25.990Z",
+      "key": "failed-pc-address-ui",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "ADDRESS_DEFAULT_UNAVAILABLE",
+        "stack": [
+          "member-screen.mjs:42:14",
+          "http.mjs:161:11",
+          "browser.mjs:81:5)",
+          "http.mjs:157:18",
+          "http.mjs:92:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:31.690Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:40.451Z",
+      "key": "foreign-customer",
+      "data": {
+        "sameEmail": true,
+        "localId": 101,
+        "counts": {
+          "favorites": 0,
+          "devices": 0,
+          "entitlements": 0,
+          "after_sales": 0,
+          "addresses": 0,
+          "orders": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:49.173Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST test-cn/me/addresses 422 VALIDATION_FAILED",
+        "stack": [
+          "http.mjs:122:29)",
+          "member.mjs:117:13",
+          "member.mjs:93:9)",
+          "member.mjs:115:3)",
+          "http.mjs:92:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:49.181Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "reports": {},
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T08:51:49.185Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T08:52:58.356Z",
+      "key": "failure",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST test-cn/me/addresses 422 VALIDATION_FAILED",
+        "stack": [
+          "http.mjs:122:29)",
+          "member.mjs:117:13",
+          "member.mjs:93:9)",
+          "member.mjs:115:3)",
+          "http.mjs:92:12)"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "address-error.jpg",
+      "sha256": "7050a75f0e64b128680291803784603481fef0ff81e2e74d999b2e9c8918e3bf"
+    },
+    {
+      "file": "address-start.jpg",
+      "sha256": "7050a75f0e64b128680291803784603481fef0ff81e2e74d999b2e9c8918e3bf"
+    },
+    {
+      "file": "customer-snapshots.json",
+      "sha256": "33245723de2ad96ac27af3d4f122a44abfe45329da1012ef114f35f9a8cc74e4"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "343a1c7a6468582ebaf209508af3002a01306b626fa625f95b0f33a0b26fc9b8"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "1dcf93fd7d0bbe7d6c85e7f2eada0fdba44d2a0ddb897e7f3ed1d1a9f7a0498b"
+    },
+    {
+      "file": "published-cn.json",
+      "sha256": "ab3a45b44553449e9a423a73b18061511dc601b734c8d3cc6097b6768ea10372"
+    },
+    {
+      "file": "version.json",
+      "sha256": "eab0ef09c79a0f7a836185928bc52f0a964b2ca6d8ee7eea8e645b841c1bd65c"
+    }
+  ]
+}

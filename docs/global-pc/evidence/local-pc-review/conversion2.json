@@ -1,0 +1,356 @@
+{
+  "id": "conversion2",
+  "version": {
+    "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+    "site": "219914b11e0040934c307acdbffa69774d4ae104",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:31:58.873Z",
+      "key": "start",
+      "data": {
+        "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+        "site": "219914b11e0040934c307acdbffa69774d4ae104",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:31:58.972Z",
+      "key": "runner",
+      "data": {
+        "entry": "conversion.mjs",
+        "profile": "cooperation",
+        "digest": "d63dba70f3dc9c864a79b11f6b505941930841ecac5590851ec7159ce0478606"
+      }
+    },
+    {
+      "at": "2026-12-31T09:32:26.249Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "39424ada35d8337a",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_proof",
+          "pc_claim",
+          "pc_follow",
+          "pc_cooperate"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:32:31.382Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "8e0b5499c5a08be0",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_proof",
+          "pc_claim",
+          "pc_follow",
+          "pc_cooperate"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:34:24.351Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      }
+    },
+    {
+      "at": "2026-12-31T09:34:27.102Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:13.884Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_intake",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:17.224Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_receipt",
+        "inspect": true,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_ASSET_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:18.641Z",
+      "key": "report-path",
+      "data": {
+        "control": 404,
+        "report": 503,
+        "trace": [
+          [
+            "ReceiptRoute",
+            302,
+            "admin",
+            false,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:19.611Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_claim",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_REQUEST_POLICY",
+          "PC_COOPERATION_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:47.992Z",
+      "key": "proof-of-ownership",
+      "data": {
+        "ref": "c38d83f6-bf8c-4356-a7c2-bd700295b176",
+        "initial": [
+          404,
+          404,
+          404
+        ],
+        "intent": 200,
+        "form": [
+          403,
+          422,
+          422,
+          422,
+          422
+        ],
+        "claimed": true,
+        "replay": 200,
+        "second": 409,
+        "foreign": 404
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:49.002Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_proof",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_PROOF_POLICY",
+          "PC_ASSET_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:55.709Z",
+      "key": "wrong-file-context",
+      "data": {
+        "status": 404,
+        "code": "NOT_FOUND"
+      }
+    },
+    {
+      "at": "2026-12-31T09:35:58.330Z",
+      "key": "claim-proof",
+      "data": {
+        "sha256": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460",
+        "status": 202,
+        "replay": true,
+        "pending": 403,
+        "wrongUse": 404,
+        "otherAccount": 404,
+        "expired": 404
+      }
+    },
+    {
+      "at": "2026-12-31T09:36:07.827Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_cooperate",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_COOPERATION_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:36:09.204Z",
+      "key": "missing-lock-retry",
+      "data": {
+        "missingInsert": 503,
+        "unchanged": true,
+        "sameKey": 201
+      }
+    },
+    {
+      "at": "2026-12-31T09:36:11.869Z",
+      "key": "partner-review",
+      "data": {
+        "ref": "b5222e4b-91e3-4efe-add4-438628d0d7d6",
+        "status": "pending",
+        "retry": true,
+        "domestic": false
+      }
+    },
+    {
+      "at": "2026-12-31T09:36:12.846Z",
+      "key": "unaffected",
+      "data": {
+        "orders": 0,
+        "payments": 0,
+        "inventoryUnchanged": true,
+        "claims": 1,
+        "requests": 0,
+        "contacts": 0,
+        "partners": 1
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:17.342Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "lead-counters.json",
+      "sha256": "363a65e445e96477892c25ef697f8e9a244a550f168225c5e3b9cfada3681001"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "608b3711b38ebeb039afb04b31f44465a7f8364337a2611434f2169f09c37500"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "03687a6189ab92d111d44b63b0b37889c69e8c59305161555d6cb348c3a04644"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "958b473ab00e95a357e6ea108f758a2ea8608d0af96642c26e78cb34591c3a0e"
+    },
+    {
+      "file": "version.json",
+      "sha256": "89acbea13da29f3ed221079706fc41dcf4c8b11fa9a2eb8dcc60804b97139242"
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "id": "contact1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "219914b11e0040934c307acdbffa69774d4ae104",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:37:27.890Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "219914b11e0040934c307acdbffa69774d4ae104",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:27.991Z",
+      "key": "runner",
+      "data": {
+        "entry": "contact.mjs",
+        "profile": "base",
+        "digest": "37d881fe82764990855a5ae4af03f3929aade31290c5668b773c97a962687c22"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:29.863Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:30.399Z",
+      "key": "contact-ordinary",
+      "data": {
+        "group": "ordinary",
+        "results": [
+          {
+            "status": 202,
+            "id": "LD-mybdeiy2-d5e632",
+            "rows": 1
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdeiy2-d5e632",
+            "merged": true,
+            "rows": 2
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdeiz0-9c1331",
+            "rows": 3
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdeiz8-54e489",
+            "rows": 4
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdeizg-4ef082",
+            "rows": 5
+          }
+        ],
+        "notices": 4,
+        "writes": 5
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:33.014Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:33.549Z",
+      "key": "contact-spam",
+      "data": {
+        "group": "spam",
+        "results": [
+          {
+            "status": 202,
+            "id": "LD-mybdelec-7f1f41",
+            "rows": 1
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdelev-3eac97",
+            "rows": 2
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdelf5-72c631",
+            "rows": 3
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdelf5-72c631",
+            "merged": true,
+            "rows": 4
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdelfp-a7e5ca",
+            "replayed": false,
+            "rows": 5
+          }
+        ],
+        "notices": 2,
+        "writes": 5
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:35.997Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:36.495Z",
+      "key": "boundary",
+      "data": {
+        "minAgeMs": 86400000,
+        "latestPossibleMs": 86400170,
+        "insideMs": 86340020
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:36.508Z",
+      "key": "contact-window",
+      "data": {
+        "group": "window",
+        "results": [
+          {
+            "status": 202,
+            "id": "LD-edge",
+            "merged": true,
+            "rows": 4
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdenof-3122de",
+            "rows": 5
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdenou-f0bca8",
+            "rows": 6
+          }
+        ],
+        "notices": 2,
+        "writes": 6
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:39.147Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:39.729Z",
+      "key": "contact-project",
+      "data": {
+        "group": "project",
+        "results": [
+          {
+            "status": 409,
+            "code": "PROJECT_REVIEW_REQUIRED",
+            "rows": 0
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdeq4g-33fce2",
+            "replayed": false,
+            "rows": 1
+          },
+          {
+            "status": 409,
+            "code": "SUBMISSION_CONFLICT",
+            "rows": 1
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdeq4g-33fce2",
+            "replayed": true,
+            "rows": 0
+          },
+          {
+            "status": 409,
+            "code": "SUBMISSION_DELETED",
+            "rows": 1
+          }
+        ],
+        "notices": 1,
+        "writes": 1
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:42.118Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:42.721Z",
+      "key": "contact-write-failure",
+      "data": {
+        "group": "write-failure",
+        "results": [
+          {
+            "status": 202,
+            "id": "LD-mybdese7-7f8534",
+            "rows": 1
+          },
+          {
+            "status": 500,
+            "rows": 1
+          },
+          {
+            "status": 500,
+            "rows": 1
+          },
+          {
+            "status": 500,
+            "rows": 1
+          },
+          {
+            "status": 202,
+            "id": "LD-mybdese7-7f8534",
+            "merged": true,
+            "rows": 2
+          }
+        ],
+        "notices": 1,
+        "writes": 2
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:43.305Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "groups": 5
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "legacy-contact.json",
+      "sha256": "0eefba3ff53c5ffeeb8e2f5b6cc28dd79d108077e5ae677e3afe66f5229859ff"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "a11f4616734f9947d544ff9d5eed0aa0ae1b81a4d01a18f6beb216ad0caf07c2"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "d4432c6eeda2343458469908b0728bf3379a773c66d0cfc496e785b6dc0f4748"
+    },
+    {
+      "file": "version.json",
+      "sha256": "9367096c7224e58400719babaf3271b9903efe3148f0edd0493b84a4b049b3b7"
+    }
+  ]
+}

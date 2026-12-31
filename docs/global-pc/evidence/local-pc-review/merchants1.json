@@ -1,0 +1,291 @@
+{
+  "id": "merchants1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T10:13:31.248Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T10:13:31.347Z",
+      "key": "runner",
+      "data": {
+        "entry": "two-merchants.mjs",
+        "profile": "documents",
+        "digest": "35eec7a5ad5f3451a15c194f304a3a318a61f358edd82bbb631e2f5a68df515f"
+      }
+    },
+    {
+      "at": "2026-12-31T10:14:01.423Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "0f6408d2eb6fc393",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_enroll",
+          "pc_bank",
+          "pc_proof"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:14:06.463Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "5f361207a520ad38",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_enroll",
+          "pc_bank",
+          "pc_proof"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:16:24.050Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T10:16:27.054Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:14.183Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "buy",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:14.188Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "buy": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:36.558Z",
+      "key": "listing",
+      "data": {
+        "flow": "buy",
+        "listing": "da539812-f05d-41c2-8104-4b0bcfdfd3df"
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:38.070Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "6d5466b6-5696-4036-bc08-fc4d4777ce30"
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:40.529Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "buy",
+        "product": "3a769f07-d62e-4b51-858e-e0c189c4444e",
+        "offer": "6d5466b6-5696-4036-bc08-fc4d4777ce30",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 76000,
+        "deposit": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:47.076Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 0,
+        "empty": true,
+        "expectedPayments": 0,
+        "rows": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:53.609Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST payment-accounts got 409 ACCOUNT_UNAVAILABLE",
+        "stack": [
+          "staff.mjs:109:10)",
+          "two-merchants.mjs:22:16)",
+          "office.mjs:82:11",
+          "browser.mjs:81:5)",
+          "office.mjs:13:18)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:53.613Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T10:17:53.616Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T10:18:54.059Z",
+      "key": "failure",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST payment-accounts got 409 ACCOUNT_UNAVAILABLE",
+        "stack": [
+          "staff.mjs:109:10)",
+          "two-merchants.mjs:22:16)",
+          "office.mjs:82:11",
+          "browser.mjs:81:5)",
+          "office.mjs:13:18)"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "desk-finance-payments-test-a-a14833f7-9.jpg",
+      "sha256": "8ba6f71a5e5b015b24a1f7d9f0efa275fd7439ea0f79aff7a616c730c525935c"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "c44ebba4aa65bf2e9afa1005ac7a57283a8669ba98d7260e8a47e63ffa8dad5f"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "6faee7b3d4369581f98a8e41c516d1557f1ecab4cf27358a968072d54cf035ad"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "cf759702834034681ff623912cbee2599ba41dad148aa4b4c578687e81a6605a"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

@@ -1,0 +1,923 @@
+{
+  "id": "cat1",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:20:27.569Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:20:46.557Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "fd155172663b4835",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:20:48.550Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "e595a7afa107198b",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:22:53.320Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:22:55.846Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:23:05.794Z",
+      "key": "old",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:23:42.782Z",
+      "key": "regional-modules",
+      "data": {
+        "zone": "INTL",
+        "partner": "test-a",
+        "areas": 3
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:20.503Z",
+      "key": "delta",
+      "data": {
+        "safety": {
+          "cursor": 3,
+          "complete": true,
+          "added": 0,
+          "gap_from": null
+        },
+        "changes": {
+          "cursor": 3,
+          "complete": true,
+          "added": 2,
+          "gap_from": null
+        },
+        "confirmed": 2
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:22.911Z",
+      "key": "denied",
+      "data": {
+        "onlyDisplay": "LICENSE_DENIED",
+        "bad": "VERSION_CONFLICT"
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:25.447Z",
+      "key": "mapping",
+      "data": {
+        "id": 501,
+        "status": "approved",
+        "reason": null,
+        "ref": "62432e5b-2854-4c48-b4f7-670f2768192f"
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:28.582Z",
+      "key": "mapping",
+      "data": {
+        "id": 503,
+        "status": "approved",
+        "reason": null,
+        "ref": "20bb0742-3fd6-4712-98b0-b9669b4346f4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:31.413Z",
+      "key": "mapping",
+      "data": {
+        "id": 505,
+        "status": "approved",
+        "reason": null,
+        "ref": "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:34.794Z",
+      "key": "mapping",
+      "data": {
+        "id": 506,
+        "status": "quarantined",
+        "reason": "VALIDATION_FAILED",
+        "ref": null
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:37.259Z",
+      "key": "mapping",
+      "data": {
+        "id": 504,
+        "status": "quarantined",
+        "reason": "VERSION_CONFLICT",
+        "ref": null
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:38.632Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:39.264Z",
+      "key": "zero-list",
+      "data": {
+        "count": 0,
+        "links": [
+          {
+            "local_id": 501,
+            "state": "unlisted",
+            "withdrawn_version": null,
+            "row_version": 1
+          },
+          {
+            "local_id": 503,
+            "state": "unlisted",
+            "withdrawn_version": null,
+            "row_version": 1
+          },
+          {
+            "local_id": 505,
+            "state": "unlisted",
+            "withdrawn_version": null,
+            "row_version": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:24:52.680Z",
+      "key": "local-only",
+      "data": {
+        "denied": "ACTION_DENIED",
+        "attempts": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:03.890Z",
+      "key": "listed",
+      "data": {
+        "product_ref": "62432e5b-2854-4c48-b4f7-670f2768192f",
+        "id": 501,
+        "version": 3,
+        "listing": "338f7b42-76c8-4183-b41f-22ae5abd51e6",
+        "offer": "fd4fcac4-152d-40c4-b79d-01f3f81782ea"
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:13.094Z",
+      "key": "listed",
+      "data": {
+        "product_ref": "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+        "id": 503,
+        "version": 3,
+        "listing": "e857d934-89af-4682-bf74-a0787349b7ff",
+        "offer": "f48a04ea-1b68-4f1c-b98a-44487bf0e8b5"
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:23.666Z",
+      "key": "listed",
+      "data": {
+        "product_ref": "fc28bf03-8f75-41f5-8561-0ac660da4e7e",
+        "id": 505,
+        "version": 3,
+        "listing": "2711a624-d33f-47f9-92eb-17646cc261b2",
+        "offer": "0c01ab65-d024-4144-b9e4-95547422b61b"
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:25.777Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:27.467Z",
+      "key": "delta-check-CA03",
+      "data": {
+        "expected": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "62432e5b-2854-4c48-b4f7-670f2768192f",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "seen": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "62432e5b-2854-4c48-b4f7-670f2768192f",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "revision": "ae86d3a56d69212a87a09920f341e41b6747a495aeec80853eefd1579703d52a"
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:35.508Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:36.755Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:50.914Z",
+      "key": "chrome-delta-check",
+      "data": {
+        "rows": [
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e",
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "62432e5b-2854-4c48-b4f7-670f2768192f"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:54.074Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 15,
+        "tail": [
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/categories/tree",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/brands",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/62432e5b-2854-4c48-b4f7-670f2768192f",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:25:59.871Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:01.658Z",
+      "key": "rebuild-CA03",
+      "data": {
+        "expected": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "62432e5b-2854-4c48-b4f7-670f2768192f",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "seen": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "62432e5b-2854-4c48-b4f7-670f2768192f",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "revision": "ae86d3a56d69212a87a09920f341e41b6747a495aeec80853eefd1579703d52a"
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:04.897Z",
+      "key": "exact-equality",
+      "data": {
+        "incremental": "ac96a950d4d3ad7a2a2c0d49e85dec0b3e09bc8b895f9fc41efbe77e35aa35c7",
+        "full": "ac96a950d4d3ad7a2a2c0d49e85dec0b3e09bc8b895f9fc41efbe77e35aa35c7",
+        "scan": {
+          "cursor": 3,
+          "complete": true,
+          "added": 0,
+          "gap_from": null
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:06.568Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:07.704Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:19.678Z",
+      "key": "chrome-rebuild",
+      "data": {
+        "rows": [
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e",
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "62432e5b-2854-4c48-b4f7-670f2768192f"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:22.828Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 15,
+        "tail": [
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/categories/tree",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/brands",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/62432e5b-2854-4c48-b4f7-670f2768192f",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:41.482Z",
+      "key": "withdraw",
+      "data": {
+        "safety": {
+          "cursor": 5,
+          "complete": true,
+          "added": 2,
+          "gap_from": 4
+        },
+        "changes": {
+          "cursor": 5,
+          "complete": true,
+          "added": 0,
+          "gap_from": null
+        },
+        "confirmed": 2
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:44.877Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:46.543Z",
+      "key": "withdrawn-CA03",
+      "data": {
+        "expected": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "seen": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "revision": "50fa8c83fd7370b1a293ded7a13f48eef1c90d162af37fe7383b6327c560915c"
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:55.807Z",
+      "key": "replay-CA03",
+      "data": {
+        "expected": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "seen": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "revision": "50fa8c83fd7370b1a293ded7a13f48eef1c90d162af37fe7383b6327c560915c"
+      }
+    },
+    {
+      "at": "2026-12-31T06:26:59.129Z",
+      "key": "replay",
+      "data": {
+        "code": "CURSOR_STALE",
+        "removed": "62432e5b-2854-4c48-b4f7-670f2768192f",
+        "remaining": [
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4",
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e"
+        ],
+        "hash": "5693697ac40a91a3126f6b47b57d81e9307b12a9fc47965361e29eaae8af4616",
+        "replayed": {
+          "cursor": 5,
+          "complete": true,
+          "added": 0,
+          "gap_from": null
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:27:01.110Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      }
+    },
+    {
+      "at": "2026-12-31T06:27:02.241Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:27:14.732Z",
+      "key": "chrome-withdrawn",
+      "data": {
+        "rows": [
+          "fc28bf03-8f75-41f5-8561-0ac660da4e7e",
+          "20bb0742-3fd6-4712-98b0-b9669b4346f4"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:27:22.274Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 20,
+        "tail": [
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/20bb0742-3fd6-4712-98b0-b9669b4346f4",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/20bb0742-3fd6-4712-98b0-b9669b4346f4/related",
+            200
+          ],
+          [
+            "intl",
+            "POST",
+            "/pc-api/v1/test-a/availability",
+            422
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/62432e5b-2854-4c48-b4f7-670f2768192f",
+            404
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:27:24.433Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:27:25.055Z",
+      "key": "closed-catalog",
+      "data": {
+        "status": 503,
+        "code": "REGION_UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-31T06:27:31.817Z",
+      "key": "old-replay",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:28:19.811Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "after-withdraw.json",
+      "sha256": "aac1a6c4d2774c8f6bbcd49f148edcdfc6151c5be46e673a3523f595737351b1"
+    },
+    {
+      "file": "before-withdraw.json",
+      "sha256": "8a87fdaf383addee8331c3d97575f24f2d7049ac66ac7b977d5e8204931ebc21"
+    },
+    {
+      "file": "chrome-delta-check.json",
+      "sha256": "26d4594fef4f7994ac4d3c6e732694a24b81d07d87abd8fb8e0fbbbafc7e8542"
+    },
+    {
+      "file": "chrome-rebuild.json",
+      "sha256": "26d4594fef4f7994ac4d3c6e732694a24b81d07d87abd8fb8e0fbbbafc7e8542"
+    },
+    {
+      "file": "chrome-withdrawn.json",
+      "sha256": "f419cb1f914bc4f2b144fdb1f54bd139d9cf5d354995e736b3550f31a06023a5"
+    },
+    {
+      "file": "delta-check.jpg",
+      "sha256": "19203016cd095d5ef1c0d5e23d398f9f73364495eece5a4858cba16b7182ebd9"
+    },
+    {
+      "file": "delta.json",
+      "sha256": "97326f2d4691ce608eddc752d7881d1a0415541e99beb8a5a9835677debb45f6"
+    },
+    {
+      "file": "final.json",
+      "sha256": "9f9a428eb0e874302ab11ab376af52a895c4d7acb1392d8c95ecf7e70beda6aa"
+    },
+    {
+      "file": "list-delta-check.json",
+      "sha256": "596212ef47accf799144ae61441cf35f161e488121bbaf4b1bbc9b7e2bd8a592"
+    },
+    {
+      "file": "list-rebuild.json",
+      "sha256": "596212ef47accf799144ae61441cf35f161e488121bbaf4b1bbc9b7e2bd8a592"
+    },
+    {
+      "file": "list-replay.json",
+      "sha256": "3254dce4920af0e997f3cc57b8a16418cf6d34796f156cd71f30d25bcad8a6cc"
+    },
+    {
+      "file": "list-withdrawn.json",
+      "sha256": "3254dce4920af0e997f3cc57b8a16418cf6d34796f156cd71f30d25bcad8a6cc"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "701c2637b3a1e8bc82e73da84f328133d792e4becfce68cdede50b8abea85e0b"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "b74205bcbd7faba8d0f0e633ced484ac4f26435bc11e856ebdd6215321643c19"
+    },
+    {
+      "file": "public-delta-check.json",
+      "sha256": "804971ff7418caf0b42b41983e1151f6ee035931eef8beb19035745e58e88ab6"
+    },
+    {
+      "file": "public-rebuild.json",
+      "sha256": "18bc3ce3618d1fede83934a5c31d1ec84fbe8ec174fd8ec3e3b8c862a9f33232"
+    },
+    {
+      "file": "public-replay.json",
+      "sha256": "f734135aec6100ed6814e1c58345dce73c35bd97b0387ad7bbcc39b45682a5de"
+    },
+    {
+      "file": "public-withdrawn.json",
+      "sha256": "bfc65cf33f922d0bf49a6a4821cc84b6e237cf7edd9b126c36ce2b3d8cd60a33"
+    },
+    {
+      "file": "rebuild.jpg",
+      "sha256": "5c7ef585d4dacec8facd17f829114877e92a04972e2717b212fdb80c0b258a37"
+    },
+    {
+      "file": "stock-before.json",
+      "sha256": "af69cc4a66dc685ef2d815ce6048e205f3bf1485a6f06efbc2fb70375e9b35da"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    },
+    {
+      "file": "withdrawn-detail.jpg",
+      "sha256": "8e892282a614d8e3de0ad87a7eaf5a4e13efbbd7fae3d0b791ea814e501b032a"
+    },
+    {
+      "file": "withdrawn.jpg",
+      "sha256": "94c4b41b253b235fb2403be1a7a66c6006dc16cbd81c10adbd34d61a1000929f"
+    }
+  ]
+}

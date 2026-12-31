@@ -1,0 +1,158 @@
+{
+  "id": "trade1",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:35:10.696Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:35:31.259Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "675ca74bfefdd300",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:35:34.484Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "058907ef0a59ff52",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:37:35.457Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:37:38.590Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:38:24.825Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "buy",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:39:36.019Z",
+      "key": "failure",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST offers got 409 MARKET_INACTIVE",
+        "stack": [
+          "staff.mjs:109:10)",
+          "storefront.mjs:58:11",
+          "storefront.mjs:56:3)",
+          "storefront.mjs:97:12",
+          "catalog-tools.mjs:94:5"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "migration.json",
+      "sha256": "e9ca6e842d8671fd1d21a7e114669a8fb6c5e182d5d06bfb230e15c8284928b2"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "bd8491e45e6bb62ed8cb8a9662708c9a925ddce63e6577ebbe3ec450e1f082d5"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

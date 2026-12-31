@@ -5,6 +5,12 @@
 <a id="board"></a>
 ## 1. 当前状态
 
+### 本机独立复验（2026-12-31 起）
+
+**生产阻塞。** [本机 90 项对照与十项独立复抽](./evidence/local-pc-review/README.md) 单独维护本次受检版本、进度与结果。[执行清单](./evidence/local-pc-review/runs.json) 记录逐轮命令、实际退出码和副本摘要，[故障与复验记录](./evidence/local-pc-review/notes.md) 保留失败及修复边界。真实渠道、真机、生产流量和业务签批未获本轮验证。
+
+### 交接时的历史记录
+
 **工程进度 · 2026-12-31（UTC+8，追加 T15.2 性能归因交叉 A/B 与 Bug #7/#8 修复闭环）**　已验收 **83 / 83** 张工程任务（**P00–P11 十二组**，隔离环境技术验收，未重跑），**0 / 83** 张待验收，**0** 张待开发。累计修复 **8 个真实生产缺陷**（`RentalAllocations.php:28`、`SharedInventory.php:25`、`AdminInstallation.php:93,109`、`DomesticMethods.php:7`、`ManualDelivery.php:88`、`TobOrderController.php:939-940`、`DomesticCheckout.php:53-60`、`RegionRuntime.php`+`RegionalModules.php` 请求级记忆化）。综合场景 **84 / 90 通过、0 失败、5 阻塞（`T02.1`、`T02.2`、`T10.1`、`T15.2`、`T15.3`）、1 未执行（`T15.4`）、0 不适用**。**生产上线判定：BLOCKED（不具备上线条件）。**
 
 **当前指针**　Dot 已核验补测 25 份 SHA256 并认可 `T03.2`、`T04.6`、`T11.3` 通过。本轮追加两项根因修复与复验（哈希清单更新至 36 份 0 缺失，`scratch/qa-evidence/dot-retest/manifest.json`）：① **Bug #7**（`DomesticCheckout.php:53-60`）已前置校验 `SCHEDULE_DISABLED`/`FEATURE_DISABLED`/`PAYMENT_UNAVAILABLE`，`t10-1-r11` 实测未启用对公支付返 `409 PAYMENT_UNAVAILABLE` 且 `totalSubmissions=0`、`ordersForProduct=0`（不再误返 `503`）；② **Bug #8**（`RegionRuntime.php`+`RegionalModules.php`）消除每次 PC 请求 7–12 次未索引 `migrations` 全表扫描，`t15-2-ab-r7` 将 B 块 `Handler_read_rnd_next` 从 `166,766` 压至 `63,422`（**-61.97%**、**-103,344 行/块**，`Queries -890`、`Select_scan -322`），锁等待与慢查询全程 `0`。因无 OPcache 宿主波动（`A2` 空载漂移达 `+16.6%`–`+56.3%`）及未放宽的沙箱防火墙（`guard.php`/`child.mjs`），`T10.1`、`T15.2`、`T15.3` 保持诚实 **`阻塞`**，不伪造达标。

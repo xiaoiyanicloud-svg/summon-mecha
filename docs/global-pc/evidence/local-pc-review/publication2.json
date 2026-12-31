@@ -1,0 +1,149 @@
+{
+  "id": "publication2",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:46:21.706Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:21.803Z",
+      "key": "runner",
+      "data": {
+        "entry": "publication.mjs",
+        "profile": "base",
+        "digest": "1fa94a2f55caa3748d370496729643a70787cbba7b6e116869d96554ad986257"
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:23.401Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:23.865Z",
+      "key": "legacy-pages",
+      "data": {
+        "total": 27,
+        "canonical": 27,
+        "bidirectional": true
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:23.866Z",
+      "key": "checked",
+      "data": "legacy"
+    },
+    {
+      "at": "2026-12-31T09:46:23.995Z",
+      "key": "localized",
+      "data": {
+        "routes": 27,
+        "alternateCount": 4,
+        "privateFacts": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:23.996Z",
+      "key": "checked",
+      "data": "metadata"
+    },
+    {
+      "at": "2026-12-31T09:46:24.084Z",
+      "key": "private-noindex",
+      "data": {
+        "pages": 21,
+        "advertised": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:24.085Z",
+      "key": "checked",
+      "data": "private"
+    },
+    {
+      "at": "2026-12-31T09:46:24.092Z",
+      "key": "index-set",
+      "data": {
+        "returned": 27,
+        "desired": 27,
+        "reference": "noindex, nofollow",
+        "referenceListed": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:24.093Z",
+      "key": "checked",
+      "data": "index"
+    },
+    {
+      "at": "2026-12-31T09:46:24.167Z",
+      "key": "withdrawal",
+      "data": {
+        "initialAlias": 301,
+        "withdrawn": 410,
+        "unknownAlias": 404,
+        "image": 404,
+        "remaining": "54ef6017-8a86-4b9c-8f84-ded92894d476"
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:24.168Z",
+      "key": "checked",
+      "data": "alias"
+    },
+    {
+      "at": "2026-12-31T09:46:24.180Z",
+      "key": "checked",
+      "data": "stale"
+    },
+    {
+      "at": "2026-12-31T09:46:24.182Z",
+      "key": "web-requests",
+      "data": {
+        "requests": 112,
+        "failures": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:46:24.706Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "observations.ndjson",
+      "sha256": "a94347c9ab2edfe208d51334d9059263f1f37e6e72c3d23f479fa0d3d7e69beb"
+    },
+    {
+      "file": "public-requests.json",
+      "sha256": "0f5d49478005daf41d1f491c09fe3e502fca0662cf662fdefdfd40a1b1942501"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "7da2fb835aa677397a5ee530068fbe0141fcdf5cb6139344ee7be318cb266ec9"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

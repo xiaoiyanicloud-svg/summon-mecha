@@ -1,0 +1,799 @@
+{
+  "id": "trade2",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:49:05.632Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:49:32.211Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "bc88ccacdfa9c23f",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:49:36.435Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "1c821c5d3877970a",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:51:53.512Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:51:56.100Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:52:44.367Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "buy",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:52:44.374Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "buy": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:06.184Z",
+      "key": "listing",
+      "data": {
+        "flow": "buy",
+        "listing": "136ccda3-75f4-480b-b86c-152fb46992c9"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:07.680Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "d0a547ea-af3d-4f85-9f9b-ac61dfb93c57"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:10.266Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "buy",
+        "product": "6ec852ae-1924-4928-abe8-8ed706600723",
+        "offer": "d0a547ea-af3d-4f85-9f9b-ac61dfb93c57",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 76000,
+        "deposit": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:11.326Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:16.246Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:17.520Z",
+      "key": "offer",
+      "data": {
+        "decision": "CHECKOUT",
+        "area": "840ce4fe-5e38-4723-ac47-ce48e82a7b4a",
+        "price": {
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": "76000"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:19.032Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T06:54:18Z"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:20.225Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "152000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T06:54:19Z"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:21.429Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T06:54:21Z"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:22.504Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_snapshot",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:23.989Z",
+      "key": "T10.6-rollback",
+      "data": {
+        "status": 503,
+        "orders": 0,
+        "events": 0,
+        "held": 0,
+        "submissions": 0,
+        "orphan": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:28.964Z",
+      "key": "committed",
+      "data": {
+        "ref": "531059c9-ad56-469d-831f-51cc3a09b5c8",
+        "buyer": "pending",
+        "replays": [
+          true,
+          false
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 2
+          }
+        ],
+        "events": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:29.957Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T06:54:29Z"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:34.655Z",
+      "key": "release-once",
+      "data": {
+        "repeated": 409,
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:35.838Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T06:54:35Z"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:36.876Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:39.439Z",
+      "key": "T14.2-close-entry",
+      "data": {
+        "status": 403,
+        "reason": "FEATURE_DISABLED",
+        "oldOrder": 200,
+        "oldSubmission": 201
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:40.480Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:48.976Z",
+      "key": "T14.2-close-new-payment",
+      "data": {
+        "status": 409,
+        "code": "PAYMENT_UNAVAILABLE",
+        "domestic": "unchanged",
+        "orders": 200
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:51.582Z",
+      "key": "http-intl",
+      "data": {
+        "account": "py01_hook",
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:52.315Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "700aff609e31ce3c562579b7c0de411b749c6199f3af2aa8074a014c31614f81",
+        "code": 403,
+        "ack": "RETRY"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:52.860Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "2a29b65108cfc8d8e7555317f6c694d44be818901a64122d3275c378c8c5584f",
+        "code": 403,
+        "ack": "RETRY"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:53.333Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "e5c6b80b134e7198c2d3a7441177dddcb269676c89854a4f48702361da05064b",
+        "code": 403,
+        "ack": "RETRY"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:53.412Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "7f5c74bc4961009041d45c74af3a70a9b90a010997c64c90bd070d9e08af85c2",
+        "code": 404,
+        "ack": "RETRY"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:53.971Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_hookfail",
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:54.792Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_hookfail",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "7f5c74bc4961009041d45c74af3a70a9b90a010997c64c90bd070d9e08af85c2",
+        "code": 503,
+        "ack": "RETRY"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:55.022Z",
+      "key": "hook-rollback",
+      "data": {
+        "receiptDelta": 0,
+        "factDelta": 0,
+        "code": 503
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:55.400Z",
+      "key": "http-intl",
+      "data": {
+        "account": "py01_hook",
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:55.748Z",
+      "key": "http-intl",
+      "data": {
+        "account": "py01_hook",
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:56.536Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "7f5c74bc4961009041d45c74af3a70a9b90a010997c64c90bd070d9e08af85c2",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:56.556Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "7f5c74bc4961009041d45c74af3a70a9b90a010997c64c90bd070d9e08af85c2",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T06:53:59.348Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "7f5c74bc4961009041d45c74af3a70a9b90a010997c64c90bd070d9e08af85c2",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T06:54:00.021Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "pending",
+        "event": "5a4b02dadde3",
+        "digest": "e5ea90ffdda974edb252f0522f6d24cfdb75a3bc8e7bb547231e88da6d426f99",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T06:54:00.566Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "024318bac615",
+        "digest": "c4a91c47308960edc98cdc7355c05c94704e2c0e18509ebfa77bf699673e9d15",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T06:54:02.387Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "8b14c1245827",
+        "digest": "f281afa927e19d2b8f09fd6b072dc045651815e9f5117f68fe0285bae03cae98",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T06:54:04.462Z",
+      "key": "T11.3",
+      "data": {
+        "race": [
+          "ACK",
+          "ACK"
+        ],
+        "netReceipts": 3,
+        "incoming": 76000,
+        "postingDelta": 1,
+        "cases": [
+          "EVENT_CONFLICT"
+        ],
+        "rightsDelta": 0,
+        "shipmentDelta": 0,
+        "buyer": "reconciling"
+      }
+    },
+    {
+      "at": "2026-12-31T06:54:24.509Z",
+      "key": "T10.2",
+      "data": {
+        "ref": "531059c9-ad56-469d-831f-51cc3a09b5c8",
+        "expiredAt": "2026-12-31T06:54:21.000Z",
+        "retriedAt": "2026-12-31T06:54:24.509Z",
+        "replayed": true,
+        "uncommitted": 409,
+        "submissions": 2,
+        "events": 2,
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:54:30.986Z",
+      "key": "trade-rollback",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:55:13.899Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "cancel.json",
+      "sha256": "4237765c341e7d8724a4dff7bcc0614223231968dcfc2235690a18e5777e8f5f"
+    },
+    {
+      "file": "double-submit.json",
+      "sha256": "72e3de72369e76da2c1397829862b90f9ed7d69cbace6a38449813cf6feddf85"
+    },
+    {
+      "file": "gateway.json",
+      "sha256": "7059e883247a6b0f9ba51f5d8f4d2d249fd2bd4fe8c0c2f65623ebaa4fc43f62"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "78df3c07c5ef464555d1ac484f145ac28aaaf82fd26880703534758610163ecb"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "fc45e5483aa89752e72076d1bba20b326c55e87485098e9be5ef721b9f1c237b"
+    },
+    {
+      "file": "trade-final.json",
+      "sha256": "193d200b5897e2ed0370bfe6687faa113576d6c9459dcd9094ae95cbfce25997"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

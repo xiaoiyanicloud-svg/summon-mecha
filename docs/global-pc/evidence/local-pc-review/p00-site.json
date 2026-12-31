@@ -1,0 +1,29 @@
+{
+  "refused": [
+    "parent",
+    "real-data",
+    "copy-default",
+    "cwd",
+    "admin",
+    "key",
+    "backup",
+    "model",
+    "port",
+    "MAIN_AI_URL",
+    "MAIN_CATALOG_URL",
+    "LLM_BASE_URL",
+    "MAIN_MEDIA_BASE",
+    "NOTIFY_WEBHOOK_URL",
+    "QA_EGRESS",
+    "QA_EGRESS",
+    "QA_SOCKET",
+    "second-writer"
+  ],
+  "files": 448,
+  "health": 200,
+  "mock": [
+    "/probe"
+  ],
+  "stopped": true,
+  "scratchRemoved": true
+}

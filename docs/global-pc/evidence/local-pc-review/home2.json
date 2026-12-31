@@ -1,0 +1,162 @@
+{
+  "id": "home2",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:57:53.553Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:53.595Z",
+      "key": "runner",
+      "data": {
+        "entry": "home.mjs",
+        "profile": "base",
+        "digest": "483b84d1e7133ed8f3c3e2d9497183bb152698d1767ef8f5a6cfb037984c42e6"
+      }
+    },
+    {
+      "at": "2026-12-31T09:57:55.070Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:07.108Z",
+      "key": "home-zh",
+      "data": {
+        "checked": 4,
+        "turns": 1,
+        "issues": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:12.078Z",
+      "key": "home-en",
+      "data": {
+        "checked": 4,
+        "turns": 2,
+        "issues": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:19.192Z",
+      "key": "home-ja",
+      "data": {
+        "checked": 4,
+        "turns": 3,
+        "issues": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:19.196Z",
+      "key": "home-requests",
+      "data": {
+        "turns": 3,
+        "metrics": 0,
+        "unique": 0,
+        "writes": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:19.698Z",
+      "key": "home-browser",
+      "data": {
+        "browser": "159.0.8154.113",
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:20.277Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "home-en-consult.json",
+      "sha256": "98be658e13ee1943265e5e41fe47c91b6739ccf2e45f3c8369331b4233af6227"
+    },
+    {
+      "file": "home-en-contact.json",
+      "sha256": "f09ab2ac2180473d35599996c162884d2dabd0743990d6fbd2a5802c7853ee3f"
+    },
+    {
+      "file": "home-en-header.json",
+      "sha256": "a96fc2f8c02e5a87dfe388f17950da951c88829d2a8e00bd9f3dfa6028980354"
+    },
+    {
+      "file": "home-en-selection.json",
+      "sha256": "fe1fcbb2282b1517d851fac84fda05e765ace1562579a8c8d5c7a2abbb234fc3"
+    },
+    {
+      "file": "home-ja-consult.json",
+      "sha256": "ef601402688c2d69548e14b87cb05a9392bdfbf1f714befcd8cb65b468e2acf6"
+    },
+    {
+      "file": "home-ja-contact.json",
+      "sha256": "a2042db8f4bfb29f434853051da649a50ebea3f88bc7bb3d6fe72279daa9645e"
+    },
+    {
+      "file": "home-ja-header.json",
+      "sha256": "fe4db8d25b81f14921d52456c24f5c81c8c23bf79f9d26aa263c441129e74948"
+    },
+    {
+      "file": "home-ja-selection.json",
+      "sha256": "c4250a967750dd64860141bec5fc2e2bd140b2cfe594cf6b82b10bbeb6731c04"
+    },
+    {
+      "file": "home-metrics.json",
+      "sha256": "f4adc052dab855712f77cb148af2c5b1702b9bbee2e60283365d48c40de52e37"
+    },
+    {
+      "file": "home-results.json",
+      "sha256": "51b7528518165f81e19e21d4b12ee5313ea21c53efb4d8811bf1728e9bc930d4"
+    },
+    {
+      "file": "home-zh-consult.json",
+      "sha256": "25df4885d9465529de552afa047233961c2b5e51e9976c3a6d27877eb056ccbd"
+    },
+    {
+      "file": "home-zh-contact.json",
+      "sha256": "d036603b199c74eed2fdde23b0fad9bc69b45292566db01468220e0fa6f8f69f"
+    },
+    {
+      "file": "home-zh-header.json",
+      "sha256": "15ba33810b65353d3c0b32497218f81364f3aaa785f352df1cce0ed90049020f"
+    },
+    {
+      "file": "home-zh-selection.json",
+      "sha256": "f02705e18ddbe78684a5d9a4a8e87d69897b5dc4546c98dac6d4cc54c82801e8"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "b0e189142473175a825c333cf8645b6c9c0acd77626e98a751be6f36d30ad676"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "b46805d81fda62060d8252f6ef98db02962a12511c719ace2e58713d1a6e925b"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

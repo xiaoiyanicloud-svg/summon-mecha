@@ -1,0 +1,494 @@
+{
+  "id": "conversion1",
+  "version": {
+    "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+    "site": "219914b11e0040934c307acdbffa69774d4ae104",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:16:59.737Z",
+      "key": "start",
+      "data": {
+        "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+        "site": "219914b11e0040934c307acdbffa69774d4ae104",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:17:28.684Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "ee737f5fd4f9940e",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_proof",
+          "pc_claim",
+          "pc_follow"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:17:33.272Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "6d301a2c475726f6",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_proof",
+          "pc_claim",
+          "pc_follow"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:19:37.334Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      }
+    },
+    {
+      "at": "2026-12-31T09:19:39.971Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      }
+    },
+    {
+      "at": "2026-12-31T09:20:29.222Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_intake",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:20:45.202Z",
+      "key": "window",
+      "data": {
+        "first": "45880383-ba16-46f3-870e-8c399472977b",
+        "before": 86341103788,
+        "merged": 1,
+        "after": 86400000373,
+        "accepted": "96241e86-65ce-408d-b866-f69cf71370f1",
+        "variants": [
+          "source",
+          "kind",
+          "locale",
+          "message",
+          "website"
+        ],
+        "inquiries": 7,
+        "notices": 6,
+        "spam": 1,
+        "workers": 2
+      }
+    },
+    {
+      "at": "2026-12-31T09:20:57.634Z",
+      "key": "submission",
+      "data": {
+        "sameId": 409,
+        "sameKey": 409,
+        "consent": 409,
+        "closedRef": "8df75de3-70bf-4504-93a3-b6f6feabbb35",
+        "tombstone": [
+          409,
+          409
+        ],
+        "read": 404,
+        "newNotifications": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:20:59.844Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_receipt",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:21:10.441Z",
+      "key": "persistence",
+      "data": {
+        "failures": [
+          [
+            503,
+            "REGION_UNAVAILABLE"
+          ],
+          [
+            503,
+            "REGION_UNAVAILABLE"
+          ],
+          [
+            503,
+            "REGION_UNAVAILABLE"
+          ]
+        ],
+        "noChanges": true,
+        "retryMerges": 1,
+        "retryCreated": 2,
+        "spamProjects": 1,
+        "addedNotices": 3
+      }
+    },
+    {
+      "at": "2026-12-31T09:21:11.386Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_claim",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_REQUEST_POLICY",
+          "PC_COOPERATION_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:21:40.589Z",
+      "key": "proof-of-ownership",
+      "data": {
+        "ref": "cc5c5087-d511-4cd8-bd72-a7cad23657d6",
+        "initial": [
+          404,
+          404,
+          404
+        ],
+        "intent": 200,
+        "form": [
+          403,
+          422,
+          422,
+          422,
+          422
+        ],
+        "claimed": true,
+        "replay": 200,
+        "second": 409,
+        "foreign": 404
+      }
+    },
+    {
+      "at": "2026-12-31T09:21:41.677Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_proof",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_PROOF_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:21:48.198Z",
+      "key": "diagnostic",
+      "data": {
+        "region": "intl",
+        "reports": {},
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:21:48.210Z",
+      "key": "failed-file",
+      "data": {
+        "error": "The expression evaluated to a falsy value:"
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:00.708Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_claim",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_REQUEST_POLICY",
+          "PC_COOPERATION_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:04.690Z",
+      "key": "verified-convert",
+      "data": {
+        "ref": "cc5c5087-d511-4cd8-bd72-a7cad23657d6",
+        "missing": [
+          422,
+          422,
+          409,
+          422,
+          409,
+          422
+        ],
+        "concurrent": [
+          201,
+          201
+        ],
+        "replayed": [
+          true,
+          false
+        ],
+        "links": 1,
+        "requests": 1,
+        "scope": 1,
+        "confirmed": "21b17847-29e6-481f-8cf5-4b438714f4ec"
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:12.386Z",
+      "key": "failed-cooperation",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "POST test-a/inquiries/[ref]/convert 503 REGION_UNAVAILABLE",
+        "stack": [
+          "http.mjs:132:29)",
+          "lead-convert.mjs:68:14)",
+          "conversion.mjs:24:16)",
+          "conversion.mjs:34:7",
+          "http.mjs:102:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:39.000Z",
+      "key": "followup",
+      "data": {
+        "ref": "b90cb46b-2979-4096-a7ef-810d048254ff",
+        "versions": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "roleDenied": 403,
+        "stale": 409,
+        "closedThenReopened": true,
+        "first": "2026-12-31 09:22:32.137727",
+        "quote": "2026-12-31 09:22:33.497615",
+        "privateNotesVisible": false,
+        "final": "won"
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:40.008Z",
+      "key": "unaffected",
+      "data": {
+        "orders": 0,
+        "payments": 0,
+        "inventoryUnchanged": true,
+        "claims": 1,
+        "requests": 1,
+        "contacts": 7,
+        "partners": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:45.638Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "The expression evaluated to a falsy value:",
+        "stack": [
+          "lead-claim.mjs:38:12",
+          "http.mjs:102:12)",
+          "lead-claim.mjs:19:3)",
+          "lead-claim.mjs:92:7)",
+          "conversion.mjs:24:16)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:45.643Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T09:22:45.648Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "reports": {},
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:23:44.339Z",
+      "key": "failure",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "The expression evaluated to a falsy value:",
+        "stack": [
+          "lead-claim.mjs:38:12",
+          "http.mjs:102:12)",
+          "lead-claim.mjs:19:3)",
+          "lead-claim.mjs:92:7)",
+          "conversion.mjs:24:16)"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "enquiry-trail.json",
+      "sha256": "277956d853c1302fc5f2fc1f98ceba82ed58dbae1bea1a11c8e446d8aec6c8e4"
+    },
+    {
+      "file": "lead-counters.json",
+      "sha256": "9ad4d479ef5d97fb5bcac5706657548d2c90d93a0041d46f1d65e98a7fd46d1a"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "f45838ec48f9e8b2a29dd593e297ed99edf4a74dd17d47ac645a549e9342c6bb"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "0978a885a39d1ac2f65d04c19967906d0dfeb18f0cdb9e74327368e58c4d35e8"
+    },
+    {
+      "file": "pc-receipts.json",
+      "sha256": "23f48f8e0414f361f3a5cc0c9162ccd055e880bd49ffe1d920cd3f275c3bd712"
+    },
+    {
+      "file": "pc-window.json",
+      "sha256": "1e1b44b3b9d0d04bb5bedf9a5c141da6be7bc658682f09b154b4e676738f4750"
+    },
+    {
+      "file": "persistence.json",
+      "sha256": "b9d16cbc92f8b309846933b383bb8b0014952ab9eb2ea59e6d3a5c1d52b6cc39"
+    },
+    {
+      "file": "simultaneous-conversion.json",
+      "sha256": "68a8c239f42258293c972f4200ef13fcdf50eb5d9a416d75d1c2c257e47a1491"
+    },
+    {
+      "file": "version.json",
+      "sha256": "89acbea13da29f3ed221079706fc41dcf4c8b11fa9a2eb8dcc60804b97139242"
+    }
+  ]
+}

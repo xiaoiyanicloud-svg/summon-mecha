@@ -1,0 +1,295 @@
+{
+  "id": "digital3",
+  "version": {
+    "core": "edcc8946dc4909e7548e43cf47edf66d8db99a33",
+    "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T08:39:40.766Z",
+      "key": "start",
+      "data": {
+        "core": "edcc8946dc4909e7548e43cf47edf66d8db99a33",
+        "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T08:40:07.201Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "9f75230bbafa6b39",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T08:40:11.286Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "8b2429ae27ca8c16",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T08:42:27.657Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      }
+    },
+    {
+      "at": "2026-12-31T08:42:30.671Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      }
+    },
+    {
+      "at": "2026-12-31T08:43:22.122Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "skills",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:43:22.141Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "skills": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T08:43:43.807Z",
+      "key": "listing",
+      "data": {
+        "flow": "skills",
+        "listing": "97e4820d-a3b0-4640-9a63-9daaf82a4079"
+      }
+    },
+    {
+      "at": "2026-12-31T08:43:45.164Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "193138d9-abb5-4b54-9f0b-07ec4b482a8a"
+      }
+    },
+    {
+      "at": "2026-12-31T08:43:47.886Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "skills",
+        "product": "a9daebc1-ef03-4449-984b-7badec118007",
+        "offer": "193138d9-abb5-4b54-9f0b-07ec4b482a8a",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 76000,
+        "deposit": 0
+      }
+    },
+    {
+      "at": "2026-12-31T08:44:24.921Z",
+      "key": "catalog-commercial",
+      "data": {
+        "model": "39849e46-8e56-486a-a72e-a0ae2dd476d6",
+        "data": "73ee8700-ecde-4c70-89c0-7a55ad8bdf72",
+        "changes": {
+          "cursor": 2,
+          "complete": true,
+          "added": 2,
+          "gap_from": null
+        },
+        "sha256": "e62ae9e958d437f975f11aa1f6c81d97910a49ac8b2e799a0f900671901383a9",
+        "bytes": 66
+      }
+    },
+    {
+      "at": "2026-12-31T08:44:33.413Z",
+      "key": "CN-restored",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T08:44:33.415Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "Error",
+        "summary": "rights/seed  preflight.php-15-REGIONAL_FOLDER-0-50",
+        "stack": [
+          "http.mjs:26:32)",
+          "certificate.mjs:38:14)",
+          "digital.mjs:21:7",
+          "run.mjs:124:9",
+          "lab.mjs:402:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T08:44:33.423Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T08:44:33.427Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "reports": {},
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T08:45:30.899Z",
+      "key": "failure",
+      "data": {
+        "name": "Error",
+        "summary": "rights/seed  preflight.php-15-REGIONAL_FOLDER-0-50",
+        "stack": [
+          "http.mjs:26:32)",
+          "certificate.mjs:38:14)",
+          "digital.mjs:21:7",
+          "run.mjs:124:9",
+          "lab.mjs:402:12)"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "migration.json",
+      "sha256": "5750979b767802d6a10bb062e4eb6736ee107dee1edf41d7d3c037f4f808885a"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "3cd59e78e7e098b50bcab93016f18bedd3bda8ee8baf18be37286746a03f78da"
+    },
+    {
+      "file": "version.json",
+      "sha256": "eab0ef09c79a0f7a836185928bc52f0a964b2ca6d8ee7eea8e645b841c1bd65c"
+    }
+  ]
+}

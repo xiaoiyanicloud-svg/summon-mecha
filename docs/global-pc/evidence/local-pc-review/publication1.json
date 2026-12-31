@@ -1,0 +1,162 @@
+{
+  "id": "publication1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "219914b11e0040934c307acdbffa69774d4ae104",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:37:51.854Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "219914b11e0040934c307acdbffa69774d4ae104",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:51.893Z",
+      "key": "runner",
+      "data": {
+        "entry": "publication.mjs",
+        "profile": "base",
+        "digest": "824d5401bfc7343a8a9d81685bac2e18b487268c68a89027ed1d79fc10600792"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:53.509Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:53.947Z",
+      "key": "failed-legacy",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "missing <html lang=\"([^\"]+)\"",
+        "stack": [
+          "publication.mjs:32:51)",
+          "publication.mjs:72:18",
+          "publication.mjs:35:7)",
+          "publication.mjs:64:3",
+          "global-pc-lab.mjs:162:12)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:54.087Z",
+      "key": "localized",
+      "data": {
+        "routes": 27,
+        "alternateCount": 4,
+        "privateFacts": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:54.088Z",
+      "key": "checked",
+      "data": "metadata"
+    },
+    {
+      "at": "2026-12-31T09:37:54.171Z",
+      "key": "private-noindex",
+      "data": {
+        "pages": 21,
+        "advertised": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:54.172Z",
+      "key": "checked",
+      "data": "private"
+    },
+    {
+      "at": "2026-12-31T09:37:54.181Z",
+      "key": "index-set",
+      "data": {
+        "returned": 30,
+        "desired": 27,
+        "reference": "noindex, nofollow",
+        "referenceListed": 3
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:54.184Z",
+      "key": "failed-index",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly deep-equal:",
+        "stack": [
+          "publication.mjs:137:12",
+          "publication.mjs:35:7)",
+          "publication.mjs:131:3",
+          "global-pc-lab.mjs:162:12)",
+          "publication.mjs:39:1"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:54.257Z",
+      "key": "withdrawal",
+      "data": {
+        "initialAlias": 301,
+        "withdrawn": 410,
+        "unknownAlias": 404,
+        "image": 404,
+        "remaining": "8305e6e2-2f5d-46ab-ac34-3fb39644fd13"
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:54.258Z",
+      "key": "checked",
+      "data": "alias"
+    },
+    {
+      "at": "2026-12-31T09:37:54.271Z",
+      "key": "checked",
+      "data": "stale"
+    },
+    {
+      "at": "2026-12-31T09:37:54.273Z",
+      "key": "web-requests",
+      "data": {
+        "requests": 86,
+        "failures": 2
+      }
+    },
+    {
+      "at": "2026-12-31T09:37:54.854Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "observations.ndjson",
+      "sha256": "82541cde9b15a307c8dcda7e4d8e9e8b7e3001a7643b3daf116c0f6be505632c"
+    },
+    {
+      "file": "public-requests.json",
+      "sha256": "6aad510584c1ba759262aedf251ba641f0eafb03fcdf4d039bc8f0de7918e692"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "d487b270fa402d55151b976572dd1c759c49e787f1bb7b9bbdfa4a88b054c485"
+    },
+    {
+      "file": "version.json",
+      "sha256": "9367096c7224e58400719babaf3271b9903efe3148f0edd0493b84a4b049b3b7"
+    }
+  ]
+}

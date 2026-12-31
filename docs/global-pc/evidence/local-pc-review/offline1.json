@@ -1,0 +1,139 @@
+{
+  "id": "offline1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T10:05:54.722Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T10:05:54.785Z",
+      "key": "runner",
+      "data": {
+        "entry": "offline.mjs",
+        "profile": "base",
+        "digest": "c7c09d0b22a9641ee1414af80f652c0d278f8d833c61f14fbbb247b3fca89cb9"
+      }
+    },
+    {
+      "at": "2026-12-31T10:05:56.383Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T10:05:56.758Z",
+      "key": "old-protocol",
+      "data": {
+        "consent": false,
+        "events": 3,
+        "contactFileDelta": 0,
+        "lang": 3,
+        "wrongOrigin": 403,
+        "unavailable": 503
+      }
+    },
+    {
+      "at": "2026-12-31T10:05:56.760Z",
+      "key": "checked",
+      "data": "compatibility"
+    },
+    {
+      "at": "2026-12-31T10:06:05.495Z",
+      "key": "static-refusal",
+      "data": {
+        "links": 3,
+        "inquiries": 404,
+        "retained": true,
+        "saved": 0,
+        "actualPcAttempts": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:06:06.778Z",
+      "key": "checked",
+      "data": "static-navigation"
+    },
+    {
+      "at": "2026-12-31T10:06:08.915Z",
+      "key": "offline-refusal",
+      "data": {
+        "routes": 6,
+        "inquiries": 0,
+        "saleActions": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:06:09.306Z",
+      "key": "checked",
+      "data": "unreachable"
+    },
+    {
+      "at": "2026-12-31T10:06:09.307Z",
+      "key": "dist-reviewed",
+      "data": {
+        "html": 27,
+        "total": 89,
+        "checks": [
+          "static-allowlist",
+          "package-static"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:06:10.130Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "dist-review.json",
+      "sha256": "410c5d10b2038ed88ad3d14ce2a13cce984ba1719a271608d603cc19fcb4ea35"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "983581d679ed250e96b40d3ff94f430ef64f0f2edaaed226d246a282424503c2"
+    },
+    {
+      "file": "offline-pages.json",
+      "sha256": "c007ed8c8cb3ab062f9f6c3c89b331cef4db2499d277317996e12c8cc0506e87"
+    },
+    {
+      "file": "protocol-results.json",
+      "sha256": "92d8cb9a54fddf238ed0e51cd14f2ea51245290427e29fd49bda01d3ec047af7"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "b8ada9abd12cedf265975364e2e939688a05e5d40201b1594dc1a1cc221a8ac1"
+    },
+    {
+      "file": "traffic-disconnected.json",
+      "sha256": "0d3e9664ced2f36d3d0ca0d1b5b2d7f82a2ed2925a30a90d77e2bef3615395b6"
+    },
+    {
+      "file": "traffic-static.json",
+      "sha256": "f00d99cb2ea84151342ed5c020e966c50542a6d3c4d27922817e7267ec13de6e"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

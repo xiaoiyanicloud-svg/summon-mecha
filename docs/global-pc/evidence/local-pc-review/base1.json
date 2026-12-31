@@ -1,0 +1,9 @@
+{
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "error": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /(^|\\/)(?:\\.{1,2}|\\.env(?!\\.example$))|\\.(?:key|pem|sqlite|sql|pfx|p12)$/i. Input:\n\n'.dockerignore'\n"
+}

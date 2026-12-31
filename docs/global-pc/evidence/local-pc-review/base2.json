@@ -1,0 +1,159 @@
+{
+  "id": "base2",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:08:28.643Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      }
+    },
+    {
+      "at": "2026-12-31T06:08:34.769Z",
+      "key": "closed-site",
+      "data": {
+        "pages": 3,
+        "regional": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:08:35.252Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:08:53.814Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "34ea49ff780454f3",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:08:55.618Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "4f68fc70b2d72ca5",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:11:45.242Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:11:48.147Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:12:32.974Z",
+      "key": "mobile-comparison",
+      "data": {
+        "count": 57,
+        "delta": [
+          "detailAfter.fields"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:13:15.168Z",
+      "key": "failure",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly deep-equal:",
+        "stack": [
+          "baseline.mjs:29:10",
+          "run.mjs:120:7",
+          "lab.mjs:266:12)",
+          "run.mjs:95:5)",
+          "baseline.mjs:17:1"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "migration.json",
+      "sha256": "3f04a906552f394c6fe319b1f32b9b5510f32a8909cc24fe7cba8809e773ae92"
+    },
+    {
+      "file": "mobile.json",
+      "sha256": "0c1c28b6ea690eb4dc9831d2c1fa8fd55a0b6526d4af554e1d11da0428583c7b"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "ec6766717628e1d15a3b5a378c1efdf71ff1bc181fe28ed8f819196323b57a9e"
+    },
+    {
+      "file": "site-closed.json",
+      "sha256": "712f0c12cad4e2605b78f8d0794b546d3d77b1dca2a432d499e7dcb816e0c154"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

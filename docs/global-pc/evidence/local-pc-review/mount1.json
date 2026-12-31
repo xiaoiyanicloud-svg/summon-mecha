@@ -1,0 +1,66 @@
+{
+  "id": "mount1",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T07:14:25.162Z",
+      "key": "selection",
+      "data": {
+        "name": "single",
+        "errors": [],
+        "dialog": false,
+        "businessSelected": false,
+        "enabled": true,
+        "theme": true
+      }
+    },
+    {
+      "at": "2026-12-31T07:14:25.164Z",
+      "key": "selection",
+      "data": {
+        "name": "current",
+        "errors": [
+          {
+            "type": "TypeError",
+            "summary": "Cannot set properties of undefined (setting 'value')"
+          }
+        ],
+        "dialog": false,
+        "businessSelected": true,
+        "enabled": false,
+        "theme": false
+      }
+    },
+    {
+      "at": "2026-12-31T07:14:25.168Z",
+      "key": "selection",
+      "data": {
+        "name": "isolated",
+        "errors": [],
+        "dialog": true,
+        "businessSelected": false,
+        "enabled": true,
+        "theme": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "form-collision.json",
+      "sha256": "18ebdee7d3866c94f00b92a640e582c611bb5734f80d3b0b04bc690ed7d87caf"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "dda13b91b211c8aa9bacd4a0a3ebfd3a44af82bcfa0584d55afbed4f9ba46258"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

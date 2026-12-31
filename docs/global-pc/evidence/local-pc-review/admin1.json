@@ -1,0 +1,631 @@
+{
+  "id": "admin1",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:39:41.557Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:40:00.915Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "71b0a0930c2190eb",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:40:03.065Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "f640e5e283468b25",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:42:13.565Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:42:16.756Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:42:44.107Z",
+      "key": "admin-home",
+      "data": {
+        "label": "legacy-ordinary",
+        "actor": "ordinary",
+        "menu": 9,
+        "sha": "57599a5aa98a4b3fa06f7b64d761bd09c86622065151a008e91a91519c22bc3d"
+      }
+    },
+    {
+      "at": "2026-12-31T06:43:09.416Z",
+      "key": "failed-legacy-ordinary",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:255:21",
+          "admin-check.mjs:92:13",
+          "browser.mjs:81:5)",
+          "admin-check.mjs:57:16)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:43:22.031Z",
+      "key": "admin-home",
+      "data": {
+        "label": "legacy-all",
+        "actor": "all",
+        "menu": 98,
+        "sha": "fec0c62df97836562e76a4b50a2713cb5a5313ba251979c6bff97a466c5beea9"
+      }
+    },
+    {
+      "at": "2026-12-31T06:43:22.459Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "legacy-all",
+        "submitted": 0,
+        "pages": 0,
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:43:22.460Z",
+      "key": "checked",
+      "data": "legacy-all"
+    },
+    {
+      "at": "2026-12-31T06:43:35.930Z",
+      "key": "mobile-buyer",
+      "data": {
+        "ship": 2,
+        "cancel": 3,
+        "amount": 125,
+        "mock": true,
+        "duplicate": true,
+        "order": "processing",
+        "hasShipping": true
+      }
+    },
+    {
+      "at": "2026-12-31T06:43:45.808Z",
+      "key": "admin-home",
+      "data": {
+        "label": "enabled-ordinary",
+        "actor": "ordinary",
+        "menu": 14,
+        "sha": "92663c7cc179e4acac6229b242d94603f55014c5f10272a7bf61e1108ac5ea95"
+      }
+    },
+    {
+      "at": "2026-12-31T06:43:45.812Z",
+      "key": "failed-menu-ordinary",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly deep-equal:",
+        "stack": [
+          "admin-check.mjs:252:53",
+          "admin-check.mjs:17:13)",
+          "admin-check.mjs:252:18",
+          "admin-check.mjs:92:13",
+          "browser.mjs:81:5)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:44:11.140Z",
+      "key": "failed-ordinary",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:255:21",
+          "admin-check.mjs:92:7",
+          "browser.mjs:81:5)",
+          "admin-check.mjs:57:16)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:44:21.188Z",
+      "key": "admin-home",
+      "data": {
+        "label": "enabled-all",
+        "actor": "all",
+        "menu": 104,
+        "sha": "3ef12cca99276caca35852eaf6f87b31dbcb70ad92ae8b0ecd607774545334b4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:44:21.190Z",
+      "key": "failed-menu-all",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly deep-equal:",
+        "stack": [
+          "admin-check.mjs:252:53",
+          "admin-check.mjs:17:13)",
+          "admin-check.mjs:252:18",
+          "admin-check.mjs:92:13",
+          "browser.mjs:81:5)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:44:50.562Z",
+      "key": "failed-customer-order-search",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:86:33)",
+          "admin-check.mjs:136:27",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:134:3)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:45:19.150Z",
+      "key": "failed-stock-edit",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:160:11",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:156:3)",
+          "admin-check.mjs:257:15"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:45:57.494Z",
+      "key": "failed-report-and-export",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:86:33)",
+          "admin-check.mjs:106:28)",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:172:3)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:46:26.533Z",
+      "key": "failed-cancel",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:177:11",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:173:3)",
+          "admin-check.mjs:257:15"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:46:55.777Z",
+      "key": "failed-shipment",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:198:13",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:190:3)",
+          "admin-check.mjs:257:15"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:47:25.640Z",
+      "key": "failed-notifications",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:86:33)",
+          "admin-check.mjs:226:26",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:223:3)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:47:25.973Z",
+      "key": "intl-side-effects",
+      "data": {
+        "customerChanges": 0,
+        "sentinelOrderChanged": false,
+        "notifications": 0,
+        "shipments": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:47:26.550Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "enabled-all",
+        "submitted": 0,
+        "pages": 6,
+        "blocked": 1,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:47:26.551Z",
+      "key": "checked",
+      "data": "privileged"
+    },
+    {
+      "at": "2026-12-31T06:47:27.005Z",
+      "key": "logs",
+      "data": {
+        "region": "cn",
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:47:38.545Z",
+      "key": "rollback",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T06:48:57.091Z",
+      "key": "failure",
+      "data": {
+        "name": "AggregateError",
+        "summary": "admin coverage see individual assertions",
+        "stack": [
+          "admin-check.mjs:280:28",
+          "run.mjs:121:7",
+          "lab.mjs:266:12)",
+          "run.mjs:96:5)",
+          "admin-check.mjs:241:1"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.093Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:255:21",
+          "admin-check.mjs:92:13",
+          "browser.mjs:81:5)",
+          "admin-check.mjs:57:16)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.096Z",
+      "key": "cause",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly deep-equal:",
+        "stack": [
+          "admin-check.mjs:252:53",
+          "admin-check.mjs:17:13)",
+          "admin-check.mjs:252:18",
+          "admin-check.mjs:92:13",
+          "browser.mjs:81:5)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.099Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:255:21",
+          "admin-check.mjs:92:7",
+          "browser.mjs:81:5)",
+          "admin-check.mjs:57:16)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.100Z",
+      "key": "cause",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "Expected values to be strictly deep-equal:",
+        "stack": [
+          "admin-check.mjs:252:53",
+          "admin-check.mjs:17:13)",
+          "admin-check.mjs:252:18",
+          "admin-check.mjs:92:13",
+          "browser.mjs:81:5)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.102Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:86:33)",
+          "admin-check.mjs:136:27",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:134:3)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.103Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:160:11",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:156:3)",
+          "admin-check.mjs:257:15"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.105Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:86:33)",
+          "admin-check.mjs:106:28)",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:172:3)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.108Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:177:11",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:173:3)",
+          "admin-check.mjs:257:15"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.110Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:198:13",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:190:3)",
+          "admin-check.mjs:257:15"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:48:57.112Z",
+      "key": "cause",
+      "data": {
+        "name": "TimeoutError",
+        "summary": "locator.getAttribute: Timeout 25000ms exceeded.",
+        "stack": [
+          "admin-check.mjs:72:73)",
+          "admin-check.mjs:86:33)",
+          "admin-check.mjs:226:26",
+          "admin-check.mjs:17:7)",
+          "admin-check.mjs:223:3)"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "created.json",
+      "sha256": "1c18a2d9f91dafbd2e90e1d9e9e0874abd4dcceb049fa7a4c814fd23f9abd932"
+    },
+    {
+      "file": "enabled-all-before-cancel.jpg",
+      "sha256": "d3cda3f233f01e582daf3ae8cbd59ed742b440fba1febead403565e3df13e471"
+    },
+    {
+      "file": "enabled-all-before-shipment.jpg",
+      "sha256": "b0ee209bb61a0d02cc76923e211023ecb9feb0fe771dce71ddc6da7bf378b025"
+    },
+    {
+      "file": "enabled-all-home.jpg",
+      "sha256": "936f60be2faec30e2c56964c9b0e6462d030ee07e11cff6423f35aac89baad14"
+    },
+    {
+      "file": "enabled-all-http.json",
+      "sha256": "2f9193b1478824423e0c06903840045268086548f0422b272362ab7c9463ff93"
+    },
+    {
+      "file": "enabled-all-notifications.jpg",
+      "sha256": "d9cc0b85b40dba3519957967078a2c88210e4c2257baa2f38fcba08a860c2cc2"
+    },
+    {
+      "file": "enabled-all-product-before.jpg",
+      "sha256": "bd555ab2adf003a68b2f9aea988a9edf318d222c62ef7a7b273030b0b1cfa72a"
+    },
+    {
+      "file": "enabled-all-reports.jpg",
+      "sha256": "82ceb3c8c25586ab43472056998cf76813988f75a5a1c660267ba9eec438d6a5"
+    },
+    {
+      "file": "enabled-ordinary-home.jpg",
+      "sha256": "c7f755b34bc0d180a3b48142482b6c5932d497c7fa4d760d7807a343db9dcd68"
+    },
+    {
+      "file": "enabled-ordinary-http.json",
+      "sha256": "48cb6746ee8cb3cbdc94a1fc2650ea5eac8f8c9442134fae1bd244999840a038"
+    },
+    {
+      "file": "final-cn.json",
+      "sha256": "1c18a2d9f91dafbd2e90e1d9e9e0874abd4dcceb049fa7a4c814fd23f9abd932"
+    },
+    {
+      "file": "international-sentinel.json",
+      "sha256": "adfa2c3d1eb15337927edaf76b3994a7544f470f12fb2013cc0b4de248b33b35"
+    },
+    {
+      "file": "legacy-all-home.jpg",
+      "sha256": "ef8193fc82de40eb9ce87684ce1775d5c63c77c16cfa3ca7a808f637cea785ce"
+    },
+    {
+      "file": "legacy-all-http.json",
+      "sha256": "48cb6746ee8cb3cbdc94a1fc2650ea5eac8f8c9442134fae1bd244999840a038"
+    },
+    {
+      "file": "legacy-ordinary-home.jpg",
+      "sha256": "5d902e0a2374cb29367923af9147c0aef05848855df1cb80aa33dbff47c0b0ab"
+    },
+    {
+      "file": "legacy-ordinary-http.json",
+      "sha256": "48cb6746ee8cb3cbdc94a1fc2650ea5eac8f8c9442134fae1bd244999840a038"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "8e1d233439d5b0a149a9eab007ddc9af17a4c88c1d02363d891fe9efa9d791bf"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "58dcbb9a2a13ac1ac178acc22b76907f4dd7aeadca82315874afa416074629a5"
+    },
+    {
+      "file": "permissions-and-actions.json",
+      "sha256": "e57e2513cc31940b14868d5d9cb2e08c05bd8b1ff76c78bcc7506f61288278f3"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

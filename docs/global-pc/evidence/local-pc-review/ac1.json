@@ -1,0 +1,638 @@
+{
+  "id": "ac1",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:28:33.069Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:28:53.811Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "3bdf79018763d058",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:28:56.701Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "37389333f1e2a988",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:05.773Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:08.673Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:16.084Z",
+      "key": "fixture-cn",
+      "data": {
+        "target": "006d072fab5c",
+        "before": {
+          "customers": 3,
+          "links": 0,
+          "challenged": 0,
+          "verified": 0,
+          "active": 0,
+          "inquiries": 0,
+          "projects": 0,
+          "merged": 0,
+          "locks": 0,
+          "publications": 0,
+          "jobs": 0,
+          "notices": 0,
+          "leads": []
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:23.110Z",
+      "key": "fixture-intl",
+      "data": {
+        "target": "006d072fab5c",
+        "before": {
+          "customers": 3,
+          "links": 0,
+          "challenged": 0,
+          "verified": 0,
+          "active": 0,
+          "inquiries": 0,
+          "projects": 0,
+          "merged": 0,
+          "locks": 0,
+          "publications": 0,
+          "jobs": 0,
+          "notices": 0,
+          "leads": []
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:24.268Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_http",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:25.322Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_http",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:33.557Z",
+      "key": "privacy-cn",
+      "data": {
+        "unknown": 202,
+        "placeholder": 202,
+        "duplicate": 202,
+        "attempts": [
+          "AUTH_FAILED",
+          "AUTH_FAILED"
+        ],
+        "challenges": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:40.452Z",
+      "key": "inbox-cn",
+      "data": {
+        "type": "link",
+        "market": "test-cn",
+        "target": "8fa5bcd978a9",
+        "envelopes": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:47.058Z",
+      "key": "inbox-cn",
+      "data": {
+        "type": "register",
+        "market": "test-cn",
+        "target": "ebd52d2ea608",
+        "envelopes": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:52.751Z",
+      "key": "account-cn",
+      "data": {
+        "before": {
+          "customers": 3,
+          "links": 0,
+          "challenged": 0,
+          "verified": 0,
+          "active": 0,
+          "inquiries": 0,
+          "projects": 0,
+          "merged": 0,
+          "locks": 0,
+          "publications": 0,
+          "jobs": 0,
+          "notices": 0,
+          "leads": []
+        },
+        "after": {
+          "customers": 4,
+          "links": 2,
+          "challenged": 2,
+          "verified": 1,
+          "active": 0,
+          "inquiries": 0,
+          "projects": 0,
+          "merged": 0,
+          "locks": 0,
+          "publications": 0,
+          "jobs": 0,
+          "notices": 0,
+          "leads": []
+        },
+        "link": {
+          "bound": 202,
+          "new": 202,
+          "expired": "STATE_CONFLICT"
+        },
+        "register": {
+          "changed": "STATE_CONFLICT",
+          "created": 201,
+          "sameNameIndependent": true
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:31:54.849Z",
+      "key": "inbox-cn",
+      "data": {
+        "type": "reset",
+        "market": "test-cn",
+        "target": "006d072fab5c",
+        "envelopes": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:02.923Z",
+      "key": "privacy-intl",
+      "data": {
+        "unknown": 202,
+        "placeholder": 202,
+        "duplicate": 202,
+        "attempts": [
+          "AUTH_FAILED",
+          "AUTH_FAILED"
+        ],
+        "challenges": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:09.978Z",
+      "key": "inbox-intl",
+      "data": {
+        "type": "link",
+        "market": "test-a",
+        "target": "8fa5bcd978a9",
+        "envelopes": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:16.108Z",
+      "key": "inbox-intl",
+      "data": {
+        "type": "register",
+        "market": "test-a",
+        "target": "ebd52d2ea608",
+        "envelopes": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:21.466Z",
+      "key": "account-intl",
+      "data": {
+        "before": {
+          "customers": 3,
+          "links": 0,
+          "challenged": 0,
+          "verified": 0,
+          "active": 0,
+          "inquiries": 0,
+          "projects": 0,
+          "merged": 0,
+          "locks": 0,
+          "publications": 0,
+          "jobs": 0,
+          "notices": 0,
+          "leads": []
+        },
+        "after": {
+          "customers": 4,
+          "links": 2,
+          "challenged": 2,
+          "verified": 1,
+          "active": 0,
+          "inquiries": 0,
+          "projects": 0,
+          "merged": 0,
+          "locks": 0,
+          "publications": 0,
+          "jobs": 0,
+          "notices": 0,
+          "leads": []
+        },
+        "link": {
+          "bound": 202,
+          "new": 202,
+          "expired": "STATE_CONFLICT"
+        },
+        "register": {
+          "changed": "STATE_CONFLICT",
+          "created": 201,
+          "sameNameIndependent": true
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:23.358Z",
+      "key": "inbox-intl",
+      "data": {
+        "type": "reset",
+        "market": "test-a",
+        "target": "006d072fab5c",
+        "envelopes": 1
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:36.528Z",
+      "key": "T04.6",
+      "data": {
+        "refused": [
+          "STATE_CONFLICT",
+          "STATE_CONFLICT"
+        ],
+        "internationalReset": 200,
+        "replayedProof": 409,
+        "staleLogin": 401,
+        "oldIntlSession": "guest",
+        "cnSession": "authenticated",
+        "cnLogin": 200,
+        "intlNewLogin": 200,
+        "independent": true,
+        "snapshot": [
+          {
+            "customers": 4,
+            "links": 2,
+            "challenged": 3,
+            "verified": 1,
+            "active": 1,
+            "inquiries": 0,
+            "projects": 0,
+            "merged": 0,
+            "locks": 0,
+            "publications": 0,
+            "jobs": 0,
+            "notices": 0,
+            "leads": []
+          },
+          {
+            "customers": 4,
+            "links": 2,
+            "challenged": 3,
+            "verified": 2,
+            "active": 0,
+            "inquiries": 0,
+            "projects": 0,
+            "merged": 0,
+            "locks": 0,
+            "publications": 0,
+            "jobs": 0,
+            "notices": 0,
+            "leads": []
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:37.805Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_intake",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:38.795Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_intake",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:42.668Z",
+      "key": "concurrent-cn",
+      "data": {
+        "receipt": [
+          {
+            "ref": "3e0e28e6-5e48-4a4d-9217-40799205e3ef",
+            "status": "received",
+            "merged": false,
+            "replayed": true,
+            "project_version": 1
+          },
+          {
+            "ref": "3e0e28e6-5e48-4a4d-9217-40799205e3ef",
+            "status": "received",
+            "merged": false,
+            "replayed": false,
+            "project_version": 1
+          }
+        ],
+        "after": {
+          "customers": 4,
+          "links": 2,
+          "challenged": 3,
+          "verified": 1,
+          "active": 1,
+          "inquiries": 1,
+          "projects": 1,
+          "merged": 0,
+          "locks": 1,
+          "publications": 1,
+          "jobs": 1,
+          "notices": 0,
+          "leads": [
+            {
+              "ref": "3e0e28e6-5e48-4a4d-9217-40799205e3ef",
+              "kind": "project",
+              "customer_id": 101,
+              "dup_count": 0,
+              "submission_hash": "41b74c1a19448ce2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:56.158Z",
+      "key": "T08.3-cn",
+      "data": {
+        "concurrent": [
+          202,
+          202
+        ],
+        "changed": 409,
+        "otherOwner": 404,
+        "retry": true,
+        "otherProject": true,
+        "projects": 2,
+        "contacts": 1,
+        "notices": 3,
+        "workers": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:57.558Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_intake",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:32:58.527Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_intake",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:33:02.522Z",
+      "key": "concurrent-intl",
+      "data": {
+        "receipt": [
+          {
+            "ref": "77244030-50fe-42ee-a294-ec583de6d175",
+            "status": "received",
+            "merged": false,
+            "replayed": false,
+            "project_version": 1
+          },
+          {
+            "ref": "77244030-50fe-42ee-a294-ec583de6d175",
+            "status": "received",
+            "merged": false,
+            "replayed": true,
+            "project_version": 1
+          }
+        ],
+        "after": {
+          "customers": 4,
+          "links": 2,
+          "challenged": 3,
+          "verified": 2,
+          "active": 0,
+          "inquiries": 1,
+          "projects": 1,
+          "merged": 0,
+          "locks": 1,
+          "publications": 1,
+          "jobs": 1,
+          "notices": 0,
+          "leads": [
+            {
+              "ref": "77244030-50fe-42ee-a294-ec583de6d175",
+              "kind": "project",
+              "customer_id": 101,
+              "dup_count": 0,
+              "submission_hash": "a94b0b6d6d39f8a2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:33:16.727Z",
+      "key": "T08.3-intl",
+      "data": {
+        "concurrent": [
+          202,
+          202
+        ],
+        "changed": 409,
+        "otherOwner": 404,
+        "retry": true,
+        "otherProject": true,
+        "projects": 2,
+        "contacts": 1,
+        "notices": 3,
+        "workers": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:34:05.516Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "accounts.json",
+      "sha256": "9bb2ed7a17a35ff90ee8bb9815313e9e438efece548326807789ff0b87efb303"
+    },
+    {
+      "file": "inquiries-cn.json",
+      "sha256": "16615e989b280adee84cb6fa3bd931545d2c1bf61832e71c2edd06f9e539415a"
+    },
+    {
+      "file": "inquiries-intl.json",
+      "sha256": "0dbd16dfb609468cf05c21c2508f073ee03a2e98fcc8955a2fe2fdd1bc41d6bc"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "767121cf78b2a5c0f92d82e97c454027db05e70bb53b79b5d7ccd7cee9c1a71c"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "5f57caa10759677ad0c8503efab306924fdab042331654b911bef1c5d35562e5"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

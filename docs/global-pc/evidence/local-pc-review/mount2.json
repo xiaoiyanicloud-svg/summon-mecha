@@ -1,0 +1,61 @@
+{
+  "id": "mount2",
+  "version": {
+    "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T07:26:07.531Z",
+      "key": "selection",
+      "data": {
+        "name": "single",
+        "errors": [],
+        "dialog": false,
+        "businessSelected": false,
+        "enabled": true,
+        "theme": true
+      }
+    },
+    {
+      "at": "2026-12-31T07:26:07.533Z",
+      "key": "selection",
+      "data": {
+        "name": "current",
+        "errors": [],
+        "dialog": true,
+        "businessSelected": false,
+        "enabled": true,
+        "theme": true
+      }
+    },
+    {
+      "at": "2026-12-31T07:26:07.536Z",
+      "key": "selection",
+      "data": {
+        "name": "isolated",
+        "errors": [],
+        "dialog": true,
+        "businessSelected": false,
+        "enabled": true,
+        "theme": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "form-collision.json",
+      "sha256": "6e51dd2375854e5bc99c18113b1e8e69490106ae48bd740467145bf47d7fd3fe"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "8bc10ad146d290968fa7cd7f1de32784be04b173433e9af77b3772b5825c8d54"
+    },
+    {
+      "file": "version.json",
+      "sha256": "60c3706256bbaddaf36cfc9c41e1e27353039516bfa4127bb30f5761eeb3e87c"
+    }
+  ]
+}

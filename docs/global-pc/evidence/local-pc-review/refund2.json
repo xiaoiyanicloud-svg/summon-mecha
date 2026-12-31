@@ -1,0 +1,717 @@
+{
+  "id": "refund2",
+  "version": {
+    "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T07:26:06.849Z",
+      "key": "start",
+      "data": {
+        "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T07:26:35.727Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "70d255387d2784aa",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T07:26:40.555Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "ed566bb3df709ec2",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T07:29:32.930Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      }
+    },
+    {
+      "at": "2026-12-31T07:29:36.348Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      }
+    },
+    {
+      "at": "2026-12-31T07:30:33.726Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "buy",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:30:33.737Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "buy": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T07:30:57.179Z",
+      "key": "listing",
+      "data": {
+        "flow": "buy",
+        "listing": "752cb882-8503-4867-bf04-665f063b37d8"
+      }
+    },
+    {
+      "at": "2026-12-31T07:30:58.627Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "ae639733-4047-4121-8172-17bd79e3433a"
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:03.282Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "buy",
+        "product": "debcd12a-3fcc-4ee5-a11a-45db595a8a63",
+        "offer": "ae639733-4047-4121-8172-17bd79e3433a",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 76000,
+        "deposit": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:04.558Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_INTL_CLAIM_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:11.090Z",
+      "key": "preview",
+      "data": {
+        "flow": "buy",
+        "amount": "76000",
+        "deposit": "0",
+        "can_submit": true,
+        "warnings": [],
+        "expires": "2026-12-31T07:32:10Z"
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:17.641Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_INTL_CLAIM_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:19.517Z",
+      "key": "http-intl",
+      "data": {
+        "account": "py01_hook",
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:20.573Z",
+      "key": "PY01",
+      "data": {
+        "role": "py01_hook",
+        "operation": "charge",
+        "status": "success",
+        "event": "ea92ceeefccc",
+        "digest": "9f65360545beb955d27994b593387364572e87bc24132e5768d7fc21eea5daf4",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:25.668Z",
+      "key": "paused-callback",
+      "data": {
+        "gatewayStart": false,
+        "attempts": 1,
+        "before": "pending",
+        "after": "confirmed"
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:42.436Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:55.752Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:56.443Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:58.606Z",
+      "key": "appeal",
+      "data": {
+        "order": "872e9c34-b6ac-47e1-80be-77dbad0556f2",
+        "ref": "fccd7aff-5e30-4c83-8b28-c51f2e20f8e0",
+        "submitted": "reviewing",
+        "review": "rejected",
+        "owner": "872e9c34-b6ac-47e1-80be-77dbad0556f2"
+      }
+    },
+    {
+      "at": "2026-12-31T07:31:58.607Z",
+      "key": "checked",
+      "data": "appeal"
+    },
+    {
+      "at": "2026-12-31T07:32:14.168Z",
+      "key": "withdrawal",
+      "data": {
+        "market": "test-a",
+        "product": "debcd12a-3fcc-4ee5-a11a-45db595a8a63",
+        "before": 200,
+        "after": 404,
+        "version": 4,
+        "conflict": 409
+      }
+    },
+    {
+      "at": "2026-12-31T07:32:14.170Z",
+      "key": "checked",
+      "data": "withdrawal"
+    },
+    {
+      "at": "2026-12-31T07:32:17.362Z",
+      "key": "checked",
+      "data": "historic-read"
+    },
+    {
+      "at": "2026-12-31T07:32:25.127Z",
+      "key": "after-sale",
+      "data": {
+        "ticket_ref": "7196e764-2c73-4c22-8f73-e85bbae5671e",
+        "claim": "reviewing",
+        "replay": true,
+        "max": 76000
+      }
+    },
+    {
+      "at": "2026-12-31T07:32:34.361Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:05.708Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "rows": 1
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:08.479Z",
+      "key": "admin-submit",
+      "data": {
+        "start": 1798702387436,
+        "end": 1798702388477,
+        "key": "4d3bb6f6107b5ba0a0bcf1f9915f4ce86dda7bb5be9a4c7028ca0e5f9645e529",
+        "status": 202,
+        "request": "6694c79a-a519-4d8f-9543-c74fdd5ac645",
+        "action": "refunds"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:08.854Z",
+      "key": "admin-submit",
+      "data": {
+        "start": 1798702387436,
+        "end": 1798702388854,
+        "key": "060d6f18221e41a197e165732b9a41cc0cb8a1c13d24a2b65fde1b739e21f1ae",
+        "status": 409,
+        "error": "AFTER_SALE_REQUIRED",
+        "request": "75c13526-9c39-46cb-91df-3956a4d5e7fd",
+        "action": "refunds"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:09.397Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:12.868Z",
+      "key": "overcommit-protection",
+      "data": {
+        "amount": [
+          50000,
+          30000
+        ],
+        "winner": 50000,
+        "failure": "AFTER_SALE_REQUIRED",
+        "atRisk": {
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": "26000"
+        },
+        "payments": 1
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:14.708Z",
+      "key": "dual-control",
+      "data": {
+        "ref": "607cfe6a-0646-40de-a7c2-6f7e683e8b61",
+        "denied": "ACTION_DENIED",
+        "decision": "reject",
+        "state": "rejected"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:18.824Z",
+      "key": "dual-control",
+      "data": {
+        "ref": "ed8bbf0a-0b00-460f-8968-909d3ab577fa",
+        "denied": "ACTION_DENIED",
+        "decision": "approve",
+        "state": "pending"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:23.094Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_return",
+        "entry": "region-payment-hook",
+        "ready": 404,
+        "flags": [
+          "PC_INTL_SIGNATORIES",
+          "PC_GATEWAY_HOST",
+          "PC_PAYMENT_HOOK",
+          "PC_GATEWAY_KEYS",
+          "PC_GATEWAY_POLICIES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:24.012Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_return",
+        "operation": "refund",
+        "status": "failed",
+        "event": "32a31b775848",
+        "digest": "31c86fbbeb53506d4ff1b00df2b9ad79c2f9679c8747f9efbc0dd244b67b4085",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:30.848Z",
+      "key": "dual-control",
+      "data": {
+        "ref": "14c11c48-6d75-4ccc-af89-ba7f24bb9c1c",
+        "denied": "ACTION_DENIED",
+        "decision": "approve",
+        "state": "pending"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:31.957Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_return",
+        "operation": "refund",
+        "status": "success",
+        "event": "02a8f4304187",
+        "digest": "c1f608553303134300e90838df8c74af16daf4920c175299478fccce43054986",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:33.178Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_return",
+        "operation": "refund",
+        "status": "success",
+        "event": "02a8f4304187",
+        "digest": "c1f608553303134300e90838df8c74af16daf4920c175299478fccce43054986",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:34.001Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_return",
+        "operation": "refund",
+        "status": "success",
+        "event": "f85fd821f911",
+        "digest": "c3aa047980e5b638efa507a79ecf974058603bcf4b6a822aa7904eac57c14b27",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:37.933Z",
+      "key": "PY01",
+      "data": {
+        "role": "pc_return",
+        "operation": "refund",
+        "status": "success",
+        "event": "ed47db30e498",
+        "digest": "afa7a5588500c5aaa1cafaec1750e88a21478b0f011e13b0d76724219b9b081f",
+        "code": 200,
+        "ack": "ACK"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:42.264Z",
+      "key": "refund-verified",
+      "data": {
+        "paid": 76000,
+        "confirmed": 50000,
+        "failed": 30000,
+        "held": 0,
+        "net": {
+          "currency": "USD",
+          "exponent": 2,
+          "amount_minor": "26000"
+        },
+        "duplicatePostings": 0,
+        "buyer": "refunded",
+        "late": "REFUND_CONFLICT"
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:42.881Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:43.513Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:33:43.527Z",
+      "key": "checked",
+      "data": "refund"
+    },
+    {
+      "at": "2026-12-31T07:33:54.178Z",
+      "key": "CN-restored",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T07:35:01.363Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "balances-final.json",
+      "sha256": "9ad3d72da3a9712dd5cecb596c2715a89a0f8c26c57f654325fe6a0a5cd4549d"
+    },
+    {
+      "file": "claim.json",
+      "sha256": "a87dd0497ce0b56294b52378d5b468d79ac6ff55c0626cb78ceac1605371efc8"
+    },
+    {
+      "file": "competing-refunds.json",
+      "sha256": "9b74252a4916ca381efb665bb3efae301b55029bdf155f2cb833e820a5f1ddb4"
+    },
+    {
+      "file": "desk-finance-payments-test-a-4c240c31-b.jpg",
+      "sha256": "1711800e845c17a6d722527708e98a226f832ebb6ca90a555bde0ff341239dec"
+    },
+    {
+      "file": "desk-finance-payments-test-a-84fcdb13-1.jpg",
+      "sha256": "1711800e845c17a6d722527708e98a226f832ebb6ca90a555bde0ff341239dec"
+    },
+    {
+      "file": "desk-finance-payments-test-a-8df9a2cb-1.jpg",
+      "sha256": "1711800e845c17a6d722527708e98a226f832ebb6ca90a555bde0ff341239dec"
+    },
+    {
+      "file": "independent-review.json",
+      "sha256": "290caa1393d38416bea3dc0bb2ea1128bb16169dbc176c067c147ab61036b8cf"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "4962097cfd6d0300f42a937e40503f65dcc3052d91831e975664a5c93d4dea31"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "48d77ca290f9a8933509cad0c0ca52ec2dcf234a8b8b82e350a4771dd6b38425"
+    },
+    {
+      "file": "pause.json",
+      "sha256": "11a89da18c02a3062beae10b14f127b4ac2396175059a5808b67d0b6c726858e"
+    },
+    {
+      "file": "refund-conflict.json",
+      "sha256": "df8571ed5ce67423ea8b4d1adb13972f5bba9fd2763818ebba0daa9052bfe8f0"
+    },
+    {
+      "file": "refund-failure.json",
+      "sha256": "5b9841f6242c2ea1e0e3ee3f355220351489d20a3e2be81718aab21951687eed"
+    },
+    {
+      "file": "refund-final.json",
+      "sha256": "df8571ed5ce67423ea8b4d1adb13972f5bba9fd2763818ebba0daa9052bfe8f0"
+    },
+    {
+      "file": "refund-once.json",
+      "sha256": "31d99d1d9ebf6d5a23a3470f81a44f378b66b38099ddda878ba53560f1aa970b"
+    },
+    {
+      "file": "version.json",
+      "sha256": "60c3706256bbaddaf36cfc9c41e1e27353039516bfa4127bb30f5761eeb3e87c"
+    }
+  ]
+}

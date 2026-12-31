@@ -1,0 +1,433 @@
+{
+  "id": "digital1",
+  "version": {
+    "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T07:43:55.359Z",
+      "key": "start",
+      "data": {
+        "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T07:44:25.824Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "d6269920527f65aa",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T07:44:31.570Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "adb6b35273a7a976",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T07:48:08.107Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      }
+    },
+    {
+      "at": "2026-12-31T07:48:13.526Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      }
+    },
+    {
+      "at": "2026-12-31T07:49:17.912Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "skills",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:49:17.922Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "skills": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T07:49:55.435Z",
+      "key": "listing",
+      "data": {
+        "flow": "skills",
+        "listing": "a46c86ee-4954-43fc-b518-66fe975f26fb"
+      }
+    },
+    {
+      "at": "2026-12-31T07:49:57.650Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "364f1677-fe82-4704-91b5-136ac5bf6d49"
+      }
+    },
+    {
+      "at": "2026-12-31T07:50:02.370Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "skills",
+        "product": "980dfa25-b9d3-4b63-befd-cddd7813ca47",
+        "offer": "364f1677-fe82-4704-91b5-136ac5bf6d49",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 76000,
+        "deposit": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:50:03.638Z",
+      "key": "test-fixture",
+      "data": {
+        "synthetic": true,
+        "hardwareTested": false,
+        "version": 1,
+        "asset": 1,
+        "bytes": 66,
+        "digest": "ebc55dfabde0dadd66baa1d41c3c5f0f9ce2bdce2f3122997a833c0bb1db313f"
+      }
+    },
+    {
+      "at": "2026-12-31T07:50:55.406Z",
+      "key": "catalog-commercial",
+      "data": {
+        "model": "c56f60bf-a108-42ab-8a52-57c18dde1291",
+        "data": "322e6c40-34ef-477a-aa21-261774e4a0b7",
+        "changes": {
+          "cursor": 2,
+          "complete": true,
+          "added": 2,
+          "gap_from": null
+        },
+        "sha256": "ebc55dfabde0dadd66baa1d41c3c5f0f9ce2bdce2f3122997a833c0bb1db313f",
+        "bytes": 66
+      }
+    },
+    {
+      "at": "2026-12-31T07:50:58.467Z",
+      "key": "receipt-verified",
+      "data": {
+        "ref": "7c7ebf2b-09b8-41fd-bb98-c92abdff9ca6",
+        "asset": "78b8e931-5e35-4713-9643-403194a9ea68",
+        "status": "verified",
+        "bytes": 66
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:08.049Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-skills-decisions-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 0,
+        "empty": true,
+        "rows": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:21.029Z",
+      "key": "review-actions",
+      "data": {
+        "denied": [
+          403,
+          403
+        ],
+        "claim": "confirmed",
+        "license": "approved",
+        "synthetic": true
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:21.554Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:22.059Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:24.717Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_trade",
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_SKILL_EVIDENCE",
+          "PC_SKILL_AUTHORITY_PUBLIC",
+          "PC_SKILL_MARKETS",
+          "PC_SKILL_SALES_MARKETS",
+          "PC_SKILL_DELIVERY_MARKETS",
+          "PC_CATALOG_ASSET_MAX_BYTES"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:34.147Z",
+      "key": "stock-enabled",
+      "data": {
+        "status": 409,
+        "error": "RECONFIRM_REQUIRED"
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:38.257Z",
+      "key": "diagnostic",
+      "data": {
+        "region": "intl",
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:50.235Z",
+      "key": "CN-restored",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T07:51:50.237Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "GET test-a/skills/[ref]/eligibility 503 REGION_UNAVAILABLE",
+        "stack": [
+          "http.mjs:108:29)",
+          "purchase-proof.mjs:70:16)",
+          "digital.mjs:23:19",
+          "http.mjs:84:12)",
+          "digital.mjs:22:5"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:50.246Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T07:51:50.267Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T07:53:08.974Z",
+      "key": "failure",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "GET test-a/skills/[ref]/eligibility 503 REGION_UNAVAILABLE",
+        "stack": [
+          "http.mjs:108:29)",
+          "purchase-proof.mjs:70:16)",
+          "digital.mjs:23:19",
+          "http.mjs:84:12)",
+          "digital.mjs:22:5"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "before-purchase.json",
+      "sha256": "580a07aae0bf132ba484e28eb628964f60508fae390ad5a18b77bff1fcc1c0c3"
+    },
+    {
+      "file": "desk-skills-decisions-test-a-f748b715-1.jpg",
+      "sha256": "23019ec75873bb5661c71f6493030fd041068c9b8a90b8007a05a3e11758667d"
+    },
+    {
+      "file": "licence-final.json",
+      "sha256": "40af924f37ef5c703cf36396340f7a63d23398c57d9182480c6f0f8be20982a0"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "f1b6556b6a3c7c048ecfb46a1ac6b1c71995b68b0e6d144cf06ecd267a13c022"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "ccc3ea0e2ce44f81bb1f931636e8030295050e49e186e58e4110ba2cd7861002"
+    },
+    {
+      "file": "version.json",
+      "sha256": "60c3706256bbaddaf36cfc9c41e1e27353039516bfa4127bb30f5761eeb3e87c"
+    }
+  ]
+}

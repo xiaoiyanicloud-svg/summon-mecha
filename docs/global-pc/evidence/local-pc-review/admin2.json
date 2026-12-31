@@ -1,0 +1,558 @@
+{
+  "id": "admin2",
+  "version": {
+    "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+    "site": "d02889fced7c7724980737641516811db97a26db",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T06:55:20.057Z",
+      "key": "start",
+      "data": {
+        "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+        "site": "d02889fced7c7724980737641516811db97a26db",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:55:39.055Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "4c241c96cac6ac0c",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:55:41.193Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "845a103fec4f1271",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T06:57:49.769Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:57:52.904Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      }
+    },
+    {
+      "at": "2026-12-31T06:58:18.811Z",
+      "key": "mobile-buyer",
+      "data": {
+        "ship": 2,
+        "cancel": 3,
+        "amount": 125,
+        "mock": true,
+        "duplicate": true,
+        "order": "processing",
+        "hasShipping": true
+      }
+    },
+    {
+      "at": "2026-12-31T06:58:30.459Z",
+      "key": "admin-home",
+      "data": {
+        "label": "legacy-ordinary",
+        "actor": "ordinary",
+        "menu": 14,
+        "sha": "92663c7cc179e4acac6229b242d94603f55014c5f10272a7bf61e1108ac5ea95"
+      }
+    },
+    {
+      "at": "2026-12-31T06:58:33.431Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "legacy-ordinary",
+        "submitted": 4,
+        "pages": 0,
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:58:33.432Z",
+      "key": "checked",
+      "data": "legacy-ordinary"
+    },
+    {
+      "at": "2026-12-31T06:58:44.285Z",
+      "key": "admin-home",
+      "data": {
+        "label": "legacy-all",
+        "actor": "all",
+        "menu": 104,
+        "sha": "3ef12cca99276caca35852eaf6f87b31dbcb70ad92ae8b0ecd607774545334b4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:58:44.556Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "legacy-all",
+        "submitted": 0,
+        "pages": 0,
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:58:44.557Z",
+      "key": "checked",
+      "data": "legacy-all"
+    },
+    {
+      "at": "2026-12-31T06:58:59.476Z",
+      "key": "admin-home",
+      "data": {
+        "label": "enabled-ordinary",
+        "actor": "ordinary",
+        "menu": 14,
+        "sha": "92663c7cc179e4acac6229b242d94603f55014c5f10272a7bf61e1108ac5ea95"
+      }
+    },
+    {
+      "at": "2026-12-31T06:58:59.478Z",
+      "key": "checked",
+      "data": "menu-ordinary"
+    },
+    {
+      "at": "2026-12-31T06:59:01.916Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "enabled-ordinary",
+        "submitted": 4,
+        "pages": 0,
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T06:59:01.916Z",
+      "key": "checked",
+      "data": "ordinary"
+    },
+    {
+      "at": "2026-12-31T06:59:12.738Z",
+      "key": "admin-home",
+      "data": {
+        "label": "enabled-all",
+        "actor": "all",
+        "menu": 104,
+        "sha": "3ef12cca99276caca35852eaf6f87b31dbcb70ad92ae8b0ecd607774545334b4"
+      }
+    },
+    {
+      "at": "2026-12-31T06:59:12.738Z",
+      "key": "checked",
+      "data": "menu-all"
+    },
+    {
+      "at": "2026-12-31T06:59:18.344Z",
+      "key": "failed-customer-order-search",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "foreign API",
+        "stack": [
+          "admin-retest.mjs:89:14)",
+          "admin-retest.mjs:95:27)",
+          "admin-retest.mjs:151:19",
+          "admin-retest.mjs:17:7)",
+          "admin-retest.mjs:144:3)"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:59:27.553Z",
+      "key": "stock-editor",
+      "data": {
+        "initial": 8,
+        "negative": 422,
+        "updated": 9,
+        "restored": 8
+      }
+    },
+    {
+      "at": "2026-12-31T06:59:27.554Z",
+      "key": "checked",
+      "data": "stock-edit"
+    },
+    {
+      "at": "2026-12-31T06:59:36.689Z",
+      "key": "CN-stats",
+      "data": {
+        "total": 3,
+        "records": [
+          0,
+          0,
+          3
+        ],
+        "csv": [
+          0,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T06:59:36.690Z",
+      "key": "checked",
+      "data": "report-and-export"
+    },
+    {
+      "at": "2026-12-31T06:59:43.802Z",
+      "key": "cancel-visible",
+      "data": {
+        "id": 3,
+        "reserved": 1,
+        "status": "canceled",
+        "repeatDelta": 0
+      }
+    },
+    {
+      "at": "2026-12-31T06:59:43.803Z",
+      "key": "checked",
+      "data": "cancel"
+    },
+    {
+      "at": "2026-12-31T06:59:55.407Z",
+      "key": "shipment-visible",
+      "data": {
+        "id": 2,
+        "buyer": "processing",
+        "inventory": 7,
+        "reserved": 0,
+        "shipped": 1,
+        "repeatDelta": 0,
+        "buyerTracking": false,
+        "shippingAddress": true
+      }
+    },
+    {
+      "at": "2026-12-31T06:59:55.409Z",
+      "key": "checked",
+      "data": "shipment"
+    },
+    {
+      "at": "2026-12-31T06:59:59.996Z",
+      "key": "checked",
+      "data": "notifications"
+    },
+    {
+      "at": "2026-12-31T07:00:00.262Z",
+      "key": "intl-side-effects",
+      "data": {
+        "customerChanges": 0,
+        "sentinelOrderChanged": false,
+        "notifications": 0,
+        "shipments": 0
+      }
+    },
+    {
+      "at": "2026-12-31T07:00:00.579Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "enabled-all",
+        "submitted": 18,
+        "pages": 10,
+        "blocked": 2,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T07:00:00.580Z",
+      "key": "checked",
+      "data": "privileged"
+    },
+    {
+      "at": "2026-12-31T07:00:01.020Z",
+      "key": "logs",
+      "data": {
+        "region": "cn",
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T07:00:07.780Z",
+      "key": "rollback",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T07:00:07.782Z",
+      "key": "before-teardown",
+      "data": {
+        "name": "AggregateError",
+        "summary": "admin coverage see individual assertions",
+        "stack": [
+          "admin-retest.mjs:292:28",
+          "run.mjs:122:9",
+          "lab.mjs:266:12)",
+          "run.mjs:96:5)",
+          "admin-retest.mjs:251:1"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:00:07.786Z",
+      "key": "last-cn",
+      "data": {
+        "region": "cn",
+        "logged": true,
+        "sql": [],
+        "trace": []
+      }
+    },
+    {
+      "at": "2026-12-31T07:00:07.788Z",
+      "key": "last-intl",
+      "data": {
+        "region": "intl",
+        "logged": false
+      }
+    },
+    {
+      "at": "2026-12-31T07:01:24.711Z",
+      "key": "failure",
+      "data": {
+        "name": "AggregateError",
+        "summary": "admin coverage see individual assertions",
+        "stack": [
+          "admin-retest.mjs:292:28",
+          "run.mjs:122:9",
+          "lab.mjs:266:12)",
+          "run.mjs:96:5)",
+          "admin-retest.mjs:251:1"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T07:01:24.712Z",
+      "key": "cause",
+      "data": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "summary": "foreign API",
+        "stack": [
+          "admin-retest.mjs:89:14)",
+          "admin-retest.mjs:95:27)",
+          "admin-retest.mjs:151:19",
+          "admin-retest.mjs:17:7)",
+          "admin-retest.mjs:144:3)"
+        ]
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "after-cancel.json",
+      "sha256": "dbf2a411c16f835e0853f5d7fafc112f57580724014bddc3249388c7f3ddb84d"
+    },
+    {
+      "file": "created.json",
+      "sha256": "53f5b42122df957a8b1aa3f6d4ccd82bcfa7bd44732a2bcc0b12c6c006066f57"
+    },
+    {
+      "file": "enabled-all-before-cancel.jpg",
+      "sha256": "363d0dff20a78e350e511501a5e6ce3cab08901b10f7d67daa0cfbcfe89a8413"
+    },
+    {
+      "file": "enabled-all-before-shipment.jpg",
+      "sha256": "1920a417bd3430409f549b76b840fb5ca8b21bfeadc80e6e4e8b8c29f59bfcc4"
+    },
+    {
+      "file": "enabled-all-canceled.jpg",
+      "sha256": "44fc75d445534a35e69d36f0a041bcbc135abff51e57b8537b3e6859956c1c7c"
+    },
+    {
+      "file": "enabled-all-home.jpg",
+      "sha256": "5f77b4b8af37969832be2ba02892a0c80df0fe47d3330f4955b614a8e891b8b8"
+    },
+    {
+      "file": "enabled-all-http.json",
+      "sha256": "9aedd2625788e56031c777f5789f2a29da13ba7faed921566c9603e2b09c6834"
+    },
+    {
+      "file": "enabled-all-links.json",
+      "sha256": "9b0108a99093b5eb6c809905e8d3914042e5ecdbfcccfbbbffa25b7c0b891ff4"
+    },
+    {
+      "file": "enabled-all-notifications.jpg",
+      "sha256": "37e08f455a92c73c3f5bbc698f4f19148617cc1934931295ef00be0c4e348335"
+    },
+    {
+      "file": "enabled-all-product-after.jpg",
+      "sha256": "bd555ab2adf003a68b2f9aea988a9edf318d222c62ef7a7b273030b0b1cfa72a"
+    },
+    {
+      "file": "enabled-all-product-before.jpg",
+      "sha256": "bd555ab2adf003a68b2f9aea988a9edf318d222c62ef7a7b273030b0b1cfa72a"
+    },
+    {
+      "file": "enabled-all-reports.jpg",
+      "sha256": "82ceb3c8c25586ab43472056998cf76813988f75a5a1c660267ba9eec438d6a5"
+    },
+    {
+      "file": "enabled-all-shipments.jpg",
+      "sha256": "d60213bb67fd73432cdb2ddf4004b5af473b5f08c1ab7dc207114b7ce7a86808"
+    },
+    {
+      "file": "enabled-all-shipped.jpg",
+      "sha256": "eb50da98dcf9d110593286772267aa3a3873cd8d068c3d2c96405d9f881486ef"
+    },
+    {
+      "file": "enabled-ordinary-home.jpg",
+      "sha256": "fd9e90c39e5d1cc4040fd388f0dea2e4a6f0d29e20953df1e9aa4379f49b7fbb"
+    },
+    {
+      "file": "enabled-ordinary-http.json",
+      "sha256": "a931431cadc42a29d7a59020e50a0d9223ad7bc958fc92961227ff8e5f028920"
+    },
+    {
+      "file": "enabled-ordinary-links.json",
+      "sha256": "2cdf2042a4a0ca2089cc793755cb96bf3c4b9ec71146938462cabc97b378e6ed"
+    },
+    {
+      "file": "final-cn.json",
+      "sha256": "8c5a3808db6c97d7a38e2152c6e3a9e441915b35dff7d2570e6dccc62b2b270e"
+    },
+    {
+      "file": "international-sentinel.json",
+      "sha256": "adfa2c3d1eb15337927edaf76b3994a7544f470f12fb2013cc0b4de248b33b35"
+    },
+    {
+      "file": "legacy-all-home.jpg",
+      "sha256": "c388258094e9e0ef22535deeabfbb5d60ef3422b4b4242aadbcf221dc759a44e"
+    },
+    {
+      "file": "legacy-all-http.json",
+      "sha256": "48cb6746ee8cb3cbdc94a1fc2650ea5eac8f8c9442134fae1bd244999840a038"
+    },
+    {
+      "file": "legacy-all-links.json",
+      "sha256": "9b0108a99093b5eb6c809905e8d3914042e5ecdbfcccfbbbffa25b7c0b891ff4"
+    },
+    {
+      "file": "legacy-ordinary-home.jpg",
+      "sha256": "bfd6f2a9b1b883c2f90e26b9539d4a35e741fe464077a804408629a0e2bbf084"
+    },
+    {
+      "file": "legacy-ordinary-http.json",
+      "sha256": "a931431cadc42a29d7a59020e50a0d9223ad7bc958fc92961227ff8e5f028920"
+    },
+    {
+      "file": "legacy-ordinary-links.json",
+      "sha256": "2cdf2042a4a0ca2089cc793755cb96bf3c4b9ec71146938462cabc97b378e6ed"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "d1504d163fa254d8a037db2f13275775218feae7cac28414d1567c5e6c911bcc"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "43ebb74fbf22d38fadc733b534b6e0479d0ed3e4dc88ff19d072d377c48a3ac1"
+    },
+    {
+      "file": "permissions-and-actions.json",
+      "sha256": "928b19910c152092dd167676c79f91afbedd934dd4bc9c50683e81c57e0bbe17"
+    },
+    {
+      "file": "read-notices.json",
+      "sha256": "edd80ad9939e0bc800d8543972b6dc99a4b5ae7622c49f54d46bb0ff86ee9aa2"
+    },
+    {
+      "file": "report.json",
+      "sha256": "b78ca77fd24d7e3cff1052897a60e978f6f5a3bb945d830faddc3a13c471b6fa"
+    },
+    {
+      "file": "shipped.json",
+      "sha256": "d3d4c5bc4218a125814d6202d6a5f53d4db9803371097b7044940bcb413e755f"
+    },
+    {
+      "file": "version.json",
+      "sha256": "a776100f5ea067fd9785b64134bab30d37365f14d15d96c759bbd96e650eebb9"
+    }
+  ]
+}

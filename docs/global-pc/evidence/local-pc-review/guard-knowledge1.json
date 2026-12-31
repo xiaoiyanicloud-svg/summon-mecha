@@ -1,0 +1,97 @@
+{
+  "refused": [
+    "unmanaged",
+    "duplicate_uuid",
+    "duplicate_port",
+    "duplicate_dir",
+    "duplicate_storage",
+    "duplicate_app",
+    "duplicate_pid",
+    "duplicate_serverId",
+    "cn/production",
+    "cn/driver",
+    "cn/legacy_scene",
+    "cn/root_db",
+    "cn/admin",
+    "cn/unknown",
+    "cn/foreign",
+    "cn/host",
+    "cn/port",
+    "cn/url",
+    "cn/socket",
+    "cn/cache_path",
+    "cn/cache_file",
+    "cn/env_file",
+    "cn/uuid",
+    "cn/pid",
+    "cn/marker",
+    "cn/instance",
+    "cn/grants",
+    "cn/storage",
+    "intl/production",
+    "intl/driver",
+    "intl/legacy_scene",
+    "intl/root_db",
+    "intl/admin",
+    "intl/unknown",
+    "intl/foreign",
+    "intl/host",
+    "intl/port",
+    "intl/url",
+    "intl/socket",
+    "intl/cache_path",
+    "intl/cache_file",
+    "intl/env_file",
+    "intl/uuid",
+    "intl/pid",
+    "intl/marker",
+    "intl/instance",
+    "intl/grants",
+    "intl/storage"
+  ],
+  "verified": [
+    {
+      "region": "cn",
+      "role": "app",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "5b798b521f886c9b"
+    },
+    {
+      "region": "cn",
+      "role": "schema",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "5b798b521f886c9b"
+    },
+    {
+      "region": "intl",
+      "role": "app",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "eb00a4e4d5e748c0"
+    },
+    {
+      "region": "intl",
+      "role": "schema",
+      "database": "summon_mecha_step10_test",
+      "mysql": "5.7.30",
+      "fingerprint": "eb00a4e4d5e748c0"
+    }
+  ],
+  "monitored": [
+    "Com_alter_table",
+    "Com_create_table",
+    "Com_delete",
+    "Com_drop_table",
+    "Com_insert",
+    "Com_replace",
+    "Com_update"
+  ],
+  "writeDelta": {
+    "cn": 0,
+    "intl": 0
+  },
+  "stopped": true,
+  "scratchRemoved": true
+}

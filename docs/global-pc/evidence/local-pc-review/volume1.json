@@ -1,0 +1,795 @@
+{
+  "id": "volume1",
+  "version": {
+    "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:58:24.748Z",
+      "key": "start",
+      "data": {
+        "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:24.793Z",
+      "key": "runner",
+      "data": {
+        "entry": "volume.mjs",
+        "profile": "base",
+        "digest": "7e7841375de6196b03e9fd7b7a3655a6f3ba36359b04ccbf1c91cbdc577a77d7"
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:41.576Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "4258759072f6d5a2",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:58:43.561Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "58cafda9de4822a5",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:00:43.212Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T10:00:46.164Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      }
+    },
+    {
+      "at": "2026-12-31T10:01:41.639Z",
+      "key": "market-visible",
+      "data": {
+        "market": "test-a",
+        "product_ref": "af5bda84-f02c-4a8a-89c1-9385f48402af",
+        "offer": "bc5d089f-74a2-429b-84d7-24ff73188904",
+        "listing": "53b2a4fb-75df-41b2-958b-5b1088e6459f",
+        "area_ref": "1478d591-0501-11f2-b594-047c16cab58e",
+        "name": {
+          "zh": {
+            "ref": "e87b49d7-bec8-4900-9002-701ea60f6232",
+            "title": "QA name zh_CN",
+            "description": "合成测试机型，仅限本地验收。",
+            "seo_title": "QA zh test-a"
+          },
+          "en": {
+            "ref": "f61cbc5d-82e3-4da3-9034-e0e25979f569",
+            "title": "QA name en",
+            "description": "Synthetic model for local checks.",
+            "seo_title": "QA en test-a"
+          },
+          "ja": {
+            "ref": "aaede784-2b7d-485b-841d-beff4752e9c2",
+            "title": "QA name ja",
+            "description": "試験用の機体です。",
+            "seo_title": "QA ja test-a"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:01:43.683Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T10:01:44.915Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:07.792Z",
+      "key": "layout-zh",
+      "data": {
+        "count": 21,
+        "failures": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:21.809Z",
+      "key": "layout-en",
+      "data": {
+        "count": 42,
+        "failures": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:36.670Z",
+      "key": "layout-ja",
+      "data": {
+        "count": 63,
+        "failures": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:36.760Z",
+      "key": "page-scale",
+      "data": {
+        "factor": 2,
+        "nativeZoom": false,
+        "keyboardDevice": false
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:36.766Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 49,
+        "tail": [
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/af5bda84-f02c-4a8a-89c1-9385f48402af",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/af5bda84-f02c-4a8a-89c1-9385f48402af/related",
+            200
+          ],
+          [
+            "intl",
+            "POST",
+            "/pc-api/v1/test-a/availability",
+            422
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/context",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products/af5bda84-f02c-4a8a-89c1-9385f48402af",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:37.638Z",
+      "key": "checked",
+      "data": "layout"
+    },
+    {
+      "at": "2026-12-31T10:02:48.379Z",
+      "key": "fixture-1001",
+      "data": {
+        "expected": "81148e605959271306f08fb336afeb62f0d5953d2e0f888220ce36db4a520f1a",
+        "hidden": [
+          "8efa82eb-523d-4272-81ec-13b6666d0d50",
+          "f22e3a52-e5e8-4933-9626-30ab61197ea6"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:50.263Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:51.430Z",
+      "key": "http-intl",
+      "data": {
+        "account": "region",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:02:52.507Z",
+      "key": "traversal",
+      "data": {
+        "limit": 24,
+        "page": 1,
+        "unique": 24
+      }
+    },
+    {
+      "at": "2026-12-31T10:03:01.968Z",
+      "key": "traversal",
+      "data": {
+        "limit": 24,
+        "page": 10,
+        "unique": 240
+      }
+    },
+    {
+      "at": "2026-12-31T10:03:12.605Z",
+      "key": "traversal",
+      "data": {
+        "limit": 24,
+        "page": 20,
+        "unique": 480
+      }
+    },
+    {
+      "at": "2026-12-31T10:03:22.904Z",
+      "key": "traversal",
+      "data": {
+        "limit": 24,
+        "page": 30,
+        "unique": 720
+      }
+    },
+    {
+      "at": "2026-12-31T10:03:32.974Z",
+      "key": "traversal",
+      "data": {
+        "limit": 24,
+        "page": 40,
+        "unique": 960
+      }
+    },
+    {
+      "at": "2026-12-31T10:03:34.985Z",
+      "key": "CA03-pages",
+      "data": {
+        "limit": 24,
+        "pages": 42,
+        "last": 17,
+        "unique": 1001,
+        "exclusions": 2,
+        "digest": "81148e605959271306f08fb336afeb62f0d5953d2e0f888220ce36db4a520f1a",
+        "firstPage": "9138ffdd6b35a1cb8a1a2ef62e6f8a9bc11591c061fced306df078526318c7e1",
+        "first": "001739fb-93a4-4eca-a8dc-148a06746558",
+        "final": "ff96f25e-74bd-47b9-a958-a10b66277470"
+      }
+    },
+    {
+      "at": "2026-12-31T10:03:36.280Z",
+      "key": "traversal",
+      "data": {
+        "limit": 48,
+        "page": 1,
+        "unique": 48
+      }
+    },
+    {
+      "at": "2026-12-31T10:03:48.613Z",
+      "key": "traversal",
+      "data": {
+        "limit": 48,
+        "page": 10,
+        "unique": 480
+      }
+    },
+    {
+      "at": "2026-12-31T10:04:02.631Z",
+      "key": "traversal",
+      "data": {
+        "limit": 48,
+        "page": 20,
+        "unique": 960
+      }
+    },
+    {
+      "at": "2026-12-31T10:04:03.875Z",
+      "key": "CA03-pages",
+      "data": {
+        "limit": 48,
+        "pages": 21,
+        "last": 41,
+        "unique": 1001,
+        "exclusions": 2,
+        "digest": "81148e605959271306f08fb336afeb62f0d5953d2e0f888220ce36db4a520f1a",
+        "firstPage": "441da48cd15fd8d730556610dcb8585d7e3cb93d09c6694c0461a8988eb484cd",
+        "first": "001739fb-93a4-4eca-a8dc-148a06746558",
+        "final": "ff96f25e-74bd-47b9-a958-a10b66277470"
+      }
+    },
+    {
+      "at": "2026-12-31T10:04:10.170Z",
+      "key": "filter-cursors",
+      "data": {
+        "sort": 409,
+        "flow": 409,
+        "brand": 409,
+        "category": 409,
+        "language": 409,
+        "unpublishedMarket": 503
+      }
+    },
+    {
+      "at": "2026-12-31T10:04:42.085Z",
+      "key": "catalog-browser-reset",
+      "data": {
+        "seen": [
+          409,
+          200
+        ],
+        "revisionChanged": true,
+        "shown": 24,
+        "detail": 404,
+        "siblings": 404,
+        "recommendations": 24
+      }
+    },
+    {
+      "at": "2026-12-31T10:04:42.086Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 18,
+        "tail": [
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/categories/tree",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/brands",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/categories/tree",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/brands",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            409
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/categories/tree",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/brands",
+            200
+          ],
+          [
+            "intl",
+            "GET",
+            "/pc-api/v1/test-a/products",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:04:51.227Z",
+      "key": "CN-restored",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T10:05:48.335Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "detail-en-1024.jpg",
+      "sha256": "b37ca59fe2f4e976e416d263fac2841dd244880ab77499b9248ecb3d2562c66a"
+    },
+    {
+      "file": "detail-en-1440.jpg",
+      "sha256": "efabced7722e3bb88ccdd704e7a79cde70b64a65bcb9bd804ea77bbf8cf641c9"
+    },
+    {
+      "file": "detail-en-1920.jpg",
+      "sha256": "7cc34f6fe6f44049842149df44e6364f4698e069bdb0b1c4dd3738b64dc2a185"
+    },
+    {
+      "file": "detail-en-375.jpg",
+      "sha256": "53e791fe400cf136cc806738622b56065f717245a3803536b875c8c9d613f66b"
+    },
+    {
+      "file": "detail-ja-1024.jpg",
+      "sha256": "c7f3e22c2a17296cf2c0521483bf5f35e3ffbe28c2c4f5f679b26215a8ef7424"
+    },
+    {
+      "file": "detail-ja-1440.jpg",
+      "sha256": "f2fd538c1ccc30cceec853b780ba4b24e75e963ad7a57e95a0bcd9814bd1093c"
+    },
+    {
+      "file": "detail-ja-1920.jpg",
+      "sha256": "5ad39baeb42adc0bb95cbe0ba6d666fda25608cc1be12f48e078a6e01108ffc3"
+    },
+    {
+      "file": "detail-ja-375.jpg",
+      "sha256": "0fb55eb70a074c99feee4f72742525ed1f937b610ba29036f2b4d7820321c40c"
+    },
+    {
+      "file": "detail-zh-1024.jpg",
+      "sha256": "8c8ad93aab0b2c8ad9909dd0990483dc6f7e78870665f636bf459ea2d5a2da16"
+    },
+    {
+      "file": "detail-zh-1280.jpg",
+      "sha256": "8a59fdbe7693e1183b82c423664559571ddf6d9c70e02d1ebc68357ed647555a"
+    },
+    {
+      "file": "detail-zh-1440.jpg",
+      "sha256": "e5ae2d30dc14b1a527416533f8460c347ea187c1938e28860021e1e3a3c5d78e"
+    },
+    {
+      "file": "detail-zh-1920.jpg",
+      "sha256": "5751f6a078f2e6bb337a1f440922b9c3d89dd6af49ad669ba14bdd3977c13cd2"
+    },
+    {
+      "file": "detail-zh-360.jpg",
+      "sha256": "29f0f90d6804ef8394ffa004a9721ebc6e430943b06a10a75f30190f806c1e8b"
+    },
+    {
+      "file": "detail-zh-375.jpg",
+      "sha256": "e70a4bd713d9651d6ba690db747f8ab33ba068aef8c6303bb8552fc16226846e"
+    },
+    {
+      "file": "detail-zh-720.jpg",
+      "sha256": "9b46b3d833bdd81ae3824d5dbc2810e3faf346bd35ec381bb0bb64499d20695b"
+    },
+    {
+      "file": "form-en-1024.jpg",
+      "sha256": "323de8892ad0c875911d184cec54da5b5822bfd4e7291a0493a3b932497e6b34"
+    },
+    {
+      "file": "form-en-1440.jpg",
+      "sha256": "968cf94026613c0958f8fe11080d760554192f75901c69f4fdb08d8b7a317001"
+    },
+    {
+      "file": "form-en-1920.jpg",
+      "sha256": "b098850d11f007825970e86158180eb4ce650648d80780024e466d1895656aad"
+    },
+    {
+      "file": "form-en-375.jpg",
+      "sha256": "1d22934162a4fae99f4454af2593221466e4ac6767bf7b9392cb76986a851162"
+    },
+    {
+      "file": "form-ja-1024.jpg",
+      "sha256": "55b39eefd839de8f39cd2bf49152b623f9303cb668883bdd428c3fb9e56a1ba1"
+    },
+    {
+      "file": "form-ja-1440.jpg",
+      "sha256": "408e3da17c74fa3c73172ff3f7b08bfed01dc24d7df83bbe5bb07be6df6c1f61"
+    },
+    {
+      "file": "form-ja-1920.jpg",
+      "sha256": "beb0d7d8e67dfab9380f185022b85aa135dd043caf225a76e1738d0f99c388b6"
+    },
+    {
+      "file": "form-ja-375.jpg",
+      "sha256": "da693489d6f30d185f888efed566d124a0f018f167a3b5c0e8c73209cf11da3d"
+    },
+    {
+      "file": "form-pinch-2.jpg",
+      "sha256": "13350d768578593967543b16c5305303c5533d7fd0d9ac8fc3983febe89c4e7f"
+    },
+    {
+      "file": "form-zh-1024.jpg",
+      "sha256": "be9e5c21500c44316606d7f0fc58f984b6b72cca28dfd55ffffbd082c1ec18a6"
+    },
+    {
+      "file": "form-zh-1280.jpg",
+      "sha256": "13de1bcde7ee058dc4023a9a7b8a1c2bfc2d300c8d1ba3c02868306f4e4b1b81"
+    },
+    {
+      "file": "form-zh-1440.jpg",
+      "sha256": "fba39390d093c7c7ceda251b866350aaac527c74519f3f67fbc436013e6ae16d"
+    },
+    {
+      "file": "form-zh-1920.jpg",
+      "sha256": "c3a1c43dcd28491ce35114a77b1a69a971fdc4fbd23f1f3d547af13b6af9b340"
+    },
+    {
+      "file": "form-zh-360.jpg",
+      "sha256": "73893bba78e15772513e104f4869a7ec3ef87fb0ec2525b7718d831887fad360"
+    },
+    {
+      "file": "form-zh-375.jpg",
+      "sha256": "a757334876ff57920d4e1f66ecf568a6a1bf84d8f00e3aaf5ebd5a134061ddc8"
+    },
+    {
+      "file": "form-zh-720.jpg",
+      "sha256": "b04acb6d11c188a231ceed535e5c470b3bcbdbc96b147529ad3d3a3f04e65426"
+    },
+    {
+      "file": "layout-detail-en.json",
+      "sha256": "aee3c401d141e6369bc621b9d77f4debe7edfcfea521bead981cd46372d850c3"
+    },
+    {
+      "file": "layout-detail-ja.json",
+      "sha256": "103eab04281b541158687c73c436376c67fe4e5e6250a6c2811c9b470c4378cb"
+    },
+    {
+      "file": "layout-detail-zh.json",
+      "sha256": "818a575f347881849447dc199fa96913b26067eb5e8e898e97a9d9f5cd8b7287"
+    },
+    {
+      "file": "layout-form-en.json",
+      "sha256": "48d917a2ee379f4b409d9a1270dbbbaf00087be74b647da58e785d37a456c38e"
+    },
+    {
+      "file": "layout-form-ja.json",
+      "sha256": "eb274db5d182d3af07aa8a0fbbb98a4e081b99d1c8ed36bc7db3b7bae39d88b6"
+    },
+    {
+      "file": "layout-form-zh.json",
+      "sha256": "baaa7d864e79f41abd4872b84c33f75f4b8c494b75a53330ee4adc7644e2708a"
+    },
+    {
+      "file": "layout-listing-en.json",
+      "sha256": "302c9b40ecbca2f5eae1d0cf5721fa55e675027fcb2fa2d054a1f6098fee799a"
+    },
+    {
+      "file": "layout-listing-ja.json",
+      "sha256": "497b59488044fda1ff6a1096ea44c85d54210cc95ec2ed26a538a4b5f335daa1"
+    },
+    {
+      "file": "layout-listing-zh.json",
+      "sha256": "3cca1467c57b3e38c430981675ef63864b86c7c82e468bbdace002cebd4ceefc"
+    },
+    {
+      "file": "layout.json",
+      "sha256": "b7cfcb18450326c0e2ce252a085515566b6b1fea9c7e22587901531f6ff91114"
+    },
+    {
+      "file": "listing-en-1024.jpg",
+      "sha256": "e0f83c244140d226d0a5f022bf60f7f908c2177b6e0f69c7807ca633f3ae4654"
+    },
+    {
+      "file": "listing-en-1440.jpg",
+      "sha256": "df4973b0edd4f7804367c1752f8ac6002cf747f682e9f210f447d083e763b954"
+    },
+    {
+      "file": "listing-en-1920.jpg",
+      "sha256": "6176306c0e975a2babe6e8aa42eeb8d8540883537fefd35d9e567528a6fbf590"
+    },
+    {
+      "file": "listing-en-375.jpg",
+      "sha256": "0eccd514d92b09fb8c2f62978cbbba1f749b051e1f8511e2c7366daec96bd900"
+    },
+    {
+      "file": "listing-ja-1024.jpg",
+      "sha256": "86d7aad0f4f6289f0bb94b5f32771f6fa2a786464e5aaafae53194e5bde2f239"
+    },
+    {
+      "file": "listing-ja-1440.jpg",
+      "sha256": "b4c0a0f9f4ae4c6bd110a8a06076142638c3438b8af20d85a2993903ab42e54e"
+    },
+    {
+      "file": "listing-ja-1920.jpg",
+      "sha256": "03018facdd75e2362b981156ebebdef93d5ed22a240e0924d88fd1f168cf1d19"
+    },
+    {
+      "file": "listing-ja-375.jpg",
+      "sha256": "c322f0f15caa242cb53d0387b923feb0af36759c3846a9602b59194dd181d646"
+    },
+    {
+      "file": "listing-zh-1024.jpg",
+      "sha256": "03db16abd6df4632618e8276b24a07e101b1f1787cee35c8482ab2e8652ec629"
+    },
+    {
+      "file": "listing-zh-1280.jpg",
+      "sha256": "ecc65a1cc211e1a0c25ac6bbbeb1b20db9169efac43efc97acd7dbcf9cab105d"
+    },
+    {
+      "file": "listing-zh-1440.jpg",
+      "sha256": "6c80570582a5317670ef844eb45b98d8bc95e2e9cae494a26a57f227173a9aaa"
+    },
+    {
+      "file": "listing-zh-1920.jpg",
+      "sha256": "0742a6d420b25c5d1cdfb7a77bfc12bb4567b7ca8538b3c8fd33d8637bef0b2e"
+    },
+    {
+      "file": "listing-zh-360.jpg",
+      "sha256": "ac2901f421893e51045609dadb82be8530b7bd4b8d6272ee81dae676056c91a5"
+    },
+    {
+      "file": "listing-zh-375.jpg",
+      "sha256": "4c6d09da525a8f77071aad7156883cce34f2608602b1f221adc238e402da4b3b"
+    },
+    {
+      "file": "listing-zh-720.jpg",
+      "sha256": "30d1c93e67146f2756056e1f3bf190a9895d248c33946dada7121d045f3dd4b6"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "6322104a873fb1ee7fe517527cdb1e20814008b67b77bf07214fa76dcd0a3c8c"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "1a95812a4b17098901ecb96208cc0dca2abeb9c9330b915c3f4d2746f1811c43"
+    },
+    {
+      "file": "pages-24.json",
+      "sha256": "e0616cc705644329f5a25eaad9020812543c8fa83a8b45072ac49e5d8def8976"
+    },
+    {
+      "file": "pages-48.json",
+      "sha256": "0e1caf9581f0534b273c9d3904acf7c7c5dd176da2856d54d50f5900455f7257"
+    },
+    {
+      "file": "published-intl.json",
+      "sha256": "b450bbec4654c5ca71d24cc0a98e5e23b2b73b2601919b9c01ba897c1fb7e57d"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "ad89f9ada0c0758e1f174ebb2889cbaede7ee3b0197b33c940bfde6bd62ef1a8"
+    },
+    {
+      "file": "stale-browser.json",
+      "sha256": "d1c1319fd3bb31a183b514d3b248654327e3313094614ad4085169239de00a5c"
+    },
+    {
+      "file": "stale-first-page.jpg",
+      "sha256": "c2b9f08e3b24e5983ec7f2f63bb84e67b2437de4fbe2480d4447c6a6b33797a9"
+    },
+    {
+      "file": "version.json",
+      "sha256": "852897f4137fab0c205f473b896bacde185a15811adaa138bd0f9bf522411404"
+    }
+  ]
+}

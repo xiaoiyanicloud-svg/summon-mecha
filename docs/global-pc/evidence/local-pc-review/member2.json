@@ -1,0 +1,737 @@
+{
+  "id": "member2",
+  "version": {
+    "core": "761642826a09d7b1c0a88fd7f3850d32df78429c",
+    "site": "219914b11e0040934c307acdbffa69774d4ae104",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T09:00:11.530Z",
+      "key": "start",
+      "data": {
+        "core": "761642826a09d7b1c0a88fd7f3850d32df78429c",
+        "site": "219914b11e0040934c307acdbffa69774d4ae104",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T09:00:40.549Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "fef45fd9dc4924a6",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_member",
+          "pc_addressfail"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:00:45.440Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "8073a2400e843614",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_member",
+          "pc_addressfail"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:03:18.276Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "08f16f97e24562cf1bf3ec8290ef424012bc97dfdc1ff32b38f23dfedf18df90"
+      }
+    },
+    {
+      "at": "2026-12-31T09:03:21.015Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "08f16f97e24562cf1bf3ec8290ef424012bc97dfdc1ff32b38f23dfedf18df90"
+      }
+    },
+    {
+      "at": "2026-12-31T09:03:41.087Z",
+      "key": "legacy-order-address",
+      "data": {
+        "orders": [
+          2
+        ],
+        "guest": 1,
+        "addresses": 1,
+        "saved": 0,
+        "event": 0,
+        "content": 0,
+        "fields": [
+          "id",
+          "increment_id",
+          "is_guest",
+          "status",
+          "status_label",
+          "order_type",
+          "created_at",
+          "items_count",
+          "items_qty",
+          "grand_total",
+          "grand_total_formatted",
+          "sub_total",
+          "sub_total_formatted",
+          "tax_total",
+          "tax_total_formatted",
+          "shipping_amount",
+          "shipping_amount_formatted",
+          "discount_amount",
+          "coupon_code",
+          "buyer_remark",
+          "invoice_preference",
+          "deposit_yuan",
+          "customer_name",
+          "customer_email",
+          "scene_workflow",
+          "scene_rental",
+          "rental_info",
+          "payment_mode",
+          "wechat_pay_enabled",
+          "corporate_pay_enabled",
+          "payment_confirmed",
+          "payment_reviewing",
+          "fulfillment_status",
+          "fulfillment_status_label",
+          "carrier",
+          "tracking_no",
+          "items",
+          "sn_code",
+          "delivery_method",
+          "billing_address",
+          "shipping_address",
+          "payment",
+          "corporate_account",
+          "corporate_payment_notice",
+          "fulfillment_lines",
+          "timeline"
+        ],
+        "amount": "125.0000"
+      }
+    },
+    {
+      "at": "2026-12-31T09:04:39.919Z",
+      "key": "market-visible",
+      "data": {
+        "market": "test-cn",
+        "product_ref": "54ca6842-f075-4be8-b574-194cf33d92df",
+        "offer": "8ebe3a70-990c-4c9f-a071-77906f0c7134",
+        "listing": "751c8bb7-7ec0-4459-b6c8-b96fc5142eec",
+        "area_ref": "15cc078f-04f9-11f2-a0e0-047c16cab58e",
+        "name": {
+          "zh": {
+            "ref": "999a4d54-9699-4e4b-98d0-2ff157f3a6b3",
+            "title": "QA name zh_CN",
+            "description": "合成测试机型，仅限本地验收。",
+            "seo_title": "QA zh test-cn"
+          },
+          "en": {
+            "ref": "0a038fdc-2e8b-4865-b093-118fb4c7a62f",
+            "title": "QA name en",
+            "description": "Synthetic model for local checks.",
+            "seo_title": "QA en test-cn"
+          },
+          "ja": {
+            "ref": "aa13f820-292e-4537-98d7-55bc768ae417",
+            "title": "QA name ja",
+            "description": "試験用の機体です。",
+            "seo_title": "QA ja test-cn"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:04:44.068Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:04:54.975Z",
+      "key": "pc-legacy-record",
+      "data": {
+        "localId": 1,
+        "counts": {
+          "favorites": 0,
+          "devices": 0,
+          "entitlements": 0,
+          "after_sales": 0,
+          "addresses": 1,
+          "orders": 1
+        },
+        "order": "04c7c50d-9e59-4eca-820b-e22f3c4d1813",
+        "minor": "12500",
+        "original": [
+          {
+            "ref": "0999c1c3-0005-4f7b-84d2-67b30c207eca",
+            "default": true,
+            "line": "4b733b061ff56cb2"
+          }
+        ],
+        "guestVisible": false
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:09.104Z",
+      "key": "shared-wishlist",
+      "data": {
+        "pc": 1,
+        "phone": "[omitted]",
+        "otherTypes": [
+          0,
+          0
+        ],
+        "id": 501
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:09.106Z",
+      "key": "verified-wishlist",
+      "data": true
+    },
+    {
+      "at": "2026-12-31T09:05:16.722Z",
+      "key": "market-addresses",
+      "data": {
+        "uuidVersion": "1",
+        "refused": 7,
+        "writes": 0
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:16.723Z",
+      "key": "verified-rejected-addresses",
+      "data": true
+    },
+    {
+      "at": "2026-12-31T09:05:21.617Z",
+      "key": "verified-address-plain",
+      "data": true
+    },
+    {
+      "at": "2026-12-31T09:05:23.783Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_addressfail",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:25.654Z",
+      "key": "address-fault",
+      "data": {
+        "code": 503,
+        "reason": "REGION_UNAVAILABLE",
+        "unchanged": true,
+        "scope": [
+          {
+            "ref": "01ad88e0-5baa-40eb-8eb2-d7a1e6f11425",
+            "default": false,
+            "line": "1b10043e67223b98"
+          },
+          {
+            "ref": "0999c1c3-0005-4f7b-84d2-67b30c207eca",
+            "default": true,
+            "line": "4b733b061ff56cb2"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:38.034Z",
+      "key": "address-changes",
+      "data": {
+        "before": [
+          {
+            "ref": "01ad88e0-5baa-40eb-8eb2-d7a1e6f11425",
+            "default": false,
+            "line": "1b10043e67223b98"
+          },
+          {
+            "ref": "0999c1c3-0005-4f7b-84d2-67b30c207eca",
+            "default": true,
+            "line": "4b733b061ff56cb2"
+          }
+        ],
+        "after": [
+          {
+            "ref": "049fb635-8b42-48f2-8deb-ada66d24ffdf",
+            "default": true,
+            "line": "56a65908638366d6"
+          },
+          {
+            "ref": "01ad88e0-5baa-40eb-8eb2-d7a1e6f11425",
+            "default": false,
+            "line": "1b10043e67223b98"
+          },
+          {
+            "ref": "0999c1c3-0005-4f7b-84d2-67b30c207eca",
+            "default": false,
+            "line": "4b733b061ff56cb2"
+          }
+        ],
+        "update": [
+          {
+            "ref": "049fb635-8b42-48f2-8deb-ada66d24ffdf",
+            "default": false,
+            "line": "56a65908638366d6"
+          },
+          {
+            "ref": "01ad88e0-5baa-40eb-8eb2-d7a1e6f11425",
+            "default": false,
+            "line": "1b10043e67223b98"
+          },
+          {
+            "ref": "0999c1c3-0005-4f7b-84d2-67b30c207eca",
+            "default": true,
+            "line": "4a9ab7e405de7a60"
+          }
+        ],
+        "mobile": [
+          {
+            "ref": "049fb635-8b42-48f2-8deb-ada66d24ffdf",
+            "default": true,
+            "line": "1e165b8cdf11b146"
+          },
+          {
+            "ref": "01ad88e0-5baa-40eb-8eb2-d7a1e6f11425",
+            "default": false,
+            "line": "1b10043e67223b98"
+          },
+          {
+            "ref": "0999c1c3-0005-4f7b-84d2-67b30c207eca",
+            "default": false,
+            "line": "4a9ab7e405de7a60"
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:38.035Z",
+      "key": "verified-default-and-rollback",
+      "data": true
+    },
+    {
+      "at": "2026-12-31T09:05:42.059Z",
+      "key": "logout-independent",
+      "data": {
+        "pc": 401,
+        "phone": "[omitted]",
+        "orderUnchanged": true,
+        "shippingUnchanged": true
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:44.201Z",
+      "key": "website-copy",
+      "data": {
+        "files": 448,
+        "sha256": "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      }
+    },
+    {
+      "at": "2026-12-31T09:05:45.379Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:01.934Z",
+      "key": "address-form",
+      "data": {
+        "controls": [
+          [
+            "recipient",
+            "text"
+          ],
+          [
+            "phone",
+            "tel"
+          ],
+          [
+            "line",
+            "text"
+          ],
+          [
+            "postcode",
+            "text"
+          ],
+          [
+            "default",
+            "checkbox"
+          ]
+        ],
+        "hasDefault": true,
+        "cards": 3,
+        "defaultCount": 1
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:14.249Z",
+      "key": "address-badge-zh",
+      "data": {
+        "count": 4,
+        "marker": "默认地址",
+        "width": 1440
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:18.755Z",
+      "key": "address-badge-en",
+      "data": {
+        "count": 4,
+        "marker": "Default address",
+        "width": 375
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:23.416Z",
+      "key": "address-badge-ja",
+      "data": {
+        "count": 4,
+        "marker": "既定の住所",
+        "width": 1440
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:34.426Z",
+      "key": "address-browser-changed",
+      "data": {
+        "added": 201,
+        "updated": 200,
+        "unchangedOrder": true
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:34.427Z",
+      "key": "browser-requests",
+      "data": {
+        "count": 32,
+        "tail": [
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/context",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/me",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/me/addresses",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/markets",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/context",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/me",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/me/addresses",
+            200
+          ],
+          [
+            "cn",
+            "PUT",
+            "/pc-api/v1/test-cn/me/addresses/049fb635-8b42-48f2-8deb-ada66d24ffdf",
+            200
+          ],
+          [
+            "cn",
+            "GET",
+            "/pc-api/v1/test-cn/me/addresses",
+            200
+          ]
+        ],
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:43.986Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS",
+          "PC_ACCOUNT_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:54.960Z",
+      "key": "foreign-customer",
+      "data": {
+        "sameEmail": true,
+        "localId": 101,
+        "counts": {
+          "favorites": 0,
+          "devices": 0,
+          "entitlements": 0,
+          "after_sales": 0,
+          "addresses": 0,
+          "orders": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:56.371Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:06:57.393Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_member",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_ASSET_MARKETS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T09:07:16.749Z",
+      "key": "default-race",
+      "data": {
+        "localCustomer": 101,
+        "parallel": [
+          201,
+          201
+        ],
+        "aAddresses": 2,
+        "aDefaults": 1,
+        "bAddresses": 1,
+        "bDefaults": 1,
+        "forbidden": [
+          404,
+          422
+        ],
+        "sameCustomer": true,
+        "otherMarketUnchanged": true
+      }
+    },
+    {
+      "at": "2026-12-31T09:08:34.986Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "address-default-en.jpg",
+      "sha256": "e337b0f9b23d88cba47304268690b1b07c099915c316b416d275f1a4a939da7a"
+    },
+    {
+      "file": "address-default-ja.jpg",
+      "sha256": "f324b17d5ad0831e37dc7b17fc8aa0bb55e77105355d06da5df86bffb85dfcc3"
+    },
+    {
+      "file": "address-default-zh.jpg",
+      "sha256": "f5d7a5d515d207474f3272355d4cbd421c0b91ae89775d669983160d31da7d82"
+    },
+    {
+      "file": "address-markets.json",
+      "sha256": "3f4b25301249dc9d8509c83a7e4158d121c919bb940942c3bc93c363ffd0db0c"
+    },
+    {
+      "file": "address-start.jpg",
+      "sha256": "ad37c754bc03dad8674844ffec15ef062152fcdb58006c30e451a67ab4b3424d"
+    },
+    {
+      "file": "customer-browser.json",
+      "sha256": "db5fda2a87a22a0c70b04fecd6089e7bc31e31e9547b2c998123480eb2ee5941"
+    },
+    {
+      "file": "customer-snapshots.json",
+      "sha256": "9848b27b161bb0e48967b938e86dd8dba71a395ab104b93c5706266e97928837"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "6e419e8c23d2e2eff0c22d560557a89d924972e85dcea7b794996d66ea1f72ac"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "7485b582a11b1043ae32ea2ced54b10d8643deea28221ae68b350783ea3a16a4"
+    },
+    {
+      "file": "published-cn.json",
+      "sha256": "d694ad768fb99b0a8935662652d21375615dbefbeb74b8d2398d741edb016890"
+    },
+    {
+      "file": "version.json",
+      "sha256": "6c184fe95115d0f4de92d83623ae5ec82201227858accf02ae34eadea95868a4"
+    }
+  ]
+}

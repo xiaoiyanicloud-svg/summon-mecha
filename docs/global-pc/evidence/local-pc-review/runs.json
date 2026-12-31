@@ -1,0 +1,1182 @@
+[
+  {
+    "id": "p00-site",
+    "command": "node \"$w\\_tools\\global-pc-lab.mjs\" $w",
+    "exit": 0,
+    "logSha256": "e26f2bea470c60eb0234b4bdcfa8eefa816e443802a8e22859f219075d54c705"
+  },
+  {
+    "id": "ac1",
+    "command": "node \"$r\\accounts.mjs\" $b $w $dest specialist",
+    "exit": 0,
+    "logSha256": "61cb7be9b1f183178b66d29012c8389cfdb897fdd80a347e2dbde1cea2046a73",
+    "began": "2026-12-31T06:28:33.069Z",
+    "ended": "2026-12-31T06:34:05.516Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 6
+  },
+  {
+    "id": "admin1",
+    "command": "node \"$r\\admin-check.mjs\" $b $w $dest",
+    "exit": 1,
+    "logSha256": "cd8a1b40eec5dac2b995e8529b7388a91f9cf6d7b379936554a2e58b11f88d15",
+    "began": "2026-12-31T06:39:41.557Z",
+    "ended": "2026-12-31T06:48:57.112Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "artifacts": 20
+  },
+  {
+    "id": "admin2",
+    "command": "node \"$r\\admin-retest.mjs\" $b $w $dest",
+    "exit": 1,
+    "logSha256": "ddb772c665e14e2b5cb7ef29b44fe4038a2f7c45abacbfbbf420d94b49793ccc",
+    "began": "2026-12-31T06:55:20.057Z",
+    "ended": "2026-12-31T07:01:24.712Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "artifacts": 32
+  },
+  {
+    "id": "admin3",
+    "command": "node \"$r\\admin-retest.mjs\" $b $w $dest grid",
+    "exit": 0,
+    "logSha256": "d5ee05ba3990614229c1eec1d2d8c0967677678f91d4b2ced4cb8a59766f84ec",
+    "began": "2026-12-31T07:11:00.867Z",
+    "ended": "2026-12-31T07:25:12.932Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 51
+  },
+  {
+    "id": "advisor1",
+    "command": "node \"$r\\advisor.mjs\" $b $w $dest advisory",
+    "exit": 1,
+    "logSha256": "81bf996b2d1a7d61275287a772f2c22fbcc9b2db58be0eb18059dd3c09b41d3c",
+    "began": "2026-12-31T10:19:45.960Z",
+    "ended": "2026-12-31T10:27:51.872Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "core-copy-intl",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ]
+    ],
+    "artifacts": 47
+  },
+  {
+    "id": "bank1",
+    "command": "node \"$r\\bank.mjs\" $b $w $dest documents",
+    "exit": 0,
+    "logSha256": "6bfada48ac4d3b48fd16c09b9c6e496b0aea8a43e2a098ec321310d9bd36ddff",
+    "began": "2026-12-31T10:06:55.509Z",
+    "ended": "2026-12-31T10:13:24.629Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "core-copy-intl",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 7
+  },
+  {
+    "id": "base1",
+    "command": "node \"$r\\baseline.mjs\" $b $w $dest",
+    "exit": 1,
+    "logSha256": "68816936f0e058e08dd9bb03bd17ac9ff812fe6af237499a59f388fb19c2d5fb",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "logSource": "stderr excerpt"
+  },
+  {
+    "id": "base2",
+    "command": "node \"$r\\baseline.mjs\" $b $w $dest",
+    "exit": 1,
+    "logSha256": "39d19ad048afd80b0771f3f12ba40bfb242cabe7879916793db910bb8b42af76",
+    "began": "2026-12-31T06:08:28.643Z",
+    "ended": "2026-12-31T06:13:15.168Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      ],
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "artifacts": 5
+  },
+  {
+    "id": "cat1",
+    "command": "node \"$r\\catalog.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "e3f0ac5c7792a12b1c86103742ed27b6bdfd252208e10b51422b5872da8902b7",
+    "began": "2026-12-31T06:20:27.569Z",
+    "ended": "2026-12-31T06:28:19.811Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "website-copy",
+        "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      ],
+      [
+        "website-copy",
+        "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      ],
+      [
+        "website-copy",
+        "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 23
+  },
+  {
+    "id": "contact1",
+    "command": "node \"$r\\contact.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "2d5c80c82cd8080758ce936ac4d7166fa4c833a5c5e6726079731b439613c628",
+    "began": "2026-12-31T09:37:27.890Z",
+    "ended": "2026-12-31T09:37:43.305Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ],
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ],
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ],
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ],
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 4
+  },
+  {
+    "id": "conversion1",
+    "command": "node \"$r\\conversion.mjs\" $b $w $dest conversions",
+    "exit": 1,
+    "logSha256": "3ca1df67e2b9a601dc9e006c38f2b094d78ffd8b6917a7cf6c46cbc19df0b6af",
+    "began": "2026-12-31T09:16:59.737Z",
+    "ended": "2026-12-31T09:23:44.339Z",
+    "version": {
+      "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ],
+      [
+        "core-copy-intl",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ]
+    ],
+    "artifacts": 9
+  },
+  {
+    "id": "conversion2",
+    "command": "node \"$r\\conversion.mjs\" $b $w $dest cooperation focused",
+    "exit": 0,
+    "logSha256": "fa40c2303514cbe43c5e6ff4ecadeeb2f967e4803a488cdcd12670f78184d54e",
+    "began": "2026-12-31T09:31:58.873Z",
+    "ended": "2026-12-31T09:37:17.342Z",
+    "version": {
+      "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ],
+      [
+        "core-copy-intl",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 5
+  },
+  {
+    "id": "digital1",
+    "command": "node \"$r\\digital.mjs\" $b $w $dest specialist",
+    "exit": 1,
+    "logSha256": "98676572d094e0bbe381ac6ca8954e2421e5460f68ac1c65f49ffd355c474b3c",
+    "began": "2026-12-31T07:43:55.359Z",
+    "ended": "2026-12-31T07:53:08.974Z",
+    "version": {
+      "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ],
+      [
+        "core-copy-intl",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ]
+    ],
+    "artifacts": 6
+  },
+  {
+    "id": "digital2",
+    "command": "node \"$r\\digital.mjs\" $b $w $dest specialist inspect",
+    "exit": 1,
+    "logSha256": "75333c63574ece4fa5cc09e3ada67c2820933e4c964171faa86bbf020fc44a62",
+    "began": "2026-12-31T08:18:04.675Z",
+    "ended": "2026-12-31T08:24:57.525Z",
+    "version": {
+      "core": "532b7d868e2fa5ee8b534c74f45ed651aec8f008",
+      "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "4773ada608e55f91ad17708594280c1d3636aab8c7075a3ae2b38c848c5a5a96"
+      ],
+      [
+        "core-copy-intl",
+        "4773ada608e55f91ad17708594280c1d3636aab8c7075a3ae2b38c848c5a5a96"
+      ]
+    ],
+    "artifacts": 6
+  },
+  {
+    "id": "digital3",
+    "command": "node \"$r\\digital.mjs\" $b $w $dest specialist",
+    "exit": 1,
+    "logSha256": "88bc75e0e78ede3773a3e0fe8fc2b4ccd46f4fa28ac8d692b33b3e1c8ed9893c",
+    "began": "2026-12-31T08:39:40.766Z",
+    "ended": "2026-12-31T08:45:30.899Z",
+    "version": {
+      "core": "edcc8946dc4909e7548e43cf47edf66d8db99a33",
+      "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      ],
+      [
+        "core-copy-intl",
+        "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      ]
+    ],
+    "artifacts": 3
+  },
+  {
+    "id": "digital4",
+    "command": "node \"$r\\digital.mjs\" $b $w $dest specialist",
+    "exit": 1,
+    "logSha256": "d6199630c0d16b376ece2b9ca9cc54745d76854f75db04dd7ef8119e1d29d750",
+    "began": "2026-12-31T08:53:03.153Z",
+    "ended": "2026-12-31T08:59:54.574Z",
+    "version": {
+      "core": "edcc8946dc4909e7548e43cf47edf66d8db99a33",
+      "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      ],
+      [
+        "core-copy-intl",
+        "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      ]
+    ],
+    "artifacts": 7
+  },
+  {
+    "id": "digital5",
+    "command": "node \"$r\\digital.mjs\" $b $w $dest specialist",
+    "exit": 1,
+    "logSha256": "25c73a53e52db80e62faf6da2ea61a1fc84503eb71da95f4ba232006274f01f1",
+    "began": "2026-12-31T09:09:06.963Z",
+    "ended": "2026-12-31T09:16:13.132Z",
+    "version": {
+      "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ],
+      [
+        "core-copy-intl",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ]
+    ],
+    "artifacts": 10
+  },
+  {
+    "id": "digital6",
+    "command": "node \"$r\\digital.mjs\" $b $w $dest specialist diagnose-report",
+    "exit": 1,
+    "logSha256": "ac90c2cea68e87190e4a3f3b43bfac7b4240ce51d8292a1ac27fd6f604cb1d74",
+    "began": "2026-12-31T09:23:49.401Z",
+    "ended": "2026-12-31T09:31:13.172Z",
+    "version": {
+      "core": "bf7b2091c07fe2653defcebe1ee680d38420df7e",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ],
+      [
+        "core-copy-intl",
+        "748b51d93d7e714485506e7fa59a062449c1620b8244fbe370a069a08a1fa4df"
+      ]
+    ],
+    "artifacts": 10
+  },
+  {
+    "id": "digital7",
+    "command": "node \"$r\\digital.mjs\" $b $w $dest specialist installer",
+    "exit": 1,
+    "logSha256": "ceb11d10b850c1e143136b176e10cede11fef0d6e3df554241f5f1c7505cf38c",
+    "began": "2026-12-31T09:38:05.958Z",
+    "ended": "2026-12-31T09:46:16.286Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "core-copy-intl",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ]
+    ],
+    "artifacts": 15
+  },
+  {
+    "id": "ext1",
+    "command": "node \"$r\\extension.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "1a47b2ede3569e7b4d97e00e5bcbc6a1fefacfa815c8107b2a99c5403d86aff2",
+    "began": "2026-12-31T06:13:50.013Z",
+    "ended": "2026-12-31T06:19:56.369Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "website-copy",
+        "76eaad4953e4180d7a81143b43ca403432c2431244c8932100b7a44b1aca15e9"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 9
+  },
+  {
+    "id": "filter1",
+    "command": "node \"$r\\filter-probe.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "38ffbdcbefd07937aeb8e5130d2d21c56bb60fad05cc27f17b9ea5e64527f29c",
+    "began": "2026-12-31T07:12:40.414Z",
+    "ended": "2026-12-31T07:12:40.425Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [],
+    "artifacts": 3
+  },
+  {
+    "id": "finance-guard",
+    "command": "node \"$r\\qa\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "3c2545c756e108e9f403facaa953397fd942354f502d5ac1f54503486f60040b"
+  },
+  {
+    "id": "fulfill1",
+    "command": "node \"$r\\fulfill.mjs\" $b $w $dest specialist",
+    "exit": 1,
+    "logSha256": "e92acabbf6928f7df8a4ec8d6410cf0429386b185cafb968c6adc56701f28ece",
+    "began": "2026-12-31T07:35:07.995Z",
+    "ended": "2026-12-31T07:43:48.935Z",
+    "version": {
+      "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ],
+      [
+        "core-copy-intl",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ]
+    ],
+    "artifacts": 6
+  },
+  {
+    "id": "fulfill2",
+    "command": "node \"$r\\fulfill.mjs\" $b $w $dest specialist",
+    "exit": 0,
+    "logSha256": "20f02ca854e233ff21dbc9c28862aab81c87dbc21114e24267aaea8972f48dda",
+    "began": "2026-12-31T07:53:22.252Z",
+    "ended": "2026-12-31T08:06:29.835Z",
+    "version": {
+      "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ],
+      [
+        "core-copy-intl",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 28
+  },
+  {
+    "id": "fulfill3",
+    "command": "node \"$r\\fulfill.mjs\" $b $w $dest specialist deposit second",
+    "exit": 0,
+    "logSha256": "b89572eb3cb82dbb32b3db46dd19cb569e9fd06ac286b49021beada2fab98bab",
+    "began": "2026-12-31T08:30:30.752Z",
+    "ended": "2026-12-31T08:39:35.283Z",
+    "version": {
+      "core": "532b7d868e2fa5ee8b534c74f45ed651aec8f008",
+      "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "4773ada608e55f91ad17708594280c1d3636aab8c7075a3ae2b38c848c5a5a96"
+      ],
+      [
+        "core-copy-intl",
+        "4773ada608e55f91ad17708594280c1d3636aab8c7075a3ae2b38c848c5a5a96"
+      ],
+      [
+        "website-copy",
+        "3be10fd79a1b54b2f74af00ca6da91467a7215b346ec7b81be4db242959148a3"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 33
+  },
+  {
+    "id": "guard-advisor1",
+    "command": "node \"$r\\qa-advisory\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "db2a8517e899e90a924d2dc4281cd5e73b0002d59f34b1dfc829a621d68c17ca"
+  },
+  {
+    "id": "guard-bank1",
+    "command": "node \"$r\\qa-documents\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "267258ccfe0845e74cbce643a0b1c6cce75bbfd74be3177156f6b0d69d1ead66"
+  },
+  {
+    "id": "guard-conversion1",
+    "command": "node \"$r\\qa-conversions\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "c79d550b7af9e81b22329a7e524c107221c39d4d05d49d4f454eccc6ea2d74ab"
+  },
+  {
+    "id": "guard-conversion2",
+    "command": "node \"$r\\qa-cooperation\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "d88a8fcec3bfe4a110fb65c2d142c119150ffa1907db5c198bd0ff87ffd16e59"
+  },
+  {
+    "id": "guard-knowledge1",
+    "command": "node \"$r\\qa-knowledge\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "466c778abebc38ada3fb3a7549739076142a552fd9f7c8b0b06ca9c7eb10967f"
+  },
+  {
+    "id": "guard-member1",
+    "command": "node \"$r\\qa-profiles\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "46e46d0cab215b3fe3a77122898a3e0c83d0e9ef0c5c87bcf31690a64f8cb993"
+  },
+  {
+    "id": "guard-refund2",
+    "command": "node \"$r\\qa\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "8bc44bf802ec10f3d206064fd7a9f50a7855c484ae353b527c4082a3e6e299a2"
+  },
+  {
+    "id": "guard-trade1",
+    "command": "node \"$r\\qa\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "e71f06ae97f28b7cdc352f4cd4b70331df7a65df439c8faef4613060593abf87"
+  },
+  {
+    "id": "guard-trade3",
+    "command": "node \"$r\\qa-finance\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "63bd6d0499643b6a175ff5115a0f162770eff1714a651784d50cd759002e8ec3"
+  },
+  {
+    "id": "home1",
+    "command": "node \"$r\\home.mjs\" $b $w $dest",
+    "exit": 1,
+    "logSha256": "083ac32b4a9632222fd4a4562a2dd05eab388a025947712a24068cb922928738",
+    "began": "2026-12-31T09:57:06.332Z",
+    "ended": "2026-12-31T09:57:07.928Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ]
+    ],
+    "artifacts": 4
+  },
+  {
+    "id": "home2",
+    "command": "node \"$r\\home.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "7b369104716b150c41a94099f62683fb56e6585f280c466bc09fb5c3671481a7",
+    "began": "2026-12-31T09:57:53.553Z",
+    "ended": "2026-12-31T09:58:20.277Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 17
+  },
+  {
+    "id": "matrix1",
+    "command": "node \"$r\\matrix.mjs\" $b $w $dest responsive installer",
+    "exit": 1,
+    "logSha256": "ea71f0b70225df0a53b94d449998a7b3ba0dd2d775c11fbed551d5526917bfb5",
+    "began": "2026-12-31T09:46:33.873Z",
+    "ended": "2026-12-31T09:56:59.622Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "core-copy-intl",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ],
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ]
+    ],
+    "artifacts": 34
+  },
+  {
+    "id": "member1",
+    "command": "node \"$r\\member.mjs\" $b $w $dest profiles",
+    "exit": 1,
+    "logSha256": "e458426179ec0d9fcaaaaef262c52fcdb7cd4d5dee6b179a752d8b1cf19b8640",
+    "began": "2026-12-31T08:46:17.956Z",
+    "ended": "2026-12-31T08:52:58.356Z",
+    "version": {
+      "core": "edcc8946dc4909e7548e43cf47edf66d8db99a33",
+      "site": "1d6807017c7adc3d0ae262efe45b4b75f77d22e7",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      ],
+      [
+        "core-copy-intl",
+        "6bb480e32841ab66cd3f6d5bdb13422bbfa9b7482d112cd98c342cdd4b8a8df9"
+      ],
+      [
+        "website-copy",
+        "3be10fd79a1b54b2f74af00ca6da91467a7215b346ec7b81be4db242959148a3"
+      ]
+    ],
+    "artifacts": 7
+  },
+  {
+    "id": "member2",
+    "command": "node \"$r\\member.mjs\" $b $w $dest profiles race",
+    "exit": 0,
+    "logSha256": "5e2a712e3d8989e8457756f9f59309e6655d5052aa7f24fab92b50a7653a5909",
+    "began": "2026-12-31T09:00:11.530Z",
+    "ended": "2026-12-31T09:08:34.986Z",
+    "version": {
+      "core": "761642826a09d7b1c0a88fd7f3850d32df78429c",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "08f16f97e24562cf1bf3ec8290ef424012bc97dfdc1ff32b38f23dfedf18df90"
+      ],
+      [
+        "core-copy-intl",
+        "08f16f97e24562cf1bf3ec8290ef424012bc97dfdc1ff32b38f23dfedf18df90"
+      ],
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 11
+  },
+  {
+    "id": "merchants1",
+    "command": "node \"$r\\two-merchants.mjs\" $b $w $dest documents pair",
+    "exit": 1,
+    "logSha256": "97bcaf922b069760bcff7eb7225dfb8dfcea604ac96c9626f1ffb6bf1f3a5798",
+    "began": "2026-12-31T10:13:31.248Z",
+    "ended": "2026-12-31T10:18:54.059Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "core-copy-intl",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ]
+    ],
+    "artifacts": 5
+  },
+  {
+    "id": "merchants2",
+    "command": "node \"$r\\two-merchants.mjs\" $b $w $dest documents pair",
+    "exit": 0,
+    "logSha256": "5e6a0860eeb0cea7614b89c3246c1e71523dd2e34cb26b5024c3875f01650810",
+    "began": "2026-12-31T10:27:57.293Z",
+    "ended": "2026-12-31T10:33:33.566Z",
+    "version": {
+      "core": "9b752a97b2521f461ae3722fe2a2ac7c11aeccce",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ],
+      [
+        "core-copy-intl",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 6
+  },
+  {
+    "id": "mount1",
+    "command": "node \"$r\\filter-mount.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "4221ebf5e4088beb72e06b40d42b892ba092f6f9e54970bba194f9aa01c556b4",
+    "began": "2026-12-31T07:14:25.162Z",
+    "ended": "2026-12-31T07:14:25.168Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [],
+    "artifacts": 3
+  },
+  {
+    "id": "mount2",
+    "command": "node \"$r\\filter-mount.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "40177422df4ed794691d23766c1183fa296e8cfc388905e0823ae808320a43f3",
+    "began": "2026-12-31T07:26:07.531Z",
+    "ended": "2026-12-31T07:26:07.536Z",
+    "version": {
+      "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [],
+    "artifacts": 3
+  },
+  {
+    "id": "offline1",
+    "command": "node \"$r\\offline.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "2f814b1172def3bd11261806931724d84e4ed533bf944c7144ad3c3540878f1c",
+    "began": "2026-12-31T10:05:54.722Z",
+    "ended": "2026-12-31T10:06:10.130Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 8
+  },
+  {
+    "id": "p00-egress",
+    "command": "node outbound.test.mjs $w",
+    "exit": 0,
+    "logSha256": "a2441e559cf208bb9bd2b07a43928813c881bfd3f74892319bf3e3fb66332bed"
+  },
+  {
+    "id": "p00-preflight",
+    "command": "node preflight.test.mjs",
+    "exit": 0,
+    "logSha256": "9f434684c0aae8609991047ab439f91f85314a908d8bc69b623d87afc29b09eb"
+  },
+  {
+    "id": "publication1",
+    "command": "node \"$r\\publication.mjs\" $b $w $dest",
+    "exit": 1,
+    "logSha256": "8e317fabb3a981d3b16cac66d0be2662750e04ee1eb51d3d73ea8dce7946a29c",
+    "began": "2026-12-31T09:37:51.854Z",
+    "ended": "2026-12-31T09:37:54.854Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "219914b11e0040934c307acdbffa69774d4ae104",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "1d5ebd56b85c5aeb17dd0af7b9b66d1ba748066f1f497a0d63880a704a64c6f3"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 4
+  },
+  {
+    "id": "publication2",
+    "command": "node \"$r\\publication.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "c0886f0ccfc8bc8ffd864676131858d70727f1b7c64ce342c51a142caba2a410",
+    "began": "2026-12-31T09:46:21.706Z",
+    "ended": "2026-12-31T09:46:24.706Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 4
+  },
+  {
+    "id": "refund1",
+    "command": "node \"$r\\refund.mjs\" $b $w $dest specialist",
+    "exit": 1,
+    "logSha256": "f770c6d063c5b64aa785ec6aa2ac50c6e5b4f5bf010f974be6c14c5afb21f8bb",
+    "began": "2026-12-31T07:01:33.224Z",
+    "ended": "2026-12-31T07:10:52.045Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "artifacts": 7
+  },
+  {
+    "id": "refund2",
+    "command": "node \"$r\\refund.mjs\" $b $w $dest specialist",
+    "exit": 0,
+    "logSha256": "6e5a728bdd897bb97319ba56c5413faaa8be3e959f9f21d2b1f9e35824c1e9f8",
+    "began": "2026-12-31T07:26:06.849Z",
+    "ended": "2026-12-31T07:35:01.363Z",
+    "version": {
+      "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ],
+      [
+        "core-copy-intl",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 15
+  },
+  {
+    "id": "special1",
+    "command": "node \"$r\\qa\\preflight.test.mjs\"",
+    "exit": 0,
+    "logSha256": "0e7be718f24a976e30137da8ca68e2106200fab8be910428ed7402075a617b76"
+  },
+  {
+    "id": "trade1",
+    "command": "node \"$r\\trade.mjs\" $b $w $dest specialist",
+    "exit": 1,
+    "logSha256": "f941fe1acaebfd95838ce470d1edda851057fe3b39807b819dc327593366eb84",
+    "began": "2026-12-31T06:35:10.696Z",
+    "ended": "2026-12-31T06:39:36.019Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "artifacts": 3
+  },
+  {
+    "id": "trade2",
+    "command": "node \"$r\\trade.mjs\" $b $w $dest specialist",
+    "exit": 0,
+    "logSha256": "3d44d9c84137d56606ec82d92f8f6f873dd39088b9265368d4a0e009605cf3ac",
+    "began": "2026-12-31T06:49:05.632Z",
+    "ended": "2026-12-31T06:55:13.899Z",
+    "version": {
+      "core": "9b1c5fd334db0574f66f31f670328e344af0f079",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ],
+      [
+        "core-copy-intl",
+        "d33a9a04bef9d00f07c6f472727f166c03c78fa23889d14490dd2f4bb4bef0f0"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 7
+  },
+  {
+    "id": "trade3",
+    "command": "node \"$r\\trade.mjs\" $b $w $dest finance",
+    "exit": 0,
+    "logSha256": "d58b48de77b914637e90e356c09d2a24b6b2eb40f1f5d6965d1406d4022ebdac",
+    "began": "2026-12-31T08:07:19.700Z",
+    "ended": "2026-12-31T08:17:46.646Z",
+    "version": {
+      "core": "1acb184c25c7c577194f1b5595488d9669fe6dfc",
+      "site": "d02889fced7c7724980737641516811db97a26db",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ],
+      [
+        "core-copy-intl",
+        "a5db23a67bf7b7534247fdb39365f26d54af501bd66292e72c2a44329ae75aae"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 14
+  },
+  {
+    "id": "transient1",
+    "command": "node \"$r\\transient.mjs\" $b $w $dest",
+    "exit": 0,
+    "logSha256": "cff8726951555a0e2ad3666d143194ad5df2d562cfbdc2e08f541efa5ac7f5df",
+    "began": "2026-12-31T09:57:23.603Z",
+    "ended": "2026-12-31T09:57:29.716Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 10
+  },
+  {
+    "id": "volume1",
+    "command": "node \"$r\\volume.mjs\" $b $w $dest layout",
+    "exit": 0,
+    "logSha256": "8841e068ad9f3b2aefe276ebac2023cc0c59df9b6c87f43c29cc3235b4e820ba",
+    "began": "2026-12-31T09:58:24.748Z",
+    "ended": "2026-12-31T10:05:48.335Z",
+    "version": {
+      "core": "7f8253d6fbb480e351fff0317d6fcb06a7959dd0",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "core-copy-intl",
+        "6b335ce79460691f6bd60c9e14fad297f94333100cf99a7e2255906a4b5157b2"
+      ],
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ],
+      [
+        "website-copy",
+        "0244789609cf1e8859abc16c75db487e6a6b4e8c75f1f418bca6b09c551685be"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 65
+  }
+]
