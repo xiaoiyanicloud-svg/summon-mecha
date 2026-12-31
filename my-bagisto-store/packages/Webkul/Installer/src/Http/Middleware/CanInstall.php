@@ -17,7 +17,14 @@ class CanInstall
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Str::contains($request->getPathInfo(), '/install')) {
+        $path = $request->getPathInfo();
+
+        // SK04 是客户回执，按普通业务路由校验安装状态。保留原安装器入口和未安装时的重定向。
+        $installer = Str::contains($path, '/install')
+            && ! ($request->getRealMethod() === 'POST'
+                && preg_match('~^/pc-api/v1/[a-z][a-z0-9-]{1,31}/entitlements/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/installation-report$~D', $path));
+
+        if ($installer) {
             if ($this->isAlreadyInstalled() && ! $request->ajax()) {
                 return redirect('/admin'); // 前台已停用：原 redirect()->route('shop.home.index')
             }
