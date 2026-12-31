@@ -61,7 +61,8 @@ final class PaymentAccount
             $p = self::configuration($market, $ref);
             $end = PartnerRules::date($p['valid_until'] ?? null);
             Guard::check($end > PartnerRules::now() && ! DB::table('market_payment_accounts')->where('account_ref', $ref)
-                ->orWhere(['provider' => $p['provider'], 'merchant_digest' => $p['merchant_digest']])->lockForUpdate()->first(),
+                ->orWhere(fn ($query) => $query->where('provider', $p['provider'])
+                    ->where('merchant_digest', $p['merchant_digest']))->lockForUpdate()->first(),
                 409, 'ACCOUNT_UNAVAILABLE');
             DB::table('market_payment_accounts')->insert(['account_ref' => $ref, 'market_id' => $market->id,
                 'provider' => $p['provider'], 'merchant_digest' => $p['merchant_digest'], 'beneficiary' => $p['beneficiary'],
