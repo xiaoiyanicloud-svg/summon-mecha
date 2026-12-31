@@ -32,6 +32,32 @@
     "artifacts": 6
   },
   {
+    "id": "ac2",
+    "command": "node \"$r\\accounts.mjs\" $b $w $dest specialist second",
+    "exit": 0,
+    "logSha256": "5a6c75c9d42cad24f1c2d69a49a27dac716ab2cff41c29bab959610206b53f4d",
+    "began": "2026-12-31T10:48:30.870Z",
+    "ended": "2026-12-31T10:53:49.300Z",
+    "version": {
+      "core": "039f1e82b5dad326e5a86098ced182e9de4a1adb",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ],
+      [
+        "core-copy-intl",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 7
+  },
+  {
     "id": "admin1",
     "command": "node \"$r\\admin-check.mjs\" $b $w $dest",
     "exit": 1,
@@ -106,6 +132,32 @@
     ],
     "stopped": true,
     "artifacts": 51
+  },
+  {
+    "id": "admin4",
+    "command": "node \"$r\\admin-retest.mjs\" $b $w $dest second",
+    "exit": 0,
+    "logSha256": "c3a43016e14eba18c641c8bc94524097eccb1a25adffe8054bac9c700f935c2d",
+    "began": "2026-12-31T10:42:28.461Z",
+    "ended": "2026-12-31T10:48:24.195Z",
+    "version": {
+      "core": "eda1012d896ebd21ce438600b8c4869f2ed4bf07",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ],
+      [
+        "core-copy-intl",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 39
   },
   {
     "id": "advisor1",

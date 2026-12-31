@@ -1,9 +1,9 @@
 {
-  "asOf": "2026-12-31 10:42:48 UTC",
+  "asOf": "2026-12-31 10:55:41 UTC",
   "baseline": "9b1c5fd334db0574f66f31f670328e344af0f079",
-  "core": "eda1012d896ebd21ce438600b8c4869f2ed4bf07",
+  "core": "039f1e82b5dad326e5a86098ced182e9de4a1adb",
   "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
-  "next": "admin4 正在运行，接 ac2、trade4、refund3、fulfill4、digital-alt，再核商用资金等剩余场景。",
+  "next": "独立复抽已通过3项，trade4 正在验证 T10.2、T10.6、T11.3 和 T14.2，随后按序核对退款、押金、许可文本交付。",
   "progress": {
     "通过": 33,
     "失败": 1,

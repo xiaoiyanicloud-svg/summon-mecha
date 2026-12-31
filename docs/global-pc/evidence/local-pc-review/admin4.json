@@ -1,0 +1,570 @@
+{
+  "id": "admin4",
+  "version": {
+    "core": "eda1012d896ebd21ce438600b8c4869f2ed4bf07",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T10:42:28.461Z",
+      "key": "start",
+      "data": {
+        "core": "eda1012d896ebd21ce438600b8c4869f2ed4bf07",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T10:42:28.576Z",
+      "key": "runner",
+      "data": {
+        "entry": "admin-retest.mjs",
+        "profile": "base",
+        "digest": "030d1ec0e3ab5d300a4444bbcf42c488eb14da9839343f111b86fe3ba3b6b4b1"
+      }
+    },
+    {
+      "at": "2026-12-31T10:42:49.564Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "3348ec89836a3781",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:42:51.665Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "a9abcd5333f270c6",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:45:11.518Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      }
+    },
+    {
+      "at": "2026-12-31T10:45:14.965Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      }
+    },
+    {
+      "at": "2026-12-31T10:45:40.968Z",
+      "key": "mobile-buyer",
+      "data": {
+        "ship": 2,
+        "cancel": 3,
+        "amount": 125,
+        "mock": true,
+        "duplicate": true,
+        "order": "processing",
+        "hasShipping": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:45:53.685Z",
+      "key": "admin-home",
+      "data": {
+        "label": "legacy-ordinary",
+        "actor": "ordinary",
+        "menu": 14,
+        "sha": "92663c7cc179e4acac6229b242d94603f55014c5f10272a7bf61e1108ac5ea95"
+      }
+    },
+    {
+      "at": "2026-12-31T10:45:56.618Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "legacy-ordinary",
+        "submitted": 4,
+        "pages": 0,
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:45:56.619Z",
+      "key": "checked",
+      "data": "legacy-ordinary"
+    },
+    {
+      "at": "2026-12-31T10:46:06.909Z",
+      "key": "admin-home",
+      "data": {
+        "label": "legacy-all",
+        "actor": "all",
+        "menu": 104,
+        "sha": "3ef12cca99276caca35852eaf6f87b31dbcb70ad92ae8b0ecd607774545334b4"
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:07.206Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "legacy-all",
+        "submitted": 0,
+        "pages": 0,
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:07.208Z",
+      "key": "checked",
+      "data": "legacy-all"
+    },
+    {
+      "at": "2026-12-31T10:46:20.125Z",
+      "key": "admin-home",
+      "data": {
+        "label": "enabled-ordinary",
+        "actor": "ordinary",
+        "menu": 14,
+        "sha": "92663c7cc179e4acac6229b242d94603f55014c5f10272a7bf61e1108ac5ea95"
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:20.126Z",
+      "key": "checked",
+      "data": "menu-ordinary"
+    },
+    {
+      "at": "2026-12-31T10:46:22.099Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "enabled-ordinary",
+        "submitted": 4,
+        "pages": 0,
+        "blocked": 0,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:22.100Z",
+      "key": "checked",
+      "data": "ordinary"
+    },
+    {
+      "at": "2026-12-31T10:46:29.950Z",
+      "key": "admin-home",
+      "data": {
+        "label": "enabled-all",
+        "actor": "all",
+        "menu": 104,
+        "sha": "3ef12cca99276caca35852eaf6f87b31dbcb70ad92ae8b0ecd607774545334b4"
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:29.952Z",
+      "key": "checked",
+      "data": "menu-all"
+    },
+    {
+      "at": "2026-12-31T10:46:35.090Z",
+      "key": "cross-area-search",
+      "data": {
+        "query": "/admin/customers/search",
+        "total": 0,
+        "rows": 0,
+        "urls": [
+          "first_page_url",
+          "last_page_url",
+          "url"
+        ],
+        "foreignKeys": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:45.424Z",
+      "key": "cross-area-search",
+      "data": {
+        "query": "/admin/sales/orders/search",
+        "total": 0,
+        "rows": 0,
+        "urls": [
+          "first_page_url",
+          "last_page_url",
+          "url"
+        ],
+        "foreignKeys": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:46.388Z",
+      "key": "checked",
+      "data": "customer-order-search"
+    },
+    {
+      "at": "2026-12-31T10:46:54.353Z",
+      "key": "stock-editor",
+      "data": {
+        "initial": 8,
+        "negative": 422,
+        "updated": 11,
+        "restored": 8
+      }
+    },
+    {
+      "at": "2026-12-31T10:46:54.354Z",
+      "key": "checked",
+      "data": "stock-edit"
+    },
+    {
+      "at": "2026-12-31T10:47:02.130Z",
+      "key": "CN-stats",
+      "data": {
+        "total": 3,
+        "records": [
+          0,
+          0,
+          3
+        ],
+        "csv": [
+          0,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:47:02.130Z",
+      "key": "checked",
+      "data": "report-and-export"
+    },
+    {
+      "at": "2026-12-31T10:47:08.558Z",
+      "key": "cancel-visible",
+      "data": {
+        "id": 3,
+        "reserved": 1,
+        "status": "canceled",
+        "repeatDelta": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:47:08.559Z",
+      "key": "checked",
+      "data": "cancel"
+    },
+    {
+      "at": "2026-12-31T10:47:18.862Z",
+      "key": "shipment-visible",
+      "data": {
+        "id": 2,
+        "buyer": "processing",
+        "inventory": 7,
+        "reserved": 0,
+        "shipped": 1,
+        "repeatDelta": 0,
+        "buyerTracking": false,
+        "shippingAddress": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:47:18.863Z",
+      "key": "checked",
+      "data": "shipment"
+    },
+    {
+      "at": "2026-12-31T10:47:22.706Z",
+      "key": "checked",
+      "data": "notifications"
+    },
+    {
+      "at": "2026-12-31T10:47:22.912Z",
+      "key": "intl-side-effects",
+      "data": {
+        "customerChanges": 0,
+        "sentinelOrderChanged": false,
+        "notifications": 0,
+        "shipments": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:47:23.233Z",
+      "key": "admin-browser",
+      "data": {
+        "label": "enabled-all",
+        "submitted": 23,
+        "pages": 12,
+        "blocked": 2,
+        "errors": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:47:23.234Z",
+      "key": "checked",
+      "data": "privileged"
+    },
+    {
+      "at": "2026-12-31T10:47:28.886Z",
+      "key": "rollback",
+      "data": [
+        [
+          "catalog",
+          200
+        ],
+        [
+          "detail",
+          200
+        ],
+        [
+          "preview",
+          200
+        ],
+        [
+          "guestHistory",
+          200
+        ],
+        [
+          "dashboard",
+          200
+        ],
+        [
+          "adminOrders",
+          200
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-31T10:47:28.887Z",
+      "key": "T03.2",
+      "data": {
+        "actions": [
+          "legacy-ordinary",
+          "legacy-all",
+          "menu-ordinary",
+          "ordinary",
+          "menu-all",
+          "customer-order-search",
+          "stock-edit",
+          "report-and-export",
+          "cancel",
+          "shipment",
+          "notifications",
+          "privileged"
+        ],
+        "all": true,
+        "crossRegionChanges": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:48:24.195Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "after-cancel.json",
+      "sha256": "8aa7a7eb794fe1de97f5b6a83ee90501090ec4ec98a0f40855ac96977abcce43"
+    },
+    {
+      "file": "created.json",
+      "sha256": "12eb6285edaf7a6ed2a641ff7183b3c6104040c655f49ca9d9979765fc259616"
+    },
+    {
+      "file": "enabled-all-before-cancel.jpg",
+      "sha256": "ec529c96d4cf56ccfd55dc3057a6483b037bc6ab9d123c9cd06b5c230622e387"
+    },
+    {
+      "file": "enabled-all-before-shipment.jpg",
+      "sha256": "474504a0646593419ebdc4e7568cb396c53da2418bfcbfe0931c9f6e4a9c2400"
+    },
+    {
+      "file": "enabled-all-canceled.jpg",
+      "sha256": "e3ffaef54f6c1feb840ac45a4212dca87ad064485309928ec17efda2c18ba907"
+    },
+    {
+      "file": "enabled-all-customer-detail.jpg",
+      "sha256": "5aab5b30a1e63b2497cd2f4b3c3473c95ef6e7a3d1552372e7da1a12dfc70411"
+    },
+    {
+      "file": "enabled-all-customers.jpg",
+      "sha256": "038659f9a51fd04b0539a8371c545d697a323add6a9655a50878d24cdf398245"
+    },
+    {
+      "file": "enabled-all-home.jpg",
+      "sha256": "9f626dbd2da3221f4fa04b29f8a56f6642d406042712a4f8d854df8025b7a47b"
+    },
+    {
+      "file": "enabled-all-http.json",
+      "sha256": "9269def2c26336365e51369929ca0ca1c1d926ce18865ec5c8caf6a1738f8e95"
+    },
+    {
+      "file": "enabled-all-links.json",
+      "sha256": "9b0108a99093b5eb6c809905e8d3914042e5ecdbfcccfbbbffa25b7c0b891ff4"
+    },
+    {
+      "file": "enabled-all-notifications.jpg",
+      "sha256": "37e08f455a92c73c3f5bbc698f4f19148617cc1934931295ef00be0c4e348335"
+    },
+    {
+      "file": "enabled-all-orders.jpg",
+      "sha256": "5429c14c97d80437c2b8d260e14177edfddb9d163cd2f9b898136e5bd6ed5f77"
+    },
+    {
+      "file": "enabled-all-product-after.jpg",
+      "sha256": "bd555ab2adf003a68b2f9aea988a9edf318d222c62ef7a7b273030b0b1cfa72a"
+    },
+    {
+      "file": "enabled-all-product-before.jpg",
+      "sha256": "bd555ab2adf003a68b2f9aea988a9edf318d222c62ef7a7b273030b0b1cfa72a"
+    },
+    {
+      "file": "enabled-all-reports.jpg",
+      "sha256": "cbcf023173d97d979a50bea57805616e4ceebb5e5435433afabeec5f86c26bb5"
+    },
+    {
+      "file": "enabled-all-shipments.jpg",
+      "sha256": "18610b80153b5e59be77fe4032b6de4adc257a1c8a3aab0b4c8445922d5a99c3"
+    },
+    {
+      "file": "enabled-all-shipped.jpg",
+      "sha256": "6aaf5592c61fe5c67ff6071a3ac77ba9ee73b3b1759bf5edfae0d9682495c697"
+    },
+    {
+      "file": "enabled-ordinary-home.jpg",
+      "sha256": "5b1da47c5380623b7483e8dd3ed646a77ed9dec9c501ccf0c80755a98fb32e5f"
+    },
+    {
+      "file": "enabled-ordinary-http.json",
+      "sha256": "a931431cadc42a29d7a59020e50a0d9223ad7bc958fc92961227ff8e5f028920"
+    },
+    {
+      "file": "enabled-ordinary-links.json",
+      "sha256": "2cdf2042a4a0ca2089cc793755cb96bf3c4b9ec71146938462cabc97b378e6ed"
+    },
+    {
+      "file": "final-cn.json",
+      "sha256": "b8a9a1e0ff68208fb600d68ad4f63eadf27ea1822596fad831981cd991eabb66"
+    },
+    {
+      "file": "international-sentinel.json",
+      "sha256": "adfa2c3d1eb15337927edaf76b3994a7544f470f12fb2013cc0b4de248b33b35"
+    },
+    {
+      "file": "legacy-all-home.jpg",
+      "sha256": "1929637e2e0131cf0840aeb1535df5ab02fe0f3549f8be669d819d547f09e5a9"
+    },
+    {
+      "file": "legacy-all-http.json",
+      "sha256": "48cb6746ee8cb3cbdc94a1fc2650ea5eac8f8c9442134fae1bd244999840a038"
+    },
+    {
+      "file": "legacy-all-links.json",
+      "sha256": "9b0108a99093b5eb6c809905e8d3914042e5ecdbfcccfbbbffa25b7c0b891ff4"
+    },
+    {
+      "file": "legacy-ordinary-home.jpg",
+      "sha256": "ef1144caa563a616cef8ac5af63289fb53b675002954b975f2efd4784e72ef57"
+    },
+    {
+      "file": "legacy-ordinary-http.json",
+      "sha256": "a931431cadc42a29d7a59020e50a0d9223ad7bc958fc92961227ff8e5f028920"
+    },
+    {
+      "file": "legacy-ordinary-links.json",
+      "sha256": "2cdf2042a4a0ca2089cc793755cb96bf3c4b9ec71146938462cabc97b378e6ed"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "60d2116c97a2d8668707160d0ebcada996903713e1afb920fbedea871d2d1967"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "a651ac1a501ee94222c42d442a6f4a8d30218bea8f47f7644e4dcb03a9d222e9"
+    },
+    {
+      "file": "permissions-and-actions.json",
+      "sha256": "d969c71a208e5cd01b7bf8f64d590c5b36073de2333ff1b6dbfb67afc9d3ffe4"
+    },
+    {
+      "file": "probe-customers.json",
+      "sha256": "19e2215fad22bc974506236c0e1795a47399380fa4c96c6304d523f0ccf36cb4"
+    },
+    {
+      "file": "probe-sales.json",
+      "sha256": "b7f307c54041875add3e5d3c4104ed352455c4357cd316e177fe3bac1b90d9f1"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "8bf1bae44cb653745729119422eb60783208626f1bf5acd0b881ae772409b7b8"
+    },
+    {
+      "file": "read-notices.json",
+      "sha256": "edd80ad9939e0bc800d8543972b6dc99a4b5ae7622c49f54d46bb0ff86ee9aa2"
+    },
+    {
+      "file": "report.json",
+      "sha256": "b78ca77fd24d7e3cff1052897a60e978f6f5a3bb945d830faddc3a13c471b6fa"
+    },
+    {
+      "file": "search.json",
+      "sha256": "a563fc209c4ae13f7437489ac38c3a141252207ec10c639d751c0b13b3f57fae"
+    },
+    {
+      "file": "shipped.json",
+      "sha256": "c7486b1935c39efa5de7feaaa02a383e7a38bc88c06e9500197a5ca31f48a52f"
+    },
+    {
+      "file": "version.json",
+      "sha256": "02c55f37a70568b8f4545596adf2a7c3b2b529148f32c59100f7f68cff491886"
+    }
+  ]
+}
