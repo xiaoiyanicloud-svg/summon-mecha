@@ -26,7 +26,8 @@ function verify(repo,target){
   return real
 }
 const headM=verify(base,pinM),headW=verify(site,pinW)
-const temp=fs.realpathSync(os.tmpdir())
+// Windows 的 8.3 临时路径可能含 ~，PHP -d 会把 auto_prepend_file 截断。传完整物理路径。
+const temp=fs.realpathSync.native(os.tmpdir())
 for(const repo of [base,site])assert.ok(!temp.startsWith(repo))
 const names=git(folder,'ls-files','-z','--','.').split('\0').filter(n=>/^[a-z0-9_-]+\.(?:mjs|php)$/.test(n))
 assert.ok(names.includes('stage.mjs')&&names.includes('run.mjs')&&names.includes('pin.mjs'))

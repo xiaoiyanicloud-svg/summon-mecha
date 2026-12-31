@@ -7,6 +7,8 @@
 
 ### 本机独立复验（2026-12-31 起）
 
+最新定向复测见[官网商品详情、旧手机单地址与财务重试](./evidence/local-pc-review/product-order-recheck.md)。[第一批十项](./evidence/local-pc-review/core-10.md)和[第二批十项](./evidence/local-pc-review/core-10-b.md)是独立抽查记录。保留历史快照，各轮结论以当时版本与受检范围为准。
+
 **生产阻塞。** [本机 90 项对照与十项独立复抽](./evidence/local-pc-review/README.md) 单独维护本次受检版本、进度与结果。[执行清单](./evidence/local-pc-review/runs.json) 记录逐轮命令、实际退出码和副本摘要，[故障与复验记录](./evidence/local-pc-review/notes.md) 保留失败及修复边界。真实渠道、真机、生产流量和业务签批未获本轮验证。
 
 ### 交接时的历史记录

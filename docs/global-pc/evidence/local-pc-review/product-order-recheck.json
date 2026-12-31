@@ -1,0 +1,457 @@
+{
+  "version": {
+    "core": "bd0e1af47b92a9d51c53ceee4e3c55534c27f36e",
+    "site": "7ba287de1c97b3318230ffe5b016dcaa6c3c1454",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "runner": {
+    "entry": "settle.mjs",
+    "profile": "finance",
+    "digest": "c2744dacc79cfc095281d35d8cfd55c242e57e115425581ea1cfdc57f232f6bc"
+  },
+  "scope": "T01.2 mobile address, T11.6 reconciliation, PC display and checkout preview",
+  "guards": {
+    "preflight": {
+      "refusals": 48,
+      "writeDelta": {
+        "cn": 0,
+        "intl": 0
+      },
+      "stopped": true,
+      "scratchRemoved": true
+    },
+    "finance-guard": {
+      "refusals": 48,
+      "writeDelta": {
+        "cn": 0,
+        "intl": 0
+      },
+      "stopped": true,
+      "scratchRemoved": true
+    },
+    "outbound": [
+      {
+        "region": "cn",
+        "refused": [
+          "PAYMENT_GATEWAY",
+          "WECHAT_PAY_ENABLED",
+          "MAIL_MAILER",
+          "SKILL_DELIVERY_CHANNEL",
+          "SKILL_DELIVERY_RETRY_EXECUTE",
+          "LLM_API_KEY",
+          "LOGISTICS_URL",
+          "NOTIFY_WEBHOOK_URL",
+          "OFFSITE_DIR",
+          "DEVICE_TOKEN",
+          "REDIS_URL",
+          "allow_url_fopen"
+        ],
+        "writeDelta": 0
+      },
+      {
+        "region": "intl",
+        "refused": [
+          "PAYMENT_GATEWAY",
+          "WECHAT_PAY_ENABLED",
+          "MAIL_MAILER",
+          "SKILL_DELIVERY_CHANNEL",
+          "SKILL_DELIVERY_RETRY_EXECUTE",
+          "LLM_API_KEY",
+          "LOGISTICS_URL",
+          "NOTIFY_WEBHOOK_URL",
+          "OFFSITE_DIR",
+          "DEVICE_TOKEN",
+          "REDIS_URL",
+          "allow_url_fopen"
+        ],
+        "writeDelta": 0
+      }
+    ],
+    "website": {
+      "refused": [
+        "parent",
+        "real-data",
+        "copy-default",
+        "cwd",
+        "admin",
+        "key",
+        "backup",
+        "model",
+        "port",
+        "MAIN_AI_URL",
+        "MAIN_CATALOG_URL",
+        "LLM_BASE_URL",
+        "MAIN_MEDIA_BASE",
+        "NOTIFY_WEBHOOK_URL",
+        "QA_EGRESS",
+        "QA_EGRESS",
+        "QA_SOCKET",
+        "second-writer"
+      ],
+      "files": 449,
+      "health": 200,
+      "mock": [
+        "/probe"
+      ],
+      "stopped": true,
+      "scratchRemoved": true
+    }
+  },
+  "hosts": {
+    "cn": {
+      "fingerprint": "4c57c9fbf895de87",
+      "roleCount": 25,
+      "guard": {
+        "PAYMENT_GATEWAY": "mock",
+        "WECHAT_PAY_ENABLED": "false",
+        "CORPORATE_PAY_ENABLED": "false",
+        "QUEUE_CONNECTION": "database",
+        "MAIL_MAILER": "array",
+        "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+        "SKILL_DELIVERY_RETRY_SCAN": "false"
+      },
+      "copy": {
+        "files": 4237,
+        "sha256": "3792842d765d54a26417fcb5535ef3cb332fd7b4a1e968da736d9fdd6f066977"
+      }
+    },
+    "intl": {
+      "fingerprint": "fac37e87c5f479fe",
+      "roleCount": 25,
+      "guard": {
+        "PAYMENT_GATEWAY": "mock",
+        "WECHAT_PAY_ENABLED": "false",
+        "CORPORATE_PAY_ENABLED": "false",
+        "QUEUE_CONNECTION": "database",
+        "MAIL_MAILER": "array",
+        "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+        "SKILL_DELIVERY_RETRY_SCAN": "false"
+      },
+      "copy": {
+        "files": 4237,
+        "sha256": "3792842d765d54a26417fcb5535ef3cb332fd7b4a1e968da736d9fdd6f066977"
+      }
+    }
+  },
+  "focus": {
+    "mobile-comparison": {
+      "count": 57,
+      "delta": []
+    },
+    "address-contract": {
+      "storedShipping": 1,
+      "single": null,
+      "different": "visible",
+      "unmarked": "visible",
+      "restored": true
+    },
+    "case-split": {
+      "initial": 0,
+      "wrong": 76001,
+      "assigned": true,
+      "self": 403,
+      "incorrectReason": 409,
+      "closed": true,
+      "extraPosting": 0
+    },
+    "recovered-posting": {
+      "failed": "RETRY",
+      "replay": [
+        "ACK",
+        "ACK",
+        "ACK"
+      ],
+      "signed": 76000,
+      "order": "processing",
+      "buyer": "confirmed",
+      "ledgerDelta": 1,
+      "shipments": 0,
+      "stockDelta": 0
+    },
+    "legacy-recheck": [
+      [
+        "catalog",
+        200
+      ],
+      [
+        "detail",
+        200
+      ],
+      [
+        "preview",
+        200
+      ],
+      [
+        "guestHistory",
+        200
+      ],
+      [
+        "dashboard",
+        200
+      ],
+      [
+        "adminOrders",
+        200
+      ]
+    ],
+    "hooks": [
+      {
+        "at": "2026-12-31T11:59:32.900Z",
+        "role": "py01_hook",
+        "operation": "charge",
+        "code": 200,
+        "ack": "ACK",
+        "event": "d961499641f4"
+      },
+      {
+        "at": "2026-12-31T11:59:52.020Z",
+        "role": "pc_hookfail",
+        "operation": "charge",
+        "code": 503,
+        "ack": "RETRY",
+        "event": "82e65b10c012"
+      },
+      {
+        "at": "2026-12-31T11:59:54.310Z",
+        "role": "py01_hook",
+        "operation": "charge",
+        "code": 200,
+        "ack": "ACK",
+        "event": "82e65b10c012"
+      },
+      {
+        "at": "2026-12-31T11:59:54.862Z",
+        "role": "py01_hook",
+        "operation": "charge",
+        "code": 200,
+        "ack": "ACK",
+        "event": "82e65b10c012"
+      },
+      {
+        "at": "2026-12-31T11:59:55.357Z",
+        "role": "py01_hook",
+        "operation": "charge",
+        "code": 200,
+        "ack": "ACK",
+        "event": "23da7e5ed1bf"
+      }
+    ],
+    "closed": {
+      "stopped": true,
+      "clean": true
+    },
+    "browserSessions": [
+      {
+        "browser": "159.0.8154.113",
+        "errors": 0,
+        "intercepted": 0
+      },
+      {
+        "browser": "159.0.8154.113",
+        "errors": 0,
+        "intercepted": 0
+      }
+    ],
+    "preview": {
+      "flow": "buy",
+      "amount": "76000",
+      "deposit": "0",
+      "can_submit": true,
+      "warnings": [],
+      "expires": "2026-12-31T12:00:28Z"
+    },
+    "snapshots": {
+      "initial": {
+        "inventory": [
+          8
+        ],
+        "reserved": [
+          2
+        ],
+        "holds": 1,
+        "orders": 1,
+        "cases": [],
+        "receipts": 0,
+        "postings": [],
+        "shipments": 0,
+        "rights": 0,
+        "notifications": 1
+      },
+      "disputed": {
+        "inventory": [
+          8
+        ],
+        "reserved": [
+          2
+        ],
+        "holds": 1,
+        "orders": 1,
+        "cases": [
+          {
+            "reason": "PROVIDER_MISMATCH",
+            "status": "open",
+            "assigned": false
+          }
+        ],
+        "receipts": 1,
+        "postings": [],
+        "shipments": 0,
+        "rights": 0,
+        "notifications": 1
+      },
+      "closed": {
+        "inventory": [
+          8
+        ],
+        "reserved": [
+          2
+        ],
+        "holds": 1,
+        "orders": 1,
+        "cases": [
+          {
+            "reason": "PROVIDER_MISMATCH",
+            "status": "closed",
+            "assigned": true
+          }
+        ],
+        "receipts": 1,
+        "postings": [],
+        "shipments": 0,
+        "rights": 0,
+        "notifications": 1
+      },
+      "final": {
+        "inventory": [
+          8
+        ],
+        "reserved": [
+          2
+        ],
+        "holds": 1,
+        "orders": 1,
+        "cases": [
+          {
+            "reason": "PROVIDER_MISMATCH",
+            "status": "closed",
+            "assigned": true
+          }
+        ],
+        "receipts": 3,
+        "postings": [
+          {
+            "kind": "payment",
+            "currency": "USD",
+            "signed_minor": 76000
+          }
+        ],
+        "shipments": 0,
+        "rights": 0,
+        "notifications": 1
+      }
+    }
+  },
+  "web": {
+    "browser": "159.0.8154.113",
+    "matrix": [
+      {"lang":"zh","width":1440,"mode":"public","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"zh","width":1440,"mode":"sparse","description":false,"spec":false,"fit":false,"brand":true,"escapedValues":false,"image":true,"firstAttributeY":327,"overflow":0},
+      {"lang":"zh","width":1440,"mode":"reference","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"zh","width":1440,"mode":"market","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"zh","width":375,"mode":"public","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":572,"overflow":0},
+      {"lang":"zh","width":375,"mode":"sparse","description":false,"spec":false,"fit":false,"brand":true,"escapedValues":false,"image":true,"firstAttributeY":540,"overflow":0},
+      {"lang":"zh","width":375,"mode":"reference","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":606,"overflow":0},
+      {"lang":"zh","width":375,"mode":"market","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":572,"overflow":0},
+      {"lang":"en","width":1440,"mode":"public","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"en","width":1440,"mode":"sparse","description":false,"spec":false,"fit":false,"brand":true,"escapedValues":false,"image":true,"firstAttributeY":327,"overflow":0},
+      {"lang":"en","width":1440,"mode":"reference","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"en","width":1440,"mode":"market","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"en","width":375,"mode":"public","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":606,"overflow":0},
+      {"lang":"en","width":375,"mode":"sparse","description":false,"spec":false,"fit":false,"brand":true,"escapedValues":false,"image":true,"firstAttributeY":540,"overflow":0},
+      {"lang":"en","width":375,"mode":"reference","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":606,"overflow":0},
+      {"lang":"en","width":375,"mode":"market","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":606,"overflow":0},
+      {"lang":"ja","width":1440,"mode":"public","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"ja","width":1440,"mode":"sparse","description":false,"spec":false,"fit":false,"brand":true,"escapedValues":false,"image":true,"firstAttributeY":327,"overflow":0},
+      {"lang":"ja","width":1440,"mode":"reference","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"ja","width":1440,"mode":"market","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":366,"overflow":0},
+      {"lang":"ja","width":375,"mode":"public","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":572,"overflow":0},
+      {"lang":"ja","width":375,"mode":"sparse","description":false,"spec":false,"fit":false,"brand":true,"escapedValues":false,"image":true,"firstAttributeY":540,"overflow":0},
+      {"lang":"ja","width":375,"mode":"reference","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":606,"overflow":0},
+      {"lang":"ja","width":375,"mode":"market","description":true,"spec":true,"fit":true,"brand":true,"escapedValues":true,"image":true,"firstAttributeY":572,"overflow":0}
+    ],
+    "initialViews": [
+      [
+        "/",
+        "INTL",
+        null
+      ],
+      [
+        "/products/",
+        "INTL",
+        null
+      ],
+      [
+        "/en/products/",
+        "INTL",
+        null
+      ],
+      [
+        "/products/",
+        "CN",
+        null
+      ],
+      [
+        "/ja/products/",
+        "INTL",
+        null
+      ],
+      [
+        "/products/",
+        "CN",
+        null
+      ]
+    ],
+    "viewAssertions": 37,
+    "previews": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "errors": 0,
+    "unexpected": 0,
+    "blocked": 0
+  },
+  "sha256": {
+    "beforeDetail": "8030b2e51d83b744f8c7f6f70e43e074ee4b162ef872081eec53f0d876769f01",
+    "afterDetail": "ee34abb62ebff5ce9bf89ad302fb5678e0655892d9b93a1f59c9238e509b6436",
+    "market-1440.jpg": "068b8fba70ccc2511d8bf249e28835d2f5e0688d86ff505a491a6ca3b166cc6b",
+    "sparse-375.jpg": "7f27c8645e3dbc18a1c40bf91f6bedffc31e5c0143d34f04520542b2a590db8c",
+    "checkout-375.jpg": "ea517682c76c0d2e633b6486450b33148be851432727604eca68f4a555385c50",
+    "audit-address-finance1/observations.ndjson": "21e58f800cd1a0fa6eace045962650433ba4d7323622bd670441dd9c9b0df75c",
+    "audit-address-finance2/observations.ndjson": "1ec7427e4ce858c2b5f0b1bf6b58f7da0b3d4f217abd2ad472a69ba0af40641b",
+    "audit-address-finance2/mobile.json": "a944bf57b53a8d0d3287aed718832ad3bb033cb893a1b695e0174a964b86a394",
+    "audit-address-finance2/reconciliation-recovery.json": "827f1dd3c1a9cbdf3e364b6d678e7a4b50cab684b7c97228e2a9e24a21ffc213",
+    "audit-address-finance2/settle-final.json": "709b930eb4286d548466cc0b566a0d3f94d1000db5067dedd7b64d421cd0676c",
+    "audit-address-finance2/qa-sources.json": "36aa00be1b9edad2d9711953c44a623d28a9c7237bef51befde7348437943e3e"
+  },
+  "started": "2026-12-31T11:54:47.503Z",
+  "closed": "2026-12-31T12:02:44.759Z",
+  "runs": [
+    {
+      "id": "audit-address-finance1",
+      "exit": 1,
+      "failed": "migrate.php invalid response 255"
+    },
+    {
+      "id": "audit-address-finance2",
+      "exit": 0,
+      "stopped": true,
+      "clean": true
+    }
+  ]
+}

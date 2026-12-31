@@ -37,6 +37,19 @@ $dest = (New-Item -ItemType Directory -Path (Join-Path $r 'audit-ac2')).FullName
 node "$r\accounts.mjs" $b $w $dest specialist second
 ```
 
+## 单地址与国际补记定向复验
+
+先执行上方的准备、预检和出网检查。Windows 使用准备命令返回的完整路径，避免 PHP 解析 8.3 短名时截断自动加载的防护脚本。下面只建 finance 专岗，已有此专岗的同一临时目录不要重复创建。
+
+```powershell
+node "$r\stage.mjs" $q finance
+node "$r\qa-finance\preflight.test.mjs"
+$dest = (New-Item -ItemType Directory -Path (Join-Path $r 'audit-address-finance')).FullName
+node "$r\settle.mjs" $b $w $dest finance address-recovery
+```
+
+各命令退出 0 才能执行下一条。定向参数只运行 T01.2 的旧端地址对照与 T11.6 的财务恢复路径。默认 settle 入口保留其他价格、提交条件和供应变化检查。核对双区隔离、旧端对照、独立复核、收件失败回滚、重放后资金与库存变化及清理标志。证据归档前移除临时账号和认证信息。
+
 ## 查证
 
 每个入口可从 observations.ndjson 定位步骤和断言。出现失败时结合原始退出码、请求返回、数据库变化和后续修复复测判断。ledger.mjs 与 package-review.mjs 仅为归档工具，需要执行记录、阶段看板和脱敏说明作为输入。不要把历史回执转换成新一轮的通过结论。
