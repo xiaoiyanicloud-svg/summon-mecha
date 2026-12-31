@@ -16,7 +16,7 @@
                 <strong>{{ trans('admin::regional.'.$panel['title']) }} · {{ $market }}</strong>
                 <button type="button" data-close>@lang('admin::regional.close')</button>
             </header>
-            <form data-filter></form>
+            <form data-desk-filter></form>
             <div role="status" data-status></div>
             <div data-list></div>
             <button type="button" data-more hidden>@lang('admin::regional.next')</button>
@@ -26,12 +26,13 @@
     </div>
     @push('scripts')
         <script>
-        (() => {
+        // 布局在 load 时挂载 Vue，随后再给实际显示的弹窗绑定事件。
+        window.addEventListener('load', () => setTimeout(() => {
             const spec = @json($panel), labels = @json(trans('admin::regional'));
             const scope = @json($scope), market = @json($market), csrf = @json(csrf_token());
             const root = document.getElementById(spec.identity), find = s => root.querySelector(s);
             const dialog = find('dialog'), list = find('[data-list]'), info = find('[data-status]'), detail = find('[data-detail]');
-            const filter = find('[data-filter]'), more = find('[data-more]'), forms = find('[data-forms]');
+            const filter = find('[data-desk-filter]'), more = find('[data-more]'), forms = find('[data-forms]');
             const text = key => labels['desk_' + key] || labels[key] || String(key).replaceAll('_', ' ');
             const node = (name, s) => {
                 const elem = document.createElement(name);
@@ -194,7 +195,7 @@
             if (parent) new MutationObserver(() => {
                 if (parent.hidden) dialog.close();
             }).observe(parent, { attributes: true, attributeFilter: ['hidden'] });
-        })();
+        }, 0), { once: true });
         </script>
     @endpush
 @endif
