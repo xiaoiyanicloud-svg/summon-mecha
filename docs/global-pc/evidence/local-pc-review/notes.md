@@ -52,9 +52,11 @@
 
 - `merchants1` 于 10:17:53 UTC 在 Admin `POST payment-accounts` 返回 409 `ACCOUNT_UNAVAILABLE`（不同商户，同测试通道 sandbox）。旧 `PaymentAccount::manage` 使用 `orWhere([provider,merchant_digest])`，Laravel `Builder::addArrayOfWheres` 将外层 OR 用于组内两个键，误判通道相同。迁移 38 的唯一键是两列组合。首轮未到回调，不作账务通过。`guard-advisor1` 独立预检，双库写入增量均为 0。
 
-- `advisor1` 整轮退出 1，保留两个 G02 已签发的 v1 服务地在 AI01 得 422 的首错和旧手机 `cooperations` 正例漏填 `coop_direction` 的单独 422。修复 `9b752a97` 仅改 AI 服务地校验，旧手机仅修用例。其他子项以 observations 中 `verified` 行和前后计数分别归档。旧手机 SSE 为未配置错误帧，不代表真实模型、语音或真机验证。
+- `advisor1` 整轮退出 1，保留两个 G04 已签发且通过 G02 验证的 v1 服务地在 AI01 得 422 的首错和旧手机 `cooperations` 正例漏填 `coop_direction` 的单独 422。修复 `9b752a97` 仅改 AI 服务地校验，旧手机仅修用例。其他子项以 observations 中 `verified` 行和前后计数分别归档。旧手机 SSE 为未配置错误帧，不代表真实模型、语音或真机验证。
 
 - `merchants2` 在核心 `9b752a97` 和官网 `eae54735` 成功重验 `f63f5dc1`。国际同通道两名合成商户独立复核（拒自审）；4 个错商户、错账户或验签失败请求 403。使用相同订单号、事件、交易流水时，B 先确认而 A 仍 reviewing，回调交错到达后仅两笔各 76000 USD 最小单位。CN 原接口表同号 `pending` 不变。错币种两次仅一条 PROVIDER_MISMATCH，未匹配 1 条，买家 A/B 分别 confirmed / reconciling，无新增入账。两笔核查用例结束时待指派，后续 PY04 另测。
+
+- `knowledge1`（核心 `9b752a97`，官网 `eae54735`）退出 0，双副本摘要 `fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c`。CN、A、B × 中英日同问全部恢复，非法地区 4 次 422、外区或未知 3 次 403，无新会话。伙伴、SKU、能力与供给许可逐项无效时，旧卡及新答复均无成交承诺，逐项恢复再核。知识自审拒绝与错误摘要、三语发布、跨区拒绝、撤回后三条旧会话和三条新问答、阻止重建已核。双区模型回环计数均 0；未打开外部服务。原合作申请手机号边界与缺合作方向 422，提交 201 重复 409。`eda1012d` 归档的 prepare-local 脚本已在双仓实测，只验证受检树并创建新临时脚本副本，不启动应用。
 
 ## 范围边界
 

@@ -737,6 +737,32 @@
     "artifacts": 17
   },
   {
+    "id": "knowledge1",
+    "command": "node \"$r\\knowledge.mjs\" $b $w $dest knowledge areas",
+    "exit": 0,
+    "logSha256": "f3efb9ad9c190b75b1dd74580a56217fef522bd86b26803535177b517d4334dd",
+    "began": "2026-12-31T10:34:15.451Z",
+    "ended": "2026-12-31T10:42:22.771Z",
+    "version": {
+      "core": "9b752a97b2521f461ae3722fe2a2ac7c11aeccce",
+      "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+      "node": "v22.20.0",
+      "php": "8.3.4"
+    },
+    "copies": [
+      [
+        "core-copy-cn",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ],
+      [
+        "core-copy-intl",
+        "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      ]
+    ],
+    "stopped": true,
+    "artifacts": 23
+  },
+  {
     "id": "matrix1",
     "command": "node \"$r\\matrix.mjs\" $b $w $dest responsive installer",
     "exit": 1,

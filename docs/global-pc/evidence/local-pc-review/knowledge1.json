@@ -1,0 +1,1117 @@
+{
+  "id": "knowledge1",
+  "version": {
+    "core": "9b752a97b2521f461ae3722fe2a2ac7c11aeccce",
+    "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+    "node": "v22.20.0",
+    "php": "8.3.4"
+  },
+  "observations": [
+    {
+      "at": "2026-12-31T10:34:15.451Z",
+      "key": "start",
+      "data": {
+        "core": "9b752a97b2521f461ae3722fe2a2ac7c11aeccce",
+        "site": "eae5473547d3f9416c22b8b1c047246b895382d0",
+        "node": "v22.20.0",
+        "php": "8.3.4"
+      }
+    },
+    {
+      "at": "2026-12-31T10:34:15.563Z",
+      "key": "runner",
+      "data": {
+        "entry": "knowledge.mjs",
+        "profile": "knowledge",
+        "digest": "eddfac3e2559f40f20e7a75114c442b2a74810bfd327bf3700278a9561895836"
+      }
+    },
+    {
+      "at": "2026-12-31T10:34:44.368Z",
+      "key": "isolation-cn",
+      "data": {
+        "fingerprint": "f55ee4340d49e9ca",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_advisor",
+          "pc_knowledge"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:34:49.124Z",
+      "key": "isolation-intl",
+      "data": {
+        "fingerprint": "5ec61f4fea631830",
+        "roles": [
+          "app",
+          "schema",
+          "region",
+          "pc_http",
+          "py01_hook",
+          "deploy",
+          "stock",
+          "events",
+          "staff",
+          "feed",
+          "catalog",
+          "pc_intake",
+          "pc_receipt",
+          "pc_trade",
+          "pc_notice",
+          "pc_hookfail",
+          "pc_snapshot",
+          "pc_return",
+          "pc_finance",
+          "pc_dispatch",
+          "pc_bill",
+          "pc_match",
+          "pc_cert",
+          "pc_advisor",
+          "pc_knowledge"
+        ],
+        "guard": {
+          "PAYMENT_GATEWAY": "mock",
+          "WECHAT_PAY_ENABLED": "false",
+          "CORPORATE_PAY_ENABLED": "false",
+          "QUEUE_CONNECTION": "database",
+          "MAIL_MAILER": "array",
+          "SKILL_DELIVERY_RETRY_EXECUTE": "false",
+          "SKILL_DELIVERY_RETRY_SCAN": "false"
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:36:52.917Z",
+      "key": "core-copy-cn",
+      "data": {
+        "files": 4237,
+        "sha256": "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      }
+    },
+    {
+      "at": "2026-12-31T10:36:55.870Z",
+      "key": "core-copy-intl",
+      "data": {
+        "files": 4237,
+        "sha256": "fc2e282eccb318eb4f0f77b12b9e6cc8d620fc0d9b1d20b8ae4b2af8e9a8685c"
+      }
+    },
+    {
+      "at": "2026-12-31T10:38:01.051Z",
+      "key": "market-visible",
+      "data": {
+        "market": "test-cn",
+        "product_ref": "4fcfa708-d8df-4e75-b893-1c2180759c4f",
+        "offer": "c6ba0d02-87f4-46e8-831f-207de3c0d1d6",
+        "listing": "2c7eecf9-82ab-40b6-990a-160cedde3211",
+        "area_ref": "223335b9-0506-11f2-81a0-047c16cab58e",
+        "name": {
+          "zh": {
+            "ref": "ec4a37c7-24f5-4cea-abd1-794af05a1e3f",
+            "title": "QA name zh_CN",
+            "description": "合成测试机型，仅限本地验收。",
+            "seo_title": "QA zh test-cn"
+          },
+          "en": {
+            "ref": "e929ec6f-4473-4be7-a3f3-0bae15534970",
+            "title": "QA name en",
+            "description": "Synthetic model for local checks.",
+            "seo_title": "QA en test-cn"
+          },
+          "ja": {
+            "ref": "cf602920-db2a-4735-b9a2-2e317832f38d",
+            "title": "QA name ja",
+            "description": "試験用の機体です。",
+            "seo_title": "QA ja test-cn"
+          }
+        }
+      }
+    },
+    {
+      "at": "2026-12-31T10:38:39.725Z",
+      "key": "trade-init",
+      "data": {
+        "flow": "buy",
+        "orders": 0,
+        "stock": [
+          {
+            "product_id": 501,
+            "qty": 8,
+            "vendor_id": 0
+          }
+        ],
+        "reserved": [
+          {
+            "product_id": 501,
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:38:39.729Z",
+      "key": "admin-authority",
+      "data": {
+        "previous": {
+          "rent": [
+            "display"
+          ]
+        },
+        "approved": {
+          "buy": [
+            "display"
+          ]
+        },
+        "market": "test-a"
+      }
+    },
+    {
+      "at": "2026-12-31T10:38:57.922Z",
+      "key": "listing",
+      "data": {
+        "flow": "buy",
+        "listing": "16d85fd6-f0c5-4b40-b3f1-0c6b5e66f3c0"
+      }
+    },
+    {
+      "at": "2026-12-31T10:38:59.289Z",
+      "key": "offer-published",
+      "data": {
+        "offer": "39fd8a53-a4f3-4196-85a8-1c1e60d31aae"
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:01.685Z",
+      "key": "approved",
+      "data": {
+        "market": "test-a",
+        "flow": "buy",
+        "product": "f5bcf936-97d6-4cbc-98b8-8db7cfcf8df0",
+        "offer": "39fd8a53-a4f3-4196-85a8-1c1e60d31aae",
+        "methods": [
+          "sandbox"
+        ],
+        "amount": 76000,
+        "deposit": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:02.838Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:03.735Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:04.832Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "zh",
+        "market": "test-cn",
+        "instance": "cn",
+        "area": "223335b9-0506-11f2-81a0-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:07.851Z",
+      "key": "advisor-test-cn-zh",
+      "data": {
+        "region": "cn",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "223335b9-0506-11f2-81a0-047c16cab58e",
+        "mode": "local",
+        "status": "unverified",
+        "reasons": [
+          "LOCAL_SUPPLY_UNVERIFIED"
+        ],
+        "cards": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:09.359Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "en",
+        "market": "test-cn",
+        "instance": "cn",
+        "area": "223335b9-0506-11f2-81a0-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:12.179Z",
+      "key": "advisor-test-cn-en",
+      "data": {
+        "region": "cn",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "223335b9-0506-11f2-81a0-047c16cab58e",
+        "mode": "local",
+        "status": "unverified",
+        "reasons": [
+          "LOCAL_SUPPLY_UNVERIFIED"
+        ],
+        "cards": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:13.644Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "ja",
+        "market": "test-cn",
+        "instance": "cn",
+        "area": "223335b9-0506-11f2-81a0-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:16.444Z",
+      "key": "advisor-test-cn-ja",
+      "data": {
+        "region": "cn",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "223335b9-0506-11f2-81a0-047c16cab58e",
+        "mode": "local",
+        "status": "unverified",
+        "reasons": [
+          "LOCAL_SUPPLY_UNVERIFIED"
+        ],
+        "cards": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:16.446Z",
+      "key": "verified",
+      "data": "cn"
+    },
+    {
+      "at": "2026-12-31T10:39:17.788Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "zh",
+        "market": "test-a",
+        "instance": "intl",
+        "area": "5b970c1e-19d9-4076-aa28-2f216a7de82a",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:20.796Z",
+      "key": "advisor-test-a-zh",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "5b970c1e-19d9-4076-aa28-2f216a7de82a",
+        "mode": "local",
+        "status": "checked",
+        "reasons": [
+          "SUPPLY_VERIFIED"
+        ],
+        "cards": [
+          [
+            "f5bcf936-97d6-4cbc-98b8-8db7cfcf8df0",
+            {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "76000"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:22.275Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "en",
+        "market": "test-a",
+        "instance": "intl",
+        "area": "5b970c1e-19d9-4076-aa28-2f216a7de82a",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:25.143Z",
+      "key": "advisor-test-a-en",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "5b970c1e-19d9-4076-aa28-2f216a7de82a",
+        "mode": "local",
+        "status": "checked",
+        "reasons": [
+          "SUPPLY_VERIFIED"
+        ],
+        "cards": [
+          [
+            "f5bcf936-97d6-4cbc-98b8-8db7cfcf8df0",
+            {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "76000"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:26.580Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "ja",
+        "market": "test-a",
+        "instance": "intl",
+        "area": "5b970c1e-19d9-4076-aa28-2f216a7de82a",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:29.702Z",
+      "key": "advisor-test-a-ja",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "5b970c1e-19d9-4076-aa28-2f216a7de82a",
+        "mode": "local",
+        "status": "checked",
+        "reasons": [
+          "SUPPLY_VERIFIED"
+        ],
+        "cards": [
+          [
+            "f5bcf936-97d6-4cbc-98b8-8db7cfcf8df0",
+            {
+              "currency": "USD",
+              "exponent": 2,
+              "amount_minor": "76000"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:29.705Z",
+      "key": "verified",
+      "data": "a"
+    },
+    {
+      "at": "2026-12-31T10:39:30.979Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "zh",
+        "market": "test-b",
+        "instance": "intl",
+        "area": "457272c0-0506-11f2-8a7d-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:33.593Z",
+      "key": "advisor-test-b-zh",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "457272c0-0506-11f2-8a7d-047c16cab58e",
+        "mode": "local",
+        "status": "unverified",
+        "reasons": [
+          "LOCAL_SUPPLY_UNVERIFIED"
+        ],
+        "cards": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:34.970Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "en",
+        "market": "test-b",
+        "instance": "intl",
+        "area": "457272c0-0506-11f2-8a7d-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:37.428Z",
+      "key": "advisor-test-b-en",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "457272c0-0506-11f2-8a7d-047c16cab58e",
+        "mode": "local",
+        "status": "unverified",
+        "reasons": [
+          "LOCAL_SUPPLY_UNVERIFIED"
+        ],
+        "cards": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:38.786Z",
+      "key": "advisor-directory",
+      "data": {
+        "lang": "ja",
+        "market": "test-b",
+        "instance": "intl",
+        "area": "457272c0-0506-11f2-8a7d-047c16cab58e",
+        "chosen": true
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:41.599Z",
+      "key": "advisor-test-b-ja",
+      "data": {
+        "region": "intl",
+        "locationRequired": [
+          "ASK_LOCATION"
+        ],
+        "area": "457272c0-0506-11f2-8a7d-047c16cab58e",
+        "mode": "local",
+        "status": "unverified",
+        "reasons": [
+          "LOCAL_SUPPLY_UNVERIFIED"
+        ],
+        "cards": []
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:41.601Z",
+      "key": "verified",
+      "data": "b"
+    },
+    {
+      "at": "2026-12-31T10:39:48.900Z",
+      "key": "invalid-areas",
+      "data": {
+        "malformed": 4,
+        "unknownOrOther": 3,
+        "sessionsAdded": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:48.900Z",
+      "key": "verified",
+      "data": "untrusted-area"
+    },
+    {
+      "at": "2026-12-31T10:39:56.360Z",
+      "key": "supply-revocation",
+      "data": {
+        "key": "partner",
+        "changed": {
+          "table": "regional_partners",
+          "attribute": "status",
+          "from": "approved",
+          "to": "paused"
+        },
+        "old": {
+          "reasons": [
+            "NO_LOCAL_SUPPLY",
+            "RECONFIRM_REQUIRED"
+          ],
+          "options": 0,
+          "stale": [
+            "candidateOptions"
+          ],
+          "handed": 0
+        },
+        "fresh": {
+          "reasons": [
+            "NO_LOCAL_SUPPLY"
+          ],
+          "options": 0,
+          "stale": [],
+          "handed": 0
+        },
+        "availability": 200,
+        "decision": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-31T10:39:57.920Z",
+      "key": "verified",
+      "data": "supply-partner"
+    },
+    {
+      "at": "2026-12-31T10:40:02.717Z",
+      "key": "supply-revocation",
+      "data": {
+        "key": "sku",
+        "changed": {
+          "table": "market_offers",
+          "attribute": "state",
+          "from": "active",
+          "to": "withdrawn"
+        },
+        "old": {
+          "reasons": [
+            "LOCAL_SUPPLY_UNVERIFIED",
+            "RECONFIRM_REQUIRED"
+          ],
+          "options": 0,
+          "stale": [
+            "candidateOptions"
+          ],
+          "handed": 0
+        },
+        "fresh": {
+          "reasons": [
+            "LOCAL_SUPPLY_UNVERIFIED"
+          ],
+          "options": 0,
+          "stale": [],
+          "handed": 0
+        },
+        "availability": 404
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:04.331Z",
+      "key": "verified",
+      "data": "supply-sku"
+    },
+    {
+      "at": "2026-12-31T10:40:08.810Z",
+      "key": "supply-revocation",
+      "data": {
+        "key": "capacity",
+        "changed": {
+          "table": "partner_capabilities",
+          "attribute": "status",
+          "from": "approved",
+          "to": "suspended"
+        },
+        "old": {
+          "reasons": [
+            "NO_LOCAL_SUPPLY",
+            "RECONFIRM_REQUIRED"
+          ],
+          "options": 0,
+          "stale": [
+            "candidateOptions"
+          ],
+          "handed": 0
+        },
+        "fresh": {
+          "reasons": [
+            "NO_LOCAL_SUPPLY"
+          ],
+          "options": 0,
+          "stale": [],
+          "handed": 0
+        },
+        "availability": 200,
+        "decision": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:10.307Z",
+      "key": "verified",
+      "data": "supply-capacity"
+    },
+    {
+      "at": "2026-12-31T10:40:14.756Z",
+      "key": "supply-revocation",
+      "data": {
+        "key": "licence",
+        "changed": {
+          "table": "market_supply_sources",
+          "attribute": "valid_until",
+          "from": "2097-01-01 00:00:00",
+          "to": "2025-01-01 00:00:00"
+        },
+        "old": {
+          "reasons": [
+            "NO_LOCAL_SUPPLY",
+            "RECONFIRM_REQUIRED"
+          ],
+          "options": 0,
+          "stale": [
+            "candidateOptions"
+          ],
+          "handed": 0
+        },
+        "fresh": {
+          "reasons": [
+            "NO_LOCAL_SUPPLY"
+          ],
+          "options": 0,
+          "stale": [],
+          "handed": 0
+        },
+        "availability": 200,
+        "decision": "UNAVAILABLE"
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:16.114Z",
+      "key": "verified",
+      "data": "supply-licence"
+    },
+    {
+      "at": "2026-12-31T10:40:22.714Z",
+      "key": "workspace-controls",
+      "data": {
+        "name": "desk-finance-payments-test-a",
+        "formOwner": null,
+        "enabled": true,
+        "switched": true,
+        "opened": true,
+        "http": 200,
+        "market": "test-a",
+        "records": 0,
+        "empty": true,
+        "expectedPayments": 0,
+        "rows": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:32.980Z",
+      "key": "knowledge-approval",
+      "data": {
+        "rejectedText": 422,
+        "self": 403,
+        "wrongDigest": 409,
+        "indexed": 1,
+        "reindex": 1
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:43.332Z",
+      "key": "knowledge-isolation",
+      "data": {
+        "languages": [
+          "zh",
+          "en",
+          "ja"
+        ],
+        "foreignReplays": [
+          "SESSION_UNAVAILABLE",
+          "SESSION_UNAVAILABLE",
+          "SESSION_UNAVAILABLE"
+        ],
+        "foreignGuide": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:50.787Z",
+      "key": "knowledge-recall",
+      "data": {
+        "old": 3,
+        "fresh": 3,
+        "remainingGuides": 0,
+        "independentListings": 1,
+        "rebuild": 409
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:51.108Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "approver",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:51.389Z",
+      "key": "workspace-session",
+      "data": {
+        "actor": "localuser",
+        "browser": "159.0.8154.113",
+        "errors": [],
+        "intercepted": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:51.697Z",
+      "key": "verified",
+      "data": "publication"
+    },
+    {
+      "at": "2026-12-31T10:40:52.866Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_ADVISOR_MODELS"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:55.559Z",
+      "key": "http-cn",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_ADVISOR_MODELS"
+        ],
+        "markets": [
+          "test-cn"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:57.904Z",
+      "key": "model-boundary-CN",
+      "data": {
+        "zone": "CN",
+        "results": [
+          {
+            "model": false,
+            "announced": null,
+            "first": "local",
+            "revoked": "local",
+            "calls": 0
+          },
+          {
+            "model": true,
+            "announced": "QA.no.external.v1",
+            "first": "degraded",
+            "revoked": "local",
+            "calls": 0
+          }
+        ],
+        "policyVersion": 1,
+        "observedRequests": 0,
+        "changes": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:40:57.907Z",
+      "key": "verified",
+      "data": "egress-home"
+    },
+    {
+      "at": "2026-12-31T10:40:59.005Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_ADVISOR_MODELS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:41:02.271Z",
+      "key": "http-intl",
+      "data": {
+        "account": "pc_advisor",
+        "inspect": false,
+        "entry": "region-http",
+        "ready": 200,
+        "flags": [
+          "PC_ACCOUNT_POLICY",
+          "PC_ASSET_MARKETS",
+          "PC_ASSET_WRITE_MARKETS",
+          "PC_CATALOG_MARKETS",
+          "PC_PARTNER_MARKETS",
+          "PC_STOCK_MARKETS",
+          "PC_AVAILABILITY_MARKETS",
+          "PC_CANCEL_MARKETS",
+          "PC_CATALOG_MAX_AGE_SECONDS",
+          "PC_PRICE_MARKETS",
+          "PC_INTL_SIGNATORIES",
+          "PC_INTL_CHECKOUT",
+          "PC_SALES_POLICY",
+          "PC_GATEWAY_POLICIES",
+          "PC_ADVISOR_POLICY",
+          "PC_INQUIRY_POLICY",
+          "PC_ADVISOR_MODELS"
+        ],
+        "markets": [
+          "test-a",
+          "test-b"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-31T10:41:04.415Z",
+      "key": "model-boundary-INTL",
+      "data": {
+        "zone": "INTL",
+        "results": [
+          {
+            "model": false,
+            "announced": null,
+            "first": "local",
+            "revoked": "local",
+            "calls": 0
+          },
+          {
+            "model": true,
+            "announced": "QA.no.external.v1",
+            "first": "local",
+            "revoked": "local",
+            "calls": 0
+          }
+        ],
+        "policyVersion": 1,
+        "observedRequests": 0,
+        "changes": 0
+      }
+    },
+    {
+      "at": "2026-12-31T10:41:04.417Z",
+      "key": "verified",
+      "data": "egress-away"
+    },
+    {
+      "at": "2026-12-31T10:41:17.653Z",
+      "key": "phone-cooperation",
+      "data": {
+        "missingDirection": 422,
+        "invalid": 5,
+        "valid": 201,
+        "duplicate": 409,
+        "before": 1,
+        "after": 2,
+        "newApplications": 1
+      }
+    },
+    {
+      "at": "2026-12-31T10:41:17.654Z",
+      "key": "verified",
+      "data": "cooperation"
+    },
+    {
+      "at": "2026-12-31T10:42:22.771Z",
+      "key": "closed",
+      "data": {
+        "stopped": true,
+        "clean": true
+      }
+    }
+  ],
+  "manifest": [
+    {
+      "file": "advisor-test-a.json",
+      "sha256": "4d897be782f0f7ca8204a2c0226d94dde91945c74fa172478d85b9caf9cb9923"
+    },
+    {
+      "file": "advisor-test-b.json",
+      "sha256": "873f2bd78b55a0be502fad8868741d7a542aa938c3a8ac49f8495741525cf7a0"
+    },
+    {
+      "file": "advisor-test-cn.json",
+      "sha256": "95a1f0561444ebebd3ed4baeaaae226240f548a8561c33856645dc5396890a65"
+    },
+    {
+      "file": "desk-finance-payments-test-a-4c59865d-9.jpg",
+      "sha256": "c2d70c2f60c36cf034302769bfa323b89bbbdfc7f4d909f68a237acad802d5bc"
+    },
+    {
+      "file": "knowledge-flow.json",
+      "sha256": "dbdefad730fd42bd145070d13457f39cf8c717678e19caeeaff5d69025c3381b"
+    },
+    {
+      "file": "migration.json",
+      "sha256": "f45b714e0fc41097ceafe4fe1c9e47a8bc2bd6750d237206b1fb62696af1d63b"
+    },
+    {
+      "file": "observations.ndjson",
+      "sha256": "89caab48fa1905b49bb6c32bd0775b385684aea84302f1ea15f939013ebee19b"
+    },
+    {
+      "file": "phone-http-1.json",
+      "sha256": "18e297330e4e6632440212a6f53d8ad97765500028d6451b81cd9c2b29d028e7"
+    },
+    {
+      "file": "phone-http-2.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-3.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-4.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-5.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-6.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-7.json",
+      "sha256": "3ab851c3d078a71f4341b1637dd51a3200611d0840f3462a376224a3aec91831"
+    },
+    {
+      "file": "phone-http-8.json",
+      "sha256": "b861401aed3d37db16e889e64f8e81488c6c1bae68ecb80280d33db029fe7052"
+    },
+    {
+      "file": "phone-http-9.json",
+      "sha256": "52f4f39f4c80a038d1d02de596b2588b09c17747ad53861b0d54b5024866f145"
+    },
+    {
+      "file": "published-cn.json",
+      "sha256": "b103b83ed6de61aeb6c242b9c75af04d772b21f4078137a43ffdad71f175f251"
+    },
+    {
+      "file": "qa-sources.json",
+      "sha256": "e450a200dd134b0837b459a70a3357214df8f352ce19ce32d62c6d549ba9c42d"
+    },
+    {
+      "file": "supply-capacity.json",
+      "sha256": "7310e510a1912839ffe444ecb3c5c57b42d2230f3084c8961818d79aa594c918"
+    },
+    {
+      "file": "supply-licence.json",
+      "sha256": "8526542e8d1f0e833a47c11c2467f3a33a74079db48fe522d55ef39fcb36075f"
+    },
+    {
+      "file": "supply-partner.json",
+      "sha256": "fdb178caa0fa07a7a267cbcb4e71666c928025932bf7a60e0f8dc74bce7e0715"
+    },
+    {
+      "file": "supply-sku.json",
+      "sha256": "fbdfe084c13013efe05e249f305bb39f29d011464e2026f9ce39bfa5a2c99147"
+    },
+    {
+      "file": "version.json",
+      "sha256": "6b829bf14ba30516915fc862624885b4d5a25ae0302aa660518a0d37c73b2d19"
+    }
+  ]
+}
