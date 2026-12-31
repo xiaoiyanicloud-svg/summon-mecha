@@ -6,6 +6,7 @@ namespace Webkul\Shop\Services\Pc\Skills;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Webkul\Product\Models\Product;
 use Webkul\Shop\Models\SkillEntitlement;
 use Webkul\Shop\Services\Catalog\MasterPayload as Shape;
 use Webkul\Shop\Services\Deploy\KillSwitchService;
@@ -25,10 +26,20 @@ final class SkillPurchase
             && $plan['quantity'] === 1 && $state['offer']->source_kind === 'service'
             && $state['offer']->sku_id === $product && ! app(KillSwitchService::class)->isBlockedFor($product, 'sale', true),
             409, 'LICENSE_REVIEW');
+        // 订单仓储按渠道解析商品属性。缺少渠道值时可能回退到要管库存的默认值。
         $manage = DB::table('product_attribute_values as v')->join('attributes as a', 'a.id', '=', 'v.attribute_id')
-            ->where(['v.product_id' => $product, 'a.code' => 'manage_stock'])->sharedLock()->get(['v.boolean_value']);
-        Guard::check($manage->count() === 1 && (int) $manage->first()->boolean_value === 0
-            && $manage->first()->boolean_value !== null, 409, 'PHYSICAL_ITEM');
+            ->where(['v.product_id' => $product, 'a.code' => 'manage_stock', 'a.type' => 'boolean'])
+            ->sharedLock()->get(['v.boolean_value', 'v.channel', 'v.locale', 'a.value_per_channel', 'a.value_per_locale']);
+        $flag = $manage->first();
+        $channel = DB::table('channels')->where('id', $market->channel_id)->sharedLock()->value('code');
+        Guard::check($manage->count() === 1 && $flag->boolean_value !== null && (int) $flag->boolean_value === 0
+            && is_string($channel) && $channel !== ''
+            && $flag->channel === ($flag->value_per_channel ? $channel : null)
+            && $flag->locale === ($flag->value_per_locale ? core()->getRequestedLocaleCodeInRequestedChannel() : null),
+            409, 'PHYSICAL_ITEM');
+        $item = Product::query()->whereKey($product)->sharedLock()->first();
+        Guard::check($item && ! $item->getTypeInstance()->isComposite()
+            && in_array($item->manage_stock, [false, 0, '0'], true), 409, 'PHYSICAL_ITEM');
         $version = SkillAccess::current($market, $product);
         $match = SkillAccess::match($market, $owner, $product, $plan['device_ref'], $version->id);
         $p = $match['p'];
