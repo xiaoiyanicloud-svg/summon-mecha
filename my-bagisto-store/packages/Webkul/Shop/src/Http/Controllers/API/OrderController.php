@@ -468,7 +468,17 @@ class OrderController extends APIController
 
         if ($withDetails) {
             $data['billing_address'] = $order->billing_address ? $order->billing_address->toArray() : null;
-            $data['shipping_address'] = $order->shipping_address ? $order->shipping_address->toArray() : null;
+            $shipping = $order->shipping_address?->toArray();
+            // 老版手机详情的单地址订单只返回 billing_address。独立收货地址和未标记的历史订单保持原样。
+            if ($shipping && json_decode((string) ($shipping['additional'] ?? ''), true) === ['source' => 'tob_single_address']) {
+                $shipping['additional'] = null;
+                $fields = array_flip(['first_name', 'last_name', 'company_name', 'email', 'phone', 'country',
+                    'state', 'city', 'postcode', 'address', 'address1', 'address2']);
+                if ($data['billing_address'] && array_intersect_key($shipping, $fields) === array_intersect_key($data['billing_address'], $fields)) {
+                    $shipping = null;
+                }
+            }
+            $data['shipping_address'] = $shipping;
             $data['payment'] = $order->payment ? $order->payment->toArray() : null;
             $corpCfg = (array) config('payment_gateways.corporate', []);
             $data['corporate_account'] = [

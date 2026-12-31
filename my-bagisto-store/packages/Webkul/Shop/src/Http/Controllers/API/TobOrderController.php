@@ -129,7 +129,7 @@ class TobOrderController extends APIController
         try {
             return DB::transaction(function () use ($request) {
                 if (! $request->filled('submission_key')) {
-                    return $this->storeWithinTransaction($request);
+                    return $this->storeWithinTransaction($request, legacySingleAddress: true);
                 }
                 $customer = auth()->guard('customer')->user();
                 if (! $customer && config('payment_gateways.require_login_for_order', true)) {
@@ -151,7 +151,7 @@ class TobOrderController extends APIController
                 if ($row->receipt !== null) {
                     return response()->json(json_decode($row->receipt, true, 512, JSON_THROW_ON_ERROR));
                 }
-                $response = $this->storeWithinTransaction($request);
+                $response = $this->storeWithinTransaction($request, legacySingleAddress: true);
                 $saved = DB::table('order_submissions')->where('submission', $key);
                 if ($response->isSuccessful()) {
                     $saved->update(['receipt' => $response->getContent()]);
@@ -863,7 +863,7 @@ class TobOrderController extends APIController
         ];
     }
 
-    protected function storeWithinTransaction(Request $request): JsonResponse
+    protected function storeWithinTransaction(Request $request, bool $legacySingleAddress = false): JsonResponse
     {
         $calc = $this->resolveOrderCalculation($request, true);
         if ($calc instanceof JsonResponse) {
@@ -943,6 +943,12 @@ class TobOrderController extends APIController
 
         if (in_array($type, ['rent', 'buy'], true) && empty($sceneContext) && ! $request->filled('submission_key')) {
             return $this->fail(ApiErrorCode::ORDER_VALIDATION_FAILED, '缺少订单提交号，请刷新结算页重新确认。', 422);
+        }
+
+        // 旧实物下单只提交一份地址。保留后台发货需要的 order_shipping，标记其来自同一份输入。
+        // 此来源只由旧入口指定，PC 的 DomesticEngine 和请求字段均不能自动设置它。
+        if ($legacySingleAddress && in_array($type, ['buy', 'rent'], true) && empty($sceneContext)) {
+            $data['shipping_address']['additional'] = json_encode(['source' => 'tob_single_address'], JSON_THROW_ON_ERROR);
         }
 
         $order = $this->orderRepository->create($data);
