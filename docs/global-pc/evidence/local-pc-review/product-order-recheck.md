@@ -4,6 +4,10 @@
 
 本次只处理商品信息、服务地、购买试算、旧手机地址差异与补账核对。沿用既有的其他抽样结论和阻塞项。未重跑整套 90 项，未更改真实业务环境。
 
+## 合并后检查
+
+官网 [7ba287d 的首次 CI](https://github.com/xiaoiyanicloud-svg/summon-mecha-website/actions/runs/52962242669) 未通过。在隔离副本运行 `node _tools/docs-gate.mjs` 确认工具索引漏列 `pc-product-detail.mjs`。后续 [13d14676](https://github.com/xiaoiyanicloud-svg/summon-mecha-website/commit/13d14676a0b61f1f69d377579febff157e10a390) 只补充 `_tools/README.md` 一行。文档和 CI 配置检查恢复通过，[官网 main 检查](https://github.com/xiaoiyanicloud-svg/summon-mecha-website/actions/runs/52962703161) 的自检与镜像冒烟均通过。同步 `pinW` 以便用最新官网提交复跑，以下业务证据保留实测时的原始提交号。
+
 ## 产品中心
 
 官网候选 [7ba287d](https://github.com/xiaoiyanicloud-svg/summon-mecha-website/commit/7ba287de1c97b3318230ffe5b016dcaa6c3c1454)。Chrome 159.0.8154.113，临时官网、合成商品、本地模拟接口，脚本退出 0。
