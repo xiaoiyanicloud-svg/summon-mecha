@@ -45,9 +45,23 @@ final class InternationalPayment
         }
         $view['payment_part'] = $order->status === 'pending_payment' ? 'deposit' : 'payment';
         $paid = MoneyBook::summary($order->id);
-        if ((int) $contract->terms['totals']['deposit_separate_minor'] > 0) {
-            $view['deposits'][] = ['amount' => LocalMoney::format($market, (int) $contract->terms['totals']['deposit_separate_minor']),
+        $due = (int) $contract->terms['totals']['deposit_separate_minor'];
+        if ($due > 0) {
+            $deposit = ['amount' => LocalMoney::format($market, $due),
                 'confirmed' => $paid['deposit'] > 0, 'returned' => $paid['deposit'] > 0 && $paid['deposit'] === -$paid['deposit_return']];
+            // 保留原全额退押标记。仅计算已入账的押金分项，复核和在途申请不计为已退。
+            $balance = $paid['deposit'] + $paid['deposit_return'] + $paid['deduction'];
+            if ($paid['deposit'] === $due && $paid['deposit_return'] <= 0 && $paid['deduction'] <= 0 && $balance >= 0) {
+                $deposit['settlement'] = [
+                    'deducted' => LocalMoney::format($market, -$paid['deduction']),
+                    'refunded' => LocalMoney::format($market, -$paid['deposit_return']),
+                    'balance' => LocalMoney::format($market, $balance),
+                    'state' => $blocked ? 'reconciling' : ($balance === 0 ? 'settled' : 'open'),
+                ];
+            } elseif ($paid['deposit'] || $paid['deposit_return'] || $paid['deduction']) {
+                $deposit['settlement'] = ['state' => 'reconciling'];
+            }
+            $view['deposits'][] = $deposit;
         }
         if ($attempt) {
             $view['payment_attempt'] = $attempt->ref;
