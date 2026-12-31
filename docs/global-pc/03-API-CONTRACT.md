@@ -193,7 +193,7 @@
 | AC03 | `POST P/auth/register` | 访，name、email、phone?、credential、consent_rev、verification_ref | 新用户 201 或待验证 202。按本地规则验证，已存在身份进入验证或找回，不由重试创建新客户 |
 | AC04 | `POST P/auth/password-reset` | 访，step=request 时 identifier，step=confirm 时 challenge_ref、proof、new_credential | 请求统一 202，确认成功 200。链接限定本区及有效期，不返回账户是否存在 |
 | AC05 | `GET P/me` | 客 | ref、display_name、masked_contacts、asset_counts、version、actions。不会返回其他市场个人信息 |
-| AC06 | `GET P/me/addresses`、`POST P/me/addresses`、`PUT P/me/addresses/{ref}` | 客，Page 或 Address、version（编辑时） | 本人地址列表或 Ack。国家、市场、配送范围复核，不能用默认国内邮编填充海外地址 |
+| AC06 | `GET P/me/addresses`、`POST P/me/addresses`、`PUT P/me/addresses/{ref}` | 客，Page 或 Address、default?（布尔）、version（编辑时） | 本人地址列表或 Ack。国家、市场、配送范围复核，不能用默认国内邮编填充海外地址 |
 | AC07 | `GET P/me/assets` | 客，kind=devices/entitlements/favorites/after_sales、Page | 本人资产卡 ref、title、status、scope、actions。仅返回当前用途必要字段。不由设备登记推算确权 |
 | AC08 | `POST P/me/favorites`、`DELETE P/me/favorites/{ref}` | 客，新增 public_id，删除本人收藏 ref | Ack。按本区客户、渠道和商品去重，删除不改订单，国内与旧收藏来源一致 |
 | AC09 | `POST P/auth/link` | 客或带已验证本区登录挑战的访客，method、challenge_ref、proof、consent_rev | linked 或 409 STATE_CONFLICT。需原账户归属与新凭据双重证明。F09 未定时不开放，不自动合并微信身份 |
@@ -213,7 +213,7 @@
 ### 5.1 国内资产的适配细节
 
 - **微信老客**　`S/Http/Controllers/API/CustomerController.php` 229–285 的部分新客可能使用 `@wechat.summonmecha.local` 占位地址。AC04 不向占位邮箱发信，不把它作为已验证联系方式。按 F09 完成原身份验证和安全关联后继续使用本人旧客户 ID。AC05 只回可公开的脱敏资料。
-- **地址**　按 `S/Http/Controllers/API/AddressController.php` 的国内结构将收件人和地址明确映射到姓名、地址行、国家、省州、城市、邮编和手机。默认项切换和新地址保存应为本区原子操作，更新失败不能导致旧默认项丢失。旧订单仍用原交易快照。没有合法地区字段映射时提示补全。
+- **地址**　按 `S/Http/Controllers/API/AddressController.php` 的国内结构将收件人和地址明确映射到姓名、地址行、国家、省州、城市、邮编和手机。默认项切换和新地址保存应为本区原子操作，更新失败不能导致旧默认项丢失。旧订单仍用原交易快照。没有合法地区字段映射时提示补全。 AC06 写入时仅 `default: true` 请求切换本人当前市场的默认项，传 `false` 或省略表示保持原设置。非布尔值返回 422。配送地 `area_ref` 接受已发布目录的 UUID v1 和 v4，仍须逐项符合本市场、配送模式、国家、省州与城市。
 - **收藏**　`S/Http/Controllers/API/WishlistController.php` 29–40、62–89、206–219 的原商品列表先移除不活跃商品，原 POST 反复调用会在收藏与取消间切换。PC 的 AC07 读取应无副作用，按商品、活动、资讯分别标记来源与可见范围。AC08 的 POST 表示明确收藏商品，DELETE 表示明确移除本人该收藏，按客户、实际渠道与商品串行重查后实现，重试不能调用旧 toggle 两次。活动与资讯遵守原有开关和公开可见性，不给活动 ID 套商品删除语义。
 - **发票**　OR02 的 invoice_preference 只作登记意向。`InvoiceController.php` 已有逻辑按原身份、订单与发票状态核验，PC 无真实开具与下载结果时不显示已经开票或可下载 PDF。国际规则按 F10 独立核定。
 
@@ -248,7 +248,7 @@
 
 | ID | 方法与路径 | 身份及输入 | 结果与约束 |
 | --- | --- | --- | --- |
-| AI01 | `POST P/advisor/turn` | 访，turn_ref、session_ref?、version?、locale、flow、utterance?、answer?、skipped?、area_ref?、model_consent?。新增轮次使用唯一 turn_ref | session_ref、version、mode、stage、confirmed、proposed、conflicts、invalidated、missing、next_questions、draft、verification、reason_codes、catalog_version、knowledge_version。并发旧版 409。无权工具不得执行 |
+| AI01 | `POST P/advisor/turn` | 访，turn_ref、session_ref?、version?、locale、flow、utterance?、answer?、skipped?、area_ref?、model_consent?。新增轮次使用唯一 turn_ref。area_ref 允许 G04 实际返回且在 G02 核验的本市场 UUID v1 或 v4。格式错误 422，未知或跨市场 403 | session_ref、version、mode、stage、confirmed、proposed、conflicts、invalidated、missing、next_questions、draft、verification、reason_codes、catalog_version、knowledge_version。并发旧版 409。无权工具不得执行 |
 | AI02 | `POST P/advisor/events` | 访，event_ref、session_ref、event、entry、flow、card_ref?、occurred_at | 202 accepted。去重，不接收浏览器自报已收款或建单成功。正式提交指标只由 IN01 等真实回执形成。禁用统计不阻塞咨询 |
 | AI03 | `GET P/advisor/sessions/{ref}` | 持，限定会话主体 | 当前版本及允许恢复的事实、草稿、待确认项。过期后重新发起，换市场不带旧摘要 |
 | AI04 | `POST A1/advisor/knowledge/publish` | 管 advisor.publish，domain、version、draft_ref、approved_digest、valid_from、valid_to、evidence_refs | Ack 和 knowledge_version。发布仅影响本地获准市场，过期或被撤回时立即失去业务资格 |
@@ -267,14 +267,14 @@
 | OR01 | `POST P/orders/preview` | 访，flow、area_ref、mode、items[]、start_on?、duration_days?、address_ref?、coupon_code?、approval_ref?、device_ref? | 200，preview_ref、expires_at、items、totals、terms_hash、price_versions、allowed_methods、requires_login、warnings。无库存占用。身份变化后废弃预览 |
 | OR02 | `POST P/orders` | 客，preview_ref、terms_hash、confirmation=true、contact、address_ref?、invoice_preference?，提交键必需 | 201 Order、replayed。旧预览、变化条款、混卖家不支持、档期冲突、需要正式报价等在入单前拒绝。不可传入后端场景元数据或金额 |
 | OR03 | `GET P/orders` | 客，Page、bucket?、flow?、from?、to? | Order 列表、同范围分组计数。国内含本人既有兼容手机订单，原游客单只按已验证归属处理 |
-| OR04 | `GET P/orders/{ref}` | 客 | Order、lines、付款与押金分项、已脱敏交付信息、相关工单和客户可用操作。旧单无 PC 扩展时从原单构造兼容表示 |
+| OR04 | `GET P/orders/{ref}` | 客 | Order、lines、付款与押金分项（国际 deposits[].settlement?）、已脱敏交付信息、相关工单和客户可用操作。旧单无 PC 扩展时从原单构造兼容表示 |
 | OR05 | `POST P/orders/{ref}/cancel` | 客，version、reason | Ack，注明库存释放或 pending_review。取消与到账竞争由后端判定，不能浏览器强制改状态 |
 | OR06 | `POST P/orders/{ref}/payment-attempts` | 客，version、method、return_key | 201/202，attempt_ref、amount、status、expires_at、next_action。只允许服务端冻结的金额和签约账户，return_key 映射固定站内页 |
 | OR07 | `POST P/orders/{ref}/corporate-notices` | 客，version、payer_name、bank_reference、transferred_at、Money、proof_ref? | 202，notice_ref、status=submitted。先核对应付、币种与归属。国内按原 CNY 凭证适配。未双重核验前不写实收 |
 | OR08 | `POST P/orders/{ref}/after-sales` | 客，version、line_ref、type、quantity、reason、evidence_refs? | 202，ticket_ref、status、可跟进动作。金额和可退数量由后端计算，业务已受理不等于已退款 |
 | OR09 | `GET P/orders/{ref}/payment-attempts/{attempt}` | 客 | 该订单的尝试 state、amount、updated_at、next_action。跨订单组合拒绝。待核对只查账，不新发扣款 |
 | OR10 | `GET P/after-sales/{ref}` | 客 | 售后归属、当前状态、退款进度、可补材料范围。场景、技能、实物按原域展示 |
-| PY01 | `POST H` | 网关原始请求体与验证头。按 provider、account 选择本区验证器 | 成功或已处理事件返回网关约定回执。无业务统一外层。未核验不写账，暂时存储失败不返回虚假成功。每家网关在 F11 后补原始样例和确认策略 |
+| PY01 | `POST H` | 网关原始请求体与验证头。按 provider、account 选择本区验证器 | 成功或已处理事件返回网关约定回执。无业务统一外层。未核验不写账，暂时存储失败不返回虚假成功。同渠道登记按商户标识联合判重。不同账户的同号通知、订单和流水独立核验。可信但错币种或未匹配的通知进入核查，不自动入账。每家网关在 F11 后补原始样例和确认策略 |
 | PY02 | `POST A1/orders/{id}/refunds` | 管 finance.refund，version、attempt_ref、lines[]、amount、reason、evidence_ref? | 202 refund_ref、status=under_review 或 processing。校验原实收、可退余额、已在途申请、押金分类 |
 | PY03 | `POST A1/payments/{id}/review` | 管 finance.review，version、decision=approve/reject、evidence_ref、reason | Ack，服务端验证受理主体、账户、金额和独立复核者。覆盖人工到账与申请复核，审批通过不伪造外部退款成功 |
 | PY04 | `GET A1/reconciliation`、`POST A1/reconciliation/{id}/resolve` | 管 finance.read/resolve，Page 或 version、resolution、evidence_ref、reason | 异常清单或 Ack。人工处置留审计，不能直接覆盖已发生资金事实 |
@@ -283,6 +283,8 @@
 | FU03 | `POST A1/fulfillments/{id}/handover` | 管 fulfillment.handover，version、unit_refs、handover_ref、evidence_ref | Ack，绑定交接凭据，重放不重复登记或分配设备 |
 | FU04 | `POST A1/fulfillments/{id}/return`、`POST A1/fulfillments/{id}/inspect` | 管 fulfillment.return/inspect，version、units[]、evidence_ref、inspection_result?、deductions? | 逐台状态、待检或检修明细。检验前不释放为可租，扣款须具备条款依据 |
 | FU05 | `POST A1/fulfillments/{id}/complete` | 管 fulfillment.complete，version、receipt_ref | Ack，未结押金、争议、缺失交还或必需验收时禁止完成 |
+
+**国际押金明细**　OR04 仅向本人显示 `deposits[]`。保留 `amount`、`confirmed` 与 `returned` 的含义，只有押金原额全部退回时 `returned` 才为真。可选的 `settlement` 以订单原币种的 Money 对象列出已入账的 `deducted`、`refunded` 和 `balance`。余额等于已收押金减已入账扣损及已退押金。申请和在途退款不计入已退。余额仍有未结部分为 `open`，结清为 `settled`，待核查为 `reconciling`。账目不完整时可仅有核查状态。未收押金或旧版没有该扩展时，客户端保留原字段展示，不推算退款。
 
 **明细**　items 每行包含 `offer_ref, variant_ref, quantity`，可选已验证的 `rental_plan_ref`。同一版本的预览绑定标准化明细、主体、市场、服务地、日期、履约规则、优惠、价格版本和有效期。多规格冲突、原引擎不可处理的组合、混币种、跨时区组合应拆单或返回 422。不得将多个不同 SKU 悄悄合并为第一个。实物下单须有已核实的收货地址，技能单不要求虚构实物地址。订单引用为当前市场的不透明标识，历史本地 ID 需经授权解析。
 
