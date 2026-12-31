@@ -84,6 +84,8 @@ final readonly class RegionalResources
             'session.store' => 'file',
             'session.connection' => null,
             'filesystems' => ['default' => 'files', 'disks' => $disks, 'links' => []],
+            // 区域进程只从当前区域已校验的私有文件目录复核商业许可凭据。
+            'skill_delivery.asset_disk' => 'files',
             'queue.connections' => ['database' => $queue],
             'queue.batching' => ['database' => 'mysql', 'table' => 'job_batches'],
             'queue.failed' => ['driver' => 'database-uuids', 'database' => 'mysql', 'table' => 'failed_jobs'],
